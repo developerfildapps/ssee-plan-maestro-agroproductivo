@@ -10,7 +10,7 @@ export function info(D, clave) {
   b.addEventListener('click', e => {
     e.stopPropagation(); document.querySelectorAll('.pop').forEach(p => p.remove());
     const r = b.getBoundingClientRect();
-    const p = h('div', { class: 'pop', role: 'dialog' }, h('b', {}, 'Procedencia'), h('p', {}, m.det), h('p', {}, 'Fuente: ', f ? f.t : m.src), h('p', {}, 'Hoja del Excel: ', m.hoja || '—'), cert(m.cert));
+    const p = h('div', { class: 'pop', role: 'dialog' }, h('b', {}, 'Procedencia'), h('p', {}, m.det), h('p', {}, 'Fuente: ', f ? f.t : m.src), h('p', {}, 'Hoja del Excel: ', m.hoja || 'no figura en el Excel'), cert(m.cert));
     p.style.left = Math.min(window.scrollX + r.left, window.scrollX + window.innerWidth - 360) + 'px'; p.style.top = window.scrollY + r.bottom + 6 + 'px';
     document.body.append(p); setTimeout(() => document.addEventListener('click', () => p.remove(), { once: true }), 0);
   });
@@ -42,6 +42,6 @@ export function implCard(D, i, onclick) {
     h('div', { class: 'eyebrow' }, 'Implementación ', i), h('h3', {}, im.nombre),
     h('div', { class: 'big' }, usd(r.ext)), h('div', { class: 'nota', style: 'margin:0' }, 'efectivo externo máximo, en ', mesTxt(r.mes_ext)),
     h('dl', {}, h('dt', {}, 'Aporte en régimen'), h('dd', {}, usd(r.aporte)), h('dt', {}, 'Cobertura del gasto'), h('dd', {}, pct(r.cobertura)),
-      h('dt', {}, 'Año del 60 %'), h('dd', {}, r.anio60 || 'no llega'), h('dt', {}, 'Plena producción'), h('dd', {}, r.madura || '—'),
+      h('dt', {}, 'Año del 60 %'), h('dd', {}, r.anio60 || 'no llega'), h('dt', {}, 'Plena producción'), h('dd', {}, r.madura || 'no llega'),
       h('dt', {}, 'Construcción'), h('dd', {}, im.metodo === 'guad' ? 'Caña guadua' : 'Convencional')));
 }

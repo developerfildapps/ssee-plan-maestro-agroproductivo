@@ -83,10 +83,10 @@ ws.sheet_view.showGridLines = False
 ws['A1'] = 'SSEE modelo financiero v13_2'
 ws['A1'].font = TIT
 lineas = [
-    'Plan Maestro Agroproductivo del Seminario de Pedro Pablo Gómez, Orden de San Elías. Versión 13.2 del 11 de diciembre de 2026.',
+    'Plan Maestro Agroproductivo del Seminario de Pedro Pablo Gómez, Orden de San Elías. Versión 13.2 del 11 de diciembre de 2026, con la auditoría de cierre.',
     'Las cifras son proyecciones del modelo del proyecto. No son resultados obtenidos.',
     'El ahorro alimentario es comida que la casa deja de comprar. Figura aparte y nunca se suma a la caja.',
-    'Fuente de los valores: modelo Python v13.2 (modelo/v13.py y modelo/fijo132.py), exportado a public/data/proyecto.json.',
+    'Fuente de los valores: modelo Python v13.2 (modelo/v13.py, modelo/fijo132.py y modelo/flujos132.py), exportado a public/data/proyecto.json.',
     '',
     'Colores',
     'Texto azul: valor ingresado. Son supuestos de la Orden o resultados de una corrida del modelo Python.',
@@ -106,7 +106,11 @@ lineas = [
     'Variantes, Estrés, Incremental y Causal: corridas de control y análisis de diferencias.',
     'Caña guadua: cosecha, uso en obra y venta de la caña propia por implementación.',
     'Histórico: valores de control de versiones anteriores.',
-    'Plan 2027, Validaciones, Inconsistencias y Cambios: ejecución y registro.',
+    'Plan 2027: tareas por trimestre de cada implementación y desembolsos de 2027.',
+    'Fuentes y usos: caja inicial, cobros, aportes, gastos, inversión, capital de trabajo, reposiciones, retiros y caja final de cada año.',
+    'Economía por actividad: facturación, costo directo, margen y consumo propio de régimen, conciliados con el aporte del modelo.',
+    'Auditoría: indicadores antes y después de la auditoría de cierre y matriz de hallazgos.',
+    'Validaciones, Inconsistencias y Cambios: registro.',
     '',
     'Cambiar el gasto o la tasa de descuento en Supuestos recalcula coberturas y VAN.',
     'Cambiar una cifra de producción, precio o inversión requiere correr de nuevo el modelo Python. Esta planilla no reoptimiza el plan.',
@@ -463,10 +467,12 @@ for k, f_ in enumerate(D['historico']):
 anchos(ws, [22, 22, 16, 16, 16, 12, 16])
 
 ws = hoja('Plan 2027', 'Plan de ejecución 2027', 'Tareas por trimestre y desembolsos del modelo por implementación.')
-cabecera(ws, 4, ['Trimestre', 'Tipo', 'Tarea', 'Responsable', 'Estado', 'Condicionada por'])
+cabecera(ws, 4, ['Trimestre', 'Tipo', 'Tarea en C', 'Responsable', 'Estado', 'Condicionada por', 'Tarea en A', 'Tarea en B', 'Tarea en D'])
 for k, t in enumerate(D['ejecucion']):
     for j, key in enumerate(['t', 'tipo', 'n', 'resp', 'estado', 'cond']):
         ws.cell(5 + k, 1 + j, t.get(key, '')).font = NEGRO
+    for j, i_ in enumerate(('A', 'B', 'D')):
+        ws.cell(5 + k, 7 + j, (t['por_impl'][i_] or 'no corresponde') if t.get('por_impl') else t['n']).font = NEGRO
 r = 7 + len(D['ejecucion'])
 ws.cell(r, 1, 'Desembolsos de 2027 según el modelo').font = NEGRITA
 periodos = list(next(iter(D['desembolsos27'].values())).keys())
@@ -477,6 +483,77 @@ for k, i in enumerate(IMPL):
         val(ws, r + 2 + k, 2 + j, D['desembolsos27'][i][p])
     frm(ws, r + 2 + k, 2 + len(periodos), f'=SUM(B{r + 2 + k}:{COL(1 + len(periodos))}{r + 2 + k})', font=NEGRITA)
 anchos(ws, [14, 14, 80, 40, 28, 18])
+
+# ---------------------------------------------------------------- auditoría de cierre: fuentes y usos
+ws = hoja('Fuentes y usos', 'Fuentes y usos del dinero por año', 'Aportes justo a tiempo: la caja nunca queda negativa. Valores del modelo en azul; caja inicial y final con fórmulas. La columna de control compara con el modelo.')
+fila = 4
+for i in IMPL:
+    A = D['impl'][i]['fuentes']['anual']
+    ws.cell(fila, 1, f"{i} · {D['impl'][i]['nombre']}").font = NEGRITA
+    cabecera(ws, fila + 1, ['Año', 'Caja inicial', 'Cobros de ventas', 'Aportes externos nuevos', 'Gastos operativos', 'Inversión fija', 'Capital de trabajo', 'Reposiciones', 'Retiro al seminario', 'Caja final', 'Caja final del modelo', 'Diferencia'])
+    r0_ = fila + 2
+    for y in range(NA):
+        r_ = r0_ + y
+        ws.cell(r_, 1, str(ANIOS[y])).font = NEGRO
+        if y == 0: val(ws, r_, 2, 0)
+        else: frm(ws, r_, 2, f'=J{r_ - 1}')
+        for j, k in enumerate(['cobros', 'aporte', 'gastos', 'inv_fija', 'capital_trabajo', 'reposicion', 'retiro']):
+            val(ws, r_, 3 + j, round(A[k][y], 2))
+        frm(ws, r_, 10, f'=B{r_}+C{r_}+D{r_}-E{r_}-F{r_}-G{r_}-H{r_}-I{r_}', font=NEGRITA)
+        val(ws, r_, 11, round(A['caja_final'][y], 2))
+        frm(ws, r_, 12, f'=J{r_}-K{r_}')
+    rt = r0_ + NA
+    ws.cell(rt, 1, 'Total').font = NEGRITA
+    for c in range(3, 10): frm(ws, rt, c, f'=SUM({COL(c)}{r0_}:{COL(c)}{rt - 1})', font=NEGRITA)
+    ws.cell(rt + 1, 1, 'Efectivo externo máximo del modelo').font = NEGRO; val(ws, rt + 1, 4, round(D['impl'][i]['resumen']['ext'], 2))
+    ws.cell(rt + 2, 1, 'Diferencia con la suma de aportes').font = NEGRO; frm(ws, rt + 2, 4, f'=D{rt}-D{rt + 1}')
+    fila = rt + 4
+anchos(ws, [34, 14, 16, 18, 16, 14, 16, 14, 18, 14, 18, 12])
+
+# ---------------------------------------------------------------- auditoría de cierre: economía por actividad
+ws = hoja('Economía por actividad', 'Economía por actividad en régimen, promedio de 2042 a 2051', 'Margen = facturación − costo directo. Los costos comunes se restan una sola vez. El consumo propio valuado no es dinero.')
+fila = 4
+for i in IMPL:
+    im = D['impl'][i]; EA = im['econ_act']; C = im['conciliacion']; cas = im['cascada']
+    ws.cell(fila, 1, f"{i} · {im['nombre']}").font = NEGRITA
+    cabecera(ws, fila + 1, ['Actividad', 'Unidad física', 'Escala en régimen', 'Facturación', 'Costo directo', 'Margen monetario', 'Consumo propio valuado', 'Jornales'])
+    r0_ = fila + 2; filas_ = sorted(EA.items(), key=lambda kv: -kv[1]['reg']['facturacion'])
+    for k_, (a_, e) in enumerate(filas_):
+        r_ = r0_ + k_; nom = next((x['n'] for x in D['actividades'] if x['a'] == a_), a_)
+        ws.cell(r_, 1, nom).font = NEGRO; ws.cell(r_, 2, e['unidad_fisica']).font = NEGRO
+        val(ws, r_, 3, round(e['reg']['fisico'], 2), '#,##0.0')
+        val(ws, r_, 4, round(e['reg']['facturacion'], 2)); val(ws, r_, 5, round(e['reg']['costo_directo'], 2))
+        frm(ws, r_, 6, f'=D{r_}-E{r_}'); val(ws, r_, 7, round(e['reg']['ahorro'], 2)); val(ws, r_, 8, round(e['reg']['jornales'], 1), '#,##0')
+    rt = r0_ + len(filas_)
+    ws.cell(rt, 1, 'Total de actividades').font = NEGRITA
+    for c in (4, 5, 6, 7, 8): frm(ws, rt, c, f'=SUM({COL(c)}{r0_}:{COL(c)}{rt - 1})', font=NEGRITA)
+    reg = lambda arr: sum(arr[15:25]) / 10.0
+    pasos = [('Teca de lindero y otros ingresos', reg(C['teca']) + reg(C['otros_ventas'])), ('Crédito de nitrógeno y otros ajustes de costo', -reg(C['otros_costos'])),
+             ('Mano de obra contratada', -cas['mano_obra']), ('Estructura y coordinación', -cas['estructura']), ('Inversiones', -cas['inversion']), ('Reposiciones', -cas['reposicion'])]
+    for k_, (n_, v_) in enumerate(pasos):
+        ws.cell(rt + 1 + k_, 1, n_).font = NEGRO; val(ws, rt + 1 + k_, 6, round(v_, 2))
+    ra = rt + 1 + len(pasos)
+    ws.cell(ra, 1, 'Aporte económico consolidado').font = NEGRITA
+    frm(ws, ra, 6, f'=F{rt}+G{rt}+SUM(F{rt + 1}:F{ra - 1})', font=NEGRITA)
+    ws.cell(ra + 1, 1, 'Aporte del modelo, para control').font = NEGRO; val(ws, ra + 1, 6, round(cas['aporte'], 2))
+    ws.cell(ra + 2, 1, 'Diferencia').font = NEGRO; frm(ws, ra + 2, 6, f'=F{ra}-F{ra + 1}')
+    fila = ra + 4
+anchos(ws, [52, 30, 16, 16, 16, 18, 20, 12])
+
+# ---------------------------------------------------------------- auditoría de cierre: hallazgos y antes y después
+ws = hoja('Auditoría', 'Auditoría de cierre del 11/12/2026', 'Indicadores antes y después y matriz de hallazgos.')
+cabecera(ws, 4, ['Implementación', 'Efectivo externo antes', 'Después', 'Aporte antes', 'Después', 'Año del 60 % antes', 'Después', 'Valor actual antes', 'Después'])
+for k, i in enumerate(IMPL):
+    a_, r_ = D['impl'][i]['antes'], D['impl'][i]['resumen']
+    ws.cell(5 + k, 1, f"{i} · {D['impl'][i]['nombre']}").font = NEGRO
+    for j, v_ in enumerate([a_['ext'], r_['ext'], a_['aporte'], r_['aporte']]): val(ws, 5 + k, 2 + j, round(v_))
+    val(ws, 5 + k, 6, a_['a60'], '0'); val(ws, 5 + k, 7, r_['anio60'], '0'); val(ws, 5 + k, 8, round(a_['van'])); val(ws, 5 + k, 9, round(r_['van']))
+r = 11
+cabecera(ws, r, ['Hallazgo', 'Gravedad', 'Sección', 'Problema', 'Causa raíz', 'Evidencia', 'Impacto', 'Corrección', 'Prueba', 'Estado'])
+for k, x in enumerate(D['auditoria']['hallazgos']):
+    for j, key in enumerate(['id', 'sev', 'sec', 'prob', 'causa', 'evid', 'imp', 'corr', 'prueba', 'estado']):
+        c_ = ws.cell(r + 1 + k, 1 + j, x[key]); c_.font = NEGRO; c_.alignment = Alignment(wrap_text=True, vertical='top')
+anchos(ws, [34, 18, 22, 50, 40, 36, 36, 50, 30, 22])
 
 tabla('Validaciones', 'Validaciones pendientes', 'Cada validación condiciona una parte del plan.',
       [('Código', lambda f, r: f['id'], None), ('Validación', lambda f, r: f['n'], None), ('Qué se mide', lambda f, r: f['que'], None),

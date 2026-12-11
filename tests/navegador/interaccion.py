@@ -25,7 +25,10 @@ async def main():
         # inicio muestra la facturación de A
         await pg.goto(f'{BASE}#/inicio?i=C&y=2030', wait_until='networkidle'); await pg.wait_for_timeout(500)
         await pg.click('#sel-impl button[data-i="D"]'); await pg.wait_for_timeout(700)
-        k = await pg.inner_text('.kpi-v >> nth=0'); chk('1.929.703' in k or '1.929.70' in k, f'inicio con D muestra la facturación de D: {k}')
+        # el valor esperado sale del archivo de datos publicado, no de una cifra escrita en la prueba
+        import json as _j; import pathlib as _p; _D = _j.load(open(_p.Path(__file__).resolve().parents[2] / 'public' / 'data' / 'proyecto.json'))
+        esperado = f"{round(_D['impl']['D']['resumen']['ventas']):,}".replace(',', '.')
+        k = await pg.inner_text('.kpi-v >> nth=0'); chk(esperado in k, f'inicio con D muestra la facturación de D: {k} (datos: USD {esperado})')
         # presentación con teclado
         await pg.goto(f'{BASE}#/presentacion?i=C&y=2030', wait_until='networkidle'); await pg.wait_for_timeout(600)
         a = await pg.inner_text('main'); await pg.keyboard.press('ArrowRight'); await pg.wait_for_timeout(500); bb = await pg.inner_text('main')

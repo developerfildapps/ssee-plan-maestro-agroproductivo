@@ -85,7 +85,7 @@ async function render(mismo = false) {
 function armarBuscador() {
   const idx = [];
   NAV.forEach(([g, items]) => items.forEach(([id, t]) => idx.push({ t, d: 'Sección · ' + g, ir: () => ir(id) })));
-  D.actividades.forEach(a => idx.push({ t: a.n, d: `Actividad · ${a.grupo} · ${a.a}`, ir: () => ir('actividades', a.a) }));
+  D.actividades.forEach(a => idx.push({ t: a.n, d: `Actividad · ${a.grupo}`, ir: () => ir('actividades', a.a) }));
   D.instalaciones.filter(x => x.usada).forEach(x => idx.push({ t: x.n, d: 'Instalación u obra · ' + x.k, ir: () => ir('infraestructura', x.k) }));
   D.validaciones.forEach(v => idx.push({ t: v.n, d: 'Validación · ' + v.cuando, ir: () => ir('riesgos', '', { v: v.id }) }));
   D.fuentes.forEach(f => idx.push({ t: f.t, d: 'Fuente · ' + f.tipo, ir: () => ir('documentacion') }));

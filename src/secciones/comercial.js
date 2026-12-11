@@ -3,14 +3,21 @@ import { grafico, IMPLCOL } from '../charts.js';
 import { IMPLS } from './comun.js';
 import L from 'leaflet';
 
-const PN = { pollo: 'Pollo en canal', cerdo: 'Cerdo', chp: 'Chorizo y embutidos', chl: 'Longaniza', chc: 'Chicharrón', queso: 'Queso', tilapia: 'Tilapia', canap: 'Caña preservada', huevo: 'Huevos', miel: 'Miel', cafe: 'Café', cacao: 'Cacao', leche: 'Leche', ganado: 'Ganado de descarte', maiz: 'Maíz' };
 export async function render(main, { D }) {
   const i = state.impl, d = D.impl[i];
   main.append(h('div', { class: 'eyebrow' }, 'Comercialización'), h('h1', {}, 'Se vende solo lo que se produce'));
   main.append(h('p', { class: 'lede' }, 'La venta es por pedidos con entrega en puntos fijos de Pedro Pablo Gómez, Jipijapa y Paján (nivel A) y después Puerto López y otros destinos (nivel B). Cada pedido se arma con producción propia: no se compra producto terminado para revender.'));
   main.append(nota(D.mercado.consumidor_equivalente));
-  const prods = Object.entries(d.prod).filter(([, v]) => v.fact > 1).sort((a, b) => b[1].fact - a[1].fact);
-  main.append(seccion('Productos y volúmenes en régimen', `Implementación ${i}.`, tabla(['Producto', 'Producido', 'Consumo del seminario', 'Vendido', 'Precio de venta', 'Facturación'], prods.map(([p, v]) => [PN[p] || v.n || p, `${fmt(v.producido)} ${v.u}`, fmt(v.auto), fmt(v.venta1 + v.venta2), usd(v.precio1, 2) + ' por ' + v.u, usd(v.fact)]), { num: [1, 2, 3, 4, 5], ordenable: true })));
+  const y = state.anio, k = y - 2027, P = D.productos, F = d.flujos;
+  const tablaProd = reg => {
+    const v = arr => !arr ? 0 : reg ? arr.slice(15, 25).reduce((s, x) => s + x, 0) / 10 : (arr[k] || 0);
+    const filas = Object.keys(F).map(p => { const f = Object.fromEntries(Object.entries(F[p]).map(([kk, a]) => [kk, v(a)])), pr = P[p] || {};
+      return { p, f, pr, fac: f.v1 * (pr.precio_local || 0) + f.v2 * (pr.precio_otro || 0) }; }).filter(x => x.f.bruto > 0.5).sort((a, b) => b.fac - a.fac);
+    return tabla(['Producto', 'Unidad', 'Producido', 'A transformación u obra propia', 'Consumo del seminario', 'Venta local', 'Venta en otros destinos', 'Sin destino', 'Precio local', 'Facturación'],
+      filas.map(({ p, f, pr, fac }) => [pr.n || p, pr.u_txt || '', fmt(f.bruto), fmt(f.proceso + f.obra), fmt(f.auto), fmt(f.v1), fmt(f.v2), fmt(f.desp), pr.precio_local ? usd(pr.precio_local, 2) : 'no se vende', usd(fac)]),
+      { num: [2, 3, 4, 5, 6, 7, 8, 9], ordenable: true, caption: reg ? 'Promedio anual de 2042 a 2051' : `Año ${y}` });
+  };
+  main.append(seccion('Productos y volúmenes', `Implementación ${i} · ${d.nombre}. Cada producto en su unidad. Lo que va a transformación propia, como la leche a queso o el cerdo a chacinados, no se vende como materia prima.`, tablaProd(true), tablaProd(false)));
   const el = h('div', { class: 'chart' });
   main.append(seccion('Consumidores equivalentes por año', 'La escala comercial crece con la producción. Son clientes a conseguir.', el));
   grafico(el, { aria: 'Consumidores equivalentes por implementación', xAxis: { type: 'category', data: D.meta.anios }, yAxis: { type: 'value', name: 'consumidores' }, series: IMPLS.map(x => ({ name: `${x} · ${D.impl[x].corto}`, type: 'line', step: 'end', symbol: 'none', color: IMPLCOL[x], data: D.mercado.consumidores[x] })) });

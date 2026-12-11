@@ -13,16 +13,16 @@ AV = jl(V13 + 'avicola13.json')
 
 # ------------------------------------------------------------------ implementaciones
 IMPL = [
-    dict(id='A', nombre='Mínimo efectivo externo', corto='Mínimo efectivo', run='conv_B_100', plan_v13='B_100', metodo='conv', tope=100000,
-         hist=dict(ext=134781, caja=357792, aporte=393556, a60=2035), color='#6b7a3a'),
+    dict(id='A', nombre='Mínimo efectivo externo razonable', corto='Mínimo efectivo', run='conv_B_100', plan_v13='B_100', metodo='conv', tope=100000,
+         hist=dict(ext=134781, caja=357792, aporte=393556, a60=2035), antes=dict(ext=148973, mes_ext=51, aporte=395423, caja=359658, van=1689769, a60=2035, madura=2036), color='#6b7a3a'),
     dict(id='B', nombre='Guadua y mano de obra propia', corto='Guadua propia', run='guad_B_own_150', plan_v13='B_own_150', metodo='guad', tope=150000,
-         hist=dict(ext=195472, caja=365168, aporte=405383, a60=2034), color='#8b5e3c'),
+         hist=dict(ext=195472, caja=365168, aporte=405383, a60=2034), antes=dict(ext=167631, mes_ext=15, aporte=410777, caja=370562, van=2082748, a60=2034, madura=2034), color='#8b5e3c'),
     dict(id='C', nombre='Implementación recomendada', corto='Recomendada', run='conv_B_250', plan_v13='B_250', metodo='conv', tope=250000,
-         hist=dict(ext=287108, caja=361395, aporte=403631, a60=2032), color='#1f3d2b'),
+         hist=dict(ext=287108, caja=361395, aporte=403631, a60=2032), antes=dict(ext=276424, mes_ext=27, aporte=405187, caja=362951, van=1958421, a60=2032, madura=2035), color='#1f3d2b'),
     dict(id='D', nombre='Sin límite de efectivo externo', corto='Sin tope', run='conv_A', plan_v13='A', metodo='conv', tope=None,
-         hist=dict(ext=571162, caja=370262, aporte=408952, a60=2032), color='#b8913a')]
+         hist=dict(ext=571162, caja=370262, aporte=408952, a60=2032), antes=dict(ext=542219, mes_ext=39, aporte=410179, caja=371489, van=1987355, a60=2032, madura=2034), color='#b8913a')]
 METODO = dict(conv=dict(n='Construcción convencional contratada', obra_m2=70.0, equipo_m2=30.0, jor_m2=1.5, cert='relevado',
-                        nota='Presupuesto vigente de la versión 13: galpón a USD 70 por m² relevado por la Orden y equipo a USD 30 por m². Se usa como referencia.'),
+                        nota='Presupuesto de referencia de la versión 13: galpón a USD 70 por m² relevado por la Orden y equipo a USD 30 por m², sin cotización.'),
               guad=dict(n='Estructura de caña guadua con mano de obra de la Orden', obra_m2=AV['pres']['obra_m2'], equipo_m2=AV['pres']['equipo_m2'], jor_m2=AV['pres']['jor_m2'], cert='hipotesis',
                         nota='Presupuesto desagregado de la versión 13.1. Solo el cemento tiene precio publicado. Condicionado a cotizaciones, cálculo estructural e inventario de caña.'))
 RES_KEYS = ('aporte', 'caja', 'evitado', 'econ', 'ext', 'mes_ext', 'meses_neg', 'van', 'van_caja', 'tir', 'anio60', 'anio75', 'anio100', 'madura', 'primer_ingreso', 'primer_flujo',
@@ -54,6 +54,50 @@ for im in IMPL:
 base = jl(V132 + 'web/conv_B_250.json')
 UNI = base['unidades']; FIXD = base['fix']; WATD = base['wat']
 
+# ------------------------------------------------------------------ auditoría de cierre: fuentes y usos, flujos, economía por actividad, mes de mayor necesidad
+import flujos132 as FL
+import hallazgos_auditoria as HALL
+import sistema6 as S6
+def trim27(k):
+    # trimestre de 2027 de cada partida, igual que el calendario de caja del modelo (sistema6.inv27)
+    if k == 'POC': return (2027.25, 2027.75)
+    if k in S6.Q1_27: return (2027.0, 2027.25)
+    if k in S6.Q2_27: return (2027.25, 2027.5)
+    return (2027.5, 2028.0)
+MESN = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
+def r0(v): return [round(float(x)) for x in v]
+for im in IMPL:
+    i = im['id']; w = jl(V132 + 'web/%s.json' % im['run']); mens = D[i]['mensual']
+    FUm, FUa = FL.fuentes_usos({k: mens[k] for k in ('ventas', 'costos', 'mano_obra_estructura', 'inversion_fija', 'capital_trabajo', 'reposicion')})
+    D[i]['fuentes'] = dict(mensual={k: [round(float(x), 2) for x in v] for k, v in FUm.items()}, anual={k: [round(float(x), 2) for x in v] for k, v in FUa.items()})
+    D[i]['flujos'] = {p: {k: [round(float(x), 1) for x in v[:25]] for k, v in ds.items()} for p, ds in w['flujos'].items()}
+    D[i]['conciliacion'] = w['conciliacion']
+    EA = {}
+    for a, e in w['econ_act'].items():
+        if max(e['escala']) <= 1e-9: continue
+        x = {k: v for k, v in e.items() if isinstance(v, list)}
+        EA[a] = dict(unidad_fisica=e['unidad_fisica'], produccion={pp: [round(float(z)) for z in vv[:20]] for pp, vv in e['produccion'].items()},
+                     produccion_reg={pp: round(float(np.mean(vv[15:25]))) for pp, vv in e['produccion'].items()}, anual={k: [round(float(z), 2 if k == 'escala' else 0) for z in v[:20]] for k, v in x.items()},
+                     reg={k: round(float(np.mean(v[15:25])), 2) for k, v in x.items()},
+                     inicio=next((2027 + y for y in range(20) if e['escala'][y] > 1e-6), None),
+                     pleno=next((2027 + y for y in range(25) if e['escala'][y] >= 0.98 * max(e['escala'])), None))
+    D[i]['econ_act'] = EA
+    g = w['G']; jt = np.array(w['R25']['jornales'], float); jc = np.array(w['R25']['jor_contratados'], float)
+    admj = g['adm_fijo'] + g['adm_frac'] * jt; admp = np.maximum(0.0, admj - g['adm_orden'])
+    D[i]['trabajo'] = dict(jornales=r0(jt[:20]), orden=r0((jt - jc)[:20]), contratados=r0(jc[:20]), adm_total=r0(admj[:20]), adm_pagada=r0(admp[:20]), adm_orden=g['adm_orden'],
+                           puestos_pagados=[round(float(x), 1) for x in ((jc + admp) / 250.0)[:20]], puestos_totales=[round(float(x), 1) for x in ((jt + admj) / 250.0)[:20]],
+                           reg=dict(jornales=round(float(jt[15:25].mean())), orden=round(float((jt - jc)[15:25].mean())), contratados=round(float(jc[15:25].mean())), adm_total=round(float(admj[15:25].mean())),
+                                    adm_pagada=round(float(admp[15:25].mean())), puestos_pagados=round(float(((jc + admp) / 250.0)[15:25].mean()), 1), puestos_totales=round(float(((jt + admj) / 250.0)[15:25].mean()), 1)))
+    # mes de mayor necesidad de efectivo
+    ac = np.cumsum(np.array(mens['total'])); m = int(np.argmin(ac)); y = m // 12
+    comp = ('ventas', 'costos', 'mano_obra_estructura', 'inversion_fija', 'capital_trabajo', 'reposicion')
+    D[i]['pico'] = dict(mes=m + 1, txt='%s de %d' % (MESN[m % 12], 2027 + y), anio=2027 + y, deficit=round(float(-ac[m])),
+                        acumulado={k: round(float(np.sum(mens[k][:m + 1]))) for k in comp},
+                        del_anio={k: round(float(np.sum(mens[k][y * 12:m + 1]))) for k in comp},
+                        caja_inicio_anio=round(float(ac[y * 12 - 1])) if y else 0,
+                        partidas_anio=sorted([dict(k=pp['k'], n=pp['n'], v=pp['v'][y], ct=pp['ct'][y]) for pp in D[i]['partidas'] if pp['v'][y] > 0], key=lambda q: -q['v'])[:12],
+                        fisico=D[i]['fisico'][y])
+
 # ------------------------------------------------------------------ variantes y controles históricos
 VAR = []
 for n, r in sorted(runs.items()):
@@ -69,7 +113,7 @@ def rr(n): r = runs[n]; return dict(id=n, ext=r['ext'], aporte=r['aporte'], caja
 METISO = []
 for tope, p, own in ((100000, 'B_100', 'B_own_100'), (150000, 'B_150', 'B_own_150')):
     c, e, g, o = rr('conv_' + p), rr('guad_eq30_' + p), rr('guad_' + p), rr('guad_' + own)
-    METISO.append(dict(tope=tope, pasos=[dict(paso='Construcción convencional (presupuesto vigente)', **c), dict(paso='Misma obra con caña guadua, equipo vigente', **e),
+    METISO.append(dict(tope=tope, pasos=[dict(paso='Construcción convencional (presupuesto de referencia)', **c), dict(paso='Misma obra con caña guadua y el equipo de referencia', **e),
                                          dict(paso='Equipo según el presupuesto desagregado', **g), dict(paso='Calendario reoptimizado para galpón barato', **o)],
                         efectos=dict(obra=e['ext'] - c['ext'], equipo=g['ext'] - e['ext'], calendario=o['ext'] - g['ext'], total=o['ext'] - c['ext'],
                                      obra_van=e['van'] - c['van'], equipo_van=g['van'] - e['van'], calendario_van=o['van'] - g['van'])))
@@ -142,13 +186,23 @@ for n, t in (('p105', 'Precios de carnes, queso, tilapia y huevo 5 % más altos'
 GRID = {i: {n: dict(aporte=runs[f'S_{n}_{i}']['aporte'], ext=runs[f'S_{n}_{i}']['ext'], anio60=runs[f'S_{n}_{i}']['anio60']) for n in ('p85', 'p90', 'p95', 'p105')} for i in 'ABCD'}
 for i in 'ABCD': GRID[i]['p100'] = dict(aporte=D[i]['resumen']['aporte'], ext=D[i]['resumen']['ext'], anio60=D[i]['resumen']['anio60'])
 # sensibilidad exacta con plan fijo: ingresos de régimen por producto y compra de maíz
+UNI_P = {'kg': 'kg', 'lb': 'lb', 'L': 'litros', 'caña': 'cañas', 'cubeta': 'cubetas de 30 huevos', 'qq': 'quintales', 'cabeza': 'cabezas', 'USD': 'USD'}
+PRODUCTOS = {p: dict(n=v['n'], u=v['u'], u_txt=UNI_P.get(v['u'], v['u']), precio_local=v['s1'], precio_otro=v['s2'], precio_compra=v['pa']) for p, v in base['precios'].items()}
 SENS = {}
 for i in 'ABCD':
     d = D[i]; vp = {p: float(np.mean(np.array(v)[15:20])) for p, v in d['ventas_producto'].items()}
     SENS[i] = dict(ventas_producto=vp, maiz_comp_t=float(np.mean(d['anual']['maiz_comp'][15:20]))/1000.0, p_maiz=base['G']['p_maiz_c'], jornal=base['G']['jornal'],
                    jor_orden=float(np.mean(np.array(d['anual']['jornales'][15:20]) - np.array(d['anual']['jor_contratados'][15:20]))))
-    s = sum(vp.get(p, 0) for p in ('pollo', 'cerdo', 'queso', 'tilapia', 'huevo', 'chp', 'chl', 'chc'))
-    SENS[i]['control_p95'] = dict(modelo=runs[f'S_p95_{i}']['aporte'] - d['resumen']['aporte'], lineal=-0.05*s)
+    # auditoría de cierre: venta local, venta en otros destinos y consumo propio por producto (régimen 2042-2051, flujos físicos por precios)
+    FLx = d['flujos']; rg = lambda arr: float(np.mean(np.array(arr)[15:25]))
+    vl = {p: rg(f['v1'])*PRODUCTOS[p]['precio_local'] for p, f in FLx.items() if p in PRODUCTOS}
+    vo = {p: rg(f['v2'])*(PRODUCTOS[p]['precio_otro'] or 0.0) for p, f in FLx.items() if p in PRODUCTOS}
+    ah = {p: rg(f['auto'])*PRODUCTOS[p]['precio_compra'] for p, f in FLx.items() if p in PRODUCTOS}
+    SENS[i].update(ventas_local={p: v for p, v in vl.items() if v > 0.5}, ventas_otros={p: v for p, v in vo.items() if v > 0.5}, ahorro_producto={p: v for p, v in ah.items() if v > 0.5})
+    # el estrés del modelo baja el precio local de carnes, queso, tilapia y huevo y el precio de los chacinados, que también valúa su consumo propio
+    s = sum(vl.get(p, 0) for p in ('pollo', 'cerdo', 'queso', 'tilapia', 'huevo')) + sum(vl.get(p, 0) + ah.get(p, 0) for p in ('chp', 'chl', 'chc'))
+    s_tot = sum(vp.get(p, 0) for p in ('pollo', 'cerdo', 'queso', 'tilapia', 'huevo', 'chp', 'chl', 'chc'))
+    SENS[i]['control_p95'] = dict(modelo=runs[f'S_p95_{i}']['aporte'] - d['resumen']['aporte'], lineal=-0.05*s, lineal_todo=-0.05*s_tot)
 
 # ------------------------------------------------------------------ actividades (31) con fichas de las cuatro implementaciones
 GRUPO_ACT = dict(POC='Avicultura', POB='Avicultura', GAP='Avicultura', CEC='Porcicultura', CEK='Porcicultura', CEE='Porcicultura', CEB='Porcicultura', LEC='Porcicultura',
@@ -168,6 +222,28 @@ for i in 'ABCD':
     for a in D[i]['Ly']:
         if a not in acts and a in UNI:
             acts[a] = dict(a=a, n=UNI[a]['n'], u=UNI[a]['u'], grupo=GRUPO_ACT.get(a, 'Cultivos'), clase=UNI[a]['land'][0], clase_n=CLASE_N.get(UNI[a]['land'][0], 'Sin tierra propia'), poligonos=POLI.get(UNI[a]['land'][0], []), ubicacion='', productos=list(UNI[a]['out'].keys()), unidad=UNI[a], por_impl={})
+# auditoría de cierre: economía por actividad con definiciones conciliadas (año por año y régimen 2042-2051)
+for a, e in acts.items():
+    for i in 'ABCD':
+        ea = D[i]['econ_act'].get(a)
+        if not ea: e['por_impl'].pop(i, None); continue
+        pi = e['por_impl'].setdefault(i, dict(productos={}, Ly=D[i]['Ly'].get(a, [0.0]*20)))
+        rg = ea['reg']
+        pi.update(escala=max(ea['anual']['escala']), escala_reg=rg['escala'], unidad_fisica=ea['unidad_fisica'], produccion=ea['produccion'], produccion_reg=ea['produccion_reg'], inicio=ea['inicio'], pleno=ea['pleno'], anual=ea['anual'], reg=rg,
+                  facturacion=rg['facturacion'], ahorro=rg['ahorro'], costo=rg['costo_directo'], margen=rg['margen'], aporte=rg['aporte'], jornales=rg['jornales'], superficie=rg['superficie'],
+                  inversion=float(sum(ea['anual']['inversion'])), maiz_kg=rg['maiz_kg'], agua_mes_seco=rg['agua_mes_seco'])
+        pi.pop('ganancia', None)
+DESCARTADAS = dict(CEE='Engorde con lechón comprado: la Orden fijó cerdos en ciclo completo con vientres propios', CEB='Engorde con lechón y balanceado comprados: la Orden fijó cerdos en ciclo completo con vientres propios',
+                   GUF='Guadua dentro del bosque de pendiente media: el bosque se preserva', VAF='Silvopastura dentro del bosque: el bosque se preserva', VAFr='Silvopastura dentro del bosque: el bosque se preserva')
+CATALOGO = []
+for a, u in UNI.items():
+    if a in acts and any(acts[a]['por_impl'].values()): continue
+    if a in DESCARTADAS: cl, mot = 'descartada', DESCARTADAS[a]
+    elif a == 'POB': cl, mot = 'alternativa', 'Usaría techo de galpón que el sitio no tiene: los 3.240 m² los ocupa el módulo con alimento propio. Fuera del optimizador'
+    elif (u.get('ub') or 0) <= 0: cl, mot = 'alternativa', 'Fuera del optimizador en la versión 13'
+    else: cl, mot = 'alternativa', 'Estudiada por el optimizador y no elegida en ninguna implementación'
+    CATALOGO.append(dict(a=a, n=u['n'], u=u.get('u', ''), clase=cl, motivo=mot, ub=u.get('ub')))
+acts = {a: e for a, e in acts.items() if any(e['por_impl'].values())}
 for e in acts.values():
     e['en_recomendada'] = 'C' in e['por_impl'] and (e['por_impl']['C']['escala'] or 0) > 1e-6
     e['estado'] = 'incluida en la recomendada' if e['en_recomendada'] else ('solo en otras implementaciones' if any(v['escala'] > 1e-6 for v in e['por_impl'].values()) else 'contemplada, sin escala en las cuatro implementaciones')
@@ -208,19 +284,25 @@ def tareas(i):
         exp = [dict(anio=2027 + y, nivel=round(float(ly[y]), 2), inv=invv[y]) for y in range(1, 20) if ly[y] > ly[y-1] + 1e-6]
         nombre = acts[a]['n'] if a in acts else UNI.get(a, {}).get('n', a)
         T.append(dict(id=a, tipo='actividad', fila=GRP_G.get(GRUPO_ACT.get(a, 'Cultivos'), 'Cultivos'), n=nombre, inicio=2027 + y0, pleno=2027 + yp, fin=2046, unidad=UNI.get(a, {}).get('u', ''),
-                      final=round(float(fin), 2), ampliaciones=exp, inversion=round(sum(invv)), trimestral=False))
+                      final=round(float(fin), 2), ampliaciones=exp, inversion=round(sum(invv)), trimestral=(y0 == 0), inicio_t=(trim27(a)[0] if y0 == 0 else 2027 + y0)))
     for k, y in list(d['fix'].items()) + list(d['wat'].items()):
         if y is None: continue
         f = FIXD.get(k) or WATD.get(k); inv = [p for p in d['partidas'] if p['k'] == k]
-        T.append(dict(id=k, tipo='obra', fila='Agua' if k in WATD else 'Obras e instalaciones', n=f['n'], inicio=y, pleno=y, fin=y, inversion=round(f['c']), estado=ESTADO_INST.get(k, 'proyectada'), req=f.get('req', [])))
+        # 2027 sigue el plan trimestral; desde 2028 el modelo desembolsa la inversión del año de enero a marzo
+        t0, t1 = (trim27(k) if (y == 2027 and k not in WATD) else ((2027.5, 2028.0) if y == 2027 else (y, y + 0.25)))
+        T.append(dict(id=k, tipo='obra', fila='Agua' if k in WATD else 'Obras e instalaciones', n=f['n'], inicio=y, pleno=y, fin=y, inicio_t=t0, fin_t=t1, inversion=round(f['c']), estado=ESTADO_INST.get(k, 'proyectada'), req=f.get('req', [])))
     r = d['resumen']
     for k, n in (('mes_ext', 'Máximo déficit de caja'), ('primer_flujo', 'Primer flujo anual positivo'), ('primer_transferible', 'Primer excedente transferible'), ('anio60', '60 % del gasto del seminario'), ('madura', 'Plena producción')):
         v = r.get(k)
         if v: T.append(dict(id='H_' + k, tipo='hito', fila='Hitos financieros', n=n, inicio=(2027 + (v - 1)//12 if k == 'mes_ext' else v), mes=(v if k == 'mes_ext' else None), detalle=(mes_txt(v) if k == 'mes_ext' else str(v))))
     return T
 GANTT = {i: tareas(i) for i in 'ABCD'}
+_m60 = D['C']['resumen']['aporte'] - 0.6*GASTO; _d1 = SENS['C']['ventas_producto']['pollo']/100.0; _p60 = 1.70*(1 - _m60/_d1/100.0)
+_pp = abs(SENS['C']['control_p95']['modelo'])/5.0
+_p60s = ('%.2f' % _p60).replace('.', ','); _pps = '{:,.0f}'.format(round(_pp, -3)).replace(',', '.')
+TXT_V1 = f'En la implementación recomendada el 60 por ciento se sostiene con el pollo en USD {_p60s} la libra o más, con los demás precios sin cambios. Cada punto de precio de todas las carnes, el queso, la tilapia y el huevo mueve unos USD {_pps} por año'.replace('60 por ciento', '60 %')
 VALIDACIONES = [
-    dict(id='V1', n='Ventas reales con los primeros lotes propios', que='Precio cobrado, recompra y volumen por consumidor en Pedro Pablo Gómez, Jipijapa y Paján', porque='El 60 % se sostiene con el pollo en USD 1,60 la libra o más y cada punto de precio mueve unos USD 18.000 por año',
+    dict(id='V1', n='Ventas reales con los primeros lotes propios', que='Precio cobrado, recompra y volumen por consumidor en Pedro Pablo Gómez, Jipijapa y Paján', porque=TXT_V1,
          como='Registro de cada pedido de los primeros lotes, con precio, cliente y repetición', quien='Responsable de ventas designado por la Orden', cuando='agosto de 2027 a enero de 2028', t0=2027.58, t1=2028.08,
          condiciona='Segundo bloque de galpones y nivel B de destinos', desfavorable='Se frena la ampliación avícola y el plan queda en la escala vendida'),
     dict(id='V2', n='Infiltración del bajo', que='Pérdida de agua de un pozo de prueba en el bajo durante una semana de seca', porque='Con más de 2,5 mm por día los estanques sin revestir no sostienen las 2 ha de tilapia',
@@ -250,8 +332,8 @@ for i in 'ABCD':
         v = p['v'][0]
         if not v: continue
         if p['k'] == 'POC': q['T2'] += v*0.5; q['S2'] += v*0.5
-        elif p['k'] in Q1: q['T1'] += v
-        elif p['k'] in Q2: q['T2'] += v
+        elif p['k'] in S6.Q1_27 or p['k'] == 'OTR': q['T1'] += v
+        elif p['k'] in S6.Q2_27: q['T2'] += v
         else: q['S2'] += v
     DES27[i] = q
 EJEC27 = [
@@ -275,6 +357,32 @@ EJEC27 = [
     dict(t='T3', tipo='obra', n='Sala de chacinados y planta láctea, según la implementación', resp='Contratista', estado='pendiente de habilitación sanitaria'),
     dict(t='T4', tipo='validación', n='Registro de ventas, recompra y precio de los primeros lotes', resp='Responsable de ventas', estado='planificada', cond='V1'),
     dict(t='T4', tipo='decisión', n='Revisión de la Orden con ventas reales antes del segundo bloque de galpones (enero de 2028)', resp='Superior con dos padres', estado='planificada')]
+# auditoría de cierre: el texto de las tareas que dependen del plan sale del plan de 2027 de cada implementación
+def _l0(i, a): return float(D[i]['Ly'].get(a, [0.0])[0] or 0.0)
+def _nf(x, d=2):
+    s = ('%.' + str(d) + 'f') % x; s = s.rstrip('0').rstrip('.') if '.' in s else s; return s.replace('.', ',')
+def _lista(xs):
+    xs = [x for x in xs if x]; return '' if not xs else (xs[0] if len(xs) == 1 else ', '.join(xs[:-1]) + ' y ' + xs[-1])
+def _siembra(i):
+    c = [('maíz', _l0(i, 'MZP') + _l0(i, 'MZB')), ('arroz', _l0(i, 'ARR')), ('legumbres', _l0(i, 'LEG')), ('plátano', _l0(i, 'PLA')), ('huerta', _l0(i, 'HUE')), ('café', _l0(i, 'CAF')), ('frutales', _l0(i, 'FRU')), ('maní de invierno', _l0(i, 'MNI'))]
+    return 'Siembra de ' + _lista([f'{_nf(v)} ha de {n}' for n, v in c if v > 1e-6])
+def _animales(i):
+    vacas = round(10*sum(_l0(i, a) for a in ('VAK', 'VAS', 'VAB'))); prop = round(10*sum(_l0(i, a) for a in ('VAKr', 'VASr'))); col = round(10*_l0(i, 'MIE')); gal = round(100*_l0(i, 'GAP'))
+    x = _lista([f'{vacas} vientres lecheros' if vacas else '', f'{col} colmenas' if col else '', f'{gal} gallinas para el gallinero existente' if gal else ''])
+    y = (f'{prop} vaquillona{"s" if prop > 1 else ""} preñada{"s" if prop > 1 else ""} de la Orden al rodeo') if prop else ''
+    return (('Compra de ' + x) if x else '') + ('. Incorporación de ' + y if (x and y) else ('Incorporación de ' + y if y else '')) or None
+def _galpon(i):
+    return 'Primera sección de galpón de 12 × 30 m' + (' y corral de traspatio de hasta 10 madres' if _l0(i, 'CEC') > 0 else '') + ', entre el segundo y el tercer trimestre'
+def _plantas(i):
+    x = _lista([n for k, n in (('LAC', 'planta láctea'), ('SALA', 'sala de chacinados'), ('TOS', 'tostadora de maní'), ('PRES', 'planta de preservado de caña')) if D[i]['fix'].get(k) == 2027])
+    return ('Obra de ' + x) if x else None
+_dinam = {'Siembra de maíz, arroz, legumbres, plátano y huerta; 0,5 ha de café; primeros frutales': _siembra, 'Compra de 20 vientres lecheros y 10 colmenas': _animales,
+          'Primera sección de galpón de 12 × 30 m y corral de traspatio de hasta 10 madres': _galpon, 'Sala de chacinados y planta láctea, según la implementación': _plantas,
+          'Plantación de 3 ha de guadua en riberas con chusquines del predio': lambda i: (f"Plantación de {_nf(_l0(i, 'GUR') + _l0(i, 'GUL') + _l0(i, 'GUB'))} ha de guadua en riberas con chusquines del predio" if _l0(i, 'GUR') + _l0(i, 'GUL') + _l0(i, 'GUB') > 0 else None)}
+for e in EJEC27:
+    f = _dinam.get(e['n'])
+    if f: e['por_impl'] = {i: f(i) for i in 'ABCD'}; e['n'] = e['por_impl']['C'] or e['n']
+    if e['n'].startswith('Primera sección de galpón'): e['hasta'] = 'T3'
 
 # ------------------------------------------------------------------ territorio
 TERR = dict(total_ha=106.98, clases={i: D[i]['tierra'] for i in 'ABCD'}, clase_n=CLASE_N, poligonos_clase=POLI,
@@ -383,7 +491,7 @@ INVENTARIO = [
     dict(arch='Planilla OSE Precios', ver='', fecha='2026-12-10', estado='vigente', vig='Precios locales relevados', desact='', dep=''),
     dict(arch='Hoja topográfica del IGM (imagen)', ver='', fecha='', estado='no se publica', vig='Contexto', desact='Material de terceros sin derechos de publicación', dep='')]
 INCONS = [
-    dict(n='Ahorro de la guadua cargado como confirmado', donde='Presentación, planilla en línea, documento y Excel de la versión 13.1', corr='Las cuatro implementaciones usan el presupuesto vigente y la guadua queda como implementación B condicionada', estado='corregida'),
+    dict(n='Ahorro de la guadua cargado como confirmado', donde='Presentación, planilla en línea, documento y Excel de la versión 13.1', corr='Las cuatro implementaciones usan el presupuesto de referencia y la guadua queda como implementación B condicionada', estado='corregida'),
     dict(n='Agua avícola sin la faena', donde='Modelo v13: 0,10 m³ por lote y mes', corr='0,185 m³ por lote y mes con bebida, lavado, faena y personal', estado='corregida'),
     dict(n='Techo avícola de 3.710 m² tomado como necesidad', donde='Documento v13, mapa y modelo', corr='3.240 m² dimensionados por densidad, ciclo y mortalidad; los 3.710 m² quedan como capacidad del sitio', estado='corregida'),
     dict(n='Topes nominales presentados como efectivo usado', donde='Presentación v13: «tope de USD 100.000» con USD 134.781 medidos', corr='Las implementaciones se nombran por su efectivo externo medido', estado='corregida'),
@@ -395,6 +503,7 @@ INCONS = [
     dict(n='Inversión de cada año cargada en el primer trimestre', donde='Caja mensual del modelo', corr='Se informa en la plataforma; el efectivo externo real puede ser algo menor si la obra se escalona dentro del año', estado='documentada'),
     dict(n='Implementación mínima por encima de su tope', donde='Tope nominal de USD 100.000', corr=f"El plan mide USD {D['A']['resumen']['ext']:,.0f}".replace(',', '.') + ' con la unidad avícola de 3.240 m², el sitio de USD 12.000, la bodega con silos y el segundo reservorio adelantado por el agua de faena', estado='documentada')]
 CAMBIOS = [
+    dict(v='13.2', fecha=FECHA, t='Auditoría de cierre', d='Cerdos en ciclo completo sin lechones comprados; rezago biológico de cerdos y tilapia; caja de 2027 por trimestre; galpón pagado por secciones enteras; redondeo acotado al diseño; queso de medio año en 2027; fuentes y usos del dinero; economía por actividad conciliada; flujos físicos por producto; actividades vigentes separadas de alternativas y descartadas; textos calculados con los datos. Las cuatro implementaciones se volvieron a optimizar y valuar.'),
     dict(v='13.2', fecha=FECHA, t='Corrección de la caña de obra', d='La caña propia que va a la obra de los galpones de guadua deja de contarse como venta. Cambian la implementación B, sus variantes y el aislamiento del efecto de la guadua; A, C y D no cambian.'),
     dict(v='13.2', fecha=FECHA, t='Consolidación', d='Unidad avícola de 3.240 m² con presupuesto convencional de referencia; guadua como implementación B condicionada; corridas de las cuatro implementaciones, variantes, estrés y análisis causal; base única de datos y plataforma web.'),
     dict(v='13.1', fecha='2026-12-11', t='Unidad avícola optimizada', d='Tres galpones de 12 × 90 m en nueve secciones, densidad por mes, presupuesto desagregado, servicios, encaje en el sitio y consulta a Agrocalidad.'),
@@ -419,8 +528,8 @@ SIS = dict(maiz=dict(propio=float(np.mean(D['C']['anual']['maiz_prod'][15:20])),
 
 DATA = dict(meta=dict(version='13.2', fecha=FECHA, titulo='Plan Maestro Agroproductivo', lugar='Seminario de Pedro Pablo Gómez · Orden de San Elías · Manabí, Ecuador', gasto=GASTO, regimen='promedio de 2042 a 2051',
                       anios=list(range(2027, 2047)), descuento=0.10, nota='Las cifras son proyecciones del modelo del proyecto, no resultados obtenidos.'),
-            impl={i: D[i] for i in 'ABCD'}, orden=['A', 'B', 'C', 'D'], variantes=VAR, historico=HIST, metiso=METISO, causal=CAUSAL, incremental=INC, estres=EST, grid=GRID, sens=SENS,
-            actividades=sorted(acts.values(), key=lambda e: -(e['por_impl'].get('C', {}).get('facturacion', 0) or 0)), instalaciones=INST, gantt=GANTT, validaciones=VALIDACIONES, ejecucion=EJEC27, desembolsos27=DES27,
+            auditoria=dict(fecha=FECHA, hallazgos=HALL.H), impl={i: D[i] for i in 'ABCD'}, orden=['A', 'B', 'C', 'D'], variantes=VAR, historico=HIST, metiso=METISO, causal=CAUSAL, incremental=INC, estres=EST, grid=GRID, sens=SENS,
+            productos=PRODUCTOS, catalogo=CATALOGO, actividades=sorted(acts.values(), key=lambda e: -(e['por_impl'].get('C', {}).get('facturacion', 0) or 0)), instalaciones=INST, gantt=GANTT, validaciones=VALIDACIONES, ejecucion=EJEC27, desembolsos27=DES27,
             territorio=TERR, avicola=AVI, norma=NORMA, agua=AGUA, mercado=MERC, sistema=SIS, textos=TXT, fuentes=FUENTES, certidumbre=CERT, indicadores=IND, inventario=INVENTARIO, inconsistencias=INCONS, cambios=CAMBIOS,
             grupos_n=GRN, categorias_n=CATN, metodos=METODO)
 def limpia(o):

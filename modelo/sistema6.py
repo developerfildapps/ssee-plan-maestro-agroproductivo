@@ -147,6 +147,23 @@ def emult(a, esc):
     if esc == 'nino': return m[2]
     p = G['prob']; return p['normal']*m[0] + p['seco']*m[1] + p['nino']*m[2]
 
+def medio27(plan):
+    """2027: una actividad que depende de una obra del segundo semestre (por ejemplo, el queso y la planta láctea) produce medio año."""
+    med = set()
+    if G.get('calendario27', True):
+        for k_, yy_ in plan.get('fix', {}).items():
+            if yy_ == 0 and k_ in FIX and k_ not in Q1_27 and k_ not in Q2_27: med.update(FIX[k_].get('req', []))
+    return med
+
+def secciones_poc(bp):
+    """Galpón avícola construido por secciones enteras de 12 x 30 m (auditoría de cierre). Devuelve los incrementos de
+    superficie construida expresados en lotes equivalentes: el modelo dimensiona por lote, la obra se hace por sección."""
+    ps = G.get('poc_sec'); bp = np.array(bp, float)
+    if not ps: return bp
+    L_ = np.cumsum(bp); m2 = ps['m2_lote']; sec = ps['m2_sec']
+    S_ = np.where(L_ > 1e-9, np.minimum(np.ceil(L_*m2/sec - 1e-6)*sec, max(ps['m2_max'], L_.max()*m2)), 0.0)/m2
+    return np.diff(np.concatenate([[0.0], S_]))
+
 def ramp(a, age):
     r = A[a]['ramp']; return r[min(age, len(r)-1)] if age >= 0 else 0.0
 
@@ -167,6 +184,8 @@ def simular(plan, esc='esperado', pers=None, pm=None, ym=None, tipos=None, costo
     prod = {p: np.zeros(NY) for p in PK}; auto = {p: np.zeros(NY) for p in PK}; v1 = {p: np.zeros(NY) for p in PK}; v2 = {p: np.zeros(NY) for p in PK}
     desp = {p: np.zeros(NY) for p in PK}
     jm = np.zeros((NY, 12))
+    med27 = medio27(plan)
+    ps_ = G.get('poc_sec'); bsec = secciones_poc(b['POC']) if (ps_ and 'POC' in b) else None
     for y in range(NY):
         t = esc if tipos is None else tipos[y]
         mp = (lambda p: 1.0) if pm is None else (lambda p: pm[p][y])
@@ -176,7 +195,7 @@ def simular(plan, esc='esperado', pers=None, pm=None, ym=None, tipos=None, costo
             if lv <= 0 and b[a][y] <= 0: continue
             mu = emult(a, t) * (1.0 if ym is None else ym[a][y])
             # producción por cohortes
-            q = sum(b[a][c] * ramp(a, y-c) for c in range(y+1)) * mu
+            q = sum(b[a][c] * ramp(a, y-c) * (0.5 if (y == 0 and c == 0 and a in med27) else 1.0) for c in range(y+1)) * mu
             for p, k in d['out'].items(): prod[p][y] += q * k
             if d['maiz'] < 0: maizp += q * (-d['maiz'])
             else: maizu += lv * d['maiz']
@@ -185,10 +204,14 @@ def simular(plan, esc='esperado', pers=None, pm=None, ym=None, tipos=None, costo
             agua += lv * d['agua']
             Nsup += lv * d['N']; Nneed += lv * d['fert']
             R['inversion'][y] += b[a][y] * d['inv']
+            if a == 'POC' and bsec is not None:          # obra por secciones enteras: se adelanta la parte de sección que el lote todavía no usa
+                R['inversion'][y] += (bsec[y] - b[a][y]) * ps_['m2_lote'] * ps_['cg']; jm[y] += (bsec[y] - b[a][y]) * ps_['m2_lote'] * ps_['jor_m2'] / 12.0
             # reposición al fin de la vida útil
             for c in range(y+1):
                 age = y - c
-                if age > 0 and d['vida'] < 99 and age % d['vida'] == 0: R['reposicion'][y] += b[a][c] * d['inv'] * d['repo']
+                if age > 0 and d['vida'] < 99 and age % d['vida'] == 0:
+                    R['reposicion'][y] += b[a][c] * d['inv'] * d['repo']
+                    if a == 'POC' and bsec is not None: R['reposicion'][y] += (bsec[c] - b[a][c]) * ps_['m2_lote'] * ps_['cg'] * d['repo']
         for k in FK:
             yk = plan['fix'].get(k)
             if yk is not None:
@@ -216,10 +239,11 @@ def simular(plan, esc='esperado', pers=None, pm=None, ym=None, tipos=None, costo
             uso = 0.0
             for a_ in ('POC', 'POB'):
                 if a_ not in b: continue
-                if y >= G.get('cana_desde', 4): uso += kc * b[a_][y]
+                bb = bsec if (a_ == 'POC' and bsec is not None) else b[a_]          # la caña se usa por sección construida
+                if y >= G.get('cana_desde', 4): uso += kc * bb[y]
                 for c in range(y):
                     age = y - c
-                    if A[a_]['vida'] < 99 and age % A[a_]['vida'] == 0: uso += kc * b[a_][c] * A[a_]['repo']
+                    if A[a_]['vida'] < 99 and age % A[a_]['vida'] == 0: uso += kc * bb[c] * A[a_]['repo']
             R['cana_obra'][y] = uso
             t_ = min(uso, max(prod['cana'][y], 0.0)); prod['cana'][y] -= t_; falta = uso - t_
             t_ = min(falta, max(prod['canap'][y], 0.0)); prod['canap'][y] -= t_; falta -= t_
@@ -567,6 +591,29 @@ def optimizar(modelo, esc='esperado', pers=None, verbose=False):
     if verbose: print(res.message, 'obj', -res.fun)
     return plan
 
+Q1_27 = ('VAS', 'VAB', 'VAK', 'VASr', 'VAKr', 'CAF', 'MIE', 'HUE', 'VIV', 'BEN', 'EXT', 'RIE', 'FRU', 'PLA', 'GUR', 'GUL', 'GUB', 'ARR', 'TOS', 'MZP', 'MZB', 'LEG', 'MNI', 'MAN', 'GAP')
+Q2_27 = ('SIT', 'CAM', 'MOL2', 'BOD', 'SALm', 'CEC', 'PD', 'PD2', 'PIL', 'PV')
+
+def inv27(plan, b):
+    """Inversión de 2027 por partida y meses de desembolso según el plan de ejecución trimestral."""
+    out = []
+    for a in AK:
+        v = b[a][0] * A[a]['inv']
+        if a == 'POC' and G.get('poc_sec'): v += (secciones_poc(b[a])[0] - b[a][0]) * G['poc_sec']['m2_lote'] * G['poc_sec']['cg']
+        if v <= 0: continue
+        if a == 'POC': out += [((3, 4, 5), v*0.5), ((6, 7, 8), v*0.5)]
+        elif a in Q1_27: out.append(((0, 1, 2), v))
+        elif a in Q2_27: out.append(((3, 4, 5), v))
+        else: out.append(((6, 7, 8, 9, 10, 11), v))
+    for k in FK:
+        if plan['fix'].get(k) == 0:
+            out.append((((0, 1, 2) if k in Q1_27 else (3, 4, 5) if k in Q2_27 else (6, 7, 8, 9, 10, 11)), FIX[k]['c']))
+    for k in WK:
+        if plan['wat'].get(k) == 0: out.append(((6, 7, 8, 9, 10, 11), WAT[k]['c']))
+    ex = plan.get('extra')
+    if ex and ex['inv'] and ex['inv'][0]: out.append(((0, 1, 2), ex['inv'][0]))
+    return out
+
 def caja_mensual(plan, esc='esperado', meses=36, **kw):
     """Caja consolidada (aporte) y caja de la unidad, mes a mes, con reglas simples de calendario."""
     d = simular(plan, esc=esc, detalle=True, **kw); R = d['R']; ny = meses // 12
@@ -576,7 +623,17 @@ def caja_mensual(plan, esc='esperado', meses=36, **kw):
     for y in range(ny):
         o = y*12
         inv = R['inversion'][y] + R['reposicion'][y]
-        for m in range(3): un[o+m] -= inv/3.0
+        if y == 0 and G.get('calendario27', True):
+            # 2027 sigue el plan de ejecución por trimestre (auditoría de cierre): siembras, animales y plantaciones en el primer
+            # trimestre; sitio, camino, molino, bodega, traspatio y pedidos en el segundo; el galpón mitad en el segundo y mitad en el
+            # tercero; salas, plantas, pozos y reservorios en el segundo semestre. Desde 2028 el plan tiene precisión anual y la
+            # inversión del año se carga de enero a marzo, que es la convención prudente.
+            partes = inv27(plan, b); resid = inv - sum(v for _, v in partes)
+            if abs(resid) > 0.01: partes.append(((0, 1, 2), resid))           # teca de lindero y otros movimientos del año
+            for (meses, v) in partes:
+                for m in meses: un[o+m] -= v/len(meses)
+        else:
+            for m in range(3): un[o+m] -= inv/3.0
         cg = sum(L[a][y]*A[a]['cost'] for a in granos) * (1+G['imprev'])
         cot = R['costos'][y] - cg
         for m, f in zip([0, 1, 4, 5], [.3, .3, .2, .2]): un[o+m] -= cg*f
@@ -590,7 +647,8 @@ def caja_mensual(plan, esc='esperado', meses=36, **kw):
         vmiel = d['v1']['miel'][y]*PROD['miel']['s1'][1] + d['v2']['miel'][y]*PROD['miel']['s2']
         for m in (8, 9, 10, 11): un[o+m] += vmiel/4.0
         resto = R['ventas'][y] - vmz - vcafe - vmiel
-        for m in range(ini, 12): un[o+m] += resto/(12-ini)
+        iv = 7 if (y == 0 and G.get('calendario27', True)) else ini      # 2027: primer lote de pollos en el tercer trimestre y venta por pedidos desde agosto
+        for m in range(iv, 12): un[o+m] += resto/(12-iv)
         ms = [m for m in range(ini, 11)]
         for m in ms: ap[o+m] += R['evitado'][y]/len(ms)
     ap = ap + un
@@ -603,7 +661,8 @@ def redondear(plan):
     p = copy.deepcopy(plan)
     paso = dict(MZP=.05, MZL=.05, MZB=.05, ARR=.05, PLA=.05, LEG=.05, HUE=.01, FRU=.05, GAL=.5, POL=1, CER=1, CAF=.25, CAC=.25, MIE=.5)
     for a in AK:
-        cum = np.cumsum(p['b'][a]); cr = np.round(cum / PASO6.get(a, paso.get(a, 1))) * PASO6.get(a, paso.get(a, 1))
+        st = PASO6.get(a, paso.get(a, 1)); cum = np.cumsum(p['b'][a]); cr = np.round(cum / st) * st
+        if np.isfinite(UB.get(a, np.inf)): cr = np.minimum(cr, np.floor(UB[a] / st + 1e-9) * st)   # el redondeo no puede pasar el tope de diseño
         nb = np.diff(np.concatenate([[0], cr])); nb[nb < 0] = 0
         p['b'][a] = [round(float(v), 3) for v in nb]
     return p

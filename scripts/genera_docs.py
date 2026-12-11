@@ -64,4 +64,15 @@ for i in D['orden']:
     t.append(fila([f"{i} · {im['nombre']}", D['metodos'][im['metodo']]['n'] if im['metodo'] in D['metodos'] else im['metodo'], usd(r['ext']), r['mes_ext_txt'], usd(r['aporte']), usd(r['caja']),
                    f"{r['cobertura'] * 100:.1f} %".replace('.', ','), r['anio60'], r['madura']]))
 escribe('docs/implementaciones.md', '\n'.join(t))
+# Auditoría de cierre: matriz de hallazgos e indicadores antes y después
+AU = D['auditoria']
+t = ['# Auditoría de cierre', '', f"Fecha: {AU['fecha'][8:10]}/{AU['fecha'][5:7]}/{AU['fecha'][:4]}. {len(AU['hallazgos'])} hallazgos. Los indicadores de antes son los publicados en el commit ad271ed, etiquetado como publicada-antes-auditoria.", '',
+     '## Indicadores antes y después', '', fila(['Implementación', 'Efectivo externo antes', 'Después', 'Aporte antes', 'Después', '60 % antes', 'Después', 'Valor actual antes', 'Después']), fila(['---'] * 9)]
+for i in D['orden']:
+    im = D['impl'][i]; a_ = im['antes']; r = im['resumen']
+    t.append(fila([f"{i} · {im['nombre']}", usd(a_['ext']), usd(r['ext']), usd(a_['aporte']), usd(r['aporte']), a_['a60'], r['anio60'], usd(a_['van']), usd(r['van'])]))
+t += ['', '## Matriz de hallazgos', '', fila(['Hallazgo', 'Gravedad', 'Sección', 'Problema', 'Causa raíz', 'Evidencia', 'Impacto', 'Corrección', 'Prueba', 'Estado']), fila(['---'] * 10)]
+for x in AU['hallazgos']:
+    t.append(fila([x['id'], x['sev'], x['sec'], x['prob'], x['causa'], x['evid'], x['imp'], x['corr'], x['prueba'], x['estado']]))
+escribe('docs/auditoria.md', '\n'.join(t))
 print('docs generados')

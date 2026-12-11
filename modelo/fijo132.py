@@ -28,7 +28,9 @@ for k in list(pl['fix']):
 for k in S.WK: pl['wat'].setdefault(k, None)
 w0 = dict(pl['wat'])
 if spec.get('cerrar_agua', True): pl = cerrar_agua(pl)
-r = medir13(pl); r['plan'] = pl; r['milp'] = None
+import numpy as _np
+exc = {a: round(float(_np.cumsum(pl['b'][a]).max()), 3) for a in S.AK if _np.isfinite(S.UB.get(a, _np.inf)) and _np.cumsum(pl['b'][a]).max() > S.UB[a] + 1e-6}
+r = medir13(pl); r['plan'] = pl; r['milp'] = None; r['excede_tope'] = exc
 r.update(nombre=spec['nombre'], spec=spec, agua_cambios={k: [w0.get(k), pl['wat'][k]] for k in pl['wat'] if w0.get(k) != pl['wat'][k]})
 json.dump(r, open('%s/%s.json' % (OUT, spec['nombre']), 'w'), default=float)
-print(spec['nombre'], 'ap', round(r['aporte']), 'cj', round(r['caja']), 'ext', round(r['ext']), 'm', r['mes_ext'], 'van', round(r['van']), 'a60', r['anio60'], 'mad', r['madura'], 'inv10', round(r['inv10']), 'agua', r['agua_cambios'], 'propia', r['propia'], 'pr', r['pruebas'][:2], flush=True)
+print(spec['nombre'], 'ap', round(r['aporte']), 'cj', round(r['caja']), 'ext', round(r['ext']), 'm', r['mes_ext'], 'van', round(r['van']), 'a60', r['anio60'], 'mad', r['madura'], 'inv10', round(r['inv10']), 'agua', r['agua_cambios'], 'propia', r['propia'], 'tope', exc, 'pr', r['pruebas'][:2], flush=True)

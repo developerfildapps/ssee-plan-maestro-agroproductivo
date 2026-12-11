@@ -121,7 +121,7 @@ export async function render(main, ctx) {
     const fs = G.uso_v5.features.filter(f => ids.includes(f.properties.id)); let target = fs.length ? L.geoJSON({ type: 'FeatureCollection', features: fs }) : null;
     if (a.clase === 'GRJ') target = L.geoJSON(G.sitio_sse); if (a.clase === 'GR2') target = L.geoJSON(G.zonas.features[0]);
     if (target) { m.map.fitBounds(target.getBounds(), { padding: [30, 30] }); const hl = target.setStyle({ color: '#facc15', weight: 4, fill: false }).addTo(m.map); setTimeout(() => m.map.removeLayer(hl), 4000); }
-    const p = a.por_impl[state.impl]; L.popup().setLatLng(m.map.getCenter()).setContent(`<h4>${a.n}</h4>${a.clase_n}. ${p ? `Escala ${fmt(p.escala, 2)} ${a.u}; ${fmt(p.superficie, 2)} ha; inicio ${p.inicio}.` : 'Sin escala en esta implementación.'}<br><a href="${enlace('actividades', a.a)}">Abrir la ficha</a>`).openOn(m.map);
+    const p = a.por_impl[state.impl]; L.popup().setLatLng(m.map.getCenter()).setContent(`<h4>${a.n}</h4>${a.clase_n}. ${p ? `Escala máxima ${fmt(p.escala)} ${p.unidad_fisica}; ${fmt(p.superficie, 2)} ha en régimen; inicio previsto en ${p.inicio}.` : `No integra la implementación ${state.impl}.`}<br><a href="${enlace('actividades', a.a)}">Abrir la ficha</a>`).openOn(m.map);
   });
   const share = h('button', { class: 'btn sec', onclick: async () => { const c = m.map.getCenter(); const url = location.href.split('#')[0] + enlace('mapa', '', { v: `${c.lat.toFixed(5)},${c.lng.toFixed(5)},${m.map.getZoom()}` }); try { await navigator.clipboard.writeText(url); share.textContent = 'Enlace copiado'; } catch (e) { prompt('Enlace a esta vista', url); } } }, 'Copiar enlace a esta vista');
   main.append(h('div', { class: 'fila', style: 'margin-top:10px' }, sa, medicion(m, mw), share));

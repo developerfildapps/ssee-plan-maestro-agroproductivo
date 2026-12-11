@@ -76,6 +76,9 @@ def escenario13(tec='cen', precio='loc', mercado=None, cerdo_com=True, til=None,
             A[a_]['inv'] += m2*(avi['obra_m2'] + avi['equipo_m2'] + v11.P11['sitio_m2']) - m0*(P13['galpon_m2'] + 30.0 + v11.P11['sitio_m2'])
             A[a_]['invj'] = avi['jor_m2']*m2; A[a_]['land'] = ('GRJ', m2/1e4); A[a_]['agua'] = avi['agua_lote_mes']
         FIX['SIT']['c'] = avi['sit']; FIX['BOD']['c'] = avi['bod']; UB['POC'] = avi['ub_poc']
+        # auditoría de cierre: la obra se construye por secciones de 12 x 30 m (360 m²), nueve en total
+        G['poc_sec'] = dict(m2_lote=avi['m2_lote'], m2_sec=360.0, m2_max=3240.0, cg=avi['obra_m2'] + avi['equipo_m2'] + v11.P11['sitio_m2'], jor_m2=avi['jor_m2'])
+    else: G['poc_sec'] = None
     # v13.2: cañas propias por lote de galpón de guadua (0 en construcción convencional) y año de la primera cosecha propia
     G['canas_lote'] = float(avi.get('canas_lote', 0.0)) if avi else 0.0
     G['cana_desde'] = int(avi.get('cana_desde', 4)) if avi else 4
@@ -111,6 +114,20 @@ def escenario13(tec='cen', precio='loc', mercado=None, cerdo_com=True, til=None,
         G['pozo_m3h'] *= f_agua
     if techo_extra: LAND['GRJ'] += techo_extra               # valor de una plataforma adicional de galpones
     if not cana: PROD['canap']['s2'] = None; UB['PRE'] = 0.0
+    # ---- auditoría de cierre (11/12/2026)
+    # Decisión de la Orden: cerdos solo en ciclo completo con vientres propios. El engorde con lechón comprado queda fuera del optimizador.
+    UB['CEE'] = 0.0; UB['CEB'] = 0.0
+    # La unidad avícola son tres galpones de 12 × 90 m (3.240 m²) y los ocupa el módulo con alimento propio (POC hasta ub_poc).
+    # El módulo con balanceado comprado usaría techo que el sitio no tiene: queda fuera.
+    if avi: UB['POB'] = 0.0
+    # Bosque preservado: las actividades dentro del bosque quedan fuera aunque su tierra ya sea 0 ha.
+    for a_ in ('GUF', 'VAF', 'VAFr'): UB[a_] = 0.0
+    # Rezago biológico del primer año. Ciclo completo: gestación de 114 días, lactancia de 21 a 28 y engorde de unos 150 días hasta
+    # 100 kg de peso vivo. Con cerdas preñadas compradas al inicio del año, los primeros cerdos terminados salen hacia el mes 8:
+    # una camada de las 2,2 del año pleno (0,4). El corral de traspatio de 2027 se arma en el segundo trimestre: no vende cerdos ese año.
+    A['CEK']['ramp'] = [0.4, 1.0]; A['CEC']['ramp'] = [0.0, 1.0]
+    # Tilapia: engorde de unos 6 meses. Con estanques llenos por las lluvias de enero a abril, el primer año da dos cosechas escalonadas (0,5).
+    A['TIL']['ramp'] = [0.5, 1.0]
     FIX['PIL'] = dict(n='Pruebas comercial y productiva con producción propia', c=P12['piloto'], req=[a for a in BLOQUE13 if a not in ('LEC', 'MAN', 'FLE')], vida=99)
 
 def extra13(piso=True, lb_final=None, anio_lb=None):

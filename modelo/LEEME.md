@@ -13,6 +13,13 @@ Archivos de la versión 13.2:
 - `construye_datos.py`: armado de `public/data/proyecto.json`.
 - `tests13.py`: pruebas de regresión del modelo.
 
-`corridas/` tiene las listas de casos (`lista1.jsonl`, `lista2.jsonl`, `lista3.jsonl`), los grupos de actividades del análisis causal, los resultados de cada corrida (`resultados/`) y su exportación mensual (`exportadas/`).
+Archivos agregados en la auditoría de cierre:
+
+- `flujos132.py`: flujos físicos por producto, economía por actividad conciliada y fuentes y usos del dinero.
+- `audit_modelo.py`: control independiente del balance de cada producto, el rezago biológico, la tierra y el agua.
+- `hallazgos_auditoria.py`: matriz de hallazgos de la auditoría.
+- `corre13.py`: optimización de una lista de especificaciones.
+
+`corridas/` tiene las especificaciones de optimización de la auditoría (`etapa1.jsonl` a `etapa3.jsonl` y `optimizar.sh`), los planes optimizados (`planes/`), la lista vigente de valuaciones (`lista_todo2_132.jsonl`), las listas anteriores (`lista1.jsonl`, `lista2.jsonl`, `lista3.jsonl`), los grupos de actividades del análisis causal, los resultados de cada valuación (`resultados/`) y su exportación mensual (`exportadas/`).
 
 Los scripts usan rutas absolutas del entorno de trabajo. El procedimiento completo está en `../docs/actualizar.md`.

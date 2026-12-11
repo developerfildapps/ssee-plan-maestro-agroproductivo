@@ -11,7 +11,7 @@ export function render(main, { D }) {
   grafico(lluvia, { aria: 'Lluvia y evapotranspiración mensual', xAxis: { type: 'category', data: m3 }, yAxis: { type: 'value', name: 'mm' }, series: [{ name: 'Lluvia', type: 'bar', data: P.LLU, color: '#2f6f9f' }, { name: 'Evapotranspiración', type: 'line', data: P.ET0, color: '#9b3b2f' }] });
   // obras
   main.append(seccion('Obras de agua', null, tabla(['Obra', 'Costo', 'Aporte de seca (m³ por mes)', ...['A', 'B', 'C', 'D'].map(x => 'Año ' + x), 'Estado'],
-    D.instalaciones.filter(x => x.tipo === 'agua').map(x => [x.n, usd(x.c), fmt(x.m3mes), ...['A', 'B', 'C', 'D'].map(k => x.anios[k] || '—'), x.estado]), { num: [1, 2] })));
+    D.instalaciones.filter(x => x.tipo === 'agua').map(x => [x.n, usd(x.c), fmt(x.m3mes), ...['A', 'B', 'C', 'D'].map(k => x.anios[k] || 'no se construye'), x.estado]), { num: [1, 2] })));
   // simulador
   const ctr = { lluvia: 1, pozos: 1, infil: P.til_infiltracion, repo: P.til_reposicion, til: L.TIL || 0, res: ['RES1', 'RES2'].filter(k => wat[k]).length };
   const ref = { ...ctr };

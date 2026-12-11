@@ -35,24 +35,37 @@ comp = D['avicola']['comparacion']
 t = []
 t.append('# Plan Maestro Agroproductivo · versión 13.2, documento consolidado')
 t.append(f"Seminario de Pedro Pablo Gómez, Orden de San Elías. Sitio San Plácido, Jipijapa, Manabí. {D['meta']['fecha'][8:10]} de diciembre de 2026.")
-t.append('Las cifras son proyecciones del modelo del proyecto. No son resultados obtenidos. El ahorro alimentario es comida que la casa deja de comprar y nunca se cuenta como efectivo disponible. Este documento reemplaza las cifras de las cuatro implementaciones de las versiones 13 y 13.1. Las versiones anteriores se conservan.')
+t.append('Las cifras son proyecciones del modelo del proyecto. No son resultados obtenidos. El ahorro alimentario es comida que la casa deja de comprar y nunca se cuenta como efectivo disponible. Este documento reemplaza las cifras de las cuatro implementaciones de las versiones 13 y 13.1 y las de la versión 13.2 publicada antes de la auditoría de cierre del 11 de diciembre de 2026. Las versiones anteriores se conservan.')
 
-t.append('## Resultado de la versión 13.2')
+t.append('## Resultado de la versión 13.2 después de la auditoría de cierre')
 c, g, v = comp['conv'], comp['guad'], comp['v13']
 t.append(f"La unidad avícola queda en tres galpones de 12 × 90 m divididos en nueve secciones, con {miles(c['m2'])} m² de crianza. El techo sale de la densidad por mes, el ciclo de 60 días y la mortalidad para {miles(c['pollitos'])} pollitos ingresados y {miles(c['faenados'])} pollos faenados por año. El modelo de la versión 13 usaba {miles(v['m2'])} m². Los 3.710 m² que admite el sitio quedan como capacidad disponible.")
-t.append(f"El presupuesto de galpones de caña guadua con mano de obra de la Orden es una hipótesis: solo el cemento tiene precio publicado. La versión 13.1 aplicó ese ahorro a las cuatro implementaciones. La versión 13.2 lo corrige. Las implementaciones A, C y D usan el presupuesto vigente de USD 70 por m² de obra y USD 30 por m² de equipo. La implementación B usa la guadua y queda condicionada a cotizaciones, cálculo estructural e inventario de caña.")
+t.append(f"El presupuesto de galpones de caña guadua con mano de obra de la Orden es una hipótesis: solo el cemento tiene precio publicado. La versión 13.1 aplicó ese ahorro a las cuatro implementaciones. La versión 13.2 lo corrige. Las implementaciones A, C y D usan el presupuesto de referencia de USD 70 por m² de obra relevado por la Orden y USD 30 por m² de equipo, sin cotización. La implementación B usa la guadua y queda condicionada a cotizaciones, cálculo estructural e inventario de caña.")
 filas = []
 for i in D['orden']:
     r = R[i]
     filas.append([f"{i} · {I[i]['nombre']}", D['metodos'][I[i]['metodo']]['n'], usd(r['ext']), r['mes_ext_txt'], usd(r['aporte']), usd(r['caja']), pct(r['cobertura']), r['anio60'], r['madura'], miles(r['emp'], 1)])
 t.append(tabla(['Implementación', 'Construcción avícola', 'Efectivo externo máximo', 'Mes del pico', 'Aporte en régimen', 'Flujo monetario', 'Cobertura del gasto', 'Año del 60 %', 'Plena producción', 'Puestos'], filas))
-t.append(f"Régimen: {D['meta']['regimen']}. Gasto anual de referencia: {usd(D['meta']['gasto'])}. El efectivo externo máximo es el mayor déficit de la caja mensual acumulada, con capital de trabajo. El modelo carga la inversión de cada año en el primer trimestre. Por eso los cuatro picos caen en marzo.")
+t.append(f"Régimen: {D['meta']['regimen']}. Gasto anual de referencia: {usd(D['meta']['gasto'])}. El efectivo externo máximo es el mayor déficit de la caja mensual acumulada, con capital de trabajo. En 2027 la inversión sigue el plan trimestral y la primera venta es en agosto. Desde 2028 el modelo carga la inversión de cada año en el primer trimestre, por eso los picos caen en marzo. La obra avícola se paga por secciones enteras de 360 m².")
 t.append('Los topes nominales de las versiones anteriores ya no se usan como nombre. Cada implementación se nombra por el efectivo externo que el modelo mide.')
 
+t.append('## Auditoría de cierre')
+t.append('La auditoría revisó el proyecto, el modelo, los archivos, el proceso de datos, el código y la plataforma. Las cuatro implementaciones se volvieron a optimizar con los cerdos en ciclo completo y la unidad avícola de 3.240 m², y se volvieron a valuar con el calendario trimestral de 2027 y la obra avícola por secciones enteras.')
+t.append(tabla(['Implementación', 'Efectivo externo antes', 'Después', 'Aporte antes', 'Después', '60 % antes', 'Después'],
+               [[f"{i} · {I[i]['nombre']}", usd(I[i]['antes']['ext']), usd(R[i]['ext']), usd(I[i]['antes']['aporte']), usd(R[i]['aporte']), I[i]['antes']['a60'], R[i]['anio60']] for i in D['orden']]))
+t.append(tabla(['Hallazgo', 'Gravedad', 'Problema', 'Corrección', 'Estado'], [[x['id'], x['sev'], x['prob'], x['corr'], x['estado']] for x in D['auditoria']['hallazgos']]))
+t.append('## Cuánto aporta la Orden y cuándo')
+t.append('Los aportes entran justo cuando la caja se quedaría sin fondos, así la caja nunca es negativa. El retiro al seminario es lo que puede salir al cierre de cada año sin que después haga falta otro aporte.')
+t.append(tabla(['Año'] + [f"Aporte {i}" for i in D['orden']] + [f"Retiro {i}" for i in D['orden']],
+               [[str(2027 + y)] + [usd(I[i]['fuentes']['anual']['aporte'][y]) for i in D['orden']] + [usd(I[i]['fuentes']['anual']['retiro'][y]) for i in D['orden']] for y in range(12)]))
+FA = I['C']['fuentes']['anual']
+t.append('Fuentes y usos de la implementación recomendada. Cada fila cumple: caja inicial + cobros + aportes − gastos − inversión fija − capital de trabajo − reposiciones − retiro = caja final.')
+t.append(tabla(['Año', 'Caja inicial', 'Cobros', 'Aportes', 'Gastos', 'Inversión fija', 'Capital de trabajo', 'Reposiciones', 'Retiro', 'Caja final'],
+               [[str(2027 + y)] + [usd(FA[k][y]) for k in ('caja_inicial', 'cobros', 'aporte', 'gastos', 'inv_fija', 'capital_trabajo', 'reposicion', 'retiro', 'caja_final')] for y in range(12)]))
 t.append('## Diferencias entre implementaciones')
 ac, cd, ab, bc = inc[('A', 'C')], inc[('C', 'D')], inc[('A', 'B')], inc[('B', 'C')]
 t.append(f"A y C usan el mismo método de construcción. C pone {usd(ac['capital'])} más de efectivo externo, adelanta {ac['adelanto60']} años el 60 % del gasto y suma {usd(ac['van'])} de VAN. El capital adicional se recupera en {ac['recupero_txt']}.")
-t.append(f"D pone {usd(cd['capital'])} más que C y suma {usd(cd['van'])} de VAN. Alcanza el 60 % el mismo año que C.")
+t.append(f"D pone {usd(cd['capital'])} más que C y suma {usd(cd['van'])} de VAN. " + ("Alcanza el 60 % el mismo año que C." if R['D']['anio60'] == R['C']['anio60'] else f"Alcanza el 60 % en {R['D']['anio60']} y C en {R['C']['anio60']}."))
 t.append(f"B cambia el método de construcción. Frente a A pone {usd(ab['capital'])} más y suma {usd(ab['van'])} de VAN. Frente a B, la recomendada pone {usd(bc['capital'])} más y tiene {usd(-bc['van'])} menos de VAN. Ese capital adicional {bc['recupero_txt']}.")
 filas = []
 for m in D['metiso']:
@@ -74,7 +87,7 @@ items = [('Superficie de crianza (m²)', 'm2'), ('Cubierta (m²)', 'cubierta'), 
 filas = []
 for n, k in items:
     filas.append([n] + [('sin dato' if comp[x].get(k) is None else miles(comp[x][k])) for x in ('v13', 'conv', 'guad')])
-t.append(tabla(['Concepto', 'Versión 13', '3.240 m², presupuesto vigente', '3.240 m², guadua'], filas))
+t.append(tabla(['Concepto', 'Versión 13', '3.240 m², presupuesto de referencia', '3.240 m², guadua'], filas))
 t.append('El ciclo es de 60 días: 42 de crianza, 3 de retiro y 15 de limpieza y vacío sanitario. La densidad cambia por mes según la temperatura, entre 18 y 24 pollos por m², con la guía Ross 2025 para clima cálido. El agua avícola incluye bebida, lavado, faena y personal: 0,185 m³ por lote y por mes.')
 t.append('El sitio sur-sudeste ocupa 0,68 ha de bosque y unos 0,3 ha de camino. Necesita autorización de desmonte. Los galpones quedan a 583 m del seminario y a 723 m del punto de referencia de Lepanto usado para la distancia de olor.')
 
@@ -87,7 +100,7 @@ t.append(tabla(['Cambio', 'Efectivo externo máximo', 'Aporte', 'Cobertura', 'A�
                [[e['cambio'], usd(e['ext']), usd(e['aporte']), pct(e['aporte'] / D['meta']['gasto']), e['anio60'] or 'no llega'] for e in D['estres']]))
 
 t.append('## Plan de ejecución 2027')
-t.append(tabla(['Trimestre', 'Tarea', 'Responsable', 'Condición'], [[x['t'], x['n'], x['resp'], x.get('cond') or ''] for x in D['ejecucion']]))
+t.append(tabla(['Trimestre', 'Tarea en la recomendada', 'Diferencia en A', 'Responsable', 'Condición'], [[x['t'], x['n'], ((x['por_impl']['A'] or 'no corresponde') if x.get('por_impl') and x['por_impl']['A'] != x['n'] else ''), x['resp'], x.get('cond') or ''] for x in D['ejecucion']]))
 t.append(tabla(['Implementación'] + list(next(iter(D['desembolsos27'].values())).keys()),
                [[i] + [usd(v) for v in D['desembolsos27'][i].values()] for i in D['orden']]))
 

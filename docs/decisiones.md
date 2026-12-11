@@ -1,0 +1,69 @@
+# Matriz de decisiones vigentes
+
+Auditoría de cierre del 11 de diciembre de 2026. Cuando dos instrucciones de la Orden se contradicen, rige la más reciente.
+
+## Decisiones expresas de la Orden
+
+| Decisión | Fecha | Cómo la aplica el modelo |
+|---|---|---|
+| Producción agropecuaria propia. Solo se vende lo que produce la finca | 11/12/2026, reiterada en la auditoría | Ninguna actividad compra producto terminado. La prueba de producción propia corre en cada corrida |
+| Se pueden comprar insumos, material de implantación, reproductores, pollitos BB, alevines, maquinaria, materiales y servicios | 11/12/2026 | Maíz, soya y núcleo comprados para el alimento; pollitos, alevines, vientres lecheros y cerdas de plantel comprados |
+| Cerdos en ciclo completo con vientres propios. No se compran lechones para engorde | Auditoría de cierre. Reemplaza la versión 13, que admitía lechones para engorde propio | El engorde con lechón comprado (CEE y CEB) queda con tope cero en el optimizador. La implementación D lo usaba y se volvió a optimizar |
+| Dos hectáreas de tilapia como objetivo de diseño | Versión 13 | Estanques de 2 ha en el bajo en las cuatro implementaciones |
+| Trabajo humano digno. No se automatiza para reemplazar trabajadores | Versión 10 | El trabajo es un objetivo del modelo y no un costo a eliminar |
+| Bosque y áreas protegidas preservados | Versión 5.1, reiterada | Las actividades dentro del bosque quedan con tope cero. El sitio avícola ocupa 0,68 ha de bosque y queda condicionado a la autorización de desmonte |
+| Galpones lejos de Lepanto y del seminario por el olor | Revisión 7.1 | Sitio sur-sudeste, a 583 m del seminario |
+| Piso de 60 % del gasto anual | Versión 5.1 y versión 13 | Indicador de cada implementación |
+| Gasto anual de referencia de USD 495.000 | 9/12/2026 | 100 personas, USD 450 por persona y por mes, 11 meses |
+| 25 personas de la Orden como trabajo sin costo | 8 y 9/12/2026 | 6.250 jornales por año sin costo monetario |
+| Retiros, visitas y las 500 ha quedan fuera del plan | 8 y 9/12/2026 | No están en el modelo |
+| Máxima ganancia sostenible y mínimo efectivo externo razonable, sin achicar el proyecto | Versión 13 | Las cuatro implementaciones llegan a la misma escala final |
+| No se reduce la explotación ni se agregan negocios | Versiones 13 y 13.2 | Las corridas fijan como piso el 97 % de la escala final de las actividades principales |
+
+## Decisiones técnicas propuestas y aceptadas
+
+| Decisión | Versión |
+|---|---|
+| Venta propia por pedidos en Pedro Pablo Gómez, Jipijapa, Paján y Puerto López | 12 y 13 |
+| Sitio de granjas sur-sudeste y segundo sitio porcino a ubicar en el bloque sur | 8 y 13 |
+| Estanques de tilapia en el bajo, reservorios, pozos y cosecha de techos | 13 |
+| Unidad avícola de 3.240 m² en tres galpones de 12 × 90 m | 13.1 y 13.2 |
+| Presupuesto de galpón de USD 70 por m² de obra relevado por la Orden y USD 30 de equipo como referencia | 13.2 |
+| Galpones de caña guadua con mano de obra propia como implementación B condicionada | 13.2 |
+| Cuatro implementaciones del mismo proyecto con distinto efectivo externo | 13 y 13.2 |
+
+## Alternativas estudiadas y descartadas
+
+| Alternativa | Motivo |
+|---|---|
+| Sitio de granjas en el extremo norte | Casas alrededor (revisión 7.1) |
+| Compra de producto terminado para revender | Decisión de producción propia (versión 13) |
+| Engorde con lechón comprado | Decisión de ciclo completo con vientres propios (auditoría de cierre) |
+| Actividades en el bosque de pendiente media | Preservación del bosque |
+| Local propio de venta como canal principal | Menor resultado que la venta por pedidos (versión 12) |
+| Ponedoras comerciales, pollos con balanceado comprado, camión propio y venta de lechones | Estudiadas por el optimizador y no elegidas en ninguna implementación |
+
+## Decisiones tomadas por iniciativa propia durante las versiones
+
+| Decisión | Motivo | Estado |
+|---|---|---|
+| Jornal contratado de USD 25 por día | Costo formal del salario básico de 2026. La Orden había indicado USD 20 | Pendiente de confirmación de la Orden |
+| Inversión de cada año cargada de enero a marzo desde 2028 | El cronograma de esos años tiene precisión anual. Es la convención prudente para el efectivo | Vigente. 2027 sigue el plan trimestral |
+| Costos de operación completos desde el primer año de cada módulo | Los animales en crecimiento comen antes de venderse | Vigente |
+| Precio de venta del cerdo al 85 % del relevado por kg de canal | Diferencia entre canal y cortes vendidos | Vigente, a validar con ventas |
+| Granja porcina comercial al 40 % el primer año | Supone cerdas compradas servidas: primeros cerdos terminados hacia el séptimo mes | Vigente desde la auditoría de cierre |
+| Obra avícola pagada por secciones enteras de 360 m² | La obra no se hace por lote de pollitos | Vigente desde la auditoría de cierre |
+| Queso de medio año en 2027 | La planta láctea se construye en el segundo semestre | Vigente desde la auditoría de cierre |
+| Implementación recomendada con tope de USD 250.000 en el optimizador | Con USD 53.870 menos de efectivo externo el plan de tope USD 200.000 llega al 60 % tres años después | Vigente. La decisión final es de la Orden |
+
+## Cambios de producción que dejó la reoptimización de la auditoría
+
+| Cambio | Motivo | Estado |
+|---|---|---|
+| El chorizo fresco tipo cuencano sale de A, B y C, donde tenía 2 t por año | Con el precio relevado rinde menos que vender la carne fresca. Volver a incluirlo cuesta unos USD 2.855 por año de aporte en C | Pendiente de decisión de la Orden |
+| Los cerdos terminados de régimen bajan de 1.580 a 1.520 por año | Dentro del piso de 97 % de la escala de referencia | Informado |
+| D incorpora el corral de traspatio y deja el engorde con lechón comprado | Ciclo completo con madres propias | Aplicado |
+
+## Hipótesis y condiciones pendientes
+
+Las validaciones V1 a V8 están en [validaciones.md](validaciones.md). Las principales son el precio y la demanda reales, la infiltración del bajo, el caudal de los pozos, la respuesta de Agrocalidad sobre el sitio avícola y la granja porcina comercial, la autorización de desmonte, el presupuesto de galpones y el inventario del guadual existente.

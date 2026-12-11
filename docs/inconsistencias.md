@@ -2,7 +2,7 @@
 
 | Inconsistencia | Dónde estaba | Corrección | Estado |
 | --- | --- | --- | --- |
-| Ahorro de la guadua cargado como confirmado | Presentación, planilla en línea, documento y Excel de la versión 13.1 | Las cuatro implementaciones usan el presupuesto vigente y la guadua queda como implementación B condicionada | corregida |
+| Ahorro de la guadua cargado como confirmado | Presentación, planilla en línea, documento y Excel de la versión 13.1 | Las cuatro implementaciones usan el presupuesto de referencia y la guadua queda como implementación B condicionada | corregida |
 | Agua avícola sin la faena | Modelo v13: 0,10 m³ por lote y mes | 0,185 m³ por lote y mes con bebida, lavado, faena y personal | corregida |
 | Techo avícola de 3.710 m² tomado como necesidad | Documento v13, mapa y modelo | 3.240 m² dimensionados por densidad, ciclo y mortalidad; los 3.710 m² quedan como capacidad del sitio | corregida |
 | Topes nominales presentados como efectivo usado | Presentación v13: «tope de USD 100.000» con USD 134.781 medidos | Las implementaciones se nombran por su efectivo externo medido | corregida |
@@ -12,4 +12,4 @@
 | Título de la planilla en línea | «Inversión por etapas · Versión 7» contiene hojas de las versiones 12, 13 y 13.2 | Se documenta; el título no se cambió para no romper enlaces | documentada |
 | Caña propia contada como material de obra y como venta | Corridas con galpones de guadua (implementación B y variantes) de la versión 13.2 inicial | Desde 2031 la caña de cada sección nueva y de cada reposición sale de la cosecha propia y se descuenta de la venta, primero la rolliza y después la preservada; el faltante se compra a USD 3,50. Se volvieron a correr las 16 corridas con guadua | corregida |
 | Inversión de cada año cargada en el primer trimestre | Caja mensual del modelo | Se informa en la plataforma; el efectivo externo real puede ser algo menor si la obra se escalona dentro del año | documentada |
-| Implementación mínima por encima de su tope | Tope nominal de USD 100.000 | El plan mide USD 148.973 con la unidad avícola de 3.240 m², el sitio de USD 12.000, la bodega con silos y el segundo reservorio adelantado por el agua de faena | documentada |
+| Implementación mínima por encima de su tope | Tope nominal de USD 100.000 | El plan mide USD 186.922 con la unidad avícola de 3.240 m², el sitio de USD 12.000, la bodega con silos y el segundo reservorio adelantado por el agua de faena | documentada |

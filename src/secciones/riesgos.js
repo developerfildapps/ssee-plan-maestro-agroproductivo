@@ -14,7 +14,7 @@ export function render(main, { D, q }) {
   main.append(seccion('Restricciones', 'Estado de cada restricción en la versión 13, con los agregados de la versión 13.2.', tabla(['Restricción', 'Antes', 'Cómo se trata', 'Efecto', 'Referencia', 'Estado'], [...D.textos.restr,
     ['Distancia de los galpones a centros poblados', 'No estaba identificada', 'Consulta formal a Agrocalidad antes de la obra', 'Decide el sitio avícola', 'Resolución 0286, 13.1.1', 'Condicionada'],
     ['Desmonte del sitio avícola', 'Identificada en la versión 8', 'Trámite de autorización', 'Hasta 0,7 ha de bosque y 0,3 ha de camino', 'Ministerio de Ambiente', 'Condicionada'],
-    ['Presupuesto de galpones de caña', 'USD 45 por m² sin detalle', 'Presupuesto desagregado y cotizaciones', 'Implementación B', 'Versión 13.1', 'Condicionada'],
+    ['Presupuesto de galpones de caña', 'USD 45 por m² supuesto en la versión 13.1, sin cotización', 'Presupuesto desagregado y cotizaciones', 'Implementación B', 'Versión 13.1', 'Condicionada'],
     ['Densidad avícola por mes', 'No estaba modelada', 'Regla con bandas de Ross y clima ERA5', 'Superficie de 3.240 m²', 'Manual Ross 2025', 'A validar con registradores']])));
   // estrés
   const est = D.estres, el = h('div', { class: 'chart alto' });

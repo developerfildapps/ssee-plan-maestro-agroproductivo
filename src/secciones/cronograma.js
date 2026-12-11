@@ -25,7 +25,8 @@ export function render(main, { D, q }) {
     const x = t => ((Math.max(t0, Math.min(t1, t)) - t0) / span * 100);
     // filas
     const filas = new Map();
-    D.ejecucion.forEach((e, k) => { const q = +e.t.slice(1) - 1; filas.set('E' + k, { fila: 'Plan 2027 por trimestre', n: e.n, por: Object.fromEntries(impls.map(i => [i, { tipo: 'ejec', inicio: 2027 + q * .25, fin: 2027 + (q + 1) * .25, e }])) }); });
+    D.ejecucion.forEach((e, k) => { const q = +e.t.slice(1) - 1, q1 = e.hasta ? +e.hasta.slice(1) : q + 1; const por = Object.fromEntries(impls.filter(i => !e.por_impl || e.por_impl[i]).map(i => [i, { tipo: 'ejec', inicio: 2027 + q * .25, fin: 2027 + q1 * .25, e: e.por_impl ? { ...e, n: e.por_impl[i] } : e }]));
+      if (Object.keys(por).length) filas.set('E' + k, { fila: 'Plan 2027 por trimestre', n: e.por_impl ? (e.por_impl[impls[0]] || e.n) : e.n, por }); });
     impls.forEach(i => D.gantt[i].forEach(t => { const k = t.id; if (!filas.has(k)) filas.set(k, { fila: t.fila, n: t.n, por: {} }); filas.get(k).por[i] = t; }));
     g.innerHTML = '';
     const head = h('div', { class: 'g-head' }, h('div', { class: 'g-lbl' }, 'Tarea'), h('div', { class: 'g-ticks' }));
@@ -45,8 +46,8 @@ export function render(main, { D, q }) {
           const t = f.por[i]; if (!t) return;
           const top = modo === 'comp' ? 5 + k * 9 : null, hh = modo === 'comp' ? 7 : null, st = (a, b, extra = '') => `left:${x(a)}%;width:${Math.max(.6, x(b) - x(a))}%;background:${IMPLCOL[i]};${top !== null ? `top:${top}px;height:${hh}px;` : ''}${extra}`;
           let ini, fin;
-          if (t.tipo === 'actividad') { ini = t.inicio; fin = t.pleno + 1; }
-          else if (t.tipo === 'obra') { ini = t.inicio; fin = t.inicio + 1; }
+          if (t.tipo === 'actividad') { ini = t.inicio_t ?? t.inicio; fin = t.pleno + 1; }
+          else if (t.tipo === 'obra') { ini = t.inicio_t ?? t.inicio; fin = t.fin_t ?? t.inicio + 1; }
           else if (t.tipo === 'hito') { ini = t.mes ? 2027 + (t.mes - 1) / 12 : t.inicio; fin = ini; }
           else { ini = t.inicio; fin = t.fin; }
           if (fin < t0 || ini > t1) return; visible = true;
@@ -62,7 +63,7 @@ export function render(main, { D, q }) {
   };
   sv.addEventListener('change', () => { vista = sv.value; pinta(); }); se.addEventListener('change', () => { escala = se.value; pinta(); }); sm.addEventListener('change', () => { modo = sm.value; pinta(); });
   pinta();
-  main.append(nota('Barra llena: desde el inicio hasta la plena escala. Barra fina: actividad en régimen. Bloque de un año: obra decidida en ese año. Rombo: hito financiero. Rayado: validación o permiso. En el modo comparar, cada implementación tiene su color.'));
+  main.append(nota('Barra llena: desde el inicio hasta la plena escala. Barra fina: actividad en régimen. Bloque: desembolso de la obra. En 2027 ocupa el trimestre del plan de ejecución; desde 2028 el primer trimestre del año, igual que en la caja mensual. Rombo: hito financiero. Rayado: validación o permiso. En el modo comparar, cada implementación tiene su color.'));
 }
 export function actualiza(st, p, ctx) { ctx.main.innerHTML = ''; render(ctx.main, ctx); }
 
@@ -70,22 +71,22 @@ function detalle(el, D, id, f, impls) {
   el.innerHTML = '';
   const filas = impls.map(i => {
     const t = f.por[i]; if (!t) return [i, 'no está en esta implementación', '', '', '', '', ''];
-    if (t.tipo === 'ejec') return [i, `T${Math.round((t.inicio % 1) * 4) + 1} de 2027`, '3 meses', t.e.resp, t.e.estado, t.e.cond ? 'Validación ' + t.e.cond : '—', '—'];
+    if (t.tipo === 'ejec') return [i, `T${Math.round((t.inicio % 1) * 4) + 1} de 2027`, `${Math.round((t.fin - t.inicio) * 12)} meses`, t.e.resp, t.e.estado, t.e.cond ? 'Validación ' + t.e.cond : 'sin dependencia', 'sin inversión propia'];
     const dep = t.tipo === 'actividad' ? D.instalaciones.filter(x => x.req && x.req.includes(t.id) && x.anios[i]).map(x => `${x.n} (${x.anios[i]})`).join('; ') : t.tipo === 'obra' ? (t.req || []).map(a => (D.actividades.find(y => y.a === a) || {}).n).filter(Boolean).join('; ') : t.condiciona || '';
-    const y = Math.floor(t.inicio), cum = D.impl[i].mensual.acumulado[Math.max(0, (y - 2027) * 12 - 1)];
-    const finan = t.inversion ? ((y === 2027 || cum < 0) ? 'efectivo externo y ventas del año' : 'excedentes acumulados de la explotación') : '—';
-    const dur = t.tipo === 'actividad' ? `${t.pleno - t.inicio + 1} año${t.pleno - t.inicio ? 's' : ''} hasta la plena escala` : t.tipo === 'validacion' ? `${Math.round((t.fin - t.inicio) * 12)} meses` : t.tipo === 'obra' ? 'dentro del año' : '—';
+    const y = Math.floor(t.inicio), FA = D.impl[i].fuentes.anual, ky = y - 2027;
+    const finan = !t.inversion ? 'sin inversión' : (FA.aporte[ky] || 0) > 0.5 ? `cobros del año y aportes de la Orden: ${usd(FA.aporte[ky])} en ${y}` : 'cobros y caja acumulada de la explotación, sin aportes ese año';
+    const dur = t.tipo === 'actividad' ? `${t.pleno - t.inicio + 1} año${t.pleno - t.inicio ? 's' : ''} hasta la plena escala` : t.tipo === 'validacion' ? `${Math.round((t.fin - t.inicio) * 12)} meses` : t.tipo === 'obra' ? (Math.floor(t.inicio) === 2027 ? 'trimestre del plan de 2027' : 'desembolso en el primer trimestre') : 'un momento';
     const cap = t.tipo === 'actividad' ? `${fmt(t.final, 2)} ${t.unidad}` + (t.ampliaciones && t.ampliaciones.length ? `; ampliaciones en ${t.ampliaciones.map(a => a.anio).join(', ')}` : '') : '';
-    return [i, t.tipo === 'hito' ? t.detalle : t.tipo === 'actividad' ? `${t.inicio} a ${t.pleno}` : t.tipo === 'validacion' ? `${f.n}` : String(t.inicio), dur, t.inversion ? usd(t.inversion) : '—', cap || t.estado || '', dep || '—', finan];
+    return [i, t.tipo === 'hito' ? t.detalle : t.tipo === 'actividad' ? `${t.inicio} a ${t.pleno}` : t.tipo === 'validacion' ? `${f.n}` : String(t.inicio), dur, t.inversion ? usd(t.inversion) : 'sin inversión', cap || t.estado || '', dep || 'sin dependencia', finan];
   });
   const ys = impls.map(i => f.por[i] && f.por[i].inicio).filter(Boolean);
   let causa = '';
   if (ys.length > 1 && Math.max(...ys) !== Math.min(...ys)) {
     const tarde = impls.filter(i => f.por[i] && f.por[i].inicio === Math.max(...ys)), temprano = impls.filter(i => f.por[i] && f.por[i].inicio === Math.min(...ys));
     const t = tarde[0], y = Math.floor(f.por[t].inicio);
-    const minAntes = Math.min(...D.impl[t].mensual.acumulado.slice(0, Math.max(1, (Math.floor(f.por[temprano[0]].inicio) - 2027 + 1) * 12)));
+    const minAntes = Math.min(...D.impl[t].fuentes.mensual.deficit_acum.slice(0, Math.max(1, (Math.floor(f.por[temprano[0]].inicio) - 2027 + 1) * 12)));
     causa = `Empieza en ${Math.min(...ys)} en ${temprano.join(', ')} y en ${y} en ${tarde.join(', ')}. ` + (['CEK', 'SIT2'].includes(id) ? 'Además del efectivo, depende del segundo sitio y de Agrocalidad. ' : ['TIL'].includes(id) ? 'Además depende de la prueba de infiltración. ' : ['GUL', 'GUR', 'GUB', 'PRE'].includes(id) ? 'La caña tarda cuatro años: el dinero no la acelera. ' : '') +
-      `En ${t} la caja acumulada llega a ${usd(minAntes)} en el año en que la otra implementación ya hace esta inversión: la obra espera los excedentes de ${y - 1}.`;
+      `En ${t} el déficit acumulado sin aportes llega a ${usd(minAntes)} hasta el año en que la otra implementación ya hace esta inversión. La obra espera los excedentes de ${y - 1}.`;
   }
   el.append(h('h3', {}, f.n), tabla(['Impl.', 'Fecha', 'Duración', 'Inversión', 'Capacidad o estado', 'Dependencias o condición', 'Financiación'], filas), causa ? h('p', {}, causa) : null);
 }

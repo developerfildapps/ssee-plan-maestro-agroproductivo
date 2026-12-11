@@ -4,6 +4,10 @@ Versiones del Plan Maestro Agroproductivo. Ninguna versión anterior se borró: 
 
 ## Versión 13.2 · 2026-12-11
 
+Auditoría de cierre. Cerdos en ciclo completo sin lechones comprados; rezago biológico de cerdos y tilapia; caja de 2027 por trimestre; galpón pagado por secciones enteras; redondeo acotado al diseño; queso de medio año en 2027; fuentes y usos del dinero; economía por actividad conciliada; flujos físicos por producto; actividades vigentes separadas de alternativas y descartadas; textos calculados con los datos. Las cuatro implementaciones se volvieron a optimizar y valuar.
+
+## Versión 13.2 · 2026-12-11
+
 Corrección de la caña de obra. La caña propia que va a la obra de los galpones de guadua deja de contarse como venta. Cambian la implementación B, sus variantes y el aislamiento del efecto de la guadua; A, C y D no cambian.
 
 ## Versión 13.2 · 2026-12-11
