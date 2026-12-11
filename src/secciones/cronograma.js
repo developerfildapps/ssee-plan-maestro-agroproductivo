@@ -64,7 +64,7 @@ export function render(main, { D, q }) {
   pinta();
   main.append(nota('Barra llena: desde el inicio hasta la plena escala. Barra fina: actividad en régimen. Bloque de un año: obra decidida en ese año. Rombo: hito financiero. Rayado: validación o permiso. En el modo comparar, cada implementación tiene su color.'));
 }
-export function actualiza(st, p, ctx) { ctx.ir('cronograma'); }
+export function actualiza(st, p, ctx) { ctx.main.innerHTML = ''; render(ctx.main, ctx); }
 
 function detalle(el, D, id, f, impls) {
   el.innerHTML = '';

@@ -35,8 +35,8 @@ const subs = new Set();
 export const onState = f => (subs.add(f), () => subs.delete(f));
 export function setState(p, silencioso = false) {
   Object.assign(state, p);
+  escribirURL();                     // la URL se actualiza antes de avisar: render() vuelve a leer la selección desde la URL
   if (!silencioso) subs.forEach(f => f(state, p));
-  escribirURL();
 }
 export function leerURL() {
   const [ruta, qs] = (location.hash.replace(/^#\/?/, '') || 'inicio').split('?');

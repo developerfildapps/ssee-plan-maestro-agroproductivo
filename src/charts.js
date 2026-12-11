@@ -20,7 +20,14 @@ function mezclar(a, b) {
   if (Array.isArray(b) || typeof b !== 'object' || b === null) return b;
   const o = { ...a }; for (const k in b) o[k] = (k in a && typeof a[k] === 'object' && !Array.isArray(a[k])) ? mezclar(a[k], b[k]) : b[k]; return o;
 }
+// ejes numéricos con punto de miles y coma decimal cuando la sección no fija otro formato
+const numEje = v => fmt(v, Math.abs(v) < 10 && !Number.isInteger(v) ? 1 : 0);
+function formatoEjes(ax, defTipo) {
+  if (!ax) return;
+  (Array.isArray(ax) ? ax : [ax]).forEach(a => { if ((a.type || defTipo) === 'value' && !(a.axisLabel && a.axisLabel.formatter)) a.axisLabel = { ...(a.axisLabel || {}), formatter: numEje }; });
+}
 export function grafico(el, opt) {
+  formatoEjes(opt.yAxis, 'value'); formatoEjes(opt.xAxis, 'category');
   const c = echarts.init(el, null, { renderer: 'canvas' });
   c.setOption(mezclar(base, opt)); registro.add(c); el._chart = c;
   el.setAttribute('role', 'img'); if (opt.aria) el.setAttribute('aria-label', opt.aria);

@@ -7,7 +7,7 @@ const nombre = p => PN[p] || p;
 
 export function render(main, { D }) {
   const i = state.impl, im = D.impl[i];
-  main.append(h('div', { class: 'eyebrow' }, 'Sistema productivo integral'), h('h1', {}, 'Cómo se conectan las actividades'));
+  main.append(h('div', { class: 'eyebrow' }, 'Sistema productivo'), h('h1', {}, 'Cómo se conectan las actividades'));
   main.append(h('p', { class: 'lede' }, `Implementación ${i}, régimen. El maíz propio y comprado se transforma en alimento para los animales. El cerdo propio se transforma en chacinados, la leche en queso y la caña en caña preservada. Lo producido se vende o lo consume el seminario.`));
   // valor
   const prods = Object.entries(im.prod).filter(([, v]) => v.producido > 0.5);

@@ -1,11 +1,20 @@
 import { h, fmt, usd, usdS, pct, state, seccion, nota, tabla, pestañas, MESES, esc } from '../util.js';
-import { grafico, ejeUSD } from '../charts.js';
+import { grafico, ejeUSD, IMPLCOL } from '../charts.js';
 
 export function render(main, { D }) {
   const A = D.avicola, P = A.pres, CJ = A.conj, B = A.base, rec = A.conf.medio[1], cmp = A.comparacion;
   main.append(h('div', { class: 'eyebrow' }, 'Diseño avícola · versión ' + D.meta.version), h('h1', {}, 'Tres galpones de 12 × 90 m'));
   main.append(h('p', { class: 'lede' }, `Nueve secciones de 12 × 30 m alojan ${fmt(B.pollitos)} pollitos por año en ${fmt(3240)} m². La superficie sale del peso vivo, la densidad de cada mes, la mortalidad, el engorde y el vacío sanitario. Es un diseño preliminar para revisión veterinaria y estructural, no un plano ejecutivo.`));
   main.append(nota('Condiciones: respuesta de Agrocalidad sobre la distancia a centros poblados, autorización del desmonte, verificación térmica y levantamiento del sitio. El costo de referencia es el presupuesto vigente de USD 100 por m² de galpón con equipo. El galpón de caña guadua es la implementación B, condicionada a cotizaciones y cálculo estructural.', 'cond'));
+  // la implementación y el año elegidos arriba
+  const im = D.impl[state.impl], met = D.metodos[im.metodo], k = Math.max(0, Math.min(19, state.anio - 2027));
+  const pol = (im.Ly.POC || [])[k] * 100 || 0, sec = Math.min(9, Math.ceil(pol / B.pollitos * 9 - 1e-9));
+  const eg = h('div', { class: 'chart', style: 'height:260px' });
+  main.append(seccion(`Implementación ${state.impl} en ${state.anio}`, `${im.nombre}. Construcción avícola: ${met.n}. Presupuesto de USD ${fmt(met.obra_m2 + met.equipo_m2, 2)} por m² con equipo.`,
+    tabla(['Concepto', 'Valor'], [['Pollitos ingresados en el año', fmt(pol)], ['Parte de la escala plena', pct(pol / B.pollitos)], ['Secciones de 12 × 30 m necesarias para esa escala', `${sec} de 9`]], { num: [1] }), eg,
+    nota('La escala por año sale del plan del modelo. Las secciones necesarias se calculan con la misma densidad y el mismo ciclo de la escala plena.')));
+  grafico(eg, { aria: 'Pollitos ingresados por año en las cuatro implementaciones', legend: {}, xAxis: { type: 'category', data: D.meta.anios.slice(0, 12).map(String) }, yAxis: { type: 'value', name: 'pollitos', axisLabel: { formatter: v => fmt(v) } },
+    series: D.orden.map(i => ({ name: i, type: 'line', data: (D.impl[i].Ly.POC || []).slice(0, 12).map(x => Math.round(x * 100)), lineStyle: { width: i === state.impl ? 3 : 1.2 }, color: IMPLCOL[i] })) });
   // qué cuenta el modelo
   main.append(seccion('Qué cuenta el modelo', 'El modelo expresa pollitos ingresados. La meta de 181.550 es de pollitos que entran a los galpones.', tabla(['Concepto', 'Por año'], [
     ['Pollitos ingresados', fmt(B.pollitos)], ['Pollos faenados (5 % de mortalidad)', fmt(B.faenados)], ['Pollos vendidos fuera del predio', fmt(D.impl.C.prod.pollo.venta1 / 1.8)], ['Carne en canal', fmt(B.kg_canal) + ' kg'],

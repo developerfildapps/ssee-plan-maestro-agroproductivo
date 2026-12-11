@@ -11,7 +11,7 @@ export function render(main, { D }) {
     [usd(r.van), 'Valor actual del aporte al 10 %'], [r.tir ? pct(r.tir, 1) : '—', 'Tasa interna de la caja'], [r.primer_transferible, 'Primer excedente transferible'], [usd(r.ext), 'Efectivo externo máximo', 'ext']]
     .map(([v, l, k]) => h('div', { class: 'kpi' }, h('div', { class: 'kpi-v' }, v), h('div', { class: 'kpi-l' }, l, k ? info(D, k) : null)))));
   const c = d.cascada, el0 = h('div', { class: 'chart' });
-  main.append(seccion('Cascada del régimen', `Promedio de ${D.meta.regimen}.`, el0));
+  main.append(seccion('Cascada del régimen', `Valores anuales en régimen: ${D.meta.regimen}.`, el0));
   cascada(el0, [{ n: 'Facturación', v: c.ventas, tipo: 'total' }, { n: 'Costos', v: -c.costos }, { n: 'Mano de obra contratada', v: -c.mano_obra }, { n: 'Estructura y coordinación', v: -c.estructura }, { n: 'Inversión', v: -c.inversion }, { n: 'Reposiciones', v: -c.reposicion }, { n: 'Flujo monetario', v: c.caja, tipo: 'total' }, { n: 'Ahorro alimentario', v: c.evitado }, { n: 'Aporte', v: c.aporte, tipo: 'total' }], 'Cascada del régimen');
   main.append(nota('El ahorro alimentario no se puede gastar: es comida propia que la casa no compra. La contabilidad económica descuenta además el trabajo de la Orden a USD 25 por jornal.'));
   // anual

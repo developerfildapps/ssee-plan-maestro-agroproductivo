@@ -33,5 +33,5 @@ export function render(main, { D }) {
   main.append(seccion('Inversión acumulada de las cuatro implementaciones', null, (() => { const e = h('div', { class: 'chart' }); setTimeout(() => grafico(e, { aria: 'Inversión acumulada por implementación', xAxis: { type: 'category', data: anios }, yAxis: ejeUSD(),
     series: IMPLS.map(x => { let s = 0; const dd = D.impl[x]; return { name: `${x} · ${dd.corto}`, type: 'line', color: IMPLCOL[x], symbol: 'none', data: anios.map((_, k) => (s += sum(dd.partidas.map(p => p.v[k])))) }; }) }), 0); return e; })(),
     h('p', {}, h('a', { href: enlace('comparador') }, 'Ver en el comparador qué inversiones explican las diferencias de efectivo →'))));
-  main.append(nota('El modelo decide por año. El mes de cada obra dentro del año se fija en el plan de ejecución: el modelo carga la inversión del año en el primer trimestre, lo que es prudente para el efectivo externo.'));
+  main.append(nota('El modelo decide por año. El mes de cada obra dentro del año se fija en el plan de ejecución: el modelo carga la inversión del año en el primer trimestre. Esa carga temprana da un efectivo externo prudente.'));
 }
