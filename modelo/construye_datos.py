@@ -50,7 +50,7 @@ for im in IMPL:
                        anual={k: R25[k][:20] for k in R25}, mensual=dict(mens, total=[round(float(x), 2) for x in tot], acumulado=[round(float(x), 2) for x in acum]),
                        partidas=w['partidas'], ventas_grupo=w['ventas_grupo'], costos_grupo=w['costos_grupo'], ventas_producto=w['ventas_producto'], Ly=w['Ly'], fisico=w['fisico'],
                        fix={k: (None if v is None else 2027 + int(v)) for k, v in r['plan']['fix'].items()}, wat={k: (None if v is None else 2027 + int(v)) for k, v in r['plan']['wat'].items()},
-                       fichas=f['fichas'], prod=f['prod'], tierra=f['tierra'], dietas=f['dietas'], agua=r['agua13'], ap=r['ap'], cj=r['cj'], agua_cambios=r.get('agua_cambios', {}))
+                       fichas=f['fichas'], prod=f['prod'], tierra=f['tierra'], dietas=f['dietas'], agua=r['agua13'], ap=r['ap'], cj=r['cj'], agua_cambios=r.get('agua_cambios', {}), canas=w['canas'])
 base = jl(V132 + 'web/conv_B_250.json')
 UNI = base['unidades']; FIXD = base['fix']; WATD = base['wat']
 
@@ -391,9 +391,11 @@ INCONS = [
     dict(n='Sitio avícola dentro del bosque', donde='Principio de preservar el bosque (v5.1) y sitio sur-sudeste (v8 en adelante)', corr='Se muestra como condición: autorización del desmonte de unas 0,7 ha y del camino', estado='condicionada'),
     dict(n='Textos de uso de la capa v5.1', donde='Mapa: el bajo figura «sin intervención» y la versión 13 pone estanques de tilapia', corr='La plataforma muestra el uso de la versión 13.2 por clase de tierra sobre los mismos polígonos', estado='corregida en la plataforma'),
     dict(n='Título de la planilla en línea', donde='«Inversión por etapas · Versión 7» contiene hojas de las versiones 12, 13 y 13.2', corr='Se documenta; el título no se cambió para no romper enlaces', estado='documentada'),
+    dict(n='Caña propia contada como material de obra y como venta', donde='Corridas con galpones de guadua (implementación B y variantes) de la versión 13.2 inicial', corr='Desde 2031 la caña de cada sección nueva y de cada reposición sale de la cosecha propia y se descuenta de la venta, primero la rolliza y después la preservada; el faltante se compra a USD 3,50. Se volvieron a correr las 16 corridas con guadua', estado='corregida'),
     dict(n='Inversión de cada año cargada en el primer trimestre', donde='Caja mensual del modelo', corr='Se informa en la plataforma; el efectivo externo real puede ser algo menor si la obra se escalona dentro del año', estado='documentada'),
     dict(n='Implementación mínima por encima de su tope', donde='Tope nominal de USD 100.000', corr=f"El plan mide USD {D['A']['resumen']['ext']:,.0f}".replace(',', '.') + ' con la unidad avícola de 3.240 m², el sitio de USD 12.000, la bodega con silos y el segundo reservorio adelantado por el agua de faena', estado='documentada')]
 CAMBIOS = [
+    dict(v='13.2', fecha=FECHA, t='Corrección de la caña de obra', d='La caña propia que va a la obra de los galpones de guadua deja de contarse como venta. Cambian la implementación B, sus variantes y el aislamiento del efecto de la guadua; A, C y D no cambian.'),
     dict(v='13.2', fecha=FECHA, t='Consolidación', d='Unidad avícola de 3.240 m² con presupuesto convencional de referencia; guadua como implementación B condicionada; corridas de las cuatro implementaciones, variantes, estrés y análisis causal; base única de datos y plataforma web.'),
     dict(v='13.1', fecha='2026-12-11', t='Unidad avícola optimizada', d='Tres galpones de 12 × 90 m en nueve secciones, densidad por mes, presupuesto desagregado, servicios, encaje en el sitio y consulta a Agrocalidad.'),
     dict(v='13', fecha='2026-12-11', t='Proyecto de cierre', d='Producción 100 % propia, recuperación de la tilapia, los cerdos y el mercado regional; cuatro implementaciones y estrés.'),

@@ -104,6 +104,7 @@ lineas = [
     'Inversiones: partidas de inversión y capital de trabajo por año e implementación.',
     'Avícola: unidad de la versión 13 frente a la de 3.240 m² con presupuesto convencional y con guadua.',
     'Variantes, Estrés, Incremental y Causal: corridas de control y análisis de diferencias.',
+    'Caña guadua: cosecha, uso en obra y venta de la caña propia por implementación.',
     'Histórico: valores de control de versiones anteriores.',
     'Plan 2027, Validaciones, Inconsistencias y Cambios: ejecución y registro.',
     '',
@@ -429,6 +430,27 @@ for par, sw in D['causal']['swaps'].items():
     frm(ws, ri + 2, 2, f'=B{ri + 1}-B{ri}')
     r = ri + 5
 anchos(ws, [44, 24, 18, 18])
+
+ws = hoja('Caña guadua', 'Caña de la plantación propia: cosecha, obra y venta', 'Desde 2031 la caña de obra de los galpones de guadua sale de la cosecha y no se vende. El saldo con fórmula muestra que ninguna caña se cuenta dos veces; las diferencias de una caña son de redondeo.')
+cabecera(ws, 4, ['Implementación', 'Concepto'] + [str(x) for x in ANIOS])
+r = 5
+for i in IMPL:
+    c = D['impl'][i]['canas']
+    filas_c = [('Cosechada', c['cosecha']), ('Comprada para obra', c['compradas']), ('Usada en la obra de galpones', c['obra']),
+               ('Vendida rolliza', c['vendidas_rollizas']), ('Vendida preservada', c['vendidas_preservadas'])]
+    for k, (n, serie) in enumerate(filas_c):
+        ws.cell(r + k, 1, i).font = NEGRO
+        ws.cell(r + k, 2, n).font = NEGRO
+        for tt in range(NA):
+            val(ws, r + k, 3 + tt, serie[tt], ENT)
+    ws.cell(r + 5, 1, i).font = NEGRITA
+    ws.cell(r + 5, 2, 'Saldo sin destino').font = NEGRITA
+    for tt in range(NA):
+        cc = COL(3 + tt)
+        frm(ws, r + 5, 3 + tt, f'={cc}{r}+{cc}{r + 1}-{cc}{r + 2}-{cc}{r + 3}-{cc}{r + 4}', ENT, font=NEGRITA).border = LINEA
+    r += 8
+ws.freeze_panes = 'C5'
+anchos(ws, [16, 30] + [10] * NA)
 
 ws = hoja('Histórico', 'Valores de control de versiones anteriores', 'Se conservan para comparar. No son las cifras vigentes.')
 cabecera(ws, 4, ['Corrida', 'Efectivo externo máximo', 'Aporte', 'Caja', 'VAN', 'Año 60 %', 'Plena producción'])

@@ -7,8 +7,9 @@ import sys, json, copy
 spec = json.loads(sys.argv[1]); OUT = sys.argv[2]; sys.argv = ['x']
 import v13
 from v13 import *
-J = json.load(open('/home/claude/v13/avicola13.json'))['mod']
-AVI = dict(guad=dict(J), conv=dict(J, obra_m2=70.0, equipo_m2=30.0, jor_m2=1.5), guad_eq30=dict(J, equipo_m2=30.0))
+J0 = json.load(open('/home/claude/v13/avicola13.json')); J = J0['mod']
+KC = 3*J0['pres']['canas']/J['ub_poc']                      # cañas propias por lote de galpón de guadua (1.530 cañas para 1.815,5 lotes)
+AVI = dict(guad=dict(J, canas_lote=KC), conv=dict(J, obra_m2=70.0, equipo_m2=30.0, jor_m2=1.5), guad_eq30=dict(J, equipo_m2=30.0, canas_lote=KC))
 avi = AVI[spec['avi']] if isinstance(spec['avi'], str) else spec['avi']
 escenario13(spec.get('tec', 'cen'), spec.get('precio', 'loc'), avi=avi, **spec.get('esc', {}))
 src = json.load(open(spec['plan'])); pl = copy.deepcopy(src['plan'])

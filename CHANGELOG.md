@@ -4,6 +4,10 @@ Versiones del Plan Maestro Agroproductivo. Ninguna versión anterior se borró: 
 
 ## Versión 13.2 · 2026-12-11
 
+Corrección de la caña de obra. La caña propia que va a la obra de los galpones de guadua deja de contarse como venta. Cambian la implementación B, sus variantes y el aislamiento del efecto de la guadua; A, C y D no cambian.
+
+## Versión 13.2 · 2026-12-11
+
 Consolidación. Unidad avícola de 3.240 m² con presupuesto convencional de referencia; guadua como implementación B condicionada; corridas de las cuatro implementaciones, variantes, estrés y análisis causal; base única de datos y plataforma web.
 
 ## Versión 13.1 · 2026-12-11

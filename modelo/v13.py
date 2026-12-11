@@ -76,6 +76,9 @@ def escenario13(tec='cen', precio='loc', mercado=None, cerdo_com=True, til=None,
             A[a_]['inv'] += m2*(avi['obra_m2'] + avi['equipo_m2'] + v11.P11['sitio_m2']) - m0*(P13['galpon_m2'] + 30.0 + v11.P11['sitio_m2'])
             A[a_]['invj'] = avi['jor_m2']*m2; A[a_]['land'] = ('GRJ', m2/1e4); A[a_]['agua'] = avi['agua_lote_mes']
         FIX['SIT']['c'] = avi['sit']; FIX['BOD']['c'] = avi['bod']; UB['POC'] = avi['ub_poc']
+    # v13.2: cañas propias por lote de galpón de guadua (0 en construcción convencional) y año de la primera cosecha propia
+    G['canas_lote'] = float(avi.get('canas_lote', 0.0)) if avi else 0.0
+    G['cana_desde'] = int(avi.get('cana_desde', 4)) if avi else 4
     # ---- chacinados por producto
     UB['CHA'] = 0.0; PROD['chac']['dem'] = 0.0
     for a, p, nom, dem in (('CHP', 'chp', 'Chorizo artesanal parrillero', 0.5), ('CHL', 'chl', 'Longaniza manaba', 1.0), ('CHC', 'chc', 'Chorizo fresco tipo cuencano', 0.5)):

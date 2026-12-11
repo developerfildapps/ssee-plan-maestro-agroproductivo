@@ -1,4 +1,4 @@
-import { h, fmt, usd, usdS, pct, state, seccion, nota, tabla, pestañas, MESES, esc } from '../util.js';
+import { h, fmt, usd, usdS, pct, state, seccion, nota, tabla, pestañas, MESES, esc, sum } from '../util.js';
 import { grafico, ejeUSD, IMPLCOL } from '../charts.js';
 
 export function render(main, { D }) {
@@ -58,10 +58,23 @@ export function render(main, { D }) {
     ['Efectivo total', usd(105.1, 2), usd(P.efectivo_m2 + 5.1, 2)], ['Jornales de la Orden', fmt(1.5, 2), fmt(P.jor_m2, 2)], ['Con los jornales valuados a USD 25', usd(105.1 + 1.5 * 25, 2), usd(P.economico_m2 + 5.1, 2)], ['Con materiales 25 % más caros', '—', usd(P.sens_mas25_m2, 2)]], { num: [1, 2] });
   main.append(seccion('Presupuesto desagregado', `Solo el precio del cemento tiene fuente publicada (USD 8,95 el saco). Los demás son supuestos a cotizar. Superficie útil de un galpón: 1.080 m². Superficie de cubierta con aleros: ${fmt(P.techo_m2)} m². Los USD 45 por m² del modelo anterior no se verifican como efectivo: el galpón de caña da USD ${fmt(P.efectivo_m2, 1)} en efectivo y USD ${fmt(P.economico_m2, 1)} con la mano de obra valuada.`, t4, h('details', { class: 'mas' }, h('summary', {}, 'Ver el detalle de obra, equipo y jornales'), t1, t2, t3),
     nota('Mantenimiento previsto: reposición del 60 % del galpón a los 12 años según el modelo, revisión anual de uniones y protección de la caña, recambio de cortinas cada 4 a 5 años (estimado). La caña tratada con bórax no debe quedar en contacto con el suelo ni expuesta a la lluvia.')));
-  // guadua
-  const precioCana = (D.impl.B.prod.canap || {}).precio1 || 0;
-  main.append(seccion('Caña guadua: cantidad y disponibilidad', `Cada galpón lleva ${fmt(P.canas)} cañas de 6 m. Los tres suman ${fmt(P.canas * 3)}.`, tabla(['Año', 'Secciones nuevas', 'Cañas', 'Origen'], [[2027, 1, 170, 'guadual existente o compra'], [2028, 1, 170, 'guadual existente o compra'], [2029, 1, 170, 'guadual existente o compra'], [2030, 2, 340, 'guadual existente o compra'], [2031, 2, 340, 'plantación propia'], [2033, 2, 340, 'plantación propia']], { num: [1, 2] }),
-    nota(`La plantación propia da caña recién en 2031. El guadual existente cerca de Lepanto no está inventariado: contarlo es una tarea de un día. Comprar las 850 cañas de 2027 a 2030 costaría unos USD 3.420. Las 680 cañas de la plantación que van a la obra en 2031 y 2033 el modelo también las vende como caña preservada: son ${usd(680 * precioCana)} de venta que no existen en esos años. La corrida de B no lo descuenta; el efecto es menor al 0,2 % de la facturación de esos años.`, 'cond')));
+  // guadua: secciones, cañas de obra y venta de caña de la implementación B
+  const iB = D.impl.B, cB = iB.canas || {}, kc = cB.canas_lote || 0, LB = iB.Ly.POC || [];
+  const filasCana = [];
+  for (let y = 0; y < 20; y++) {
+    const nuevos = (LB[y] || 0) - (y ? (LB[y - 1] || 0) : 0), obra = (cB.obra || [])[y] || 0;
+    const ext = y + 2027 < (cB.desde || 2031) ? nuevos * kc : 0;
+    if (nuevos < 0.5 && obra < 0.5) continue;
+    filasCana.push([y + 2027, fmt(iB.fisico[y].secciones), fmt(ext + obra), y + 2027 < (cB.desde || 2031) ? 'guadual existente o compra' : (nuevos >= 0.5 ? 'plantación propia, descontada de la venta' : 'reposición del 60 %, plantación propia, descontada de la venta')]);
+  }
+  const antes = (LB[(cB.desde || 2031) - 2028] || 0) * kc, obraPropia = sum((cB.obra || []).slice((cB.desde || 2031) - 2027));
+  main.append(seccion('Caña guadua: cantidad y disponibilidad', `Cada galpón lleva ${fmt(P.canas)} cañas de 6 m. Los tres suman ${fmt(P.canas * 3)}. La tabla sigue el ritmo de obra de la implementación B, que es la que construye con caña.`,
+    tabla(['Año', 'Secciones en servicio', 'Cañas de obra', 'Origen'], filasCana, { num: [1, 2] }),
+    tabla(['Caña de la plantación propia', ...[2031, 2033, 2035, 2040].map(String)], [
+      ['Cosechada', ...[4, 6, 8, 13].map(y => fmt((cB.cosecha || [])[y]))],
+      ['Usada en la obra de galpones', ...[4, 6, 8, 13].map(y => fmt((cB.obra || [])[y]))],
+      ['Vendida rolliza o preservada', ...[4, 6, 8, 13].map(y => fmt(((cB.vendidas_rollizas || [])[y] || 0) + ((cB.vendidas_preservadas || [])[y] || 0)))]], { num: [1, 2, 3, 4] }),
+    nota(`La plantación propia da caña desde 2031. Desde ese año la caña de cada sección nueva y de cada reposición sale de la plantación y el modelo la descuenta de la venta: ${fmt(obraPropia)} cañas de 2031 a 2046 en la implementación B. Primero se descuenta la caña rolliza y, si no alcanza, la preservada. Las ${fmt(antes)} cañas de 2027 a 2030 salen del guadual existente cerca de Lepanto, que no está inventariado, o de la compra. Comprarlas costaría unos ${usd(antes * 3.5 * 1.15)} y el modelo no carga esa compra.`, 'cond')));
   // servicios
   const al = CJ.alimento, ag = CJ.agua, en = CJ.energia, fa = CJ.faena, fr = CJ.frio, uC = D.actividades.find(a => a.a === 'POC').unidad;
   const alimentoLote = uC.cost - 102.5 + uC.maiz * D.sens.C.p_maiz, costoAl = alimentoLote * B.lotes;

@@ -28,6 +28,14 @@ for (const i of ['A', 'B', 'C', 'D']) {
   control(r.caja <= r.aporte && Math.abs(r.aporte - r.caja - r.evitado) < 5, `${i}: el ahorro alimentario queda fuera de la caja`);
   control(Array.isArray(D.gantt[i]) && D.gantt[i].length > 10, `${i}: el cronograma tiene ${D.gantt[i]?.length} filas`);
 }
+// caña guadua: la caña que va a la obra no se vende (versión 13.2)
+for (const i of ['A', 'B', 'C', 'D']) {
+  const c = D.impl[i].canas, guadua = D.impl[i].metodo !== 'conv';
+  const exceso = c.cosecha.map((x, y) => c.vendidas_rollizas[y] + c.vendidas_preservadas[y] + c.obra[y] - c.compradas[y] - x);
+  control(Math.max(...exceso) <= 2, `${i}: ninguna caña se usa en obra y se vende a la vez (exceso máximo ${Math.max(...exceso)})`);
+  if (guadua) control(c.obra.slice(4).some(x => x > 0) && c.obra.slice(0, 4).every(x => x === 0), `${i}: la obra de guadua usa caña propia desde ${c.desde} (${c.obra.reduce((s, x) => s + x, 0)} cañas)`);
+  else control(c.obra.every(x => x === 0), `${i}: la construcción convencional no usa caña propia`);
+}
 const enC = D.actividades.filter(a => a.en_recomendada).length;
 control(enC === 31, `actividades de la recomendada: ${enC}`);
 control(D.actividades.every(a => a.a && a.n && a.por_impl), 'cada actividad tiene código, nombre y datos por implementación');

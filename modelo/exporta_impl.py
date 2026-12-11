@@ -7,8 +7,9 @@ nombre, avik = sys.argv[1], sys.argv[2]; sys.argv = ['x']
 import numpy as np
 import v13
 from v13 import *
-J = json.load(open('/home/claude/v13/avicola13.json'))['mod']
-AVI = dict(guad=dict(J), conv=dict(J, obra_m2=70.0, equipo_m2=30.0, jor_m2=1.5), guad_eq30=dict(J, equipo_m2=30.0))
+J0 = json.load(open('/home/claude/v13/avicola13.json')); J = J0['mod']
+KC = 3*J0['pres']['canas']/J['ub_poc']                      # cañas propias por lote de galpón de guadua (1.530 cañas para 1.815,5 lotes)
+AVI = dict(guad=dict(J, canas_lote=KC), conv=dict(J, obra_m2=70.0, equipo_m2=30.0, jor_m2=1.5), guad_eq30=dict(J, equipo_m2=30.0, canas_lote=KC))
 escenario13(avi=AVI[avik])
 r = json.load(open('/home/claude/v132/r/%s.json' % nombre)); pl = r['plan']
 d = simular(pl, detalle=True); R = d['R']; L = d['L']; NYr = 20
@@ -92,12 +93,18 @@ for y in range(NYr):
                     tilapia_ha=round(g0('TIL', y), 2), guadua_ha=round(g0('GUR', y)+g0('GUL', y)+g0('GUB', y), 2), canas_preservadas=round(1000*g0('PRE', y)),
                     consumidores=round(1000*(g0('PD', y)+g0('PD2', y)+g0('PV', y))), colmenas=round(10*g0('MIE', y)), cafe_ha=round(g0('CAF', y), 2), cacao_ha=round(g0('CAC', y), 2),
                     chacinados_t=round(g0('CHP', y)+g0('CHL', y)+g0('CHC', y), 1), queso_lotes=round(g0('QUE', y), 2), gallinas=round(100*g0('GAP', y))))
+# ---- caña guadua: cosecha, venta y uso en la obra de galpones (v13.2: la caña de obra no se vende)
+canas = dict(cosecha=[round(float(R['cana_cosecha'][y])) for y in range(NYr)],
+              vendidas_rollizas=[round(float(d['v1']['cana'][y] + d['v2']['cana'][y])) for y in range(NYr)],
+              vendidas_preservadas=[round(float(d['v1']['canap'][y] + d['v2']['canap'][y])) for y in range(NYr)],
+              obra=[round(float(R['cana_obra'][y])) for y in range(NYr)], compradas=[round(float(R['cana_comprada'][y])) for y in range(NYr)],
+              canas_lote=G.get('canas_lote', 0.0), desde=2027 + G.get('cana_desde', 4))
 precios = {p: dict(n=PROD[p].get('n', p), u=PROD[p].get('u', ''), pa=PROD[p].get('pa'), s1=(PROD[p]['s1'][1] if PROD[p].get('s1') else None), s2=PROD[p].get('s2')) for p in PROD}
 aguap = dict(LLU=[float(x) for x in LLU], ET0=[float(x) for x in ET0], SECO=[float(x) for x in SECO], til_prof=P13['til_prof'], til_infiltracion=P13['til_infiltracion'], cuenca_ha=P13['cuenca_ha'],
              escorrentia=P13['escorrentia'], til_reposicion=A['TIL']['agua'], res_m3=P13['res_m3'], techo_util=P13['techo_util'], agua_pp=G['agua_pp'], pozo_m3h=G['pozo_m3h'], pozo_horas=G['pozo_horas'],
              f_seco_pozo=G['f_seco_pozo'], f_seco_pozo2=G['f_seco_pozo2'], f_seco_alb=G['f_seco_alb'], wat_m3mes={k: WAT[k]['m3mes'] for k in WAT}, grj_m2=LAND['GRJ']*1e4,
              agua_act={a: A[a].get('agua', 0.0) for a in S.AK if A.get(a) and A[a].get('agua')}, riego=['CAC', 'HUE', 'FRU', 'TIL', 'PLA'])
-out = dict(nombre=nombre, avi=avik, avi_mod=AVI[avik], mensual={k: [round(float(x)) for x in v] for k, v in C.items()}, mes_max=mes+1, acum_min=float(ac.min()), dif_control=dif,
+out = dict(nombre=nombre, avi=avik, canas=canas, avi_mod=AVI[avik], mensual={k: [round(float(x)) for x in v] for k, v in C.items()}, mes_max=mes+1, acum_min=float(ac.min()), dif_control=dif,
            partidas=[dict(e, n=(A[e['k']]['n'] if e['k'] in A else FIX[e['k']]['n'] if e['k'] in FIX else WAT[e['k']]['n'] if e['k'] in WAT else 'Otros movimientos de inversión'),
                           v=[round(x) for x in e['v']], ct=[round(x) for x in e['ct']]) for e in part.values()],
            ventas_producto={p: [round(x) for x in v] for p, v in ventas_p.items()}, ventas_grupo={g: [round(x) for x in v] for g, v in vg.items()}, costos_grupo={g: [round(x) for x in v] for g, v in cg.items()},

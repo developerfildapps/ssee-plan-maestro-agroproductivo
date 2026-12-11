@@ -13,7 +13,7 @@ El presupuesto de galpones de caña guadua con mano de obra de la Orden es una h
 | Implementación | Construcción avícola | Efectivo externo máximo | Mes del pico | Aporte en régimen | Flujo monetario | Cobertura del gasto | Año del 60 % | Plena producción | Puestos |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | A · Mínimo efectivo externo | Construcción convencional contratada | USD 148.973 | marzo de 2031 | USD 395.423 | USD 359.658 | 79,9 % | 2035 | 2036 | 35,7 |
-| B · Guadua y mano de obra propia | Estructura de caña guadua con mano de obra de la Orden | USD 167.631 | marzo de 2028 | USD 411.132 | USD 370.917 | 83,1 % | 2034 | 2034 | 35,8 |
+| B · Guadua y mano de obra propia | Estructura de caña guadua con mano de obra de la Orden | USD 167.631 | marzo de 2028 | USD 410.777 | USD 370.562 | 83,0 % | 2034 | 2034 | 35,8 |
 | C · Implementación recomendada | Construcción convencional contratada | USD 276.424 | marzo de 2029 | USD 405.187 | USD 362.951 | 81,9 % | 2032 | 2035 | 35,9 |
 | D · Sin límite de efectivo externo | Construcción convencional contratada | USD 542.219 | marzo de 2030 | USD 410.179 | USD 371.489 | 82,9 % | 2032 | 2034 | 36,1 |
 
@@ -27,20 +27,20 @@ A y C usan el mismo método de construcción. C pone USD 127.452 más de efectiv
 
 D pone USD 265.795 más que C y suma USD 28.934 de VAN. Alcanza el 60 % el mismo año que C.
 
-B cambia el método de construcción. Frente a A pone USD 18.658 más y suma USD 395.899 de VAN. Frente a B, la recomendada pone USD 108.794 más y tiene USD 127.247 menos de VAN. Ese capital adicional no se recupera en 20 años.
+B cambia el método de construcción. Frente a A pone USD 18.658 más y suma USD 392.978 de VAN. Frente a B, la recomendada pone USD 108.794 más y tiene USD 124.327 menos de VAN. Ese capital adicional no se recupera en 20 años.
 
 El efecto de la guadua se aisló con el mismo tope de efectivo, cambiando un componente por vez.
 
 | Tope | Paso | Efectivo externo máximo | Aporte | VAN | Año del 60 % |
 | --- | --- | --- | --- | --- | --- |
 | USD 100.000 | Construcción convencional (presupuesto vigente) | USD 148.973 | USD 395.423 | USD 1.689.769 | 2035 |
-| USD 100.000 | Misma obra con caña guadua, equipo vigente | USD 119.626 | USD 402.888 | USD 1.813.385 | 2035 |
-| USD 100.000 | Equipo según el presupuesto desagregado | USD 113.287 | USD 406.792 | USD 1.863.643 | 2035 |
-| USD 100.000 | Calendario reoptimizado para galpón barato | USD 113.057 | USD 407.331 | USD 1.943.613 | 2034 |
+| USD 100.000 | Misma obra con caña guadua, equipo vigente | USD 119.626 | USD 402.493 | USD 1.809.995 | 2035 |
+| USD 100.000 | Equipo según el presupuesto desagregado | USD 113.287 | USD 406.396 | USD 1.860.252 | 2035 |
+| USD 100.000 | Calendario reoptimizado para galpón barato | USD 113.057 | USD 406.979 | USD 1.940.614 | 2034 |
 | USD 150.000 | Construcción convencional (presupuesto vigente) | USD 197.429 | USD 399.961 | USD 1.837.932 | 2035 |
-| USD 150.000 | Misma obra con caña guadua, equipo vigente | USD 168.564 | USD 406.786 | USD 1.967.136 | 2034 |
-| USD 150.000 | Equipo según el presupuesto desagregado | USD 160.965 | USD 410.354 | USD 2.019.858 | 2034 |
-| USD 150.000 | Calendario reoptimizado para galpón barato | USD 167.631 | USD 411.132 | USD 2.085.668 | 2034 |
+| USD 150.000 | Misma obra con caña guadua, equipo vigente | USD 168.564 | USD 406.425 | USD 1.964.075 | 2034 |
+| USD 150.000 | Equipo según el presupuesto desagregado | USD 160.965 | USD 409.993 | USD 2.016.797 | 2034 |
+| USD 150.000 | Calendario reoptimizado para galpón barato | USD 167.631 | USD 410.777 | USD 2.082.748 | 2034 |
 
 Paso de C a A por grupo de decisiones, con el resto del plan fijo. La diferencia total es −USD 127.452. La suma de los efectos individuales da −USD 34.838 y el resto, −USD 92.614, es la interacción entre grupos.
 
@@ -178,6 +178,7 @@ El numeral 13.1.3 de la Resolución 0286 pide 3 km entre una granja avícola y u
 | Sitio avícola dentro del bosque | Principio de preservar el bosque (v5.1) y sitio sur-sudeste (v8 en adelante) | Se muestra como condición: autorización del desmonte de unas 0,7 ha y del camino | condicionada |
 | Textos de uso de la capa v5.1 | Mapa: el bajo figura «sin intervención» y la versión 13 pone estanques de tilapia | La plataforma muestra el uso de la versión 13.2 por clase de tierra sobre los mismos polígonos | corregida en la plataforma |
 | Título de la planilla en línea | «Inversión por etapas · Versión 7» contiene hojas de las versiones 12, 13 y 13.2 | Se documenta; el título no se cambió para no romper enlaces | documentada |
+| Caña propia contada como material de obra y como venta | Corridas con galpones de guadua (implementación B y variantes) de la versión 13.2 inicial | Desde 2031 la caña de cada sección nueva y de cada reposición sale de la cosecha propia y se descuenta de la venta, primero la rolliza y después la preservada; el faltante se compra a USD 3,50. Se volvieron a correr las 16 corridas con guadua | corregida |
 | Inversión de cada año cargada en el primer trimestre | Caja mensual del modelo | Se informa en la plataforma; el efectivo externo real puede ser algo menor si la obra se escalona dentro del año | documentada |
 | Implementación mínima por encima de su tope | Tope nominal de USD 100.000 | El plan mide USD 148.973 con la unidad avícola de 3.240 m², el sitio de USD 12.000, la bodega con silos y el segundo reservorio adelantado por el agua de faena | documentada |
 
@@ -192,7 +193,8 @@ El numeral 13.1.3 de la Resolución 0286 pide 3 km entre una granja avícola y u
 - El segundo sitio de cerdos es una zona de búsqueda de 700 m de radio. No es una ubicación.
 - Lepanto tiene dos puntos de referencia en los archivos del proyecto, a 723 m y a 902 m de los galpones. Falta confirmar cuál corresponde a las viviendas.
 - El modelo decide por año y carga la inversión de cada año en el primer trimestre. Por eso el pico de efectivo de las cuatro implementaciones cae en marzo.
-- La caña de la plantación propia usada en las obras de 2031 y 2033 también figura como venta en el modelo. Son 680 cañas y menos del 0,2 % de las ventas. No se corrigió en esta versión.
+- La caña propia que va a la obra de los galpones de guadua se descuenta de la venta desde 2031. Cuando sale de la caña ya preservada, el preservado queda pagado dos veces: en la planta y en el presupuesto del galpón. Son unos USD 1.300 en 20 años en la implementación B, a favor de la prudencia.
+- Las cañas de obra de 2027 a 2030 salen del guadual existente, que no está inventariado. El modelo no carga su compra.
 - Los precios de venta y la demanda son supuestos del plan hasta la validación V1 con los primeros lotes.
 
 ### De la plataforma

@@ -9,7 +9,8 @@
 - El segundo sitio de cerdos es una zona de búsqueda de 700 m de radio. No es una ubicación.
 - Lepanto tiene dos puntos de referencia en los archivos del proyecto, a 723 m y a 902 m de los galpones. Falta confirmar cuál corresponde a las viviendas.
 - El modelo decide por año y carga la inversión de cada año en el primer trimestre. Por eso el pico de efectivo de las cuatro implementaciones cae en marzo.
-- La caña de la plantación propia usada en las obras de 2031 y 2033 también figura como venta en el modelo. Son 680 cañas y menos del 0,2 % de las ventas. No se corrigió en esta versión.
+- La caña propia que va a la obra de los galpones de guadua se descuenta de la venta desde 2031. Cuando sale de la caña ya preservada, el preservado queda pagado dos veces: en la planta y en el presupuesto del galpón. Son unos USD 1.300 en 20 años en la implementación B, a favor de la prudencia.
+- Las cañas de obra de 2027 a 2030 salen del guadual existente, que no está inventariado. El modelo no carga su compra.
 - Los precios de venta y la demanda son supuestos del plan hasta la validación V1 con los primeros lotes.
 
 ## De la plataforma

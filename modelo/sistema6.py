@@ -163,7 +163,7 @@ def simular(plan, esc='esperado', pers=None, pm=None, ym=None, tipos=None, costo
     L = {a: np.cumsum(b[a]) for a in AK}
     R = {k: np.zeros(NY) for k in ['ventas', 'evitado', 'costos', 'mo_contratada', 'estructura', 'coord', 'inversion', 'reposicion',
                                    'jornales', 'jor_hundidos', 'jor_contratados', 'maiz_prod', 'maiz_uso', 'maiz_vend', 'maiz_comp',
-                                   'agua_dem', 'agua_disp', 'credito_N', 'teca', 'patrimonio', 'madera', 'jor_obra']}
+                                   'agua_dem', 'agua_disp', 'credito_N', 'teca', 'patrimonio', 'madera', 'jor_obra', 'cana_obra', 'cana_comprada', 'cana_cosecha']}
     prod = {p: np.zeros(NY) for p in PK}; auto = {p: np.zeros(NY) for p in PK}; v1 = {p: np.zeros(NY) for p in PK}; v2 = {p: np.zeros(NY) for p in PK}
     desp = {p: np.zeros(NY) for p in PK}
     jm = np.zeros((NY, 12))
@@ -207,6 +207,23 @@ def simular(plan, esc='esperado', pers=None, pm=None, ym=None, tipos=None, costo
             R['inversion'][y] += ex['inv'][y] if y < len(ex['inv']) else 0.0
             wdisp += ex.get('agua', 0.0) if y >= ex.get('agua_desde', 0) else 0.0
         R['agua_dem'][y] = agua; R['agua_disp'][y] = wdisp
+        # v13.2: caña propia usada en la obra de galpones de guadua. Desde la primera cosecha de la plantación
+        # (G['cana_desde']) la caña de cada sección nueva, y la de cada reposición, sale de la producción propia y no se vende.
+        # Primero se descuenta de la caña rolliza; si no alcanza, de la preservada; el faltante se compra.
+        R['cana_cosecha'][y] = prod['cana'][y] + prod['canap'][y]          # cosecha de la plantación (la preservada sale 1 a 1 de la rolliza)
+        kc = G.get('canas_lote', 0.0)
+        if kc > 0:
+            uso = 0.0
+            for a_ in ('POC', 'POB'):
+                if a_ not in b: continue
+                if y >= G.get('cana_desde', 4): uso += kc * b[a_][y]
+                for c in range(y):
+                    age = y - c
+                    if A[a_]['vida'] < 99 and age % A[a_]['vida'] == 0: uso += kc * b[a_][c] * A[a_]['repo']
+            R['cana_obra'][y] = uso
+            t_ = min(uso, max(prod['cana'][y], 0.0)); prod['cana'][y] -= t_; falta = uso - t_
+            t_ = min(falta, max(prod['canap'][y], 0.0)); prod['canap'][y] -= t_; falta -= t_
+            R['cana_comprada'][y] = falta; cost += falta * G.get('p_cana_compra', 3.5)
         # destino de la producción
         for p in PK:
             pr = PROD[p]; dmd = pr['dem'] * pe[y]
