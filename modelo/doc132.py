@@ -1,0 +1,111 @@
+"""Documento consolidado de la versión 13.2 generado desde public/data/proyecto.json.
+Uso: python3 doc132.py <proyecto.json> <limitaciones.md> <salida.md>
+"""
+import json
+import sys
+
+D = json.load(open(sys.argv[1], encoding='utf-8'))
+LIM = open(sys.argv[2], encoding='utf-8').read().split('\n', 2)[2].strip()
+SAL = sys.argv[3]
+
+
+def miles(v, d=0):
+    s = f'{v:,.{d}f}'
+    return s.replace(',', 'X').replace('.', ',').replace('X', '.')
+
+
+def usd(v):
+    return ('−' if round(v) < 0 else '') + 'USD ' + miles(abs(round(v)))
+
+
+def pct(v):
+    return miles(v * 100, 1) + ' %'
+
+
+def tabla(cab, filas):
+    t = ['| ' + ' | '.join(cab) + ' |', '| ' + ' | '.join(['---'] * len(cab)) + ' |']
+    t += ['| ' + ' | '.join(str(c) for c in f) + ' |' for f in filas]
+    return '\n'.join(t)
+
+
+I = D['impl']
+R = {i: I[i]['resumen'] for i in D['orden']}
+inc = {(x['de'], x['a']): x for x in D['incremental']}
+comp = D['avicola']['comparacion']
+t = []
+t.append('# Plan Maestro Agroproductivo · versión 13.2, documento consolidado')
+t.append(f"Seminario de Pedro Pablo Gómez, Orden de San Elías. Sitio San Plácido, Jipijapa, Manabí. {D['meta']['fecha'][8:10]} de diciembre de 2026.")
+t.append('Las cifras son proyecciones del modelo del proyecto. No son resultados obtenidos. El ahorro alimentario es comida que la casa deja de comprar y nunca se cuenta como efectivo disponible. Este documento reemplaza las cifras de las cuatro implementaciones de las versiones 13 y 13.1. Las versiones anteriores se conservan.')
+
+t.append('## Resultado de la versión 13.2')
+c, g, v = comp['conv'], comp['guad'], comp['v13']
+t.append(f"La unidad avícola queda en tres galpones de 12 × 90 m divididos en nueve secciones, con {miles(c['m2'])} m² de crianza. El techo sale de la densidad por mes, el ciclo de 60 días y la mortalidad para {miles(c['pollitos'])} pollitos ingresados y {miles(c['faenados'])} pollos faenados por año. El modelo de la versión 13 usaba {miles(v['m2'])} m². Los 3.710 m² que admite el sitio quedan como capacidad disponible.")
+t.append(f"El presupuesto de galpones de caña guadua con mano de obra de la Orden es una hipótesis: solo el cemento tiene precio publicado. La versión 13.1 aplicó ese ahorro a las cuatro implementaciones. La versión 13.2 lo corrige. Las implementaciones A, C y D usan el presupuesto vigente de USD 70 por m² de obra y USD 30 por m² de equipo. La implementación B usa la guadua y queda condicionada a cotizaciones, cálculo estructural e inventario de caña.")
+filas = []
+for i in D['orden']:
+    r = R[i]
+    filas.append([f"{i} · {I[i]['nombre']}", D['metodos'][I[i]['metodo']]['n'], usd(r['ext']), r['mes_ext_txt'], usd(r['aporte']), usd(r['caja']), pct(r['cobertura']), r['anio60'], r['madura'], miles(r['emp'], 1)])
+t.append(tabla(['Implementación', 'Construcción avícola', 'Efectivo externo máximo', 'Mes del pico', 'Aporte en régimen', 'Flujo monetario', 'Cobertura del gasto', 'Año del 60 %', 'Plena producción', 'Puestos'], filas))
+t.append(f"Régimen: {D['meta']['regimen']}. Gasto anual de referencia: {usd(D['meta']['gasto'])}. El efectivo externo máximo es el mayor déficit de la caja mensual acumulada, con capital de trabajo. El modelo carga la inversión de cada año en el primer trimestre. Por eso los cuatro picos caen en marzo.")
+t.append('Los topes nominales de las versiones anteriores ya no se usan como nombre. Cada implementación se nombra por el efectivo externo que el modelo mide.')
+
+t.append('## Diferencias entre implementaciones')
+ac, cd, ab, bc = inc[('A', 'C')], inc[('C', 'D')], inc[('A', 'B')], inc[('B', 'C')]
+t.append(f"A y C usan el mismo método de construcción. C pone {usd(ac['capital'])} más de efectivo externo, adelanta {ac['adelanto60']} años el 60 % del gasto y suma {usd(ac['van'])} de VAN. El capital adicional se recupera en {ac['recupero_txt']}.")
+t.append(f"D pone {usd(cd['capital'])} más que C y suma {usd(cd['van'])} de VAN. Alcanza el 60 % el mismo año que C.")
+t.append(f"B cambia el método de construcción. Frente a A pone {usd(ab['capital'])} más y suma {usd(ab['van'])} de VAN. Frente a B, la recomendada pone {usd(bc['capital'])} más y tiene {usd(-bc['van'])} menos de VAN. Ese capital adicional {bc['recupero_txt']}.")
+filas = []
+for m in D['metiso']:
+    p = m['pasos'] if 'pasos' in m else []
+    for x in p:
+        filas.append([usd(m['tope']), x['paso'], usd(x['ext']), usd(x['aporte']), usd(x['van']), x['a60']])
+if filas:
+    t.append('El efecto de la guadua se aisló con el mismo tope de efectivo, cambiando un componente por vez.')
+    t.append(tabla(['Tope', 'Paso', 'Efectivo externo máximo', 'Aporte', 'VAN', 'Año del 60 %'], filas))
+for par, sw in D['causal']['swaps'].items():
+    t.append(f"Paso de {sw['base']} a {sw['destino']} por grupo de decisiones, con el resto del plan fijo. La diferencia total es {usd(sw['total'])}. La suma de los efectos individuales da {usd(sw['suma_individual'])} y el resto, {usd(sw['interaccion'])}, es la interacción entre grupos.")
+    t.append(tabla(['Grupo de decisiones', 'Cambio de efectivo externo', 'Cambio de aporte', 'Cambio de VAN'],
+                   [[e['nombre'], usd(e['ext']), usd(e['aporte']), usd(e['van'])] for e in sw['efectos']]))
+
+t.append('## Unidad avícola')
+items = [('Superficie de crianza (m²)', 'm2'), ('Cubierta (m²)', 'cubierta'), ('Aves simultáneas, media', 'sim_media'), ('Aves simultáneas, máximo', 'sim_max'),
+         ('Pollitos ingresados por año', 'pollitos'), ('Pollos faenados por año', 'faenados'), ('Carne en canal (kg por año)', 'carne'), ('Alimento (t por año)', 'alimento'),
+         ('Agua (m³ por año)', 'agua'), ('Obra de galpones (USD)', 'obra'), ('Equipo (USD)', 'equipo'), ('Capital de trabajo (USD)', 'ct'), ('Jornales de obra', 'jor_obra')]
+filas = []
+for n, k in items:
+    filas.append([n] + [('sin dato' if comp[x].get(k) is None else miles(comp[x][k])) for x in ('v13', 'conv', 'guad')])
+t.append(tabla(['Concepto', 'Versión 13', '3.240 m², presupuesto vigente', '3.240 m², guadua'], filas))
+t.append('El ciclo es de 60 días: 42 de crianza, 3 de retiro y 15 de limpieza y vacío sanitario. La densidad cambia por mes según la temperatura, entre 18 y 24 pollos por m², con la guía Ross 2025 para clima cálido. El agua avícola incluye bebida, lavado, faena y personal: 0,185 m³ por lote y por mes.')
+t.append('El sitio sur-sudeste ocupa 0,68 ha de bosque y unos 0,3 ha de camino. Necesita autorización de desmonte. Los galpones quedan a 583 m del seminario y a 723 m del punto de referencia de Lepanto usado para la distancia de olor.')
+
+t.append('## Normativa de Agrocalidad')
+t.append('El numeral 13.1.3 de la Resolución 0286 pide 3 km entre una granja avícola y una granja porcina comercial, con excepción para las granjas porcícolas del mismo propietario con bioseguridad y operación independiente. El numeral 6.1.3 de la Resolución 0287 exime de los 3 km a las granjas porcinas de ciclo completo con faenamiento propio y a las granjas avícolas del mismo propietario, con bioseguridad y sin contaminación cruzada. No nombra otras granjas porcinas del mismo propietario. La aplicación a este predio se consulta formalmente antes de construir. El texto de la consulta está en el anexo.')
+t.append(tabla(['Numeral', 'Requisito', 'Excepción'], [[x['n'], x['t'], x['exc'] or ''] for x in D['norma']['r0286'] + D['norma']['r0287']]))
+
+t.append('## Pruebas de estrés sobre la implementación recomendada')
+t.append(tabla(['Cambio', 'Efectivo externo máximo', 'Aporte', 'Cobertura', 'Año del 60 %'],
+               [[e['cambio'], usd(e['ext']), usd(e['aporte']), pct(e['aporte'] / D['meta']['gasto']), e['anio60'] or 'no llega'] for e in D['estres']]))
+
+t.append('## Plan de ejecución 2027')
+t.append(tabla(['Trimestre', 'Tarea', 'Responsable', 'Condición'], [[x['t'], x['n'], x['resp'], x.get('cond') or ''] for x in D['ejecucion']]))
+t.append(tabla(['Implementación'] + list(next(iter(D['desembolsos27'].values())).keys()),
+               [[i] + [usd(v) for v in D['desembolsos27'][i].values()] for i in D['orden']]))
+
+t.append('## Validaciones pendientes')
+t.append(tabla(['Código', 'Validación', 'Qué se mide', 'Plazo', 'Responsable', 'Condiciona', 'Si el resultado es desfavorable'],
+               [[x['id'], x['n'], x['que'], x['cuando'], x['quien'], x['condiciona'], x['desfavorable']] for x in D['validaciones']]))
+
+t.append('## Inconsistencias corregidas en la auditoría')
+t.append(tabla(['Inconsistencia', 'Dónde estaba', 'Corrección', 'Estado'], [[x['n'], x['donde'], x['corr'], x['estado']] for x in D['inconsistencias']]))
+
+t.append('## Limitaciones')
+t.append(LIM.replace('## ', '### '))
+
+t.append('## Archivos del proyecto')
+t.append(tabla(['Archivo', 'Versión', 'Estado', 'Desactualizado'], [[x['arch'], x['ver'], x['estado'], x['desact']] for x in D['inventario']]))
+
+t.append('## Anexo: consulta a Agrocalidad')
+t.append(D['avicola']['consulta'])
+
+open(SAL, 'w', encoding='utf-8').write('\n\n'.join(t) + '\n')
+print('escrito', SAL)

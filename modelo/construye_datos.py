@@ -41,9 +41,13 @@ for im in IMPL:
     R25 = w['R25']; reg = lambda k: float(np.mean(R25[k][15:25]))
     cas = dict(ventas=reg('ventas'), costos=reg('costos'), mano_obra=reg('mo_contratada'), estructura=reg('estructura') + reg('coord'), inversion=reg('inversion'), reposicion=reg('reposicion'), evitado=reg('evitado'))
     cas['caja'] = cas['ventas'] - cas['costos'] - cas['mano_obra'] - cas['estructura'] - cas['inversion'] - cas['reposicion']; cas['aporte'] = cas['caja'] + cas['evitado']
-    mens = w['mensual']; tot = np.sum([np.array(v) for v in mens.values()], axis=0); acum = np.cumsum(tot)
+    mens = {k: np.array(v, dtype=float) for k, v in w['mensual'].items()}
+    tot = np.array(r['mensual'], dtype=float)                      # caja mensual del modelo: define el efectivo externo
+    mens['costos'] = mens['costos'] + (tot - np.sum(list(mens.values()), axis=0))   # diferencia de redondeo de la réplica, menos de USD 1 por mes
+    mens = {k: [round(float(x), 2) for x in v] for k, v in mens.items()}
+    tot = np.sum([np.array(v) for v in mens.values()], axis=0); acum = np.cumsum(tot)
     D[im['id']] = dict(im, metodo_det=METODO[im['metodo']], resumen=resumen(r), cascada=cas,
-                       anual={k: R25[k][:20] for k in R25}, mensual=dict(mens, total=[round(float(x)) for x in tot], acumulado=[round(float(x)) for x in acum]),
+                       anual={k: R25[k][:20] for k in R25}, mensual=dict(mens, total=[round(float(x), 2) for x in tot], acumulado=[round(float(x), 2) for x in acum]),
                        partidas=w['partidas'], ventas_grupo=w['ventas_grupo'], costos_grupo=w['costos_grupo'], ventas_producto=w['ventas_producto'], Ly=w['Ly'], fisico=w['fisico'],
                        fix={k: (None if v is None else 2027 + int(v)) for k, v in r['plan']['fix'].items()}, wat={k: (None if v is None else 2027 + int(v)) for k, v in r['plan']['wat'].items()},
                        fichas=f['fichas'], prod=f['prod'], tierra=f['tierra'], dietas=f['dietas'], agua=r['agua13'], ap=r['ap'], cj=r['cj'], agua_cambios=r.get('agua_cambios', {}))

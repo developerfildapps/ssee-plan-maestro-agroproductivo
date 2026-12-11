@@ -1,1 +1,51 @@
-[]
+[
+ {
+  "archivo": "SSEE modelo financiero v13_2.xlsx",
+  "titulo": "Modelo financiero v13.2",
+  "desc": "Cuatro implementaciones con cascada del régimen, caja anual y mensual, flujo a 25 años, inversiones, unidad avícola, variantes, estrés, análisis causal y plan 2027. Coberturas, caja, acumulados, efectivo externo y VAN con fórmulas.",
+  "formato": "Excel · 125 KB",
+  "tamano": 127744
+ },
+ {
+  "archivo": "SSEE plan maestro v13_2 consolidado.docx",
+  "titulo": "Documento consolidado v13.2",
+  "desc": "Resultado de la versión 13.2, diferencias entre implementaciones, unidad avícola, normativa, estrés, plan 2027, validaciones, inconsistencias corregidas y limitaciones.",
+  "formato": "Word · 21 KB",
+  "tamano": 21497
+ },
+ {
+  "archivo": "SSEE plan maestro v13_2 consolidado.md",
+  "titulo": "Documento consolidado v13.2, texto",
+  "desc": "El mismo documento en Markdown.",
+  "formato": "Markdown · 24 KB",
+  "tamano": 24853
+ },
+ {
+  "archivo": "SSEE unidad avicola v13_1 con nota v13_2.docx",
+  "titulo": "Diseño de la unidad avícola",
+  "desc": "Diseño de la versión 13.1 con densidad por mes, presupuesto desagregado, servicios, encaje en el sitio y normativa, con la nota de corrección de la versión 13.2.",
+  "formato": "Word · 26 KB",
+  "tamano": 26163
+ },
+ {
+  "archivo": "SSEE consulta Agrocalidad v13_2.docx",
+  "titulo": "Consulta a Agrocalidad",
+  "desc": "Texto de la consulta previa sobre el sitio avícola y el segundo sitio porcino, para completar y firmar.",
+  "formato": "Word · 11 KB",
+  "tamano": 11613
+ },
+ {
+  "archivo": "SSEE capas geo v13_2.zip",
+  "titulo": "Capas geográficas",
+  "desc": "Lindero, uso del suelo, curvas de nivel, galpones, zonas de búsqueda y de olor, puntos de referencia y teca en GeoJSON (WGS 84).",
+  "formato": "ZIP · 62 KB",
+  "tamano": 63957
+ },
+ {
+  "archivo": "SSEE modelo python v13_2.zip",
+  "titulo": "Código del modelo",
+  "desc": "Scripts Python del modelo de optimización y simulación, la exportación de datos y la planilla, con las listas de corridas de la versión 13.2.",
+  "formato": "ZIP · 291 KB",
+  "tamano": 297945
+ }
+]

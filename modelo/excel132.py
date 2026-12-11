@@ -1,0 +1,474 @@
+"""Planilla SSEE modelo financiero v13_2.xlsx generada desde public/data/proyecto.json.
+
+Los resultados del modelo Python entran como valores en azul. Las sumas, la caja, el aporte,
+la cobertura, el efectivo externo máximo, el mes del pico y el VAN se calculan con fórmulas.
+Uso: python3 excel132.py <proyecto.json> <salida.xlsx>
+"""
+import json
+import sys
+from openpyxl import Workbook
+from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+from openpyxl.utils import get_column_letter as COL
+from openpyxl.comments import Comment
+
+D = json.load(open(sys.argv[1], encoding='utf-8'))
+SAL = sys.argv[2]
+IMPL = D['orden']
+ANIOS = D['meta']['anios']
+NA = len(ANIOS)
+
+F = 'Arial'
+AZUL = Font(name=F, size=10, color='0000FF')
+NEGRO = Font(name=F, size=10)
+NEGRITA = Font(name=F, size=10, bold=True)
+VERDE = Font(name=F, size=10, color='008000')
+TIT = Font(name=F, size=14, bold=True, color='1F3D2B')
+SUB = Font(name=F, size=10, italic=True, color='555555')
+CAB = Font(name=F, size=10, bold=True, color='FFFFFF')
+FCAB = PatternFill('solid', fgColor='1F3D2B')
+FAMA = PatternFill('solid', fgColor='FFFF00')
+FGRIS = PatternFill('solid', fgColor='F2F2EE')
+LINEA = Border(top=Side(style='thin', color='999999'))
+USD = '#,##0;(#,##0);-'
+PCT = '0.0%;(0.0%);-'
+NUM = '#,##0.0;(#,##0.0);-'
+ENT = '#,##0;(#,##0);-'
+
+wb = Workbook()
+
+
+def hoja(nombre, titulo, subtitulo=None):
+    ws = wb.create_sheet(nombre)
+    ws['A1'] = titulo
+    ws['A1'].font = TIT
+    if subtitulo:
+        ws['A2'] = subtitulo
+        ws['A2'].font = SUB
+    ws.sheet_view.showGridLines = False
+    return ws
+
+
+def cabecera(ws, fila, textos, col=1):
+    for k, t in enumerate(textos):
+        c = ws.cell(fila, col + k, t)
+        c.font = CAB
+        c.fill = FCAB
+        c.alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
+
+
+def val(ws, f, c, v, fmt=USD, font=AZUL):
+    cell = ws.cell(f, c, v)
+    cell.font = font
+    if fmt and isinstance(v, (int, float)):
+        cell.number_format = fmt
+    return cell
+
+
+def frm(ws, f, c, formula, fmt=USD, font=NEGRO):
+    cell = ws.cell(f, c, formula)
+    cell.font = font
+    cell.number_format = fmt
+    return cell
+
+
+def anchos(ws, w):
+    for k, x in enumerate(w):
+        ws.column_dimensions[COL(k + 1)].width = x
+
+
+# ---------------------------------------------------------------- Leeme
+ws = wb.active
+ws.title = 'Leeme'
+ws.sheet_view.showGridLines = False
+ws['A1'] = 'SSEE modelo financiero v13_2'
+ws['A1'].font = TIT
+lineas = [
+    'Plan Maestro Agroproductivo del Seminario de Pedro Pablo Gómez, Orden de San Elías. Versión 13.2 del 11 de diciembre de 2026.',
+    'Las cifras son proyecciones del modelo del proyecto. No son resultados obtenidos.',
+    'El ahorro alimentario es comida que la casa deja de comprar. Figura aparte y nunca se suma a la caja.',
+    'Fuente de los valores: modelo Python v13.2 (modelo/v13.py y modelo/fijo132.py), exportado a public/data/proyecto.json.',
+    '',
+    'Colores',
+    'Texto azul: valor ingresado. Son supuestos de la Orden o resultados de una corrida del modelo Python.',
+    'Texto negro: fórmula de esta planilla.',
+    'Texto verde: vínculo con otra hoja.',
+    'Fondo amarillo: supuesto que la Orden puede cambiar en la hoja Supuestos.',
+    '',
+    'Hojas',
+    'Supuestos: gasto anual del seminario, tasa de descuento y presupuestos de construcción avícola.',
+    'Resumen: las cuatro implementaciones con efectivo externo máximo, aporte, cobertura y VAN.',
+    'Cascada: del total de ventas al aporte económico en régimen (promedio de 2042 a 2051).',
+    'Caja anual: caja monetaria por año de 2027 a 2046 para cada implementación.',
+    'Flujo 25 años: aporte y caja de 2027 a 2051 con el VAN calculado.',
+    'Caja mensual: 240 meses por componente, con el acumulado, el efectivo externo máximo y el mes del pico.',
+    'Inversiones: partidas de inversión y capital de trabajo por año e implementación.',
+    'Avícola: unidad de la versión 13 frente a la de 3.240 m² con presupuesto convencional y con guadua.',
+    'Variantes, Estrés, Incremental y Causal: corridas de control y análisis de diferencias.',
+    'Histórico: valores de control de versiones anteriores.',
+    'Plan 2027, Validaciones, Inconsistencias y Cambios: ejecución y registro.',
+    '',
+    'Cambiar el gasto o la tasa de descuento en Supuestos recalcula coberturas y VAN.',
+    'Cambiar una cifra de producción, precio o inversión requiere correr de nuevo el modelo Python. Esta planilla no reoptimiza el plan.',
+]
+for k, t in enumerate(lineas):
+    c = ws.cell(3 + k, 1, t)
+    c.font = NEGRITA if t in ('Colores', 'Hojas') else NEGRO
+ws['A9'].font = AZUL
+ws['A11'].font = VERDE
+ws['A12'].fill = FAMA
+ws.column_dimensions['A'].width = 130
+
+# ---------------------------------------------------------------- Supuestos
+ws = hoja('Supuestos', 'Supuestos', 'Valores que entran en las fórmulas de las demás hojas.')
+cabecera(ws, 4, ['Supuesto', 'Valor', 'Unidad', 'Fuente'])
+filas = [
+    ('Gasto anual de referencia del seminario', D['meta']['gasto'], 'USD por año', 'Dato de la Orden', USD),
+    ('Tasa de descuento del VAN', D['meta']['descuento'], 'por año', 'Supuesto del proyecto desde la versión 10', PCT),
+]
+for k, (n, v, u, fu, fm) in enumerate(filas):
+    ws.cell(5 + k, 1, n).font = NEGRO
+    c = val(ws, 5 + k, 2, v, fm)
+    c.fill = FAMA
+    ws.cell(5 + k, 3, u).font = NEGRO
+    ws.cell(5 + k, 4, fu).font = NEGRO
+GASTO = 'Supuestos!$B$5'
+DESC = 'Supuestos!$B$6'
+ws.cell(9, 1, 'Presupuesto de construcción avícola por m² de galpón').font = NEGRITA
+cabecera(ws, 10, ['Método', 'Obra (USD/m²)', 'Equipo (USD/m²)', 'Jornales por m²', 'Certidumbre', 'Nota'])
+for k, (m, x) in enumerate(D['metodos'].items()):
+    ws.cell(11 + k, 1, x['n']).font = NEGRO
+    val(ws, 11 + k, 2, x['obra_m2'], NUM)
+    val(ws, 11 + k, 3, x['equipo_m2'], NUM)
+    val(ws, 11 + k, 4, x['jor_m2'], '0.000')
+    ws.cell(11 + k, 5, D['certidumbre'].get(x['cert'], x['cert'])).font = NEGRO
+    ws.cell(11 + k, 6, x['nota']).font = NEGRO
+anchos(ws, [52, 16, 16, 16, 30, 110])
+
+# ---------------------------------------------------------------- Cascada
+ws = hoja('Cascada', 'Cascada del régimen', 'Promedio de 2042 a 2051. Valores del modelo en azul; caja, aporte y cobertura con fórmulas.')
+cabecera(ws, 4, ['Concepto'] + [f'{i} · {D["impl"][i]["corto"] if D["impl"][i].get("corto") else D["impl"][i]["nombre"]}' for i in IMPL])
+conceptos = [('Ventas', 'ventas'), ('Costos operativos', 'costos'), ('Mano de obra contratada', 'mano_obra'), ('Estructura y coordinación', 'estructura'),
+             ('Inversión', 'inversion'), ('Reposición de equipos', 'reposicion')]
+for k, (n, key) in enumerate(conceptos):
+    ws.cell(5 + k, 1, n).font = NEGRO
+    for j, i in enumerate(IMPL):
+        val(ws, 5 + k, 2 + j, D['impl'][i]['cascada'][key])
+FCAJA, FEVI, FAP, FCOB, FCOBM = 11, 12, 13, 14, 15
+ws.cell(FCAJA, 1, 'Flujo monetario de la unidad').font = NEGRITA
+ws.cell(FEVI, 1, 'Ahorro alimentario (no es efectivo)').font = NEGRO
+ws.cell(FAP, 1, 'Aporte económico').font = NEGRITA
+ws.cell(FCOB, 1, 'Cobertura total del gasto').font = NEGRO
+ws.cell(FCOBM, 1, 'Cobertura monetaria del gasto').font = NEGRO
+for j, i in enumerate(IMPL):
+    c = COL(2 + j)
+    frm(ws, FCAJA, 2 + j, f'={c}5-SUM({c}6:{c}10)', font=NEGRITA).border = LINEA
+    val(ws, FEVI, 2 + j, D['impl'][i]['cascada']['evitado'])
+    frm(ws, FAP, 2 + j, f'={c}{FCAJA}+{c}{FEVI}', font=NEGRITA)
+    frm(ws, FCOB, 2 + j, f'=IF({GASTO}=0,0,{c}{FAP}/{GASTO})', PCT)
+    frm(ws, FCOBM, 2 + j, f'=IF({GASTO}=0,0,{c}{FCAJA}/{GASTO})', PCT)
+ws.cell(17, 1, 'Control: aporte según el resumen del modelo').font = SUB
+for j, i in enumerate(IMPL):
+    val(ws, 17, 2 + j, D['impl'][i]['resumen']['aporte'])
+ws.cell(18, 1, 'Diferencia (redondeo de la cascada)').font = SUB
+for j, i in enumerate(IMPL):
+    c = COL(2 + j)
+    frm(ws, 18, 2 + j, f'={c}{FAP}-{c}17')
+anchos(ws, [46, 24, 24, 24, 24])
+
+# ---------------------------------------------------------------- Caja anual
+ws = hoja('Caja anual', 'Caja monetaria anual por implementación', 'Valores anuales del modelo; caja, aporte y acumulado con fórmulas.')
+fila = 4
+FILAS_ANUAL = {}
+for i in IMPL:
+    a = D['impl'][i]['anual']
+    ws.cell(fila, 1, f'Implementación {i} · {D["impl"][i]["nombre"]}').font = NEGRITA
+    cabecera(ws, fila + 1, ['Concepto'] + [str(x) for x in ANIOS])
+    filas = [('Ventas', 'ventas'), ('Costos operativos', 'costos'), ('Mano de obra contratada', 'mo_contratada'), ('Estructura', 'estructura'),
+             ('Coordinación', 'coord'), ('Inversión y capital de trabajo', 'inversion'), ('Reposición de equipos', 'reposicion')]
+    r0 = fila + 2
+    for k, (n, key) in enumerate(filas):
+        ws.cell(r0 + k, 1, n).font = NEGRO
+        for t in range(NA):
+            val(ws, r0 + k, 2 + t, a[key][t])
+    rc = r0 + len(filas)
+    ws.cell(rc, 1, 'Caja de la unidad').font = NEGRITA
+    ws.cell(rc + 1, 1, 'Ahorro alimentario (no es efectivo)').font = NEGRO
+    ws.cell(rc + 2, 1, 'Aporte económico').font = NEGRITA
+    ws.cell(rc + 3, 1, 'Caja acumulada').font = NEGRO
+    ws.cell(rc + 4, 1, 'Cobertura del gasto').font = NEGRO
+    for t in range(NA):
+        c = COL(2 + t)
+        frm(ws, rc, 2 + t, f'={c}{r0}-SUM({c}{r0 + 1}:{c}{r0 + 6})', font=NEGRITA).border = LINEA
+        val(ws, rc + 1, 2 + t, a['evitado'][t])
+        frm(ws, rc + 2, 2 + t, f'={c}{rc}+{c}{rc + 1}', font=NEGRITA)
+        frm(ws, rc + 3, 2 + t, f'={c}{rc}' if t == 0 else f'={COL(1 + t)}{rc + 3}+{c}{rc}')
+        frm(ws, rc + 4, 2 + t, f'=IF({GASTO}=0,0,{c}{rc + 2}/{GASTO})', PCT)
+    FILAS_ANUAL[i] = rc
+    fila = rc + 7
+ws.freeze_panes = 'B4'
+anchos(ws, [38] + [12] * NA)
+
+# ---------------------------------------------------------------- Flujo 25 años
+ws = hoja('Flujo 25 años', 'Aporte y caja de 2027 a 2051', 'El VAN descuenta cada año desde 2027 con la tasa de la hoja Supuestos.')
+anios25 = list(range(ANIOS[0], ANIOS[0] + 25))
+cabecera(ws, 4, ['Serie'] + [str(x) for x in anios25] + ['VAN', 'VAN del modelo'])
+VANF = {}
+for k, i in enumerate(IMPL):
+    for s, (n, key, keyv) in enumerate([('Aporte económico', 'ap', 'van'), ('Caja monetaria', 'cj', 'van_caja')]):
+        r = 5 + 2 * k + s
+        ws.cell(r, 1, f'{i} · {n}').font = NEGRO
+        for t in range(25):
+            val(ws, r, 2 + t, D['impl'][i][key][t])
+        frm(ws, r, 27, f'=NPV({DESC},B{r}:{COL(26)}{r})', font=NEGRITA)
+        val(ws, r, 28, D['impl'][i]['resumen'][keyv])
+        if s == 0:
+            VANF[i] = r
+ws.freeze_panes = 'B5'
+anchos(ws, [30] + [11] * 25 + [14, 16])
+
+# ---------------------------------------------------------------- Caja mensual
+ws = hoja('Caja mensual', 'Caja mensual por componente, enero de 2027 a diciembre de 2046',
+          'Componentes del modelo en azul. Total, acumulado, efectivo externo máximo y mes del pico con fórmulas.')
+comps = [('inversion_fija', 'Inversión fija'), ('capital_trabajo', 'Capital de trabajo'), ('reposicion', 'Reposición'), ('costos', 'Costos'),
+         ('mano_obra_estructura', 'Mano de obra y estructura'), ('ventas', 'Ventas')]
+ancho_bloque = len(comps) + 2
+NM = len(D['impl'][IMPL[0]]['mensual']['total'])
+R0 = 9
+ws.cell(4, 1, 'Efectivo externo máximo').font = NEGRITA
+ws.cell(5, 1, 'Mes del pico').font = NEGRITA
+ws.cell(6, 1, 'Efectivo externo del modelo, sin redondeo mensual').font = SUB
+EXTC, MESC = {}, {}
+for k, i in enumerate(IMPL):
+    c0 = 3 + k * ancho_bloque
+    ws.cell(7, c0, f'Implementación {i}').font = NEGRITA
+    cabecera(ws, 8, [n for _, n in comps] + ['Total', 'Acumulado'], col=c0)
+    m = D['impl'][i]['mensual']
+    for t in range(NM):
+        r = R0 + t
+        for j, (key, _) in enumerate(comps):
+            val(ws, r, c0 + j, round(m[key][t], 2))
+        ct = c0 + len(comps)
+        frm(ws, r, ct, f'=SUM({COL(c0)}{r}:{COL(ct - 1)}{r})')
+        frm(ws, r, ct + 1, f'={COL(ct)}{r}' if t == 0 else f'={COL(ct + 1)}{r - 1}+{COL(ct)}{r}')
+    ca = COL(c0 + len(comps) + 1)
+    rng = f'{ca}{R0}:{ca}{R0 + NM - 1}'
+    frm(ws, 4, c0, f'=-MIN(0,MIN({rng}))', font=NEGRITA)
+    frm(ws, 5, c0, f'=MATCH(MIN({rng}),{rng},0)', ENT, font=NEGRITA)
+    val(ws, 6, c0, D['impl'][i]['resumen']['ext'])
+    EXTC[i] = f"'Caja mensual'!{COL(c0)}4"
+    MESC[i] = f"'Caja mensual'!{COL(c0)}5"
+ws.cell(8, 1, 'Mes').font = CAB
+ws.cell(8, 1).fill = FCAB
+ws.cell(8, 2, 'Año y mes').font = CAB
+ws.cell(8, 2).fill = FCAB
+MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
+for t in range(NM):
+    ws.cell(R0 + t, 1, t + 1).font = NEGRO
+    ws.cell(R0 + t, 2, f'{MESES[t % 12]} {ANIOS[0] + t // 12}').font = NEGRO
+ws.freeze_panes = 'C9'
+anchos(ws, [34, 12] + [13] * (ancho_bloque * len(IMPL)))
+
+# ---------------------------------------------------------------- Resumen
+ws = hoja('Resumen', 'Las cuatro implementaciones', 'Efectivo externo, aporte, cobertura y VAN vinculados con las hojas de cálculo.')
+cabecera(ws, 4, ['Indicador'] + [f'Implementación {i}' for i in IMPL] + ['Origen'])
+indic = [
+    ('Nombre', lambda i, c: D['impl'][i]['nombre'], None, 'texto'),
+    ('Construcción avícola', lambda i, c: D['metodos'][D['impl'][i]['metodo']]['n'], None, 'texto'),
+    ('Efectivo externo máximo', lambda i, c: D['impl'][i]['resumen']['ext'], USD, 'modelo'),
+    ('Efectivo externo con la caja mensual redondeada', lambda i, c: '=' + EXTC[i], USD, 'Caja mensual'),
+    ('Mes del pico (1 = enero de 2027)', lambda i, c: '=' + MESC[i], ENT, 'Caja mensual'),
+    ('Aporte económico en régimen', lambda i, c: f'=Cascada!{c}{FAP}', USD, 'Cascada'),
+    ('Flujo monetario en régimen', lambda i, c: f'=Cascada!{c}{FCAJA}', USD, 'Cascada'),
+    ('Ahorro alimentario en régimen (no es efectivo)', lambda i, c: f'=Cascada!{c}{FEVI}', USD, 'Cascada'),
+    ('Cobertura total del gasto', lambda i, c: f'=Cascada!{c}{FCOB}', PCT, 'Cascada'),
+    ('Cobertura monetaria del gasto', lambda i, c: f'=Cascada!{c}{FCOBM}', PCT, 'Cascada'),
+    ('VAN del aporte, 25 años', lambda i, c: f"='Flujo 25 años'!AA{VANF[i]}", USD, 'Flujo 25 años'),
+    ('Año en que se alcanza el 60 % del gasto', lambda i, c: D['impl'][i]['resumen']['anio60'], '0', 'modelo'),
+    ('Año de plena producción', lambda i, c: D['impl'][i]['resumen']['madura'], '0', 'modelo'),
+    ('Puestos de trabajo remunerados equivalentes', lambda i, c: D['impl'][i]['resumen']['emp'], NUM, 'modelo'),
+    ('Inversión acumulada a 10 años', lambda i, c: D['impl'][i]['resumen']['inv10'], USD, 'modelo'),
+    ('Ventas en régimen', lambda i, c: f'=Cascada!{c}5', USD, 'Cascada'),
+]
+for k, (n, fn, fm, origen) in enumerate(indic):
+    r = 5 + k
+    ws.cell(r, 1, n).font = NEGRO
+    for j, i in enumerate(IMPL):
+        c = COL(2 + j)
+        v = fn(i, c)
+        if isinstance(v, str) and v.startswith('='):
+            frm(ws, r, 2 + j, v, fm, font=VERDE)
+        elif isinstance(v, str):
+            ws.cell(r, 2 + j, v).font = NEGRO
+            ws.cell(r, 2 + j).alignment = Alignment(wrap_text=True)
+        else:
+            val(ws, r, 2 + j, v, fm)
+    ws.cell(r, 6, origen).font = SUB
+ws.cell(23, 1, 'La caja mensual del modelo se guarda redondeada a dólares, con una diferencia de hasta USD 6 en el efectivo externo máximo.').font = SUB
+ws.cell(22, 1, 'A y C usan el mismo método de construcción con distinto ritmo de financiación. B cambia el método: galpones de caña guadua con mano de obra de la Orden, condicionados a cotizaciones y cálculo estructural. D invierte sin límite de efectivo.').font = NEGRO
+anchos(ws, [46, 26, 26, 26, 26, 16])
+wb.move_sheet('Resumen', offset=-(len(wb.sheetnames) - 2))
+
+# ---------------------------------------------------------------- Inversiones
+ws = hoja('Inversiones', 'Partidas de inversión y capital de trabajo por año', 'Valores del modelo; totales con fórmulas.')
+cabecera(ws, 4, ['Impl.', 'Código', 'Partida', 'Tipo', 'Grupo', 'Concepto'] + [str(x) for x in ANIOS] + ['Total'])
+r = 5
+for i in IMPL:
+    for p in D['impl'][i]['partidas']:
+        for concepto, key in (('Inversión', 'v'), ('Capital de trabajo', 'ct')):
+            serie = p.get(key) or [0] * NA
+            if not any(serie):
+                continue
+            for j, x in enumerate([i, p['k'], p['n'], p['tipo'], p.get('grupo', ''), concepto]):
+                ws.cell(r, 1 + j, x).font = NEGRO
+            for t in range(NA):
+                val(ws, r, 7 + t, serie[t])
+            frm(ws, r, 7 + NA, f'=SUM({COL(7)}{r}:{COL(6 + NA)}{r})', font=NEGRITA)
+            r += 1
+fin = r - 1
+r += 1
+ws.cell(r, 1, 'Totales por implementación').font = NEGRITA
+for k, i in enumerate(IMPL):
+    ws.cell(r + 1 + k, 1, i).font = NEGRO
+    for t in range(NA + 1):
+        c = COL(7 + t)
+        frm(ws, r + 1 + k, 7 + t, f'=SUMIF($A$5:$A${fin},$A{r + 1 + k},{c}$5:{c}${fin})')
+ws.freeze_panes = 'G5'
+anchos(ws, [6, 8, 44, 12, 18, 18] + [10] * NA + [12])
+
+# ---------------------------------------------------------------- Avícola
+ws = hoja('Avícola', 'Unidad avícola: versión 13 frente a la versión 13.2', 'Mismos pollitos y misma producción; cambia el techo y el presupuesto de obra.')
+comp = D['avicola']['comparacion']
+cols = [('v13', 'Versión 13'), ('conv', '3.240 m², presupuesto vigente'), ('guad', '3.240 m², guadua y mano de obra propia')]
+cabecera(ws, 4, ['Concepto'] + [n for _, n in cols] + ['Unidad'])
+items = [('galpones', 'Galpones', ''), ('m2', 'Superficie de crianza', 'm²'), ('cubierta', 'Cubierta', 'm²'), ('plataforma', 'Plataforma', 'm²'),
+         ('sim_media', 'Aves simultáneas, media', 'aves'), ('sim_max', 'Aves simultáneas, máximo', 'aves'), ('ciclos', 'Ciclos por año', ''),
+         ('pollitos', 'Pollitos ingresados por año', 'pollitos'), ('faenados', 'Pollos faenados por año', 'pollos'), ('carne', 'Carne en canal', 'kg por año'),
+         ('alimento', 'Alimento balanceado', 't por año'), ('agua', 'Agua', 'm³ por año'), ('energia', 'Energía', 'kWh por año'),
+         ('obra', 'Obra de galpones', 'USD'), ('plataforma_usd', 'Plataforma', 'USD'), ('equipo', 'Equipo', 'USD'), ('sitio', 'Acondicionamiento del sitio', 'USD'),
+         ('bodega', 'Bodega', 'USD'), ('ct', 'Capital de trabajo', 'USD'), ('jor_obra', 'Jornales de obra', 'jornales'), ('jor_oper', 'Jornales de operación por año', 'jornales')]
+for k, (key, n, u) in enumerate(items):
+    r = 5 + k
+    ws.cell(r, 1, n).font = NEGRO
+    for j, (cid, _) in enumerate(cols):
+        v = comp[cid].get(key)
+        if v is None:
+            ws.cell(r, 2 + j, 'sin dato').font = SUB
+        elif isinstance(v, str):
+            ws.cell(r, 2 + j, v).font = NEGRO
+        else:
+            val(ws, r, 2 + j, v, ENT if abs(v) >= 100 else NUM)
+    ws.cell(r, 5, u).font = NEGRO
+rt = 5 + len(items)
+ws.cell(rt, 1, 'Galpones, plataforma, equipo y capital de trabajo').font = NEGRITA
+idx = {key: 5 + k for k, (key, _, _) in enumerate(items)}
+for j in range(3):
+    c = COL(2 + j)
+    frm(ws, rt, 2 + j, f"={c}{idx['obra']}+{c}{idx['plataforma_usd']}+{c}{idx['equipo']}+{c}{idx['ct']}", font=NEGRITA).border = LINEA
+ws.cell(rt + 1, 1, 'Control: inversión total según el diseño').font = SUB
+for j, (cid, _) in enumerate(cols):
+    val(ws, rt + 1, 2 + j, comp[cid]['inv_total'])
+ws.cell(rt + 3, 1, 'El presupuesto de guadua es una hipótesis: solo el cemento tiene precio publicado. Las implementaciones A, C y D usan el presupuesto vigente.').font = NEGRO
+anchos(ws, [40, 22, 30, 36, 14])
+
+
+# ---------------------------------------------------------------- tablas simples
+def tabla(nombre, titulo, sub, columnas, filas_):
+    ws = hoja(nombre, titulo, sub)
+    cabecera(ws, 4, [c[0] for c in columnas])
+    for k, f_ in enumerate(filas_):
+        for j, (n, fn, fm) in enumerate(columnas):
+            v = fn(f_, 5 + k)
+            if isinstance(v, str) and v.startswith('='):
+                frm(ws, 5 + k, 1 + j, v, fm)
+            elif isinstance(v, (int, float)) and not isinstance(v, bool):
+                val(ws, 5 + k, 1 + j, v, fm)
+            else:
+                ws.cell(5 + k, 1 + j, '' if v is None else v).font = NEGRO
+                ws.cell(5 + k, 1 + j).alignment = Alignment(wrap_text=True, vertical='top')
+    for j, (n, _, _) in enumerate(columnas):
+        ws.column_dimensions[COL(1 + j)].width = 50 if j == 1 and nombre in ('Estrés', 'Variantes') else 16
+    return ws
+
+
+tabla('Variantes', 'Variantes de construcción y de tope', 'Cada fila es una corrida del modelo v13.2. Cobertura con fórmula.',
+      [('Corrida', lambda f, r: f['id'], None), ('Plan', lambda f, r: f.get('plan_desc') or f['plan'], None),
+       ('Método', lambda f, r: D['metodos'].get(f['metodo'], {}).get('n', f['metodo']), None),
+       ('Efectivo externo máximo', lambda f, r: f['ext'], USD), ('Mes del pico', lambda f, r: f['mes_ext'], ENT),
+       ('Aporte', lambda f, r: f['aporte'], USD), ('Caja', lambda f, r: f['caja'], USD),
+       ('Cobertura', lambda f, r: f'=IF({GASTO}=0,0,F{r}/{GASTO})', PCT), ('VAN', lambda f, r: f['van'], USD),
+       ('Año 60 %', lambda f, r: f['anio60'], '0'), ('Plena producción', lambda f, r: f['madura'], '0')], D['variantes'])
+
+tabla('Estrés', 'Pruebas de estrés sobre la implementación C', 'Cada fila es una corrida con el cambio indicado.',
+      [('Caso', lambda f, r: f['id'], None), ('Cambio', lambda f, r: f['cambio'], None),
+       ('Efectivo externo máximo', lambda f, r: f['ext'], USD), ('Aporte', lambda f, r: f['aporte'], USD), ('Caja', lambda f, r: f['caja'], USD),
+       ('Cobertura', lambda f, r: f'=IF({GASTO}=0,0,D{r}/{GASTO})', PCT), ('Año 60 %', lambda f, r: f['anio60'] or 'no llega', '0'),
+       ('VAN', lambda f, r: f['van'], USD)], D['estres'])
+
+tabla('Incremental', 'Economía incremental entre implementaciones', 'Qué agrega pasar de una implementación a otra.',
+      [('De', lambda f, r: f['de'], None), ('A', lambda f, r: f['a'], None), ('Capital adicional', lambda f, r: f['capital'], USD),
+       ('Aporte adicional en régimen', lambda f, r: f['aporte'], USD), ('VAN adicional', lambda f, r: f['van'], USD),
+       ('Años que adelanta el 60 %', lambda f, r: f['adelanto60'], ENT), ('Recupero del capital adicional', lambda f, r: f.get('recupero_txt') or 'no se recupera en 20 años', None),
+       ('VAN adicional por dólar de capital', lambda f, r: f'=IF(C{r}=0,0,E{r}/C{r})', '0.00')], D['incremental'])
+
+ws = hoja('Causal', 'Qué grupo de decisiones explica la diferencia de efectivo', D['causal'].get('nota_swaps', ''))
+r = 4
+for par, sw in D['causal']['swaps'].items():
+    ws.cell(r, 1, f'De {sw["base"]} a {sw["destino"]}').font = NEGRITA
+    cabecera(ws, r + 1, ['Grupo de decisiones', 'Cambio de efectivo externo', 'Cambio de aporte', 'Cambio de VAN'])
+    for k, e in enumerate(sw['efectos']):
+        ws.cell(r + 2 + k, 1, e['nombre']).font = NEGRO
+        val(ws, r + 2 + k, 2, e['ext'])
+        val(ws, r + 2 + k, 3, e['aporte'])
+        val(ws, r + 2 + k, 4, e['van'])
+    ri = r + 2 + len(sw['efectos'])
+    ws.cell(ri, 1, 'Suma de efectos individuales').font = NEGRO
+    frm(ws, ri, 2, f'=SUM(B{r + 2}:B{ri - 1})')
+    ws.cell(ri + 1, 1, 'Diferencia total medida').font = NEGRITA
+    val(ws, ri + 1, 2, sw['total'])
+    ws.cell(ri + 2, 1, 'Interacción entre grupos').font = NEGRO
+    frm(ws, ri + 2, 2, f'=B{ri + 1}-B{ri}')
+    r = ri + 5
+anchos(ws, [44, 24, 18, 18])
+
+ws = hoja('Histórico', 'Valores de control de versiones anteriores', 'Se conservan para comparar. No son las cifras vigentes.')
+cabecera(ws, 4, ['Corrida', 'Efectivo externo máximo', 'Aporte', 'Caja', 'VAN', 'Año 60 %', 'Plena producción'])
+for k, f_ in enumerate(D['historico']):
+    ws.cell(5 + k, 1, f_['id']).font = NEGRO
+    for j, key in enumerate(['ext', 'aporte', 'caja', 'van']):
+        val(ws, 5 + k, 2 + j, f_[key])
+    val(ws, 5 + k, 6, f_['anio60'], '0')
+    val(ws, 5 + k, 7, f_['madura'], '0')
+anchos(ws, [22, 22, 16, 16, 16, 12, 16])
+
+ws = hoja('Plan 2027', 'Plan de ejecución 2027', 'Tareas por trimestre y desembolsos del modelo por implementación.')
+cabecera(ws, 4, ['Trimestre', 'Tipo', 'Tarea', 'Responsable', 'Estado', 'Condicionada por'])
+for k, t in enumerate(D['ejecucion']):
+    for j, key in enumerate(['t', 'tipo', 'n', 'resp', 'estado', 'cond']):
+        ws.cell(5 + k, 1 + j, t.get(key, '')).font = NEGRO
+r = 7 + len(D['ejecucion'])
+ws.cell(r, 1, 'Desembolsos de 2027 según el modelo').font = NEGRITA
+periodos = list(next(iter(D['desembolsos27'].values())).keys())
+cabecera(ws, r + 1, ['Implementación'] + periodos + ['Total'])
+for k, i in enumerate(IMPL):
+    ws.cell(r + 2 + k, 1, i).font = NEGRO
+    for j, p in enumerate(periodos):
+        val(ws, r + 2 + k, 2 + j, D['desembolsos27'][i][p])
+    frm(ws, r + 2 + k, 2 + len(periodos), f'=SUM(B{r + 2 + k}:{COL(1 + len(periodos))}{r + 2 + k})', font=NEGRITA)
+anchos(ws, [14, 14, 80, 40, 28, 18])
+
+tabla('Validaciones', 'Validaciones pendientes', 'Cada validación condiciona una parte del plan.',
+      [('Código', lambda f, r: f['id'], None), ('Validación', lambda f, r: f['n'], None), ('Qué se mide', lambda f, r: f['que'], None),
+       ('Motivo', lambda f, r: f['porque'], None), ('Responsable', lambda f, r: f['quien'], None), ('Plazo', lambda f, r: f['cuando'], None),
+       ('Condiciona', lambda f, r: f['condiciona'], None), ('Si es desfavorable', lambda f, r: f['desfavorable'], None)], D['validaciones'])
+tabla('Inconsistencias', 'Inconsistencias encontradas en la auditoría', '',
+      [('Inconsistencia', lambda f, r: f['n'], None), ('Dónde estaba', lambda f, r: f['donde'], None), ('Corrección', lambda f, r: f['corr'], None),
+       ('Estado', lambda f, r: f['estado'], None)], D['inconsistencias'])
+tabla('Cambios', 'Registro de versiones', '',
+      [('Versión', lambda f, r: f['v'], None), ('Fecha', lambda f, r: f['fecha'], None), ('Título', lambda f, r: f['t'], None),
+       ('Descripción', lambda f, r: f['d'], None)], D['cambios'])
+for n in ('Validaciones', 'Inconsistencias', 'Cambios'):
+    for c in 'BCDEFGH':
+        wb[n].column_dimensions[c].width = 36
+
+wb.save(SAL)
+print('guardado', SAL)

@@ -4,8 +4,8 @@ El repositorio es público. Todo lo que contiene, incluido su historial, se pued
 
 ## Lo que se revisó
 
-- Fotografías: se quitaron los metadatos EXIF de las 36 fotos publicadas, entre ellos la ubicación, el modelo del teléfono y la hora exacta de la cámara. En ninguna aparecen personas.
-- Ubicación de las fotos: 17 fotos conservan la coordenada del GPS del teléfono en `public/data/fotos.json` para ubicarlas en el mapa. Todas son del camino nuevo, la obra y el maíz junto a Lepanto y caen entre 87 y 137 m fuera del lindero escriturado. Falta confirmar si ese sector forma parte de las 11 ha anexadas sin título o si el lindero digitalizado está corrido. Las otras 19 fotos no tienen coordenada y el sitio no les asigna una.
+- Fotografías: se quitaron los metadatos EXIF de los 36 archivos de imagen publicados, entre ellos la ubicación y el modelo del teléfono. La fecha y la hora de cada foto figuran en `public/data/fotos.json` porque ordenan la recorrida. En ninguna foto aparecen personas.
+- Ubicación de las fotos: 17 fotos conservan la coordenada del GPS del teléfono en `public/data/fotos.json` para ubicarlas en el mapa. Todas caen dentro del lindero del predio, junto al camino nuevo, la obra y el maíz de Lepanto. Las otras 19 fotos no tienen coordenada y el sitio no les asigna una.
 - Material de terceros: no se publicó la hoja topográfica del IGM recibida como imagen. Los mapas base se cargan desde OpenStreetMap y Esri y no se copian al repositorio.
 - Personas: los datos no tienen nombres, correos, teléfonos ni documentos de identidad. Los responsables figuran por cargo, por ejemplo «Padre administrador» o «encargado de granja».
 - Credenciales: no hay claves, tokens ni contraseñas. `tests/datos.test.mjs` controla correos, teléfonos y claves en cada compilación.

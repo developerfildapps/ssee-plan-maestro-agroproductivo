@@ -6,7 +6,6 @@
 - La consulta a Agrocalidad sobre los numerales 13.1.3 de la Resolución 0286 y 6.1.3 de la Resolución 0287 no se envió. El texto está en la sección Diseño avícola y en las descargas.
 - El sitio avícola del sur-sudeste ocupa 0,68 ha de bosque y unos 0,3 ha de camino. Necesita autorización de desmonte antes de cualquier obra.
 - El relieve del bloque norte sale del levantamiento. El del bloque sur es una estimación a partir de FinnApp y la vista 3D lo marca con otra clase de certidumbre.
-- Las 17 fotos con GPS de la obra de Lepanto caen entre 87 y 137 m fuera del lindero digitalizado. Puede ser la franja de 11 ha anexadas sin título o un corrimiento del lindero. Falta confirmarlo con una recorrida con GPS del tramo.
 - El segundo sitio de cerdos es una zona de búsqueda de 700 m de radio. No es una ubicación.
 - Lepanto tiene dos puntos de referencia en los archivos del proyecto, a 723 m y a 902 m de los galpones. Falta confirmar cuál corresponde a las viviendas.
 - El modelo decide por año y carga la inversión de cada año en el primer trimestre. Por eso el pico de efectivo de las cuatro implementaciones cae en marzo.
