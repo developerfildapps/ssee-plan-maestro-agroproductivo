@@ -1,0 +1,43 @@
+{"nombre": "conv_B_250", "plan": "/home/claude/v13/r/B_250.json", "avi": "conv"}
+{"nombre": "conv_B_100", "plan": "/home/claude/v13/r/B_100.json", "avi": "conv"}
+{"nombre": "conv_B_own_150", "plan": "/home/claude/v13/r/B_own_150.json", "avi": "conv"}
+{"nombre": "conv_A", "plan": "/home/claude/v13/r/A.json", "avi": "conv"}
+{"nombre": "conv_B_150", "plan": "/home/claude/v13/r/B_150.json", "avi": "conv"}
+{"nombre": "conv_B_own_100", "plan": "/home/claude/v13/r/B_own_100.json", "avi": "conv"}
+{"nombre": "conv_B_200", "plan": "/home/claude/v13/r/B_200.json", "avi": "conv"}
+{"nombre": "conv_B_75", "plan": "/home/claude/v13/r/B_75.json", "avi": "conv"}
+{"nombre": "conv_B_50", "plan": "/home/claude/v13/r/B_50.json", "avi": "conv"}
+{"nombre": "guad_B_250", "plan": "/home/claude/v13/r/B_250.json", "avi": "guad"}
+{"nombre": "guad_B_100", "plan": "/home/claude/v13/r/B_100.json", "avi": "guad"}
+{"nombre": "guad_B_own_150", "plan": "/home/claude/v13/r/B_own_150.json", "avi": "guad"}
+{"nombre": "guad_A", "plan": "/home/claude/v13/r/A.json", "avi": "guad"}
+{"nombre": "guad_B_150", "plan": "/home/claude/v13/r/B_150.json", "avi": "guad"}
+{"nombre": "guad_B_own_100", "plan": "/home/claude/v13/r/B_own_100.json", "avi": "guad"}
+{"nombre": "guad_B_200", "plan": "/home/claude/v13/r/B_200.json", "avi": "guad"}
+{"nombre": "guad_B_75", "plan": "/home/claude/v13/r/B_75.json", "avi": "guad"}
+{"nombre": "guad_B_50", "plan": "/home/claude/v13/r/B_50.json", "avi": "guad"}
+{"nombre": "guad_eq30_B_100", "plan": "/home/claude/v13/r/B_100.json", "avi": "guad_eq30"}
+{"nombre": "guad_eq30_B_150", "plan": "/home/claude/v13/r/B_150.json", "avi": "guad_eq30"}
+{"nombre": "guad_eq30_B_own_150", "plan": "/home/claude/v13/r/B_own_150.json", "avi": "guad_eq30"}
+{"nombre": "S_p95_C", "plan": "/home/claude/v13/r/B_250.json", "avi": "conv", "esc": {"f_precio": 0.95}}
+{"nombre": "S_p90_C", "plan": "/home/claude/v13/r/B_250.json", "avi": "conv", "esc": {"f_precio": 0.9}}
+{"nombre": "S_p85_C", "plan": "/home/claude/v13/r/B_250.json", "avi": "conv", "esc": {"f_precio": 0.85}}
+{"nombre": "S_p105_C", "plan": "/home/claude/v13/r/B_250.json", "avi": "conv", "esc": {"f_precio": 1.05}}
+{"nombre": "S_costo110_C", "plan": "/home/claude/v13/r/B_250.json", "avi": "conv", "esc": {"f_costo": 1.1}}
+{"nombre": "S_sincana_C", "plan": "/home/claude/v13/r/B_250.json", "avi": "conv", "esc": {"cana": false}}
+{"nombre": "S_pago_C", "plan": "/home/claude/v13/r/B_250.json", "avi": "conv", "esc": {"jornales_orden": 0.0}}
+{"nombre": "S_dem75_C", "plan": "/home/claude/v13/r/B_250.json", "avi": "conv", "esc": {"f_dem": 0.75}}
+{"nombre": "S_agua60_C", "plan": "/home/claude/v13/r/B_250.json", "avi": "conv", "esc": {"f_agua": 0.6, "til_agua": 1300.0}}
+{"nombre": "S_ref_C", "plan": "/home/claude/v13/r/B_250.json", "avi": "conv", "precio": "ref"}
+{"nombre": "S_p85_A", "plan": "/home/claude/v13/r/B_100.json", "avi": "conv", "esc": {"f_precio": 0.85}}
+{"nombre": "S_p90_A", "plan": "/home/claude/v13/r/B_100.json", "avi": "conv", "esc": {"f_precio": 0.9}}
+{"nombre": "S_p95_A", "plan": "/home/claude/v13/r/B_100.json", "avi": "conv", "esc": {"f_precio": 0.95}}
+{"nombre": "S_p105_A", "plan": "/home/claude/v13/r/B_100.json", "avi": "conv", "esc": {"f_precio": 1.05}}
+{"nombre": "S_p85_B", "plan": "/home/claude/v13/r/B_own_150.json", "avi": "guad", "esc": {"f_precio": 0.85}}
+{"nombre": "S_p90_B", "plan": "/home/claude/v13/r/B_own_150.json", "avi": "guad", "esc": {"f_precio": 0.9}}
+{"nombre": "S_p95_B", "plan": "/home/claude/v13/r/B_own_150.json", "avi": "guad", "esc": {"f_precio": 0.95}}
+{"nombre": "S_p105_B", "plan": "/home/claude/v13/r/B_own_150.json", "avi": "guad", "esc": {"f_precio": 1.05}}
+{"nombre": "S_p85_D", "plan": "/home/claude/v13/r/A.json", "avi": "conv", "esc": {"f_precio": 0.85}}
+{"nombre": "S_p90_D", "plan": "/home/claude/v13/r/A.json", "avi": "conv", "esc": {"f_precio": 0.9}}
+{"nombre": "S_p95_D", "plan": "/home/claude/v13/r/A.json", "avi": "conv", "esc": {"f_precio": 0.95}}
+{"nombre": "S_p105_D", "plan": "/home/claude/v13/r/A.json", "avi": "conv", "esc": {"f_precio": 1.05}}

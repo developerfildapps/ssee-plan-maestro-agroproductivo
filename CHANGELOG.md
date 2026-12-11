@@ -1,0 +1,51 @@
+# Registro de cambios
+
+Versiones del Plan Maestro Agroproductivo. Ninguna versión anterior se borró: los archivos históricos siguen en el proyecto con su estado.
+
+## Versión 13.2 · 2026-12-11
+
+Consolidación. Unidad avícola de 3.240 m² con presupuesto convencional de referencia; guadua como implementación B condicionada; corridas de las cuatro implementaciones, variantes, estrés y análisis causal; base única de datos y plataforma web.
+
+## Versión 13.1 · 2026-12-11
+
+Unidad avícola optimizada. Tres galpones de 12 × 90 m en nueve secciones, densidad por mes, presupuesto desagregado, servicios, encaje en el sitio y consulta a Agrocalidad.
+
+## Versión 13 · 2026-12-11
+
+Proyecto de cierre. Producción 100 % propia, recuperación de la tilapia, los cerdos y el mercado regional; cuatro implementaciones y estrés.
+
+## Versión 12 · 2026-12-11
+
+Dietas, agua mensual y mercado. Dietas que cumplen requerimientos, balance hídrico mensual y venta por pedidos.
+
+## Versión 11 · 2026-12-10
+
+Bloque de granjas en módulos. Capital de trabajo dentro de la inversión y frontera de efectivo externo.
+
+## Versión 10 · 2026-12-10
+
+Auditoría y doble contabilidad. Caja monetaria y económica separadas; trabajo humano como objetivo.
+
+## Versión 9 · 2026-12-10
+
+Reevaluación del sistema. Base de parámetros con clases de certidumbre.
+
+## Versión 8 · 2026-12-10
+
+Sitio sur-sudeste. Precios relevados, sitio de granjas lejos de Lepanto y del seminario y crecimiento con material propio.
+
+## Versión 7 · 2026-12-09
+
+Máxima explotación de las 107 ha. Lechería, guadua, tilapia y nuevas clases de tierra.
+
+## Versión 6 · 2026-12-09
+
+Agroindustria y venta directa. Módulos comerciales de cerdos, pollos y chacinados.
+
+## Versión 5.1 · 2026-12-09
+
+Definiciones de la Orden. Personal, crecimiento de la comunidad y gasto por persona.
+
+## Versión 1 a 5 · 2026-12-06 a 08
+
+Primeras versiones. Zonificación, relevamiento y modelo inicial.

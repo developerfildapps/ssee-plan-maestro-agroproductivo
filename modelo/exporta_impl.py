@@ -1,0 +1,110 @@
+# -*- coding: utf-8 -*-
+"""Extrae de una corrida de la versión 13.2 todo lo que la plataforma necesita: componentes mensuales de caja que
+reproducen exactamente la caja del modelo, inversión por partida y año, capital de trabajo, ventas y costos por grupo,
+estado físico por año, precios y parámetros del balance de agua. Uso: python3 exporta_impl.py <corrida> <avi>"""
+import sys, json, math
+nombre, avik = sys.argv[1], sys.argv[2]; sys.argv = ['x']
+import numpy as np
+import v13
+from v13 import *
+J = json.load(open('/home/claude/v13/avicola13.json'))['mod']
+AVI = dict(guad=dict(J), conv=dict(J, obra_m2=70.0, equipo_m2=30.0, jor_m2=1.5), guad_eq30=dict(J, equipo_m2=30.0))
+escenario13(avi=AVI[avik])
+r = json.load(open('/home/claude/v132/r/%s.json' % nombre)); pl = r['plan']
+d = simular(pl, detalle=True); R = d['R']; L = d['L']; NYr = 20
+GRUPO = dict(POC='pollos', POB='pollos', CEC='cerdos', CEK='cerdos', CEE='cerdos', CEB='cerdos', LEC='cerdos', CHP='chacinados', CHL='chacinados', CHC='chacinados',
+             VAB='lecheria', VAK='lecheria', VAS='lecheria', VAKr='lecheria', VASr='lecheria', QUE='lecheria', GUR='guadua', GUL='guadua', GUB='guadua', PRE='guadua', TIL='tilapia',
+             PD='comercial', PD2='comercial', PV='comercial')
+GFIX = dict(SIT='granjas', CAM='granjas', BOD='granjas', MOL2='granjas', SALm='pollos', PIL='comercial', SIT2='cerdos', SALA='chacinados', LAC='lecheria', PRES='guadua', FRIO='comercial')
+def grupo(a): return GRUPO.get(a, GFIX.get(a, 'agua' if a in WAT else 'cultivos'))
+# ---- inversión por partida y año (la suma reproduce R['inversion'])
+part = {}
+def add(k, y, v, tipo):
+    if abs(v) < 1e-9: return
+    e = part.setdefault(k, dict(k=k, tipo=tipo, grupo=grupo(k), v=[0.0]*NYr, ct=[0.0]*NYr)); e['v'][y] += v
+for a in S.AK:
+    bb = list(pl['b'].get(a, [0.0]*ND)) + [0.0]*NYr
+    for y in range(NYr):
+        if bb[y] > 0 and bb[y]*A[a]['inv'] > 1e-9:
+            add(a, y, bb[y]*A[a]['inv'], 'actividad'); part[a]['ct'][y] += bb[y]*v11.WCU.get(a, 0.0)
+for k, y0 in pl['fix'].items():
+    if y0 is not None and k in FIX: add(k, int(y0), FIX[k]['c'], 'instalacion')
+for k, y0 in pl['wat'].items():
+    if y0 is not None and k in WAT: add(k, int(y0), WAT[k]['c'], 'agua')
+res = [R['inversion'][y] - sum(e['v'][y] for e in part.values()) for y in range(NYr)]
+if max(abs(x) for x in res) > 1: part['OTR'] = dict(k='OTR', tipo='otros', grupo='otros', v=res, ct=[0.0]*NYr)
+# ---- ventas por producto y año; costos por actividad (asignación proporcional dentro del año al total del modelo)
+mp = lambda p: 1.0
+ventas_p = {}
+for p in d['v1']:
+    pr = PROD[p]; s1 = pr['s1'][1] if pr.get('s1') else 0.0; s2 = pr.get('s2') or 0.0
+    v = [float(d['v1'][p][y]*s1 + d['v2'][p][y]*s2) for y in range(NYr)]
+    if max(v) > 0.5: ventas_p[p] = v
+vm = [float(R['maiz_vend'][y]*G['p_maiz_v']) for y in range(NYr)]
+if max(vm) > 0.5: ventas_p['maiz'] = [a + b for a, b in zip(ventas_p.get('maiz', [0.0]*NYr), vm)]
+PG = dict(pollo='pollos', cerdo='cerdos', chp='chacinados', chl='chacinados', chc='chacinados', queso='lecheria', leche='lecheria', ganado='lecheria', tilapia='tilapia', canap='guadua', cana='guadua', lechon='cerdos')
+vg = {}
+for p, v in ventas_p.items():
+    g = PG.get(p, 'cultivos'); vg[g] = [a + b for a, b in zip(vg.get(g, [0.0]*NYr), v)]
+tot_v = [sum(v[y] for v in ventas_p.values()) for y in range(NYr)]
+cbase = {}
+for a in S.AK:
+    if a not in L: continue
+    c = [float(L[a][y]*A[a]['cost'] + L[a][y]*A[a].get('maiz', 0.0)*G['p_maiz_c']) for y in range(NYr)]
+    if max(c) > 0.5: cbase[a] = c
+cg = {}
+for y in range(NYr):
+    s = sum(c[y] for c in cbase.values()) or 1.0
+    for a, c in cbase.items():
+        g = grupo(a); cg.setdefault(g, [0.0]*NYr)[y] += R['costos'][y]*c[y]/s
+# ---- componentes mensuales: reproducen caja_mensual del modelo
+C = {k: np.zeros(240) for k in ('inversion_fija', 'capital_trabajo', 'reposicion', 'costos', 'mano_obra_estructura', 'ventas')}
+granos = ('MZP', 'MZL', 'MZB', 'ARR', 'LEG'); cap = S.cap_hundido()
+for y in range(NYr):
+    o = y*12; ct = sum(e['ct'][y] for e in part.values())
+    for m in range(3):
+        C['inversion_fija'][o+m] -= (R['inversion'][y] - ct)/3.0; C['capital_trabajo'][o+m] -= ct/3.0; C['reposicion'][o+m] -= R['reposicion'][y]/3.0
+    cgr = sum(L[a][y]*A[a]['cost'] for a in granos) * (1+G['imprev']); cot = R['costos'][y] - cgr
+    for m, f in zip([0, 1, 4, 5], [.3, .3, .2, .2]): C['costos'][o+m] -= cgr*f
+    ini = 3 if y == 0 else 0
+    for m in range(ini, 12): C['costos'][o+m] -= cot/(12-ini)
+    tot = d['jm'][y]
+    for m in range(12): C['mano_obra_estructura'][o+m] -= max(0.0, tot[m]-cap)*G['jornal'] + (R['estructura'][y] + R['coord'][y])/12.0
+    vmz = R['maiz_vend'][y]*G['p_maiz_v']; C['ventas'][o+6] += vmz
+    vcafe = d['v2']['cafe'][y]*PROD['cafe']['s2']
+    for m in (7, 8, 9): C['ventas'][o+m] += vcafe/3.0
+    vmiel = d['v1']['miel'][y]*PROD['miel']['s1'][1] + d['v2']['miel'][y]*PROD['miel']['s2']
+    for m in (8, 9, 10, 11): C['ventas'][o+m] += vmiel/4.0
+    resto = R['ventas'][y] - vmz - vcafe - vmiel
+    for m in range(ini, 12): C['ventas'][o+m] += resto/(12-ini)
+un = sum(C.values()); dif = float(np.abs(np.array(r['mensual']) - un).max())
+assert dif < 2.0, dif
+ac = np.cumsum(un); mes = int(np.argmin(ac))
+# ---- estado físico por año
+Ly = {a: [float(x) for x in L[a][:NYr]] for a in L if max(L[a][:NYr]) > 1e-6}
+g0 = lambda a, y: Ly.get(a, [0.0]*NYr)[y]
+m2l = A['POC']['land'][1]*1e4
+fis = []
+for y in range(NYr):
+    m2 = (g0('POC', y) + g0('POB', y))*m2l
+    fis.append(dict(anio=2027+y, pollitos=round(100*(g0('POC', y)+g0('POB', y))), galpon_m2=round(m2), secciones=int(math.ceil(m2/360.0 - 1e-6)) if m2 > 0 else 0,
+                    cerdos=round(10*sum(g0(a, y) for a in ('CEC', 'CEK', 'CEE', 'CEB'))), madres_traspatio=round(g0('CEC', y)), vacas=round(10*sum(g0(a, y) for a in ('VAK', 'VAS', 'VAB'))),
+                    tilapia_ha=round(g0('TIL', y), 2), guadua_ha=round(g0('GUR', y)+g0('GUL', y)+g0('GUB', y), 2), canas_preservadas=round(1000*g0('PRE', y)),
+                    consumidores=round(1000*(g0('PD', y)+g0('PD2', y)+g0('PV', y))), colmenas=round(10*g0('MIE', y)), cafe_ha=round(g0('CAF', y), 2), cacao_ha=round(g0('CAC', y), 2),
+                    chacinados_t=round(g0('CHP', y)+g0('CHL', y)+g0('CHC', y), 1), queso_lotes=round(g0('QUE', y), 2), gallinas=round(100*g0('GAP', y))))
+precios = {p: dict(n=PROD[p].get('n', p), u=PROD[p].get('u', ''), pa=PROD[p].get('pa'), s1=(PROD[p]['s1'][1] if PROD[p].get('s1') else None), s2=PROD[p].get('s2')) for p in PROD}
+aguap = dict(LLU=[float(x) for x in LLU], ET0=[float(x) for x in ET0], SECO=[float(x) for x in SECO], til_prof=P13['til_prof'], til_infiltracion=P13['til_infiltracion'], cuenca_ha=P13['cuenca_ha'],
+             escorrentia=P13['escorrentia'], til_reposicion=A['TIL']['agua'], res_m3=P13['res_m3'], techo_util=P13['techo_util'], agua_pp=G['agua_pp'], pozo_m3h=G['pozo_m3h'], pozo_horas=G['pozo_horas'],
+             f_seco_pozo=G['f_seco_pozo'], f_seco_pozo2=G['f_seco_pozo2'], f_seco_alb=G['f_seco_alb'], wat_m3mes={k: WAT[k]['m3mes'] for k in WAT}, grj_m2=LAND['GRJ']*1e4,
+             agua_act={a: A[a].get('agua', 0.0) for a in S.AK if A.get(a) and A[a].get('agua')}, riego=['CAC', 'HUE', 'FRU', 'TIL', 'PLA'])
+out = dict(nombre=nombre, avi=avik, avi_mod=AVI[avik], mensual={k: [round(float(x)) for x in v] for k, v in C.items()}, mes_max=mes+1, acum_min=float(ac.min()), dif_control=dif,
+           partidas=[dict(e, n=(A[e['k']]['n'] if e['k'] in A else FIX[e['k']]['n'] if e['k'] in FIX else WAT[e['k']]['n'] if e['k'] in WAT else 'Otros movimientos de inversión'),
+                          v=[round(x) for x in e['v']], ct=[round(x) for x in e['ct']]) for e in part.values()],
+           ventas_producto={p: [round(x) for x in v] for p, v in ventas_p.items()}, ventas_grupo={g: [round(x) for x in v] for g, v in vg.items()}, costos_grupo={g: [round(x) for x in v] for g, v in cg.items()},
+           Ly={a: [round(x, 3) for x in v] for a, v in Ly.items()}, fisico=fis, precios=precios, agua_param=aguap,
+           unidades={a: dict(n=A[a]['n'], u=A[a].get('u', ''), inv=A[a]['inv'], wcu=v11.WCU.get(a, 0.0), cost=A[a]['cost'], jor=A[a].get('jor', 0), invj=A[a].get('invj', 0), vida=A[a].get('vida'), land=A[a]['land'], agua=A[a].get('agua', 0), maiz=A[a].get('maiz', 0), out=A[a].get('out', {})) for a in S.AK if a in A},
+           fix={k: dict(n=FIX[k]['n'], c=FIX[k]['c'], vida=FIX[k].get('vida'), req=FIX[k]['req']) for k in FIX}, wat={k: dict(n=WAT[k]['n'], c=WAT[k]['c'], m3mes=WAT[k].get('m3mes'), vida=WAT[k].get('vida')) for k in WAT},
+           R25={k: [round(float(x)) for x in np.array(R[k])] for k in ('ventas', 'evitado', 'costos', 'mo_contratada', 'estructura', 'coord', 'inversion', 'reposicion', 'jornales', 'jor_contratados', 'caja_unidad', 'aporte', 'maiz_prod', 'maiz_uso', 'maiz_comp', 'maiz_vend')},
+           G=dict(jornal=G['jornal'], imprev=G['imprev'], p_maiz_c=G['p_maiz_c'], p_maiz_v=G['p_maiz_v']))
+json.dump(out, open('/home/claude/v132/web/%s.json' % nombre, 'w'), default=float)
+print(nombre, 'control', round(dif, 3), 'mes', mes+1, 'min', round(ac.min()), 'ext', round(r['ext']), 'partidas', len(part), 'grupos ventas', list(vg.keys()))

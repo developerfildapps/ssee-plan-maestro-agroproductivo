@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan Maestro Agroproductivo · Seminario de Pedro Pablo Gómez</title>
+<meta name="description" content="Plan Maestro Agroproductivo del Seminario de Pedro Pablo Gómez, Orden de San Elías, Manabí, Ecuador. Territorio, producción, inversiones, implementaciones y cronograma.">
+<meta name="theme-color" content="#1f3d2b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231f3d2b'/%3E%3Cpath d='M14 44c10-2 16-10 18-24 2 14 8 22 18 24' stroke='%23e8dcc0' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='18' r='4' fill='%23b8913a'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido</a>
+<header class="top">
+  <button class="menu-btn" id="menu-btn" aria-label="Abrir el menú" aria-expanded="false">☰</button>
+  <a class="brand" href="#/inicio"><span class="brand-t">Plan Maestro Agroproductivo</span><span class="brand-s">Seminario de Pedro Pablo Gómez · Orden de San Elías</span></a>
+  <div class="global" role="group" aria-label="Selección global">
+    <div class="seg" id="sel-impl" role="radiogroup" aria-label="Implementación"></div>
+    <label class="anio">Año <select id="sel-anio" aria-label="Año"></select></label>
+  </div>
+  <div class="search">
+    <input id="buscar" type="search" placeholder="Buscar en el proyecto" aria-label="Buscar en el proyecto" autocomplete="off">
+    <div id="buscar-res" class="search-res" role="listbox" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" id="side" aria-label="Secciones"></nav>
+  <main id="main" tabindex="-1"><div class="cargando">Cargando el proyecto…</div></main>
+</div>
+<footer class="foot-site">
+  <p>Versión <span id="ver"></span> del <span id="fecha"></span>. Las cifras son proyecciones del modelo del proyecto, no resultados obtenidos. <a href="#/documentacion">Fuentes y método</a>.</p>
+</footer>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

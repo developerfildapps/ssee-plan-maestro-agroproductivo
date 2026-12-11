@@ -1,0 +1,572 @@
+# -*- coding: utf-8 -*-
+"""Modelo único v5 del Plan Maestro SSEE: supuestos, simulación, optimización (MILP) y riesgo.
+Una sola fuente de coeficientes para el optimizador, la simulación y la planilla."""
+import numpy as np, json, copy
+from scipy.optimize import milp, LinearConstraint, Bounds
+from scipy.sparse import lil_matrix
+
+NY = 25      # horizonte de evaluación (2027-2051)
+ND = 10      # años con decisiones (2027-2036)
+HO = 15      # horizonte del optimizador
+Y0 = 2027
+MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']
+
+# ---------------------------------------------------------------- supuestos generales
+G = dict(
+    tasa=0.10, jornal=20.0, pers0=15, pcrec=8, ptope=95, pres=11/12, gpp=450.0, canasta=730.0,
+    sunk_pers=7, sunk_frac=1.0, obra_pers=18, obra_frac=1.0, jor_anio=250, hired_max_mes=200.0,
+    coord_umbral=1750.0, coord_costo=656.0*12, estructura=900.0, imprev=0.05,
+    agua_pp=0.222, pozo_m3h=3.33, pozo_horas=8.0, pozo2_m3d=20.0, alb_m3mes=977.0, arroyo_m3d=0.0, f_seco_pozo=0.7, f_seco_pozo2=0.8, f_seco_alb=0.6,
+    p_maiz_v=15.0/45.36, p_maiz_c=19.5/45.36, p_N=0.59/0.46,
+    prob=dict(normal=0.6, seco=0.2, nino=0.2),
+)
+LAND = dict(PL=1.9, LAD=4.4, BAJ=1.0, SEC=12.1)   # ha disponibles sin desmonte (cobertura nov-2026 x pendiente)
+LANDN = dict(PL='Abierto plano (pendiente hasta 15 %)', LAD='Abierto en ladera (15 a 30 %)',
+             BAJ='Bajo abierto (H1)', SEC='Vegetación secundaria hasta 30 % (AF y C1)')
+
+def uni(dic=None):
+    v = np.full(12, 1/12)
+    return v
+def prof(d):
+    v = np.zeros(12)
+    for k, x in d.items(): v[MES.index(k)] = x
+    return v / v.sum()
+
+# ---------------------------------------------------------------- productos
+# dem: consumo por persona y año; pa: precio de compra evitada; s1: (tope, precio) venta directa local;
+# s2: precio de venta sin tope (mercado profundo) o None
+PROD = dict(
+    huevo=dict(n='Huevos', u='cubeta', dem=212/30, pa=3.50, s1=(520, 3.30), s2=2.80),
+    pollo=dict(n='Pollo en canal', u='kg', dem=20, pa=2.65, s1=(0, 0), s2=None),
+    cerdo=dict(n='Cerdo en canal', u='kg', dem=8, pa=3.53, s1=(0, 0), s2=2.93),
+    hort=dict(n='Hortalizas', u='kg', dem=70, pa=0.90, s1=(0, 0), s2=None),
+    fruta=dict(n='Fruta', u='kg', dem=70, pa=0.80, s1=(0, 0), s2=None),
+    plat=dict(n='Plátano y yuca', u='kg', dem=70, pa=0.50, s1=(0, 0), s2=None),
+    arroz=dict(n='Arroz pilado', u='kg', dem=90, pa=0.70, s1=(0, 0), s2=None),
+    legum=dict(n='Legumbres secas', u='kg', dem=10, pa=1.80, s1=(0, 0), s2=None),
+    cafe=dict(n='Café oro', u='kg', dem=2/0.84, pa=(10.0-1.2)*0.84, s1=(0, 0), s2=220/46.0),
+    cacao=dict(n='Cacao seco', u='qq', dem=0, pa=0, s1=(0, 0), s2=150.0),
+    miel=dict(n='Miel', u='kg', dem=1, pa=10.0, s1=(300, 8.0), s2=4.0),
+)
+PK = list(PROD)
+
+# ---------------------------------------------------------------- actividades (por unidad)
+# land: clase y ha por unidad; inv/invj: inversión en USD y jornales por unidad nueva; vida: años hasta reponer (frac repo)
+# cost: USD/unidad/año; jor: jornales/unidad/año; mes: perfil mensual; agua: m3 por mes seco; maiz: kg de maíz propio por unidad
+# out: producto y cantidad en régimen; ramp: fracción por edad; mult: (normal, seco, niño); N: kg N recuperable; fert: kg N reemplazable
+A = dict(
+ MZP=dict(n='Maíz en plano', u='ha', land=('PL', 1), inv=0, invj=0, vida=99, repo=0, cost=600, jor=32,
+          mes=prof(dict(ene=.25, feb=.2, mar=.1, abr=.05, may=.25, jun=.15)), agua=0, maiz=-4763, out={}, ramp=[1],
+          mult=(1, .6, .85), N=0, fert=120),
+ MZL=dict(n='Maíz en ladera con barreras vivas', u='ha', land=('LAD', 1), inv=60, invj=6, vida=99, repo=0, cost=600, jor=34,
+          mes=prof(dict(ene=.25, feb=.2, mar=.1, abr=.05, may=.25, jun=.15)), agua=0, maiz=-4050, out={}, ramp=[1],
+          mult=(1, .6, .85), N=0, fert=120),
+ MZB=dict(n='Maíz en el borde del bajo', u='ha', land=('BAJ', 1), inv=0, invj=0, vida=99, repo=0, cost=600, jor=32,
+          mes=prof(dict(ene=.25, feb=.2, mar=.1, abr=.05, may=.25, jun=.15)), agua=0, maiz=-4763, out={}, ramp=[1],
+          mult=(1, .8, .3), N=0, fert=120),
+ ARR=dict(n='Arroz de invierno en el bajo', u='ha', land=('BAJ', 1), inv=150, invj=20, vida=99, repo=0, cost=594, jor=60,
+          mes=prof(dict(ene=.15, feb=.3, mar=.1, abr=.1, may=.1, jun=.25)), agua=0, maiz=0, out=dict(arroz=1984), ramp=[1],
+          mult=(1, .3, 1.1), N=0, fert=80),
+ PLA=dict(n='Plátano y yuca', u='ha', land=('LAD', 1), inv=900, invj=40, vida=8, repo=0.5, cost=350, jor=45,
+          mes=uni(), agua=0, maiz=0, out=dict(plat=9000), ramp=[.3, 1], mult=(1, .7, .9), N=0, fert=60),
+ LEG=dict(n='Fréjol de palo o maní intercalado en el maíz', u='ha', land=(None, 0), inv=0, invj=0, vida=99, repo=0, cost=120, jor=25,
+          mes=prof(dict(ene=.2, feb=.1, jun=.2, jul=.3, ago=.2)), agua=0, maiz=0, out=dict(legum=600), ramp=[1],
+          mult=(1, .7, .8), N=0, fert=0),
+ HUE=dict(n='Huerta intensiva con riego', u='ha', land=('PL', 1), inv=12000, invj=400, vida=7, repo=0.4, cost=4000, jor=1000,
+          mes=prof(dict(ene=1, feb=1, mar=1, abr=1, may=1, jun=1, jul=1, ago=1, sep=1, oct=1, nov=1, dic=.5)), agua=1000, maiz=0,
+          out=dict(hort=30000), ramp=[.7, 1], mult=(1, .9, .8), N=0, fert=150),
+ FRU=dict(n='Frutales (cítricos, aguacate, mango, papaya)', u='ha', land=('LAD', 1), inv=1400, invj=40, vida=25, repo=0, cost=250, jor=30,
+          mes=uni(), agua=100, maiz=0, out=dict(fruta=8000), ramp=[0, .15, .4, .7, 1], mult=(1, .85, .9), N=0, fert=40),
+ GAL=dict(n='Gallinas ponedoras', u='100 aves', land=('PL', 0.03), inv=2000, invj=20, vida=12, repo=0.6, cost=1477, jor=30,
+          mes=uni(), agua=0.75, maiz=2400, out=dict(huevo=876), ramp=[.85, 1], mult=(1, 1, 1), N=30, fert=0),
+ POL=dict(n='Pollos parrilleros', u='lote de 100 por año', land=('PL', 0.002), inv=100, invj=3, vida=12, repo=0.6, cost=237, jor=6,
+          mes=prof(dict(ene=1, feb=1, mar=1, abr=1, may=1, jun=1, jul=1, ago=1, sep=1, oct=1, nov=1)), agua=0.1, maiz=294,
+          out=dict(pollo=183), ramp=[1], mult=(1, 1, 1), N=4, fert=0),
+ CER=dict(n='Cerdos de engorde en cama profunda', u='lote de 10 por año', land=('PL', 0.004), inv=600, invj=10, vida=12, repo=0.6, cost=1190, jor=30,
+          mes=uni(), agua=1.2, maiz=1660, out=dict(cerdo=735), ramp=[1], mult=(1, 1, 1), N=12, fert=0),
+ CAF=dict(n='Café bajo sombra en vegetación secundaria', u='ha', land=('SEC', 1), inv=1100, invj=85, vida=20, repo=0.6, cost=250, jor=55,
+          mes=prof(dict(ene=.0375, feb=.0375, mar=.0375, abr=.0375, may=.0375, jun=.175, jul=.175, ago=.175, sep=.175, oct=.0375, nov=.0375, dic=.0375)),
+          agua=0, maiz=0, out=dict(cafe=368), ramp=[0, 0, .35, .7, 1], mult=(1, .8, .75), N=0, fert=40),
+ CAC=dict(n='Cacao con riego por goteo', u='ha', land=('SEC', 1), inv=2800, invj=90, vida=25, repo=0, cost=450, jor=70,
+          mes=uni(), agua=650, maiz=0, out=dict(cacao=25), ramp=[0, 0, .3, .6, .85, 1], mult=(1, .9, .8), N=0, fert=60),
+ MIE=dict(n='Apicultura', u='10 colmenas', land=(None, 0), inv=1300, invj=4, vida=10, repo=0.7, cost=150, jor=14,
+          mes=prof(dict(ene=.05, feb=.05, mar=.05, abr=.05, may=.05, jun=.05, jul=.05, ago=.15, sep=.15, oct=.15, nov=.15, dic=.05)),
+          agua=0, maiz=0, out=dict(miel=180), ramp=[.5, 1], mult=(1, .7, .6), N=0, fert=0),
+)
+AK = list(A)
+G0 = dict(MZP=1.9, MZL=2.0, MZB=1.0, ARR=0.25, PLA=0.5, LEG=1.0, HUE=0.15, FRU=0.5, GAL=2, POL=6, CER=2, CAF=0.5, CAC=0.5, MIE=1)
+UB = dict(MZP=1.9, MZL=4.4, MZB=1.0, ARR=1.0, PLA=2.0, LEG=5.0, HUE=0.6, FRU=2.5, GAL=12, POL=40, CER=30, CAF=10, CAC=6, MIE=5)
+FAM = dict(MZP='GRA', MZL='GRA', MZB='GRA', LEG='GRA', ARR='ARR', PLA='PLA', HUE='HUE', FRU='FRU', GAL='GAL', POL='POL', CER='CER', CAF='CAF', CAC='CAC', MIE='MIE')
+FAMK = ['GRA', 'ARR', 'PLA', 'HUE', 'FRU', 'GAL', 'POL', 'CER', 'CAF', 'CAC', 'MIE']
+EXIST = ['GRA', 'PLA']
+MINS = {}
+PASO6 = {}   # ya se hacen hoy: no cuentan como unidad nueva
+
+# inversiones fijas compartidas: costo, actividades que la requieren, vida
+FIX = dict(
+ BOD=dict(n='Bodega seca y silos metálicos', c=1800, req=['GAL', 'POL', 'CER', 'ARR'], vida=20),
+ MOL=dict(n='Molino de martillos y mezcladora de balanceado', c=1500, req=['GAL', 'POL', 'CER'], vida=12),
+ FAE=dict(n='Faena básica y congelador', c=1400, req=['POL', 'CER'], vida=10),
+ BEN=dict(n='Despulpadora y marquesina de secado', c=1100, req=['CAF'], vida=15),
+ EXT=dict(n='Extractor y equipo apícola', c=600, req=['MIE'], vida=15),
+ VIV=dict(n='Vivero bajo sombra', c=800, req=['CAF', 'FRU', 'CAC'], vida=10),
+ RIE=dict(n='Conducción y cabezal de riego', c=1200, req=['HUE', 'CAC'], vida=10),
+)
+FK = list(FIX)
+WAT = dict(POZO2=dict(n='Pozo somero adicional para riego, con bomba', c=2000, m3mes=G['pozo2_m3d']*30, desde=1, vida=15),
+           POZO3=dict(n='Segundo pozo somero adicional para riego', c=2000, m3mes=G['pozo2_m3d']*30, desde=3, vida=15),
+           ALB=dict(n='Albarrada en la garganta del bajo (condicional)', c=5000, m3mes=G['alb_m3mes'], desde=3, vida=30))
+WK = list(WAT)
+
+# teca en linderos (plan fijo, fuera del optimizador): árboles por año de decisión
+TECA = dict(arb=[0, 300, 300, 200] + [0]*6, dens=1111, ima=5.0, r1=.3, r2=.3, p10=55, p15=120, p20=250,
+            plantin=0.45, jest=25, jm1=12, jm2=3, perm=100)
+
+def personas(g=1.0, tope=None):
+    tope = G['ptope'] if tope is None else tope
+    return np.array([min(G['pers0'] + G['pcrec']*g*(y+1), tope) for y in range(NY)])
+
+def agua_prod(pers_y, seco=False):
+    """Agua disponible para producción en un mes seco (m3/mes): capacidad del pozo actual y de los pozos que la comunidad
+    necesita de todos modos (dimensionados para año seco), menos el consumo de la comunidad."""
+    com = G['agua_pp']*pers_y*30
+    p1s = G['pozo_m3h']*G['pozo_horas']*30*G['f_seco_pozo']; p2s = G['pozo2_m3d']*30*G['f_seco_pozo2']
+    nb = int(np.ceil(max(0.0, com - p1s)/p2s - 1e-9))
+    if seco: return p1s + nb*p2s - com, nb
+    return G['pozo_m3h']*G['pozo_horas']*30 + nb*G['pozo2_m3d']*30 - com, nb
+
+def cap_hundido(f=1.0):
+    """Jornales por mes del personal de la Orden sin costo adicional: parquización a tiempo completo y obra eventual."""
+    return (G['sunk_pers']*G['sunk_frac'] + G['obra_pers']*G['obra_frac']) * G['jor_anio'] / 12.0 * f
+
+def emult(a, esc):
+    m = A[a]['mult']
+    if esc == 'normal': return m[0]
+    if esc == 'seco': return m[1]
+    if esc == 'nino': return m[2]
+    p = G['prob']; return p['normal']*m[0] + p['seco']*m[1] + p['nino']*m[2]
+
+def ramp(a, age):
+    r = A[a]['ramp']; return r[min(age, len(r)-1)] if age >= 0 else 0.0
+
+# ---------------------------------------------------------------- simulación
+def simular(plan, esc='esperado', pers=None, pm=None, ym=None, tipos=None, costo_m=1.0, sunk_frac=None, detalle=False):
+    """plan: dict(b={a: [ND]}, fix={k: año o None}, wat={k: año o None}, teca=True).
+    esc: 'normal' | 'seco' | 'nino' | 'esperado'. tipos: lista NY de tipos de año (Monte Carlo).
+    pm: multiplicadores de precio por producto [NY]; ym: multiplicadores de rinde por actividad [NY]."""
+    pers = personas() if pers is None else pers
+    pe = pers * G['pres']
+    sunk_cap = cap_hundido(1.0 if sunk_frac is None else sunk_frac)
+    cap_parq = G['sunk_pers'] * G['sunk_frac'] * G['jor_anio'] / 12.0
+    b = {a: np.array(list(plan['b'].get(a, [0]*ND)) + [0]*(NY-ND), float) for a in AK}
+    L = {a: np.cumsum(b[a]) for a in AK}
+    R = {k: np.zeros(NY) for k in ['ventas', 'evitado', 'costos', 'mo_contratada', 'estructura', 'coord', 'inversion', 'reposicion',
+                                   'jornales', 'jor_hundidos', 'jor_contratados', 'maiz_prod', 'maiz_uso', 'maiz_vend', 'maiz_comp',
+                                   'agua_dem', 'agua_disp', 'credito_N', 'teca', 'patrimonio', 'madera', 'jor_obra']}
+    prod = {p: np.zeros(NY) for p in PK}; auto = {p: np.zeros(NY) for p in PK}; v1 = {p: np.zeros(NY) for p in PK}; v2 = {p: np.zeros(NY) for p in PK}
+    desp = {p: np.zeros(NY) for p in PK}
+    jm = np.zeros((NY, 12))
+    for y in range(NY):
+        t = esc if tipos is None else tipos[y]
+        mp = (lambda p: 1.0) if pm is None else (lambda p: pm[p][y])
+        maizp = 0.0; maizu = 0.0; Nsup = 0.0; Nneed = 0.0; cost = 0.0; agua = 0.0
+        for a in AK:
+            d = A[a]; lv = L[a][y]
+            if lv <= 0 and b[a][y] <= 0: continue
+            mu = emult(a, t) * (1.0 if ym is None else ym[a][y])
+            # producción por cohortes
+            q = sum(b[a][c] * ramp(a, y-c) for c in range(y+1)) * mu
+            for p, k in d['out'].items(): prod[p][y] += q * k
+            if d['maiz'] < 0: maizp += q * (-d['maiz'])
+            else: maizu += lv * d['maiz']
+            cost += lv * d['cost'] * costo_m
+            jm[y] += lv * d['jor'] * d['mes'] + b[a][y] * d['invj'] / 12.0
+            agua += lv * d['agua']
+            Nsup += lv * d['N']; Nneed += lv * d['fert']
+            R['inversion'][y] += b[a][y] * d['inv']
+            # reposición al fin de la vida útil
+            for c in range(y+1):
+                age = y - c
+                if age > 0 and d['vida'] < 99 and age % d['vida'] == 0: R['reposicion'][y] += b[a][c] * d['inv'] * d['repo']
+        for k in FK:
+            yk = plan['fix'].get(k)
+            if yk is not None:
+                if y == yk: R['inversion'][y] += FIX[k]['c']
+                elif y > yk and (y-yk) % FIX[k]['vida'] == 0: R['reposicion'][y] += FIX[k]['c'] * 0.7
+        wdisp = agua_prod(pers[y], t == 'seco')[0] + G['arroyo_m3d']*30
+        for k in WK:
+            yk = plan['wat'].get(k)
+            if yk is not None:
+                if y == yk: R['inversion'][y] += WAT[k]['c']
+                elif y > yk and (y-yk) % WAT[k]['vida'] == 0: R['reposicion'][y] += WAT[k]['c'] * 0.5
+                if y >= yk: wdisp += WAT[k]['m3mes'] * ((G['f_seco_alb'] if k == 'ALB' else G['f_seco_pozo2']) if t == 'seco' else 1.0)
+        if y == 1 and plan.get('desmonte'): R['inversion'][y] += plan['desmonte'] * 35 * G['jornal']
+        ex = plan.get('extra')
+        if ex:
+            R['inversion'][y] += ex['inv'][y] if y < len(ex['inv']) else 0.0
+            wdisp += ex.get('agua', 0.0) if y >= ex.get('agua_desde', 0) else 0.0
+        R['agua_dem'][y] = agua; R['agua_disp'][y] = wdisp
+        # destino de la producción
+        for p in PK:
+            pr = PROD[p]; dmd = pr['dem'] * pe[y]
+            auto[p][y] = min(prod[p][y], dmd); rest = prod[p][y] - auto[p][y]
+            capd = pr['s1'][0] + pr.get('q', 0.0) * (sum(b['PV'][c] * ramp('PV', y-c) for c in range(y+1)) if 'PV' in b else 0.0)
+            v1[p][y] = min(rest, capd); rest -= v1[p][y]
+            if pr['s2'] is not None: v2[p][y] = rest
+            else: desp[p][y] = rest
+            R['evitado'][y] += auto[p][y] * pr['pa'] * mp(p)
+            R['ventas'][y] += v1[p][y] * pr['s1'][1] * mp(p) + v2[p][y] * (pr['s2'] or 0) * mp(p)
+        # maíz
+        R['maiz_prod'][y] = maizp; R['maiz_uso'][y] = maizu
+        bal = maizp - maizu
+        mpz = 1.0 if pm is None else pm['maiz'][y]
+        if bal >= 0: R['maiz_vend'][y] = bal; R['ventas'][y] += bal * G['p_maiz_v'] * mpz
+        else: R['maiz_comp'][y] = -bal; cost += -bal * G['p_maiz_c'] * mpz
+        cred = min(Nsup, Nneed) * G['p_N']; R['credito_N'][y] = cred
+        # trabajo
+        tot = jm[y]; s = np.minimum(tot, sunk_cap); h = tot - s
+        R['jornales'][y] = tot.sum(); R['jor_hundidos'][y] = s.sum(); R['jor_contratados'][y] = h.sum()
+        R['jor_obra'][y] = np.maximum(0.0, s - cap_parq).sum()
+        R['mo_contratada'][y] = h.sum() * G['jornal']
+        R['coord'][y] = G['coord_costo'] if tot.sum() > G['coord_umbral'] else 0.0
+        R['estructura'][y] = G['estructura'] if tot.sum() > 0 else 0.0
+        R['costos'][y] = cost * (1 + G['imprev']) - cred
+    # teca en linderos
+    if plan.get('teca', True):
+        T = TECA
+        for c, n in enumerate(T['arb']):
+            if n <= 0: continue
+            ha = n / T['dens']
+            for y in range(c, NY):
+                age = y - c
+                if age == 0: fl = -(n*1.1*T['plantin']) ; jr = T['jest']*ha
+                elif age <= 4: fl = 0; jr = T['jm1']*ha
+                elif age <= 20: fl = 0; jr = T['jm2']*ha
+                else: fl = 0; jr = 0
+                vol = T['ima']*age if age <= 10 else (T['ima']*10*(1-T['r1']) + T['ima']*(age-10) if age <= 15 else
+                      ((T['ima']*10*(1-T['r1']) + T['ima']*5)*(1-T['r2']) + T['ima']*(age-15) if age <= 20 else 0))
+                ing = 0
+                if age == 10: ing = T['ima']*10*T['r1']*T['p10']*ha - T['perm']
+                if age == 15: ing = (T['ima']*10*(1-T['r1']) + T['ima']*5)*T['r2']*T['p15']*ha - T['perm']
+                if age == 20: ing = ((T['ima']*10*(1-T['r1']) + T['ima']*5)*(1-T['r2']) + T['ima']*5)*T['p20']*ha - T['perm']
+                if fl < 0: R['inversion'][y] += -fl
+                R['teca'][y] += ing
+                R['jornales'][y] += jr; R['jor_contratados'][y] += jr; R['mo_contratada'][y] += jr*G['jornal']
+                pr_ = T['p10'] if age < 13 else (T['p15'] if age < 18 else T['p20'])
+                R['madera'][y] += (vol if age < 20 else 0) * ha * pr_ * (0 if age < 6 else 1)
+    R['ventas'] = R['ventas'] + np.maximum(R['teca'], 0)
+    eg = R['costos'] + R['mo_contratada'] + R['estructura'] + R['coord'] + R['inversion'] + R['reposicion']
+    R['caja_unidad'] = R['ventas'] - eg
+    R['aporte'] = R['caja_unidad'] + R['evitado']
+    R['economico'] = R['aporte'] - R['jor_hundidos'] * G['jornal']
+    R['operativo'] = R['ventas'] + R['evitado'] - R['costos'] - R['mo_contratada'] - R['estructura'] - R['coord']
+    R['gasto_com'] = pers * G['gpp'] * 12 * G['pres']
+    R['cobertura'] = R['aporte'] / R['gasto_com']
+    R['cob_alim'] = R['evitado'] / (pe * G['canasta'])
+    R['acum_aporte'] = np.cumsum(R['aporte']); R['acum_unidad'] = np.cumsum(R['caja_unidad'])
+    # patrimonio: inversiones netas de depreciación lineal a 12 años + madera en pie (valor en pie, no es caja)
+    inv_tot = R['inversion'] + R['reposicion']; pat = np.zeros(NY)
+    for y in range(NY):
+        pat[y] = sum(inv_tot[c] * max(0.0, 1 - (y-c)/12.0) for c in range(y+1)) + R['madera'][y]
+    R['patrimonio'] = pat
+    df = 1 / (1 + G['tasa']) ** np.arange(1, NY+1)
+    K = dict(
+        van_aporte=float((R['aporte']*df).sum()), van_unidad=float((R['caja_unidad']*df).sum()), van_econ=float((R['economico']*df).sum()),
+        van_aporte10=float((R['aporte'][:10]*df[:10]).sum()), van_unidad10=float((R['caja_unidad'][:10]*df[:10]).sum()), van_econ10=float((R['economico'][:10]*df[:10]).sum()),
+        inv_inicial=float(R['inversion'][0]), inv_2a=float(R['inversion'][:2].sum()), inv_10a=float((R['inversion'][:10]+R['reposicion'][:10]).sum()),
+        max_capital=float(-min(0.0, R['acum_aporte'].min())), max_capital_unidad=float(-min(0.0, R['acum_unidad'].min())),
+        anio_caja_pos=int(next((y for y in range(NY) if R['aporte'][y] > 0), -1) + 1),
+        anio_recupero=int(next((y for y in range(NY) if R['acum_aporte'][y] > 0), -1) + 1),
+        anio_unidad_pos=int(next((y for y in range(NY) if R['caja_unidad'][y] > 0 and y > 0), -1) + 1),
+        operativo5=float(R['operativo'][4]), operativo10=float(R['operativo'][9]),
+        aporte5=float(R['aporte'][4]), aporte10=float(R['aporte'][9]), ventas5=float(R['ventas'][4]), ventas10=float(R['ventas'][9]),
+        evitado5=float(R['evitado'][4]), evitado10=float(R['evitado'][9]),
+        cobertura5=float(R['cobertura'][4]), cobertura10=float(R['cobertura'][9]), cob_alim5=float(R['cob_alim'][4]), cob_alim10=float(R['cob_alim'][9]),
+        puestos5=float(R['jornales'][4]/G['jor_anio']), puestos10=float(R['jornales'][9]/G['jor_anio']),
+        jor_contr5=float(R['jor_contratados'][4]), jor_contr10=float(R['jor_contratados'][9]), jor_obra10=float(R['jor_obra'][9]), jor_obra_max=float(R['jor_obra'].max()), coord10=float(R['coord'][9]),
+        patrimonio10=float(R['patrimonio'][9]), patrimonio20=float(R['patrimonio'][19]),
+        agua_ok=bool(np.all(R['agua_dem'] <= R['agua_disp'] + 1e-6)),
+        n_act=int(len(set(FAM[a] for a in AK if L[a][-1] > 1e-6))),
+    )
+    if detalle:
+        return dict(R=R, K=K, L=L, prod=prod, auto=auto, v1=v1, v2=v2, desp=desp, jm=jm, pers=pers)
+    return K
+
+# ---------------------------------------------------------------- optimizador
+class LP:
+    def __init__(s): s.n = 0; s.lb = []; s.ub = []; s.int = []; s.rows = []; s.lo = []; s.hi = []; s.names = []
+    def var(s, name, lb=0.0, ub=np.inf, integer=False):
+        s.lb.append(lb); s.ub.append(ub); s.int.append(1 if integer else 0); s.names.append(name); s.n += 1; return s.n - 1
+    def con(s, expr, lo=-np.inf, hi=np.inf): s.rows.append(expr); s.lo.append(lo); s.hi.append(hi)
+
+def add(e, i, c):
+    if c != 0: e[i] = e.get(i, 0.0) + c
+
+def optimizar(modelo, esc='esperado', pers=None, verbose=False):
+    """modelo: dict con objetivo y restricciones. Devuelve plan."""
+    M = dict(K=25000.0, obj='aporte', fix_teca=True, max_act=None, nuevas_anio=None, desmonte=0.0, alb=True, pozo2=True,
+             seco_factible=True, sin_coord=False, min_oper_desde=None, van_econ_min=None, van_aporte_min=None, ub=None,
+             perennes_desde=0, cacao_desde=1, tlim=120, aprendizaje=True, min_b=None, inv_max=None, ub_hasta=None, bmax=None)
+    M.update(modelo)
+    pers = personas() if pers is None else pers; pe = pers * G['pres']
+    lp = LP(); ub = dict(UB); ub.update(M['ub'] or {})
+    b = {(a, y): lp.var(f'b_{a}_{y}', 0, ub[a]) for a in AK for y in range(ND)}
+    fy = {(k, y): lp.var(f'f_{k}_{y}', 0, 1, True) for k in FK for y in range(ND)}
+    wy = {(k, y): lp.var(f'w_{k}_{y}', 0, 1 if ((k != 'ALB' or M['alb']) and (k == 'ALB' or M['pozo2']) and y >= WAT[k]['desde']) else 0, True) for k in WK for y in range(ND)}
+    act = {(a, y): lp.var(f'act_{a}_{y}', 0, 1, True) for a in AK for y in range(ND)}
+    h = {(m, y): lp.var(f'h_{m}_{y}', 0, G['hired_max_mes']) for m in range(12) for y in range(HO)}
+    s = {(m, y): lp.var(f's_{m}_{y}', 0, cap_hundido()) for m in range(12) for y in range(HO)}
+    au = {(p, y): lp.var(f'au_{p}_{y}', 0, PROD[p]['dem']*pe[y]) for p in PK for y in range(HO)}
+    s1 = {(p, y): lp.var(f's1_{p}_{y}', 0, PROD[p]['s1'][0] if not PROD[p].get('q') else np.inf) for p in PK for y in range(HO)}
+    s2 = {(p, y): lp.var(f's2_{p}_{y}', 0, np.inf if PROD[p]['s2'] is not None else 0) for p in PK for y in range(HO)}
+    mv = {y: lp.var(f'mv_{y}') for y in range(HO)}; mc = {y: lp.var(f'mc_{y}') for y in range(HO)}
+    cn = {y: lp.var(f'cn_{y}') for y in range(HO)}
+    co = {y: lp.var(f'co_{y}', 0, 0 if M['sin_coord'] else 1, True) for y in range(HO)}
+    dz = lp.var('desm', 0, M['desmonte'])
+    def Lx(a, y, c=1.0, e=None):
+        e = {} if e is None else e
+        for cc in range(min(y, ND-1)+1): add(e, b[(a, cc)], c)
+        return e
+    # una sola compra por inversión fija; actividad requiere la fija
+    for k in FK: lp.con({fy[(k, y)]: 1 for y in range(ND)}, hi=1)
+    for k in WK: lp.con({wy[(k, y)]: 1 for y in range(ND)}, hi=1)
+    for k in FK:
+        for a in FIX[k]['req']:
+            for y in range(ND):
+                e = Lx(a, y)
+                for cc in range(y+1): add(e, fy[(k, cc)], -ub[a]*ND)
+                lp.con(e, hi=0)
+    for a in AK:
+        for y in range(ND):
+            e = Lx(a, y); add(e, act[(a, y)], -ub[a]); lp.con(e, hi=0)      # nivel <= ub*act
+            lp.con(Lx(a, y), hi=ub[a])
+            if y > 0: lp.con({act[(a, y)]: 1, act[(a, y-1)]: -1}, lo=0)
+            if M['aprendizaje']:
+                e = {b[(a, y)]: 1.0}
+                if y > 0: Lx(a, y-1, -1.0, e)
+                lp.con(e, hi=G0[a])
+            if A[a]['ramp'] != [1] and len(A[a]['ramp']) > 2 and y < M['perennes_desde']: lp.con({b[(a, y)]: 1}, hi=0)
+        if a == 'CAC':
+            for y in range(min(M['cacao_desde'], ND)): lp.con({b[(a, y)]: 1}, hi=0)
+    fam = {(f, y): lp.var(f'fam_{f}_{y}', 0, 1, True) for f in FAMK for y in range(ND)}
+    for a in AK:
+        for y in range(ND):
+            lp.con({act[(a, y)]: 1, fam[(FAM[a], y)]: -1}, hi=0)
+            e = Lx(a, y); add(e, act[(a, y)], -MINS.get(a, 0.05*G0[a])); lp.con(e, lo=0)      # activa solo con escala mínima real
+    for f in FAMK:
+        for y in range(ND):
+            e = {fam[(f, y)]: 1}
+            for a in AK:
+                if FAM[a] == f: add(e, act[(a, y)], -1)
+            lp.con(e, hi=0)
+    for f in FAMK:
+        for y in range(1, ND): lp.con({fam[(f, y)]: 1, fam[(f, y-1)]: -1}, lo=0)
+    if M['max_act'] is not None: lp.con({fam[(f, ND-1)]: 1 for f in FAMK}, hi=M['max_act'])
+    for (a_, y_), v_ in (M['min_b'] or {}).items(): lp.con({b[(a_, y_)]: 1}, lo=v_)
+    for a_, v_ in (M['bmax'] or {}).items():
+        for yy_ in range(ND): lp.con({b[(a_, yy_)]: 1}, hi=v_)
+    for (a_, y_), v_ in (M['ub_hasta'] or {}).items():
+        for yy_ in range(y_+1): lp.con(Lx(a_, yy_), hi=v_)
+    if M.get('extra'): M['extra'](lp, b, Lx, add)      # v8: restricciones propias (retención de vientres, guadua con material del lugar)
+    if M['inv_max'] is not None:
+        for y in range(min(len(M['inv_max']), ND)):
+            e = {b[(a, y)]: A[a]['inv'] for a in AK}
+            for k in FK: e[fy[(k, y)]] = FIX[k]['c']
+            for k in WK: e[wy[(k, y)]] = WAT[k]['c']
+            lp.con(e, hi=M['inv_max'][y])
+    if M['nuevas_anio'] is not None:
+        for y in range(ND):
+            e = {fam[(f, y)]: 1 for f in FAMK if f not in EXIST}
+            if y > 0:
+                for f in FAMK:
+                    if f not in EXIST: add(e, fam[(f, y-1)], -1)
+            lp.con(e, hi=(M['nuevas_anio'][min(y, len(M['nuevas_anio'])-1)] if isinstance(M['nuevas_anio'], (list, tuple)) else M['nuevas_anio']))
+    for p in PK:
+        if PROD[p].get('q') and 'PV' in A:
+            for y in range(HO):
+                e = {s1[(p, y)]: 1.0}
+                for cc in range(min(y, ND-1)+1): add(e, b[('PV', cc)], -PROD[p]['q'] * ramp('PV', y-cc))
+                lp.con(e, hi=PROD[p]['s1'][0])
+    # leguminosa intercalada <= maíz en plano y ladera
+    for y in range(ND):
+        e = Lx('LEG', y); Lx('MZP', y, -1, e); Lx('MZL', y, -1, e); lp.con(e, hi=0)
+    # flujos por año
+    df = 1 / (1 + G['tasa']) ** np.arange(1, NY+1)
+    wgt = np.array([df[y] if y < HO-1 else df[HO-1:].sum() for y in range(HO)])
+    ap = {y: {} for y in range(HO)}       # aporte (caja consolidada)
+    ev = {y: {} for y in range(HO)}; jr = {y: {} for y in range(HO)}; oper = {y: {} for y in range(HO)}
+    for y in range(HO):
+        # tierra
+        for cl, av in LAND.items():
+            e = {}
+            for a in AK:
+                if A[a]['land'][0] == cl: Lx(a, y, A[a]['land'][1], e)
+            if cl == 'LAD': add(e, dz, -1.0)
+            if cl == 'SEC': add(e, dz, 1.0)
+            if y < ND: lp.con(e, hi=av)
+        # agua de meses secos (también en año seco si se pide)
+        for dry in ([False, True] if M['seco_factible'] else [False]):
+            e = {}
+            for a in AK: Lx(a, y, A[a]['agua'], e)
+            disp = agua_prod(pers[y], dry)[0] + G['arroyo_m3d']*30
+            for k in WK:
+                for cc in range(min(y, ND-1)+1): add(e, wy[(k, cc)], -WAT[k]['m3mes'] * ((G['f_seco_alb'] if k == 'ALB' else G['f_seco_pozo2']) if dry else 1.0))
+            if y < ND: lp.con(e, hi=disp)
+        # productos
+        for p in PK:
+            e = {}
+            for a in AK:
+                k = A[a]['out'].get(p)
+                if k:
+                    for cc in range(min(y, ND-1)+1): add(e, b[(a, cc)], k * ramp(a, y-cc) * emult(a, esc))
+            add(e, au[(p, y)], -1); add(e, s1[(p, y)], -1); add(e, s2[(p, y)], -1)
+            lp.con(e, lo=0, hi=0)
+            pr = PROD[p]
+            add(ap[y], au[(p, y)], pr['pa']); add(ev[y], au[(p, y)], pr['pa'])
+            add(ap[y], s1[(p, y)], pr['s1'][1]); add(ap[y], s2[(p, y)], pr['s2'] or 0)
+        # maíz
+        e = {}
+        for a in AK:
+            mz = A[a]['maiz']
+            if mz < 0:
+                for cc in range(min(y, ND-1)+1): add(e, b[(a, cc)], -mz * emult(a, esc))
+            elif mz > 0: Lx(a, y, -mz, e)
+        add(e, mc[y], 1); add(e, mv[y], -1); lp.con(e, lo=0, hi=0)
+        add(ap[y], mv[y], G['p_maiz_v']); add(ap[y], mc[y], -G['p_maiz_c']*(1+G['imprev']))
+        # crédito de N
+        e = {cn[y]: 1}
+        for a in AK: Lx(a, y, -A[a]['N'], e)
+        lp.con(e, hi=0)
+        e = {cn[y]: 1}
+        for a in AK: Lx(a, y, -A[a]['fert'], e)
+        lp.con(e, hi=0)
+        add(ap[y], cn[y], G['p_N'])
+        # costos e inversiones
+        for a in AK:
+            Lx(a, y, -A[a]['cost']*(1+G['imprev']), ap[y])
+            if y < ND: add(ap[y], b[(a, y)], -A[a]['inv'])
+            for cc in range(min(y, ND-1)+1):
+                age = y - cc
+                if age > 0 and A[a]['vida'] < 99 and age % A[a]['vida'] == 0: add(ap[y], b[(a, cc)], -A[a]['inv']*A[a]['repo'])
+        for k in FK:
+            for cc in range(min(y, ND-1)+1):
+                if cc == y: add(ap[y], fy[(k, cc)], -FIX[k]['c'])
+                elif (y-cc) % FIX[k]['vida'] == 0: add(ap[y], fy[(k, cc)], -FIX[k]['c']*0.7)
+        for k in WK:
+            for cc in range(min(y, ND-1)+1):
+                if cc == y: add(ap[y], wy[(k, cc)], -WAT[k]['c'])
+                elif (y-cc) % WAT[k]['vida'] == 0: add(ap[y], wy[(k, cc)], -WAT[k]['c']*0.5)
+        if y == 1: add(ap[y], dz, -35*G['jornal'])
+        # trabajo mensual
+        for m in range(12):
+            e = {}
+            for a in AK:
+                Lx(a, y, A[a]['jor']*A[a]['mes'][m], e)
+                if y < ND: add(e, b[(a, y)], A[a]['invj']/12.0)
+            add(e, h[(m, y)], -1); add(e, s[(m, y)], -1); lp.con(e, lo=0, hi=0)
+            add(ap[y], h[(m, y)], -G['jornal']); add(jr[y], h[(m, y)], 1); add(jr[y], s[(m, y)], 1)
+        e = dict(jr[y]); add(e, co[y], -1e5); lp.con(e, hi=G['coord_umbral'])
+        add(ap[y], co[y], -G['coord_costo'])
+    const = np.array([-G['estructura']]*HO)   # estructura fija
+    # teca fija: se suma después en la simulación (constante)
+    # capital comprometido: acumulado del aporte >= -K
+    for y in range(HO):
+        e = {}
+        for yy in range(y+1):
+            for i, c in ap[yy].items(): add(e, i, c)
+            if M.get('K_caja'):                                # v10: el tope se mide sobre la caja de la explotación, sin el gasto evitado
+                for i, c in ev[yy].items(): add(e, i, -c)
+        lp.con(e, lo=-M['K'] - const[:y+1].sum())
+    if M['min_oper_desde'] is not None:
+        for y in range(M['min_oper_desde'], HO): lp.con(dict(ap[y]), lo=-const[y])
+    obj = np.zeros(lp.n)
+    def addobj(e, w):
+        for i, c in e.items(): obj[i] += c * w
+    if M['obj'] == 'aporte':
+        for y in range(HO): addobj(ap[y], wgt[y])
+    elif M['obj'] == 'econ':
+        for y in range(HO):
+            addobj(ap[y], wgt[y])
+            for m in range(12): obj[s[(m, y)]] -= G['jornal'] * wgt[y]
+    elif M['obj'] == 'empleo':
+        for y in range(HO):
+            addobj(jr[y], wgt[y]); addobj(ap[y], wgt[y]*1e-4)
+    elif M['obj'] == 'autonomia':
+        for y in range(HO):
+            for i, c in ev[y].items(): obj[i] += c * wgt[y] / (pe[y]*G['canasta']) * 1e5
+            addobj(ap[y], wgt[y]*1e-2)
+    elif M['obj'] == 'equilibrio':
+        for y in range(HO):
+            addobj(ap[y], wgt[y])
+            for m in range(12): obj[s[(m, y)]] -= 0.5 * G['jornal'] * wgt[y]
+            for i, c in ev[y].items(): obj[i] += 0.15 * c * wgt[y]
+    if M['van_econ_min'] is not None or M['van_aporte_min'] is not None:
+        e = {}
+        for y in range(HO):
+            for i, c in ap[y].items(): add(e, i, c*wgt[y])
+            if M['van_econ_min'] is not None:
+                for m in range(12): add(e, s[(m, y)], -G['jornal']*wgt[y])
+        lo = (M['van_econ_min'] if M['van_econ_min'] is not None else M['van_aporte_min']) - float((const*wgt).sum())
+        lp.con(e, lo=lo)
+    Amat = lil_matrix((len(lp.rows), lp.n))
+    for r, e in enumerate(lp.rows):
+        for i, c in e.items(): Amat[r, i] = c
+    res = milp(-obj, constraints=LinearConstraint(Amat.tocsr(), np.array(lp.lo), np.array(lp.hi)), integrality=(np.zeros(lp.n) if M.get('relax') else np.array(lp.int)),
+               bounds=Bounds(np.array(lp.lb), np.array(lp.ub)), options=dict(time_limit=M['tlim'], mip_rel_gap=2e-3, disp=False))
+    if res.x is None: raise RuntimeError('sin solución: ' + str(res.message))
+    x = res.x
+    plan = dict(b={a: [round(float(x[b[(a, y)]]), 3) if x[b[(a, y)]] > 1e-4 else 0.0 for y in range(ND)] for a in AK},
+                fix={k: next((y for y in range(ND) if x[fy[(k, y)]] > (0.02 if M.get('relax') else 0.5)), None) for k in FK},
+                wat={k: next((y for y in range(ND) if x[wy[(k, y)]] > (0.02 if M.get('relax') else 0.5)), None) for k in WK},
+                teca=True, desmonte=round(float(x[dz]), 2))
+    # limpieza: quitar fijas sin uso
+    for k in FK:
+        if not any(sum(plan['b'][a]) > 0 for a in FIX[k]['req']): plan['fix'][k] = None
+    if verbose: print(res.message, 'obj', -res.fun)
+    return plan
+
+def caja_mensual(plan, esc='esperado', meses=36, **kw):
+    """Caja consolidada (aporte) y caja de la unidad, mes a mes, con reglas simples de calendario."""
+    d = simular(plan, esc=esc, detalle=True, **kw); R = d['R']; ny = meses // 12
+    b = {a: np.array(list(plan['b'].get(a, [0]*ND)) + [0]*(NY-ND), float) for a in AK}; L = d['L']
+    ap = np.zeros(meses); un = np.zeros(meses)
+    granos = ('MZP', 'MZL', 'MZB', 'ARR', 'LEG')
+    for y in range(ny):
+        o = y*12
+        inv = R['inversion'][y] + R['reposicion'][y]
+        for m in range(3): un[o+m] -= inv/3.0
+        cg = sum(L[a][y]*A[a]['cost'] for a in granos) * (1+G['imprev'])
+        cot = R['costos'][y] - cg
+        for m, f in zip([0, 1, 4, 5], [.3, .3, .2, .2]): un[o+m] -= cg*f
+        ini = 3 if y == 0 else 0
+        for m in range(ini, 12): un[o+m] -= cot/(12-ini)
+        tot = d['jm'][y]; cap = cap_hundido()
+        for m in range(12): un[o+m] -= max(0.0, tot[m]-cap)*G['jornal'] + (R['estructura'][y] + R['coord'][y])/12.0
+        vmz = R['maiz_vend'][y]*G['p_maiz_v']; un[o+6] += vmz
+        vcafe = d['v2']['cafe'][y]*PROD['cafe']['s2']
+        for m in (7, 8, 9): un[o+m] += vcafe/3.0
+        vmiel = d['v1']['miel'][y]*PROD['miel']['s1'][1] + d['v2']['miel'][y]*PROD['miel']['s2']
+        for m in (8, 9, 10, 11): un[o+m] += vmiel/4.0
+        resto = R['ventas'][y] - vmz - vcafe - vmiel
+        for m in range(ini, 12): un[o+m] += resto/(12-ini)
+        ms = [m for m in range(ini, 11)]
+        for m in ms: ap[o+m] += R['evitado'][y]/len(ms)
+    ap = ap + un
+    return dict(aporte=ap, unidad=un, acum_aporte=np.cumsum(ap), acum_unidad=np.cumsum(un),
+                nec_caja=float(-min(0.0, np.cumsum(ap).min())), nec_caja_12=float(-min(0.0, np.cumsum(ap)[:12].min())),
+                nec_caja_unidad=float(-min(0.0, np.cumsum(un).min())), mes_min=int(np.argmin(np.cumsum(ap)))+1)
+
+def redondear(plan):
+    """Lleva el plan a módulos operables (ha a 0,05; lotes y módulos enteros o medios)."""
+    p = copy.deepcopy(plan)
+    paso = dict(MZP=.05, MZL=.05, MZB=.05, ARR=.05, PLA=.05, LEG=.05, HUE=.01, FRU=.05, GAL=.5, POL=1, CER=1, CAF=.25, CAC=.25, MIE=.5)
+    for a in AK:
+        cum = np.cumsum(p['b'][a]); cr = np.round(cum / PASO6.get(a, paso.get(a, 1))) * PASO6.get(a, paso.get(a, 1))
+        nb = np.diff(np.concatenate([[0], cr])); nb[nb < 0] = 0
+        p['b'][a] = [round(float(v), 3) for v in nb]
+    return p
+
+if __name__ == '__main__':
+    pl = optimizar(dict(K=25000, obj='aporte', nuevas_anio=3), verbose=True)
+    print(json.dumps(pl, indent=0)[:1500])
+    k = simular(pl); print({q: round(v, 2) if isinstance(v, float) else v for q, v in k.items()})
