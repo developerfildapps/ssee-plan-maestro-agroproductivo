@@ -4,14 +4,14 @@
   "titulo": "Modelo financiero v18",
   "desc": "Tres propuestas con tope estricto de efectivo externo: cumplimiento del tope, comparación, valor de cada tramo de capital, caja mensual acumulada, robustez y aporte por actividad, más las hojas de caja, cascada, inversiones y fuentes y usos de cada propuesta.",
   "formato": "Excel · 207 KB",
-  "tamano": 212237
+  "tamano": 212266
  },
  {
   "archivo": "SSEE plan maestro v18 consolidado.docx",
   "titulo": "Documento consolidado v18",
   "desc": "Reoptimización del 12/12/2026: resumen, cumplimiento de los topes, comparación con la versión comercial, auditoría del deterioro, crecimiento de cada propuesta, aporte por actividad, robustez, matriz de decisiones y limitaciones. El documento de la versión comercial queda como anexo.",
   "formato": "Word · 57 KB",
-  "tamano": 57947
+  "tamano": 57944
  },
  {
   "archivo": "SSEE plan maestro v18 consolidado.md",
@@ -25,7 +25,7 @@
   "titulo": "Código del modelo v18",
   "desc": "Scripts Python del modelo: optimizador con la red comercial, simulación mensual, búsqueda local, métricas, estrés, corridas auxiliares y armado de los datos de la plataforma.",
   "formato": "ZIP · 1,6 MB",
-  "tamano": 1718555
+  "tamano": 1719807
  },
  {
   "archivo": "SSEE consulta Agrocalidad v13_2.docx",

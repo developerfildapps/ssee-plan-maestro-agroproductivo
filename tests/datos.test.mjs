@@ -182,6 +182,9 @@ for (const i of IM) {
   const cu = D.reopt.cumplimiento[i];
   control(cu.cumple && cu.ext <= im.tope && cu.aportes_externos <= im.tope + 1 && Math.abs(cu.ext - im.resumen.ext) < 1, `${i}: el efectivo externo (${cu.ext}) y las inyecciones quedan bajo el tope de ${im.tope}`);
   control(Math.min(...D.reopt.series[i].acum_mes) >= -im.tope, `${i}: ningún mes publicado pasa el tope`);
+  // dinámica del plantel: las cerdas crecen por retención hasta tres veces por año más las compradas ese año (núcleo genético de hasta 10)
+  const CR = D.reopt.crecimiento[i], md = CR.madres, cpa = CR.cerdas_compradas_anual;
+  control(md.every((m, y) => y === 0 || m <= 3 * md[y - 1] + cpa[y] + 0.05) && CR.compras_cerdas <= 10 + 1e-6, `${i}: el plantel de cerdas crece por retención propia dentro de la regla biológica y compra a lo sumo 10 cerdas`);
 }
 // precios: solo cambian los parámetros comerciales que faltaban (legumbres, pollo mayorista y maní en cáscara)
 // desde el 11/12/2026 «hortalizas» y «fruta» se reemplazan por las especies de la huerta y de los frutales

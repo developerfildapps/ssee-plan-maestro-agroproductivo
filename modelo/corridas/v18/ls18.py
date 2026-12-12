@@ -14,7 +14,12 @@ J0 = json.load(open('/home/claude/v13/avicola13.json')); J = J0['mod']
 src = json.load(open(f_in)); spec = src.get('spec', {})
 escenario13('cen', 'loc', avi=dict(J, obra_m2=70.0, equipo_m2=30.0, jor_m2=1.5), comercial=True); com18.P18.update(spec.get('p18', {}))
 pl0 = copy.deepcopy(src['plan']); t0 = time.time()
-def valido(r): return not r.get('pruebas') and r.get('agua13', {}).get('faltante_anual', 0) <= 1e-6
+def cerdas_ok(pl):
+    """Regla biológica del optimizador: cerdas(y) <= 3 x cerdas(y-1) + compradas(y)."""
+    b = pl['b']; cb = list(pl['com'].get('cerdas_compradas') or []) + [0.0] * 40
+    lev = lambda y: 0.5 * sum(sum(b.get(a, [0.0] * ND)[:y + 1]) for a in ('CEC', 'CEK', 'LEC'))
+    return all(lev(y) <= 3 * lev(y - 1) + cb[y] + 1e-6 for y in range(1, ND))
+def valido(r, pl=None): return not r.get('pruebas') and r.get('agua13', {}).get('faltante_anual', 0) <= 1e-6 and (pl is None or cerdas_ok(pl))
 def movs(pl, ys, adelantar=False):
     out = []
     for a, v in pl['b'].items():
@@ -53,7 +58,7 @@ for paso in range(40):
     y0 = (r['mes_ext'] - 1) // 12; best = None
     for mv in movs(pl, range(0, ND), adelantar=True):
         p2 = aplica(pl, mv); r2 = ev(p2)
-        if r2 is None or not valido(r2) or r2['ext'] >= r['ext'] - 100: continue
+        if r2 is None or not valido(r2, p2) or r2['ext'] >= r['ext'] - 100: continue
         ok = r2['ext'] <= objetivo
         sc = (r['van'] - r2['van']) / (r['ext'] - r2['ext'])
         key = (0 if ok else 1, -r2['van'] if ok else sc)
@@ -68,7 +73,7 @@ if r['ext'] <= objetivo:
         best = None
         for mv in movs(pl, range(0, ND), adelantar=True):
             p2 = aplica(pl, mv); r2 = ev(p2)
-            if r2 is None or not valido(r2) or r2['ext'] > objetivo or r2['van'] <= r['van'] + 200: continue
+            if r2 is None or not valido(r2, p2) or r2['ext'] > objetivo or r2['van'] <= r['van'] + 200: continue
             if best is None or r2['van'] > best[1]['van']: best = (mv, r2, p2)
         if best is None: break
         mv, r, pl = best

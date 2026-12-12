@@ -65,7 +65,8 @@ for i in IDS:
         frutales_ha=serie_L(w, 'FRU'), huerta_ha=serie_L(w, 'HUE'), queso_lotes=[x['queso_lotes'] for x in f[:20]], chacinados_t=[x['chacinados_t'] for x in f[:20]],
         locales=[x['locales'] for x in f[:20]], camiones=[x['camiones'] for x in f[:20]], clientes=[x['clientes'] for x in f[:20]], personal_comercial=[x['personal_comercial'] for x in f[:20]],
         maiz_prod=[r0(x) for x in w['R25']['maiz_prod'][:20]], maiz_comp=[r0(x) for x in w['R25']['maiz_comp'][:20]],
-        srv=com.get('srv_fijo') or {}, apertura=com.get('locales') or {}, compras_cerdas=r2(sum(com.get('cerdas_compradas', []))))
+        srv=com.get('srv_fijo') or {}, apertura=com.get('locales') or {}, compras_cerdas=r2(sum(com.get('cerdas_compradas', []))),
+        cerdas_compradas_anual=[r2(x) for x in (list(com.get('cerdas_compradas', [])) + [0.0] * 20)[:20]])
 
 # ------------------------------------------------------------------ aporte por actividad (régimen 2042-2051) con el costo comercial asignado
 GR = dict(POC='Pollos', CEC='Cerdos y chacinados', CEK='Cerdos y chacinados', LEC='Cerdos y chacinados', CHP='Cerdos y chacinados', CHL='Cerdos y chacinados', CHC='Cerdos y chacinados', VAB='Lechería y queso', VAS='Lechería y queso', VAK='Lechería y queso',

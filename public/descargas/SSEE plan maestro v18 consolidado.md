@@ -13,7 +13,7 @@ Las tres propuestas respetan su tope sobre la caja mensual. La propuesta recomen
 | Efectivo externo máximo | USD 197.975 | USD 285.991 | USD 364.686 |
 | Mes del máximo déficit | marzo de 2028 | marzo de 2030 | marzo de 2031 |
 | Inyecciones externas con la política de transferencias | USD 197.975 | USD 285.991 | USD 364.686 |
-| Inversión acumulada de 2027 a 2036, con reposiciones | USD 609.091 | USD 627.266 | USD 624.426 |
+| Inversión acumulada de 2027 a 2036, con reposiciones | USD 605.470 | USD 627.266 | USD 624.426 |
 | Capital de trabajo comercial máximo | USD 23.661 | USD 23.642 | USD 22.771 |
 | Facturación de régimen | USD 800.895 | USD 799.370 | USD 811.479 |
 | Ganancia monetaria de régimen | USD 200.744 | USD 200.285 | USD 213.408 |
@@ -22,19 +22,19 @@ Las tres propuestas respetan su tope sobre la caja mensual. La propuesta recomen
 | Efectivo transferible al seminario por año (régimen) | USD 200.786 | USD 201.956 | USD 213.451 |
 | Cobertura del gasto con el aporte total | 60,9 % | 61,6 % | 64,8 % |
 | Cobertura del gasto con la ganancia monetaria | 53,4 % | 53,2 % | 56,7 % |
-| Cobertura mínima de un año del régimen | 47,0 % | 50,1 % | 51,9 % |
+| Cobertura mínima de un año del régimen | 53,4 % | 50,1 % | 51,9 % |
 | Primer año con transferencia al seminario | 2030 | 2030 | 2031 |
-| Año en que el aporte cubre el 60 % del gasto | 2036 | 2035 | 2033 |
+| Año en que el aporte cubre el 60 % del gasto | 2037 | 2035 | 2033 |
 | Año en que el aporte cubre el 100 % del gasto | no llega | no llega | no llega |
-| VAN de la explotación a 10 % | USD 653.152 | USD 771.776 | USD 816.051 |
+| VAN de la explotación a 10 % | USD 645.180 | USD 771.776 | USD 816.051 |
 | TIR de la explotación | 26,8 % | 27,9 % | 26,9 % |
-| Valor actual de las transferencias al seminario, sin restar las inyecciones externas | USD 817.729 | USD 1.008.575 | USD 1.117.007 |
-| Valor actual del aporte total (con ahorro alimentario) | USD 843.391 | USD 980.566 | USD 1.030.797 |
-| Valor actual económico con el trabajo de la Orden a USD 25 el jornal | −USD 229.157 | −USD 190.937 | −USD 216.395 |
+| Valor actual de las transferencias al seminario, sin restar las inyecciones externas | USD 812.105 | USD 1.008.575 | USD 1.117.007 |
+| Valor actual del aporte total (con ahorro alimentario) | USD 835.934 | USD 980.566 | USD 1.030.797 |
+| Valor actual económico con el trabajo de la Orden a USD 25 el jornal | −USD 232.796 | −USD 190.937 | −USD 216.395 |
 | Año de recupero del capital | 2034 | 2034 | 2033 |
 | Empleo pagado de régimen (puestos) | 7,4 | 7,3 | 7,5 |
 | Jornales de la Orden por año (régimen) | 6.147 | 6.120 | 6.194 |
-| Año de maduración | 2036 | 2035 | 2033 |
+| Año de maduración | 2037 | 2035 | 2033 |
 | Maíz comprado por año (kg, régimen) | 260.815 | 260.591 | 263.790 |
 | Locales propios | 1 | 1 | 1 |
 | Camiones propios | 0 | 0 | 0 |
@@ -106,7 +106,7 @@ Vacas: 18 de fundación en 2027 y 3 criadas en el predio en 2046. Cerdas: 1,2 de
 | 2029 | 25 | 1,0 | 20.100 | 360 | 14,90 | 0 | 23 |
 | 2030 | 26 | 2,5 | 20.100 | 360 | 14,90 | 0 | 26 |
 | 2032 | 26 | 7,5 | 20.100 | 360 | 14,90 | 0 | 33 |
-| 2035 | 26 | 36,5 | 60.500 | 1.080 | 14,90 | 1 | 32 |
+| 2035 | 26 | 22,5 | 60.500 | 1.080 | 14,90 | 1 | 32 |
 | 2037 | 26 | 38,5 | 60.500 | 1.080 | 14,90 | 1 | 32 |
 | 2042 | 26 | 38,5 | 60.500 | 1.080 | 14,90 | 1 | 32 |
 | 2046 | 26 | 38,5 | 60.500 | 1.080 | 14,90 | 1 | 32 |
@@ -170,9 +170,9 @@ Régimen de 2042 a 2051. El costo comercial de cada actividad aplica la tasa de 
 
 | Tramo | Efectivo externo adicional | Aporte de régimen | VAN de la explotación | VA de transferencias | VA del aporte por dólar | Año 60 % |
 | --- | --- | --- | --- | --- | --- | --- |
-| A → B | +USD 88.016 | +USD 2.296 | +USD 118.624 | +USD 190.847 | 1,56 | 2036 → 2035 |
+| A → B | +USD 88.016 | +USD 2.296 | +USD 126.596 | +USD 196.470 | 1,64 | 2037 → 2035 |
 | B → C | +USD 78.695 | +USD 12.286 | +USD 44.275 | +USD 108.432 | 0,64 | 2035 → 2033 |
-| A → C | +USD 166.712 | +USD 14.582 | +USD 162.899 | +USD 299.278 | 1,12 | 2036 → 2033 |
+| A → C | +USD 166.712 | +USD 14.582 | +USD 170.871 | +USD 304.902 | 1,17 | 2037 → 2033 |
 
 ## Robustez de la propuesta B
 
