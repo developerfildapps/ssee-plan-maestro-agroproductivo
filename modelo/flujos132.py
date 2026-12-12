@@ -23,6 +23,17 @@ def precio_ref(p):
     return pr['s1'][1] or (pr.get('s2') or 0.0) or pr['pa'] or 0.0
 
 
+def _inv_a(a):
+    """v19: inversión por unidad y año; el galpón de la construcción progresiva cambia de costo desde el año indicado."""
+    pm = G.get('poc_mixto') if a in ('POC', 'POB') else None
+    v = np.full(NY, float(A[a]['inv']))
+    if pm: v[pm['desde']:] += pm['dinv']
+    return v
+def _invj_a(a):
+    pm = G.get('poc_mixto') if a in ('POC', 'POB') else None
+    v = np.full(NY, float(A[a].get('invj', 0.0)))
+    if pm: v[pm['desde']:] = pm['invj']
+    return v
 def calcular(pl, d, esc='esperado'):
     R = d['R']; L = d['L']
     b = {a: np.array(list(pl['b'].get(a, [0] * ND)) + [0] * (NY - ND), float) for a in AK}
@@ -114,9 +125,9 @@ def calcular(pl, d, esc='esperado'):
         produccion = {p: prod_a[p][a] for p, k in A[a]['out'].items() if k > 0 and p in prod_a and a in prod_a[p]}
         econ[a] = dict(produccion=produccion, escala=L[a], fisico=L[a] * fa[0], unidad_fisica=fa[1], facturacion=fac, ahorro=aho, costo_directo=costo, margen=fac - costo, aporte=fac + aho - costo,
                        transf_salida=tout, transf_entrada=tin + maiz_propio * pmc, maiz_kg=mz, maiz_propio_kg=maiz_propio,
-                       jornales=L[a] * A[a]['jor'] + aj_jor + b[a] * A[a].get('invj', 0.0) + ((bsec - b[a]) * ps['m2_lote'] * ps['jor_m2'] if (a == 'POC' and bsec is not None) else 0.0),
+                       jornales=L[a] * A[a]['jor'] + aj_jor + b[a] * _invj_a(a) + ((bsec - b[a]) * ps['m2_lote'] * ps['jor_m2'] if (a == 'POC' and bsec is not None) else 0.0),
                        superficie=L[a] * (A[a]['land'][1] if A[a]['land'][0] else 0.0),
-                       inversion=b[a] * A[a]['inv'] + ((bsec - b[a]) * ps['m2_lote'] * ps['cg'] if (a == 'POC' and bsec is not None) else 0.0), agua_mes_seco=L[a] * A[a].get('agua', 0.0) + aj_agua)
+                       inversion=b[a] * _inv_a(a) + ((bsec - b[a]) * ps['m2_lote'] * ps['cg'] if (a == 'POC' and bsec is not None) else 0.0), agua_mes_seco=L[a] * A[a].get('agua', 0.0) + aj_agua)
     # ---- conciliación con los totales del modelo
     fac_tot = sum(e['facturacion'] for e in econ.values())
     maiz_v = np.array(R['maiz_vend']) * G['p_maiz_v']; teca = np.maximum(np.array(R['teca']), 0)

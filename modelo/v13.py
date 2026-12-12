@@ -317,6 +317,7 @@ def _medir_base(pl):
     r['pruebas'] = pr; r['propia'] = not any(('sin respaldo' in x) or ('reventa' in x) or ('maní' in x) for x in pr)
     r['agua13'] = agua13(r['L'], pl['wat'])
     reg = slice(15, 25)
+    r['van_econ'] = float((np.array(R['economico'][:S6.NY], float) / 1.1 ** np.arange(1, S6.NY + 1)).sum())     # v19: aporte menos jornales de la Orden a G['jornal']
     r['R'] = {k: [round(float(x), 1) for x in np.array(R[k])[:20]] for k in ('ventas', 'evitado', 'costos', 'mo_contratada', 'estructura', 'coord', 'inversion', 'reposicion', 'jornales', 'jor_contratados', 'caja_unidad', 'aporte', 'economico', 'agua_dem', 'agua_disp', 'maiz_prod', 'maiz_uso')}
     r['Ly'] = {a: [round(float(x), 3) for x in d['L'][a][:ND]] for a in d['L'] if max(d['L'][a]) > 1e-6}
     r['tierra'] = {cl: round(sum(r['L'].get(a, 0)*A[a]['land'][1] for a in r['L'] if a in A and A[a]['land'][0] == cl), 3) for cl in LAND}

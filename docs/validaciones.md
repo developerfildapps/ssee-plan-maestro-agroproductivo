@@ -5,7 +5,7 @@ Cada validación condiciona una parte del plan. Las fechas salen del plan de eje
 ## V1 · Pruebas comerciales con lotes propios en comercios e instituciones
 
 - Qué se mide: Precio, volumen semanal, frecuencia, plazo de pago, requisitos de calidad, devoluciones y recompra de carnicerías, pollerías, tiendas, restaurantes, hoteles e instituciones de Pedro Pablo Gómez, Jipijapa, Paján y Puerto López.
-- Motivo: En la implementación recomendada el 60 % se sostiene con el pollo en USD 1,67 la libra o más, con los demás precios sin cambios. Cada punto de precio de todas las carnes, el queso, la tilapia y el huevo mueve unos USD 7.000 por año. La capacidad de cada canal es una hipótesis de participación alcanzable: con la mitad, el aporte de la propuesta recomendada cae a USD 147.471 por año.
+- Motivo: En la implementación recomendada el 60 % se sostiene con el pollo en USD 1,64 la libra o más, con los demás precios sin cambios. Cada punto de precio de todas las carnes, el queso, la tilapia y el huevo mueve unos USD 7.000 por año. La capacidad de cada canal es una hipótesis de participación alcanzable: con la mitad, el aporte de la propuesta recomendada cae a USD 153.259 por año.
 - Método: Lotes propios ofrecidos a establecimientos reales con precio por escrito y una planilla por establecimiento: kg, precio, plazo, devoluciones y recompra. Ningún contacto en nombre de la Orden sin su autorización.
 - Responsable: Responsable comercial designado por la Orden.
 - Plazo: agosto de 2027 a enero de 2028.

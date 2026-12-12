@@ -265,17 +265,19 @@ def simular(plan, esc='esperado', pers=None, pm=None, ym=None, tipos=None, costo
             if d['maiz'] < 0: maizp += q * (-d['maiz'])
             else: maizu += lv * d['maiz']
             cost += lv * d['cost'] * costo_m
-            jm[y] += lv * d['jor'] * d['mes'] + b[a][y] * d['invj'] / 12.0
+            pm_ = G.get('poc_mixto') if a in ('POC', 'POB') else None          # v19: galpón convencional hasta un año y de guadua desde ese año
+            inv_y = d['inv'] + (pm_['dinv'] if (pm_ and y >= pm_['desde']) else 0.0); invj_y = pm_['invj'] if (pm_ and y >= pm_['desde']) else d['invj']
+            jm[y] += lv * d['jor'] * d['mes'] + b[a][y] * invj_y / 12.0
             agua += lv * d['agua']
             Nsup += lv * d['N']; Nneed += lv * d['fert']
-            R['inversion'][y] += b[a][y] * d['inv']
+            R['inversion'][y] += b[a][y] * inv_y
             if a == 'POC' and bsec is not None:          # obra por secciones enteras: se adelanta la parte de sección que el lote todavía no usa
                 R['inversion'][y] += (bsec[y] - b[a][y]) * ps_['m2_lote'] * ps_['cg']; jm[y] += (bsec[y] - b[a][y]) * ps_['m2_lote'] * ps_['jor_m2'] / 12.0
             # reposición al fin de la vida útil
             for c in range(y+1):
                 age = y - c
                 if age > 0 and d['vida'] < 99 and age % d['vida'] == 0:
-                    R['reposicion'][y] += b[a][c] * d['inv'] * d['repo']
+                    R['reposicion'][y] += b[a][c] * (d['inv'] + (pm_['dinv'] if (pm_ and c >= pm_['desde']) else 0.0)) * d['repo']
                     if a == 'POC' and bsec is not None: R['reposicion'][y] += (bsec[c] - b[a][c]) * ps_['m2_lote'] * ps_['cg'] * d['repo']
         for k in FK:
             yk = plan['fix'].get(k)
@@ -299,18 +301,20 @@ def simular(plan, esc='esperado', pers=None, pm=None, ym=None, tipos=None, costo
         # (G['cana_desde']) la caña de cada sección nueva, y la de cada reposición, sale de la producción propia y no se vende.
         # Primero se descuenta de la caña rolliza; si no alcanza, de la preservada; el faltante se compra.
         R['cana_cosecha'][y] = prod['cana'][y] + prod['canap'][y]          # cosecha de la plantación (la preservada sale 1 a 1 de la rolliza)
-        kc = G.get('canas_lote', 0.0)
-        if kc > 0:
-            uso = 0.0
+        kc = G.get('canas_lote', 0.0); pmc_ = G.get('poc_mixto'); previa_ = G.get('cana_previa_comprada', False) or pmc_ is not None
+        if kc > 0 or pmc_:
+            uso = 0.0; compra_previa = 0.0
+            kcc = lambda c: (pmc_['kc'] if c >= pmc_['desde'] else 0.0) if pmc_ else kc
             for a_ in ('POC', 'POB'):
                 if a_ not in b: continue
                 bb = bsec if (a_ == 'POC' and bsec is not None) else b[a_]          # la caña se usa por sección construida
-                if y >= G.get('cana_desde', 4): uso += kc * bb[y]
+                if y >= G.get('cana_desde', 4): uso += kcc(y) * bb[y]
+                elif previa_: compra_previa += kcc(y) * bb[y]                      # v19: antes de la primera cosecha propia la caña se compra
                 for c in range(y):
                     age = y - c
-                    if A[a_]['vida'] < 99 and age % A[a_]['vida'] == 0: uso += kc * bb[c] * A[a_]['repo']
-            R['cana_obra'][y] = uso
-            t_ = min(uso, max(prod['cana'][y], 0.0)); prod['cana'][y] -= t_; falta = uso - t_
+                    if A[a_]['vida'] < 99 and age % A[a_]['vida'] == 0: uso += kcc(c) * bb[c] * A[a_]['repo']
+            R['cana_obra'][y] = uso + compra_previa
+            t_ = min(uso, max(prod['cana'][y], 0.0)); prod['cana'][y] -= t_; falta = uso - t_ + compra_previa
             t_ = min(falta, max(prod['canap'][y], 0.0)); prod['canap'][y] -= t_; falta -= t_
             R['cana_comprada'][y] = falta; cost += falta * G.get('p_cana_compra', 3.5)
         chan = sum(sum(b[ch][c] * ramp(ch, y-c) for c in range(y+1)) for ch in CANALES if ch in b)
@@ -712,6 +716,9 @@ def optimizar(modelo, esc='esperado', pers=None, verbose=False):
         for yy in range(min(y_, ND)): lp.con({fy[(k_, yy)]: 1}, hi=0)
     if M['min_oper_desde'] is not None:
         for y in range(M['min_oper_desde'], HO): lp.con(dict(ap[y]), lo=-const[y])
+    if M.get('cob_desde') is not None:                       # v19: cobertura mínima sostenida del gasto del seminario desde un año
+        y0_, fr_ = M['cob_desde']; gst_ = pers * G['gpp'] * 12 * G['pres']
+        for y in range(y0_, HO): lp.con(dict(ap[y]), lo=fr_ * float(gst_[min(y, len(gst_)-1)]) - const[y])
     obj = np.zeros(lp.n)
     def addobj(e, w):
         for i, c in e.items(): obj[i] += c * w
@@ -725,7 +732,7 @@ def optimizar(modelo, esc='esperado', pers=None, verbose=False):
     elif M['obj'] == 'econ':
         for y in range(HO):
             addobj(ap[y], wgt[y])
-            for m in range(12): obj[s[(m, y)]] -= G['jornal'] * wgt[y]
+            for m in range(12): obj[s[(m, y)]] -= G['jornal'] * M.get('lam_orden', 1.0) * wgt[y]     # v19: precio sombra del jornal de la Orden
     elif M['obj'] == 'empleo':
         for y in range(HO):
             addobj(jr[y], wgt[y]); addobj(ap[y], wgt[y]*1e-4)

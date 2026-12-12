@@ -2,13 +2,17 @@
 
 Versiones del Plan Maestro Agroproductivo. Ninguna versión anterior se borró: los archivos históricos siguen en el proyecto con su estado.
 
+## Versión 19 · 2026-12-12
+
+Refinamiento económico y política adaptativa. Auditoría del VAN económico, frontera de soluciones, galpón de guadua condicionado, fondo de reposición, política adaptativa de inversiones y corrección de la retención de vaquillonas.
+
 ## Versión 18 · 2026-12-12
 
 Reoptimización con topes de efectivo externo. Producción, infraestructura, transformación, mercado y financiamiento se optimizan juntos. Tres propuestas con un tope estricto de efectivo externo de USD 200.000, USD 300.000 y USD 400.000 medido sobre la caja mensual. La red comercial entra en cada localidad el año en que su venta paga el flete, el personal y la rampa de clientes. Las versiones anteriores quedan como historial.
 
 ## Versión 13.3 · 2026-12-11
 
-Sistema comercial profesional. Sale la venta por pedidos individuales y el punto de venta dimensionado por consumidores equivalentes. La producción propia se vende a comercios minoristas independientes, instituciones y gastronomía, mayoristas, locales propios y compradores que retiran en la finca, con precio neto por canal y localidad, camión refrigerado, personal comercial, locales con costo completo, crédito a clientes, incobrables y merma. Las escalas productivas no cambian. La facturación de régimen de C pasa de USD 1.681.762 a 799.370, su aporte de USD 133.322 a 231.567 por año y el efectivo externo de USD 715.520 a 285.991. La implementación A conserva su nombre aprobado, que describe el criterio con que se diseñó su plan productivo; con este sistema comercial es la que más efectivo externo pide.
+Sistema comercial profesional. Sale la venta por pedidos individuales y el punto de venta dimensionado por consumidores equivalentes. La producción propia se vende a comercios minoristas independientes, instituciones y gastronomía, mayoristas, locales propios y compradores que retiran en la finca, con precio neto por canal y localidad, camión refrigerado, personal comercial, locales con costo completo, crédito a clientes, incobrables y merma. Las escalas productivas no cambian. La facturación de régimen de C pasa de USD 1.681.762 a 799.349, su aporte de USD 133.322 a 237.374 por año y el efectivo externo de USD 715.520 a 260.544. La implementación A conserva su nombre aprobado, que describe el criterio con que se diseñó su plan productivo; con este sistema comercial es la que más efectivo externo pide.
 
 ## Versión 13.2 · 2026-12-11
 

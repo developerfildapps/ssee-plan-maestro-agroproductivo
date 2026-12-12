@@ -34,7 +34,8 @@ for (const i of ['A', 'B', 'C']) {
   const c = D.impl[i].canas, guadua = D.impl[i].metodo !== 'conv';
   const exceso = c.cosecha.map((x, y) => c.vendidas_rollizas[y] + c.vendidas_preservadas[y] + c.obra[y] - c.compradas[y] - x);
   control(Math.max(...exceso) <= 2, `${i}: ninguna caña se usa en obra y se vende a la vez (exceso máximo ${Math.max(...exceso)})`);
-  if (guadua) control(c.obra.slice(4).some(x => x > 0) && c.obra.slice(0, 4).every(x => x === 0), `${i}: la obra de guadua usa caña propia desde ${c.desde} (${c.obra.reduce((s, x) => s + x, 0)} cañas)`);
+  // versión 19: construcción progresiva; antes de la primera cosecha propia (2031) toda la caña de obra se compra
+  if (guadua) control(c.obra.slice(0, 4).every((x, y) => Math.abs(x - c.compradas[y]) <= 1) && c.obra.reduce((s, x) => s + x, 0) > 0, `${i}: la obra de guadua compra la caña hasta 2030 y usa caña propia desde ${c.desde} (${c.obra.reduce((s, x) => s + x, 0)} cañas)`);
   else control(c.obra.every(x => x === 0), `${i}: la construcción convencional no usa caña propia`);
 }
 // auditoría de cierre: la cifra fija de 31 actividades se reemplaza por la conciliación con el plan de C.
@@ -185,6 +186,35 @@ for (const i of IM) {
   // dinámica del plantel: las cerdas crecen por retención hasta tres veces por año más las compradas ese año (núcleo genético de hasta 10)
   const CR = D.reopt.crecimiento[i], md = CR.madres, cpa = CR.cerdas_compradas_anual;
   control(md.every((m, y) => y === 0 || m <= 3 * md[y - 1] + cpa[y] + 0.05) && CR.compras_cerdas <= 10 + 1e-6, `${i}: el plantel de cerdas crece por retención propia dentro de la regla biológica y compra a lo sumo 10 cerdas`);
+}
+// versión 19 (12/12/2026): reglas biológicas, pisos aprobados y coherencia del valor económico
+control(D.meta.version === '19' && D.refin && D.refin.version === '19', 'los datos publicados son de la versión 19');
+for (const i of IM) {
+  const Ly = D.impl[i].Ly, lev = (a, y) => (Ly[a] ? Ly[a][Math.min(y, Ly[a].length - 1)] : 0);
+  // vaquillonas retenidas: las dos de la Orden en 2027 y, desde 2030, hasta el 16,5 % de las vacas de tres años antes
+  const VA = ['VAB', 'VAK', 'VAS', 'VAF'], VR = ['VABr', 'VAKr', 'VASr', 'VAFr'], n = Math.max(...Object.values(Ly).map(v => v.length));
+  const malV = [];
+  for (let y = 0; y < n; y++) {
+    const ret = VR.reduce((s, a) => s + lev(a, y) - (y > 0 ? lev(a, y - 1) : 0), 0);
+    const tope = (y === 0 ? 0.2 : 0) + (y >= 3 ? 0.165 * [...VA, ...VR].reduce((s, a) => s + lev(a, y - 3), 0) : 0);
+    if (ret > tope + 1e-3) malV.push(2027 + y);
+  }
+  control(malV.length === 0, `${i}: la retención de vaquillonas cumple la regla biológica ${malV.join(', ')}`);
+  // pisos aprobados: huerta, gallinas de la casa, colmenas, café y cacao
+  const malP = [];
+  for (let y = 0; y < n; y++) {
+    [['HUE', y === 0 ? 0.15 : 0.23], ['GAP', 1.0], ['MIE', y >= 4 ? 5 : 0], ['CAF', Math.min(1, 0.5 * (y + 1))], ['CAC', y >= 1 ? Math.min(1.75, 0.5 * y) : 0]].forEach(([a, lo]) => { if (lo > 0 && lev(a, y) < lo - 1e-3) malP.push(`${a} ${2027 + y}`); });
+  }
+  control(malP.length === 0, `${i}: los pisos aprobados de huerta, gallinas, colmenas, café y cacao se cumplen cada año ${malP.slice(0, 4).join(', ')}`);
+  const AV = D.refin.auditoria_van[i].v19, M = D.reopt.metricas[i];
+  control(Math.abs(AV.van_econ_25 - M.van_econ_25) <= 1 && Math.abs(AV.van_explotacion - M.van_explotacion) <= 1, `${i}: el VAN económico y el monetario de la auditoría coinciden con las métricas`);
+  control(Math.abs(AV.van_econ_25 - (AV.van_explotacion + AV.va_evitado - 25 * AV.va_jor_orden)) <= 15, `${i}: VAN económico = VAN monetario + ahorro alimentario − jornales de la Orden a USD 25`);
+  for (const e of D.refin.adaptacion[i].escenarios) if (e.adapt) control(e.adapt.ext <= e.fijo.ext + 1, `${i}: la política adaptativa no pide más efectivo que el plan fijo (${e.id})`);
+}
+{
+  const S = D.refin.seleccion, neg = IM.every(i => D.reopt.metricas[i].van_econ_25 < 0);
+  control(S.recomendada === D.meta.recomendada, 'la recomendación del refinamiento es la de la plataforma');
+  control(!neg || S.puntos[0].startsWith('Ninguna propuesta tiene VAN económico positivo'), 'con VAN económico negativo a USD 25 ninguna propuesta se presenta como rentable económicamente');
 }
 // precios: solo cambian los parámetros comerciales que faltaban (legumbres, pollo mayorista y maní en cáscara)
 // desde el 11/12/2026 «hortalizas» y «fruta» se reemplazan por las especies de la huerta y de los frutales

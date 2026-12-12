@@ -2,7 +2,18 @@
 
 Auditoría de cierre del 11 de diciembre de 2026. Cuando dos instrucciones de la Orden se contradicen, rige la más reciente.
 
-## Reoptimización del 12 de diciembre de 2026
+## Versión 19 del 12 de diciembre de 2026
+
+| Decisión | Cómo la aplica el modelo |
+|---|---|
+| Valoración del trabajo de la Orden | El VAN económico resta los jornales de la Orden a USD 25 y a USD 20. Se publican los dos |
+| Galpón de caña guadua condicionado | Desde 2028 guadua con caña comprada hasta 2030, condicionada al cálculo estructural, la cotización y el preservado; convencional si falta una condición |
+| Fondo de reposición | Provisión anual constante desde la primera reposición; la cobertura sostenida se mide con y sin el fondo |
+| Política adaptativa | Cada ampliación tiene su condición; si el efectivo externo proyectado pasa el tope, se congela un año |
+| Crecimiento orgánico con excepciones explícitas | Compra única del rodeo fundador y núcleo de cachorras, justificados por su valor marginal |
+| Reglas biológicas y pisos aprobados en la búsqueda | La búsqueda local controla vacas, cerdas, huerta, gallinas, colmenas, café y cacao |
+
+## Reoptimización del 12 de diciembre de 2026 (versión 18)
 
 | Decisión | Cómo la aplica el modelo |
 |---|---|

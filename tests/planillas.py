@@ -4,7 +4,7 @@ import json, sys, pathlib
 from openpyxl import load_workbook
 R = pathlib.Path(__file__).resolve().parents[1]
 D = json.load(open(R / 'public' / 'data' / 'proyecto.json', encoding='utf-8'))
-wb = load_workbook(R / 'public' / 'descargas' / 'SSEE modelo financiero v18.xlsx', data_only=True)
+wb = load_workbook(R / 'public' / 'descargas' / 'SSEE modelo financiero v19.xlsx', data_only=True)
 ok = True
 def control(c, t):
     global ok; print('OK  ' if c else 'FALLA', t); ok = ok and c
@@ -45,4 +45,11 @@ nm = [r for r in range(1, ws.max_row + 1) if val(r, 1) in {f['n'] for f in D['co
 control(len(nm) == len(D['comercial']['matriz']), f"Excel: la matriz de precios tiene los {len(D['comercial']['matriz'])} productos de la plataforma")
 tot = [r for r in range(1, ws.max_row + 1) if val(r, 1) == 'Total' and isinstance(val(r, 4), (int, float))]
 control(len(tot) >= len(D['orden']) and all(abs(val(r, 4) - sum(x['ing'] for x in D['comercial']['impl'][i]['red'])) < 2 for r, i in zip(tot, D['orden'])), 'Excel: las ventas de la red comercial suman lo publicado en cada implementación')
+# versión 19: la hoja Económico recalcula con fórmulas el VAN monetario y el económico del modelo
+ws = wb['Económico v19']
+ctl = [r for r in range(1, ws.max_row + 1) if ws.cell(r, 1).value == 'Control: VAN económico del modelo a USD 25']
+vec = [r for r in range(1, ws.max_row + 1) if ws.cell(r, 1).value == 'VAN económico con el jornal de la Orden']
+vmo = [r for r in range(1, ws.max_row + 1) if ws.cell(r, 1).value == 'VAN monetario de la explotación']
+control(len(ctl) == len(D['orden']) and all(abs(ws.cell(a, 2).value - ws.cell(b, 2).value) < 25 for a, b in zip(vec, ctl)), 'Excel: el VAN económico con fórmulas coincide con el del modelo en las tres propuestas')
+control(all(abs(ws.cell(r, 2).value - D['refin']['auditoria_van'][i]['v19']['van_explotacion']) < 25 for r, i in zip(vmo, D['orden'])), 'Excel: el VAN monetario con fórmulas coincide con el publicado')
 print('RESULTADO', 'OK' if ok else 'FALLA'); sys.exit(0 if ok else 1)

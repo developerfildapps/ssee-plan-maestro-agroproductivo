@@ -9,7 +9,7 @@ import { $, $$, h, esc, state, setState, onState, leerURL, fijarRuta, escribirUR
 import { liberar } from './charts.js';
 
 const NAV = [
-  ['El proyecto', [['inicio', 'Inicio'], ['proposito', 'Propósito'], ['propuestas', 'Reoptimización y propuestas'], ['comparador', 'Comparador de propuestas']]],
+  ['El proyecto', [['inicio', 'Inicio'], ['proposito', 'Propósito'], ['propuestas', 'Propuestas vigentes'], ['refinamiento', 'Refinamiento económico'], ['comparador', 'Comparador de propuestas']]],
   ['El lugar', [['territorio', 'Territorio'], ['mapa', 'Mapa interactivo']]],
   ['La producción', [['sistema', 'Sistema productivo'], ['destino', 'Destino de la producción'], ['huerta', 'Huerta y frutales'], ['suero', 'Suero en la ración porcina'], ['actividades', 'Actividades'], ['avicola', 'Diseño avícola'], ['infraestructura', 'Agroindustria e infraestructura'], ['agua', 'Agua y sustentabilidad'], ['comercializacion', 'Comercialización'], ['trabajo', 'Trabajo humano']]],
   ['Los números', [['seminario', 'Evolución del seminario'], ['economia', 'Economía y rentabilidad'], ['inversiones', 'Inversiones y financiación']]],
@@ -17,7 +17,7 @@ const NAV = [
   ['Para mostrar y consultar', [['presentacion', 'Presentación ejecutiva'], ['documentacion', 'Documentación y fuentes']]]
 ];
 const MODS = {
-  inicio: () => import('./secciones/inicio.js'), proposito: () => import('./secciones/inicio.js'), comparador: () => import('./secciones/comparador.js'), propuestas: () => import('./secciones/propuestas.js'),
+  inicio: () => import('./secciones/inicio.js'), proposito: () => import('./secciones/inicio.js'), comparador: () => import('./secciones/comparador.js'), propuestas: () => import('./secciones/propuestas.js'), refinamiento: () => import('./secciones/refinamiento.js'),
   territorio: () => import('./secciones/territorio.js'), mapa: () => import('./secciones/mapa.js'), sistema: () => import('./secciones/sistema.js'),
   destino: () => import('./secciones/destino.js'), huerta: () => import('./secciones/huerta.js'), suero: () => import('./secciones/suero.js'), actividades: () => import('./secciones/actividades.js'), avicola: () => import('./secciones/avicola.js'), infraestructura: () => import('./secciones/infraestructura.js'),
   agua: () => import('./secciones/agua.js'), comercializacion: () => import('./secciones/comercial.js'), trabajo: () => import('./secciones/trabajo.js'),

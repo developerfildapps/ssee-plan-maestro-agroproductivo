@@ -98,6 +98,9 @@ def matriz(pl, d, FX):
         if src in fis and dst in pool:
             b_ = fis[src]['produccion']; f_u = np.divide(fis[src]['uso_interno'] - fis[src]['entradas'], b_, out=np.zeros(NY), where=b_ > 1e-9)
             f_u = np.clip(f_u, 0, 1); mov = pool[src] * f_u; pool[src] = pool[src] - mov; pool[dst] = pool[dst] + mov
+    # v19: la caña comprada para la obra de los galpones (antes de la primera cosecha propia o por faltante) es costo del pollo
+    if 'cana_comprada' in R and 'pollo' in pool:
+        pool['pollo'] = pool['pollo'] + np.array(R['cana_comprada'], float) * G.get('p_cana_compra', 3.5) * (1 + G['imprev'])
     # ------------------------------------------------------------------ económica
     eco = {}
     for p, f in fis.items():

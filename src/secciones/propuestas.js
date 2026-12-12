@@ -7,7 +7,7 @@ const par = p => Array.isArray(p) ? `${fmt(p[0])} → ${fmt(p[1])}` : 'no aplica
 
 export function render(main, { D }) {
   const R = D.reopt, i = state.impl, rec = R.recomendada, anios = D.meta.anios;
-  main.append(h('div', { class: 'eyebrow' }, 'Reoptimización · 12/12/2026'), h('h1', {}, 'Tres propuestas con tope estricto de efectivo externo'));
+  main.append(h('div', { class: 'eyebrow' }, `Propuestas vigentes · versión ${D.meta.version}`), h('h1', {}, 'Tres propuestas con tope estricto de efectivo externo'));
   main.append(h('p', { class: 'lede' }, 'Producción, infraestructura, transformación, red comercial y financiamiento se decidieron en un mismo problema. Cada propuesta respeta su tope sobre la caja mensual acumulada de 2027 a 2046, con la inversión, el capital de trabajo, las reposiciones y el costo comercial completos.'));
   main.append(h('div', { class: 'cards3' }, ...IMPLS.map(x => {
     const c = R.cumplimiento[x], m = R.metricas[x];

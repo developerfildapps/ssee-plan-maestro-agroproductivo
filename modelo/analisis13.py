@@ -7,7 +7,9 @@ import numpy as np
 import v13
 from v13 import *
 escenario13(**esc)
-src = json.load(open(plan)); pl = src['plan']; d = simular(pl, detalle=True); R = d['R']; L = d['L']; Y = 19; pm = G['p_maiz_c']
+src = json.load(open(plan)); pl = src['plan']
+for _k, _v in (src.get('spec') or {}).get('g', {}).items(): G[_k] = _v          # v19: parámetros de la corrida (construcción progresiva)
+d = simular(pl, detalle=True); R = d['R']; L = d['L']; Y = 19; pm = G['p_maiz_c']
 # ---------- destino de cada producto en régimen
 prod = {}
 import flujos132 as _FL

@@ -232,9 +232,10 @@ function metodo(main, D) {
   D.metiso.forEach(m => {
     w.append(tabla(['Método', 'Efectivo externo', 'Valor actual del aporte', 'Año del 60 %', 'Plena producción', 'Inversión a 10 años'], m.pasos.map(p => [p.paso, usd(p.ext), usd(p.van), p.a60 || 'no llega', p.madura, usd(p.inv10)]),
       { num: [1, 2, 5], caption: `Propuesta ${m.impl}, tope de ${usd(m.tope)}` }));
-    w.append(nota(`Mismo plan con galpón de caña guadua: efectivo externo ${usdS(m.efectos.obra)}, valor actual del aporte ${usdS(m.efectos.obra_van)}.`));
+    w.append(nota(m.efectos.guad_total === undefined ? `Mismo plan con galpón de caña guadua: efectivo externo ${usdS(m.efectos.obra)}, valor actual del aporte ${usdS(m.efectos.obra_van)}.`
+      : `Frente a todo convencional, la guadua condicionada cambia el efectivo externo en ${usdS(m.efectos.obra)} y el valor actual del aporte en ${usdS(m.efectos.obra_van)}. Todo de guadua lo cambiaría en ${usdS(m.efectos.guad_total)} y ${usdS(m.efectos.guad_van)}.`));
   });
-  main.append(seccion('El efecto de la construcción con guadua, aislado', 'Cada propuesta se valúa con su plan sin cambios y con el galpón de caña guadua y el trabajo de la Orden. La caña de obra sale del guadual propio y no se cuenta como venta.', w,
+  main.append(seccion('El efecto de la construcción con guadua, aislado', 'Cada propuesta se valúa con su plan sin cambios con tres métodos: todo convencional, guadua condicionada desde 2028 (la propuesta) y todo de guadua. La caña de obra se compra hasta 2030 y desde 2031 sale de la plantación propia sin contarse como venta.', w,
     nota('El presupuesto de caña es una hipótesis: solo el cemento tiene precio publicado. La guadua queda condicionada a cotizaciones, cálculo estructural e inventario de caña.')));
 }
 
@@ -246,14 +247,14 @@ function incremental(main, D) {
     tabla(['Paso', 'Capital adicional', 'Aporte anual adicional', 'Aporte acumulado a 10 años', 'Valor actual adicional', '60 % del gasto', 'Plena producción', 'Puestos', 'Pollitos 2027-2030', 'Recupera el capital adicional', 'Capital adicional con precios −10 %'], filas, { num: [1, 2, 3, 4, 7, 8, 10] }),
     (() => { const ab = D.incremental.find(x => x.de === 'A' && x.a === 'B'), bc = D.incremental.find(x => x.de === 'B' && x.a === 'C');
       const t = x => `De ${x.de} a ${x.a} el efectivo externo cambia ${usdS(x.capital)}, el aporte de régimen ${usdS(x.aporte)} por año y el valor actual del aporte ${usdS(x.van)}`;
-      return nota(`${t(ab)}. ${t(bc)}. El detalle de qué compra cada tramo está en la sección Reoptimización y propuestas.`); })()));
+      return nota(`${t(ab)}. ${t(bc)}. El detalle de qué compra cada tramo está en la sección Propuestas vigentes.`); })()));
 }
 
 // ------------------------------------------------------------------ 13.11 conclusiones
 function conclusiones(main, D) {
   const T0 = ['Tope estricto de {tope} de efectivo externo. Su máximo déficit es {ext} en {mes}.', 'Construye {sec30} secciones de galpón hasta 2030 y amplía la granja con los excedentes del propio proyecto.',
     'Aporte de régimen de {aporte}, con el 60 % del gasto cubierto desde {a60}.', 'Con precios de venta 10 % más bajos y el mismo plan, su efectivo externo es {p90}.'];
-  const T = Object.fromEntries(IMPLS.map(i => [i, i === D.meta.recomendada ? [...T0, 'Es la propuesta recomendada: la sección Reoptimización y propuestas explica por qué.'] : T0]));
+  const T = Object.fromEntries(IMPLS.map(i => [i, i === D.meta.recomendada ? [...T0, 'Es la propuesta recomendada: la sección Refinamiento económico explica por qué.'] : T0]));
   const w = h('div', { class: 'grid g2' });
   IMPLS.forEach(i => {
     const r = D.impl[i].resumen, rep = s => s.replace('{a60}', r.anio60 || 'ningún año').replace('{mes}', mesTxt(r.mes_ext)).replace('{p90}', usd(D.grid[i].p90.ext))
@@ -270,7 +271,7 @@ function conclusiones(main, D) {
 
 // ------------------------------------------------------------------ variantes
 function variantes(main, D) {
-  const filas = D.variantes.filter(v => v.metodo !== 'guad_eq30').sort((a, b) => a.metodo.localeCompare(b.metodo) || a.ext - b.ext).map(v => [v.id, v.metodo === 'conv' ? 'Convencional' : 'Caña guadua', v.plan_desc, usd(v.ext), mesCorto(v.mes_ext), usd(v.aporte), usd(v.van), v.anio60 || 'no llega', v.madura]);
-  main.append(seccion('Variantes de método constructivo', 'Las tres propuestas con su método y con el alternativo, plan sin cambios. El efectivo externo es el medido en la caja mensual.',
+  const filas = D.variantes.filter(v => v.metodo !== 'guad_eq30').sort((a, b) => a.metodo.localeCompare(b.metodo) || a.ext - b.ext).map(v => [v.id, ({ conv: 'Convencional', guad: 'Caña guadua', mixto: 'Guadua condicionada' })[v.metodo] || v.metodo, v.plan_desc, usd(v.ext), mesCorto(v.mes_ext), usd(v.aporte), usd(v.van), v.anio60 || 'no llega', v.madura]);
+  main.append(seccion('Variantes de método constructivo', 'Las tres propuestas con su método y con los alternativos, plan sin cambios. El efectivo externo es el medido en la caja mensual.',
     tabla(['Corrida', 'Construcción', 'Plan', 'Efectivo externo', 'Mes', 'Aporte', 'Valor actual', '60 %', 'Plena'], filas, { num: [3, 5, 6], ordenable: true })));
 }

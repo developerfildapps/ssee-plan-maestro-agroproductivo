@@ -4,7 +4,7 @@ escritorio, tableta y teléfono de las secciones principales."""
 import asyncio, sys, re, json
 from playwright.async_api import async_playwright
 BASE = 'http://localhost:8765/ssee-plan-maestro-agroproductivo/index.html'
-SECC = ['inicio', 'proposito', 'propuestas', 'comparador', 'territorio', 'mapa', 'mapa/comparar', 'sistema', 'destino', 'huerta', 'suero', 'actividades', 'actividades/POC', 'actividades/CEK', 'avicola', 'infraestructura', 'agua',
+SECC = ['inicio', 'proposito', 'propuestas', 'refinamiento', 'comparador', 'territorio', 'mapa', 'mapa/comparar', 'sistema', 'destino', 'huerta', 'suero', 'actividades', 'actividades/POC', 'actividades/CEK', 'avicola', 'infraestructura', 'agua',
         'comercializacion', 'trabajo', 'seminario', 'economia', 'inversiones', 'cronograma', 'riesgos', 'ejecucion', 'presentacion', 'documentacion']
 ANIO = {'sistema', 'destino', 'huerta', 'suero', 'actividades', 'actividades/POC', 'actividades/CEK', 'avicola', 'comercializacion', 'trabajo', 'inversiones', 'mapa'}
 PROHIBIDO = [r'\bNaN\b', r'\bundefined\b', r'\bnull\b', r'\bInfinity\b', '—', r'sin escala', r'no disponible', 'Chicharrón', r'\bmanic\b', r'\[object',

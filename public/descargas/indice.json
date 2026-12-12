@@ -1,29 +1,57 @@
 [
  {
+  "archivo": "SSEE modelo financiero v19.xlsx",
+  "titulo": "Modelo financiero v19",
+  "formato": "Excel · 237 KB",
+  "tamano": 242927,
+  "desc": "Tres propuestas con tope estricto de efectivo externo: VAN monetario y económico con fórmulas y el jornal de la Orden editable, comparación con la versión 18, frontera, trabajo por actividad, escenarios adversos con plan fijo y política adaptativa, más las hojas de caja, cascada, inversiones y fuentes y usos."
+ },
+ {
+  "archivo": "SSEE plan maestro v19 consolidado.docx",
+  "titulo": "Documento consolidado v19",
+  "formato": "Word · 82 KB",
+  "tamano": 83749,
+  "desc": "Refinamiento económico del 12/12/2026: selección, comparación con la versión 18, auditoría del VAN, frontera, trabajo, aporte al seminario, escenarios adversos, construcción, maíz, rodeo, caña, inconsistencias, búsqueda, decisiones y limitaciones. El documento de la versión 18 queda como anexo."
+ },
+ {
+  "archivo": "SSEE plan maestro v19 consolidado.md",
+  "titulo": "Documento consolidado v19, texto",
+  "formato": "Markdown · 173 KB",
+  "tamano": 177581,
+  "desc": "El mismo documento en Markdown."
+ },
+ {
+  "archivo": "SSEE modelo python v19.zip",
+  "titulo": "Código del modelo v19",
+  "formato": "ZIP · 2,7 MB",
+  "tamano": 2816174,
+  "desc": "Scripts Python del modelo: optimizador con la red comercial y precio sombra del jornal, simulación mensual, búsqueda local con reglas biológicas y pisos aprobados, métricas, estrés con política adaptativa, frontera y armado de los datos de la plataforma."
+ },
+ {
   "archivo": "SSEE modelo financiero v18.xlsx",
-  "titulo": "Modelo financiero v18",
-  "desc": "Tres propuestas con tope estricto de efectivo externo: cumplimiento del tope, comparación, valor de cada tramo de capital, caja mensual acumulada, robustez y aporte por actividad, más las hojas de caja, cascada, inversiones y fuentes y usos de cada propuesta.",
+  "titulo": "Modelo financiero v18 (historial)",
+  "desc": "Versión 18 del 12/12/2026, anterior al refinamiento económico. Tres propuestas con tope estricto de efectivo externo: cumplimiento del tope, comparación, valor de cada tramo de capital, caja mensual acumulada, robustez y aporte por actividad, más las hojas de caja, cascada, inversiones y fuentes y usos de cada propuesta.",
   "formato": "Excel · 207 KB",
   "tamano": 212266
  },
  {
   "archivo": "SSEE plan maestro v18 consolidado.docx",
-  "titulo": "Documento consolidado v18",
-  "desc": "Reoptimización del 12/12/2026: resumen, cumplimiento de los topes, comparación con la versión comercial, auditoría del deterioro, crecimiento de cada propuesta, aporte por actividad, robustez, matriz de decisiones y limitaciones. El documento de la versión comercial queda como anexo.",
+  "titulo": "Documento consolidado v18 (historial)",
+  "desc": "Versión 18 del 12/12/2026, anterior al refinamiento económico. Reoptimización del 12/12/2026: resumen, cumplimiento de los topes, comparación con la versión comercial, auditoría del deterioro, crecimiento de cada propuesta, aporte por actividad, robustez, matriz de decisiones y limitaciones. El documento de la versión comercial queda como anexo.",
   "formato": "Word · 57 KB",
   "tamano": 57944
  },
  {
   "archivo": "SSEE plan maestro v18 consolidado.md",
-  "titulo": "Documento consolidado v18, texto",
-  "desc": "El mismo documento en Markdown.",
+  "titulo": "Documento consolidado v18, texto (historial)",
+  "desc": "Versión 18 del 12/12/2026, anterior al refinamiento económico. El mismo documento en Markdown.",
   "formato": "Markdown · 107 KB",
   "tamano": 109766
  },
  {
   "archivo": "SSEE modelo python v18.zip",
-  "titulo": "Código del modelo v18",
-  "desc": "Scripts Python del modelo: optimizador con la red comercial, simulación mensual, búsqueda local, métricas, estrés, corridas auxiliares y armado de los datos de la plataforma.",
+  "titulo": "Código del modelo v18 (historial)",
+  "desc": "Versión 18 del 12/12/2026, anterior al refinamiento económico. Scripts Python del modelo: optimizador con la red comercial, simulación mensual, búsqueda local, métricas, estrés, corridas auxiliares y armado de los datos de la plataforma.",
   "formato": "ZIP · 1,6 MB",
   "tamano": 1719807
  },

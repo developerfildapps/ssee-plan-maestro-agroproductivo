@@ -1,0 +1,83 @@
+{
+ "precio_compra": 0.4085,
+ "uso_anual_kg": 269031,
+ "propio_v18_kg": 8440,
+ "unidades": [
+  {
+   "a": "MZP",
+   "n": "Maíz en tierra plana",
+   "clase": "PL",
+   "ha_max": 1.9,
+   "kg_ha": 4763,
+   "qq_ha": 105.0,
+   "costo_ha": 700,
+   "jor_ha": 32,
+   "inv_ha": 0,
+   "ahorro_efectivo_ha": 1246,
+   "valor_economico_ha": 446,
+   "valor_por_jornal": 38.9
+  },
+  {
+   "a": "MZB",
+   "n": "Maíz en el borde del bajo",
+   "clase": "BAJ",
+   "ha_max": 1.0,
+   "kg_ha": 4763,
+   "qq_ha": 105.0,
+   "costo_ha": 700,
+   "jor_ha": 32,
+   "inv_ha": 0,
+   "ahorro_efectivo_ha": 1246,
+   "valor_economico_ha": 446,
+   "valor_por_jornal": 38.9
+  },
+  {
+   "a": "MZL",
+   "n": "Maíz en ladera con barreras vivas",
+   "clase": "LAD",
+   "ha_max": 4.4,
+   "kg_ha": 4050,
+   "qq_ha": 89.3,
+   "costo_ha": 700,
+   "jor_ha": 34,
+   "inv_ha": 60,
+   "ahorro_efectivo_ha": 954,
+   "valor_economico_ha": 104,
+   "valor_por_jornal": 28.1
+  }
+ ],
+ "frontera": [
+  {
+   "hasta": "Maíz en tierra plana",
+   "ha": 1.9,
+   "kg": 9050,
+   "parte": 0.034,
+   "jornales": 61,
+   "ahorro_efectivo": 2367,
+   "valor_economico": 847,
+   "insumos": 1330
+  },
+  {
+   "hasta": "Maíz en el borde del bajo",
+   "ha": 2.9,
+   "kg": 13813,
+   "parte": 0.051,
+   "jornales": 93,
+   "ahorro_efectivo": 3613,
+   "valor_economico": 1293,
+   "insumos": 2030
+  },
+  {
+   "hasta": "Maíz en ladera con barreras vivas",
+   "ha": 7.3,
+   "kg": 31633,
+   "parte": 0.118,
+   "jornales": 242,
+   "ahorro_efectivo": 7811,
+   "valor_economico": 1751,
+   "insumos": 5110
+  }
+ ],
+ "tierra_abierta_ha": 7.3,
+ "nota": "Toda la tierra abierta apta en maíz cubre como máximo la parte indicada del maíz de las raciones. Esa tierra hoy lleva huerta, frutales, plátano y maní."
+}

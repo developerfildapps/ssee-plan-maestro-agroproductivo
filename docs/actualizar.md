@@ -4,6 +4,13 @@ La plataforma lee un solo archivo de datos: `public/data/proyecto.json`. Ninguna
 
 ## Cadena de cálculo
 
+### Versión 19 (refinamiento económico)
+
+1. `modelo/corridas/v19/ls19.py` parte de la propuesta de la versión 18 corregida (reglas biológicas, pisos aprobados y galpón de guadua condicionado) y busca el calendario con el VAN económico como objetivo. `run19.py` resuelve el optimizador con el jornal de la Orden como precio sombra.
+2. `metricas19.py` mide cada propuesta: VAN monetario y económico a USD 25 y USD 20, valor residual, jornal de equilibrio, cobertura sostenida con fondo de reposición, trabajo por actividad y por mes, animales comprados y propios.
+3. `estres19.py` corre los escenarios adversos con el plan fijo y con la política adaptativa (`adapta19.py`). `frontera19.py`, `rodeo19.py`, `maiz19.py` y `guadua19.py` arman la frontera, el rodeo, el maíz y la construcción.
+4. `refin19.py`, `modelo/reopt_datos19.py`, `modelo/comercial_datos19.py` y `modelo/construye_datos19.py` escriben `public/data/proyecto.json`. `pipeline19.sh` encadena los pasos.
+
 ### Versión 18 (reoptimización)
 
 1. `modelo/com18.py` agrega al optimizador de `modelo/sistema6.py` la red comercial: venta por producto, canal, localidad y año, localidades atendidas, locales, flete, personal, galpón por secciones, núcleo de cerdas y continuidad de clientes.

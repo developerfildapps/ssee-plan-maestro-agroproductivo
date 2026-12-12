@@ -79,7 +79,7 @@ def medir(pl):
     return dict(caja=m('caja_unidad'), evitado=m('evitado'), aporte=m('aporte'), econ=m('economico'), ventas=m('ventas'), costos=m('costos'), mo=m('mo_contratada'),
                 jor=m('jornales'), jorc=m('jor_contratados'), fte=m('jor_contratados')/250, fte_perm=float(contr.min()*12/250), fte_temp=float((contr.sum()-contr.min()*12)/250),
                 cap_mes=float(-min(0.0, acu.min())), mes_min=int(np.argmin(acu))+1, cap_anual=float(-min(0.0, np.cumsum(R['caja_unidad']).min())), cap_aporte=float(-min(0.0, np.cumsum(R['aporte']).min())),
-                wc=float(wc), inv10=float((R['inversion'][:10]+R['reposicion'][:10]).sum()), inv1=float(R['inversion'][0]), van=float(d['K']['van_aporte']),
+                wc=float(wc), inv10=float((R['inversion'][:10]+R['reposicion'][:10]).sum()), inv1=float(R['inversion'][0]), van=float(d['K']['van_aporte']), van_econ=float(d['K']['van_econ']),
                 van_caja=float(sum(R['caja_unidad'][t]/1.1**t for t in range(NY))), tir_caja=v9.tir(list(R['caja_unidad'])), tir=v9.tir(list(R['aporte'])),
                 madura=int(2027 + next((i for i in range(NY) if R['aporte'][i] >= 0.9*m('aporte')), NY-1)), rec=int(2027 + next((i for i in range(NY) if np.cumsum(R['caja_unidad'])[i] > 0 and i >= int(np.argmin(np.cumsum(R['caja_unidad'])))), NY-1)),
                 agua_dem=m('agua_dem'), agua_disp=m('agua_disp'), maizc=m('maiz_comp'),

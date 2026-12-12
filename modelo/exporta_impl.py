@@ -12,6 +12,8 @@ KC = 3*J0['pres']['canas']/J['ub_poc']                      # cañas propias por
 AVI = dict(guad=dict(J, canas_lote=KC), conv=dict(J, obra_m2=70.0, equipo_m2=30.0, jor_m2=1.5), guad_eq30=dict(J, equipo_m2=30.0, canas_lote=KC))
 escenario13(avi=AVI[avik])
 r = json.load(open(os.environ.get('SSEE_RUNS', '/home/claude/v132/r') + '/%s.json' % nombre)); pl = r['plan']
+for _k, _v in (r.get('spec') or {}).get('g', {}).items(): G[_k] = _v          # v19: parámetros de la corrida (construcción progresiva del galpón)
+for _k, _v in (r.get('spec') or {}).get('ub', {}).items(): UB[_k] = _v
 d = simular(pl, detalle=True); R = d['R']; L = d['L']; NYr = 20
 GRUPO = dict(POC='pollos', POB='pollos', CEC='cerdos', CEK='cerdos', CEE='cerdos', CEB='cerdos', LEC='cerdos', CHP='chacinados', CHL='chacinados', CHC='chacinados',
              VAB='lecheria', VAK='lecheria', VAS='lecheria', VAKr='lecheria', VASr='lecheria', QUE='lecheria', GUR='guadua', GUL='guadua', GUB='guadua', PRE='guadua', TIL='tilapia',
@@ -28,8 +30,10 @@ def add(k, y, v, tipo):
 for a in S.AK:
     bb = list(pl['b'].get(a, [0.0]*ND)) + [0.0]*NYr
     for y in range(NYr):
-        if bb[y] > 0 and bb[y]*A[a]['inv'] > 1e-9:
-            add(a, y, bb[y]*A[a]['inv'], 'actividad'); part[a]['ct'][y] += bb[y]*v11.WCU.get(a, 0.0)
+        _pm = G.get('poc_mixto') if a in ('POC', 'POB') else None
+        _inv = A[a]['inv'] + (_pm['dinv'] if (_pm and y >= _pm['desde']) else 0.0)
+        if bb[y] > 0 and bb[y]*_inv > 1e-9:
+            add(a, y, bb[y]*_inv, 'actividad'); part[a]['ct'][y] += bb[y]*v11.WCU.get(a, 0.0)
 if G.get('poc_sec') and 'POC' in pl['b']:                   # galpón por secciones enteras, igual que sistema6.simular
     bp_ = list(pl['b']['POC']) + [0.0]*NYr; bs_ = S.secciones_poc(bp_)
     for y in range(NYr): add('POC', y, (bs_[y] - bp_[y])*G['poc_sec']['m2_lote']*G['poc_sec']['cg'], 'actividad')

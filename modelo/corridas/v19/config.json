@@ -1,0 +1,29 @@
+{
+ "rec": "B",
+ "impl": {
+  "A": "A200",
+  "B": "B300",
+  "C": "C400"
+ },
+ "avi": {
+  "A": "conv",
+  "B": "conv",
+  "C": "conv"
+ },
+ "metodo": {
+  "A": "mixto",
+  "B": "mixto",
+  "C": "mixto"
+ },
+ "prev": {
+  "A": "conv_B_100",
+  "B": "guad_B_own_150",
+  "C": "conv_B_250"
+ },
+ "v18": {
+  "A": "/home/claude/v18b/r/A200.json",
+  "B": "/home/claude/v18b/r/B300.json",
+  "C": "/home/claude/v18b/r/C400.json"
+ },
+ "version": "19"
+}

@@ -1,6 +1,6 @@
 # Plan Maestro Agroproductivo · Seminario de Pedro Pablo Gómez
 
-Plataforma web del plan maestro agroproductivo de la Orden de San Elías para el predio de unas 107 ha del Seminario de Pedro Pablo Gómez, en Jipijapa, Manabí, Ecuador. Versión 18 del 12 de diciembre de 2026: tres propuestas con tope estricto de efectivo externo. Las versiones anteriores quedan en ramas `version-antes-*` y en `modelo/corridas/historico_*`.
+Plataforma web del plan maestro agroproductivo de la Orden de San Elías para el predio de unas 107 ha del Seminario de Pedro Pablo Gómez, en Jipijapa, Manabí, Ecuador. Versión 19 del 12 de diciembre de 2026: refinamiento económico de las tres propuestas con tope de efectivo externo. Las versiones anteriores quedan en ramas `version-antes-*` y en `modelo/corridas/historico_*`.
 
 Sitio publicado: https://developerfildapps.github.io/ssee-plan-maestro-agroproductivo/
 
@@ -15,7 +15,7 @@ Las cifras del sitio son proyecciones del modelo del proyecto. No son resultados
 - `public/fotos/`: fotografías de las recorridas de diciembre de 2026, sin metadatos EXIF.
 - `public/descargas/`: planilla del modelo financiero, documentos y paquetes descargables.
 - `modelo/`: código Python del modelo de optimización y simulación y de la exportación de datos.
-- `modelo/corridas/`: listas y resultados de las corridas de la versión 18 que alimentan la base de datos; `v18/` guarda los scripts, las métricas y el estrés de la reoptimización.
+- `modelo/corridas/`: resultados de las corridas de la versión 19 que alimentan la base de datos; `v19/` guarda los scripts, las métricas, el estrés y la frontera del refinamiento, y `v18/` los de la reoptimización.
 - `scripts/genera_docs.py`: arma `CHANGELOG.md` y los documentos de `docs/` desde la base de datos.
 - `tests/`: controles de consistencia de los datos y de los simuladores del navegador.
 - `docs/`: propuestas, inconsistencias corregidas, validaciones pendientes, limitaciones, fuentes, privacidad y forma de actualizar.
