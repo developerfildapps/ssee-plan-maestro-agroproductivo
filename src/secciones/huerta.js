@@ -4,10 +4,10 @@ import { IMPLS } from './comun.js';
 
 // Huerta y frutales por especie (11/12/2026): diseño, calendario, producción, precios, destinos y comparación con la versión anterior
 const TAREAS = [['preparacion', 'Preparación del suelo'], ['plantacion', 'Plantación de reposición'], ['siembra', 'Siembra'], ['trasplante', 'Trasplante'], ['fertilizacion', 'Fertilización'], ['riego', 'Riego'],
-  ['fitosanitario', 'Monitoreo y control sanitario'], ['poda', 'Poda'], ['cosecha', 'Cosecha'], ['incorporacion', 'Incorporación del abono verde'], ['rotacion', 'Rotación al ciclo siguiente'], ['comercializacion', 'Venta por pedidos']];
+  ['fitosanitario', 'Monitoreo y control sanitario'], ['poda', 'Poda'], ['cosecha', 'Cosecha'], ['incorporacion', 'Incorporación del abono verde'], ['rotacion', 'Rotación al ciclo siguiente'], ['comercializacion', 'Venta a verdulerías, tiendas, restaurantes y locales propios']];
 let espSel = 'tomate';
-// precio de venta por pedidos: hipótesis pura (clase G) o hipótesis apoyada en un precio publicado
-const claseCert = c => c === 'G' ? cert('hipotesis') : h('span', { class: 'cert cert-referencia', title: 'Precio de pedidos estimado a partir de un precio publicado' }, 'Con fuente');
+// precio de venta al comercio: hipótesis pura (clase G) o hipótesis apoyada en un precio publicado
+const claseCert = c => c === 'G' ? cert('hipotesis') : h('span', { class: 'cert cert-referencia', title: 'Precio al comercio estimado a partir de un precio publicado' }, 'Con fuente');
 const PAL = { tomate: '#b3362b', pimiento: '#d0801e', pepino: '#2f7d4a', cebolla: '#7b3f8c', zapallo: '#c9a227', camote: '#8b5e3c', berenjena: '#4b3a73', acelga: '#5d8f2e', lechuga: '#9cc15a',
   cilantro: '#1d7a78', aromaticas: '#5c6f82', caupi: '#cfc7ae', naranja: '#e07b1a', mandarina: '#f0a33a', limon: '#a3bf3c', aguacate: '#3d5a2a', guanabana: '#6c8f6a', papaya: '#d9573a', maracuya: '#7a4a8c' };
 const CLARO = new Set(['lechuga', 'caupi', 'mandarina', 'limon', 'zapallo']);
@@ -32,7 +32,7 @@ export function render(main, { D }) {
   const tot = (lst, key) => sum(lst.map(e => reg(e)[key] || 0));
 
   main.append(h('div', { class: 'eyebrow' }, 'La producción'), h('h1', {}, 'Huerta y frutales'));
-  main.append(h('p', { class: 'lede' }, `La huerta de ${fmt(H.m2)} m² rota once especies en sectores con siembras escalonadas. El área de frutales lleva siete especies con su marco, su curva de producción y sus meses de cosecha. Cada especie tiene precio, merma, acondicionamiento y consumo de la casa mes a mes. La casa come primero; lo que no consume en el mes se vende por pedidos y lo que excede los pedidos va a la compostera.`));
+  main.append(h('p', { class: 'lede' }, `La huerta de ${fmt(H.m2)} m² rota once especies en sectores con siembras escalonadas. El área de frutales lleva siete especies con su marco, su curva de producción y sus meses de cosecha. Cada especie tiene precio, merma, acondicionamiento y consumo de la casa mes a mes. La casa come primero; lo que no consume en el mes se vende por la red comercial y lo que la red no coloca va a la compostera.`));
   main.append(nota(`Implementación ${i} · ${im.nombre}. Régimen: promedio de 2042 a 2046. Las superficies, las escalas y las obras son las aprobadas; cambian la composición por especie y sus parámetros. ${cert('proyectado').outerHTML} cifra calculada por el modelo · ${claseCert('E').outerHTML} precio estimado con un precio publicado · ${cert('hipotesis').outerHTML} supuesto a validar.`));
 
   const kp = [[`${fmt(H.m2)} m²`, 'Superficie física de la huerta'], [`${fmt(H.sembrada_m2)} m²`, 'Superficie sembrada acumulada en el año, con el abono verde'], [`${fmt(fruHa, 2)} ha`, 'Frutales en régimen'],
@@ -83,21 +83,21 @@ export function render(main, { D }) {
   } else {
     ficha.push(kpi(`${fmt(fr.share * fruHa, 2)} ha`, `${fmt(fr.plantas_ha * fruHa)} plantas en marco de ${fr.marco}`), kpi(fr.kg_arbol ? `${fmt(fr.kg_arbol)} kg` : `${fmt(fr.pico, 0)} t/ha`, fr.kg_arbol ? 'Por planta adulta' : 'En el año de mayor producción'));
   }
-  ficha.push(kpi(fmt(fis.produccion[k]), `Producción de ${y}, kg`), kpi(fmt(fis.autoconsumo[k]), 'Consumo de la casa'), kpi(fmt(fis.venta[k]), 'Venta por pedidos'), kpi(fmt(fis.uso_interno[k]), 'A la compostera'), kpi(fmt(fis.merma[k]), 'Merma'),
+  ficha.push(kpi(fmt(fis.produccion[k]), `Producción de ${y}, kg`), kpi(fmt(fis.autoconsumo[k]), 'Consumo de la casa'), kpi(fmt(fis.venta[k]), 'Venta por la red comercial'), kpi(fmt(fis.uso_interno[k]), 'A la compostera'), kpi(fmt(fis.merma[k]), 'Merma'),
     kpi(usd(eco.facturacion[k]), 'Facturación'), kpi(usd(eco.costos[k]), 'Costos de la especie'), kpi(mon(eco.margen[k]), 'Margen monetario'), kpi(usd(eco.ahorro[k]), 'Consumo valuado'));
   const elM = h('div', { class: 'chart' }), elY = h('div', { class: 'chart' });
   const tareas = es.g === 'huerta' ? TAREAS.filter(([t]) => t !== 'plantacion' && t !== 'poda').map(([t, n]) => [n, t === 'comercializacion' ? (x.venta_mes || []).map((v, j) => v > 0.5 ? j + 1 : 0).filter(Boolean) : [...new Set(es.ciclos.flatMap(c => (c.tareas || {})[t] || []))]]).filter(([, m]) => m.length)
     : TAREAS.filter(([t]) => ['plantacion', 'fertilizacion', 'riego', 'fitosanitario', 'poda', 'cosecha', 'comercializacion'].includes(t)).map(([t, n]) => [n, t === 'comercializacion' ? (x.venta_mes || []).map((v, j) => v > 0.5 ? j + 1 : 0).filter(Boolean) : fr.tareas[t] || [], t === 'plantacion' ? '(nuevas plantas y reposición)' : t === 'riego' ? '(de apoyo)' : '']).filter(([, m]) => m.length);
-  const precios = tabla(['Precio', 'USD por kg', 'Uso en el modelo'], [['Productor o mayorista', usd(es.pprod, 2), 'Referencia para la venta a acopiadores, no usada'], ['Venta directa por pedidos', usd(es.pv, 2), 'Precio de venta'], ['Compra al por menor evitada', usd(es.pa, 2), 'Valor del consumo de la casa']], { num: [1] });
+  const precios = tabla(['Precio', 'USD por kg', 'Uso en el modelo'], [['Productor o mayorista', usd(es.pprod, 2), 'Referencia, no usada: sin mayoristas supuestos'], ['Verdulerías, tiendas y restaurantes', usd(es.pv, 2), 'Precio al comercio'], ['Local propio', usd(es.pa, 2), 'Precio al consumidor; también valor del consumo de la casa']], { num: [1] });
   main.append(seccion(`Ficha de ${es.n.toLowerCase()}`, null,
     h('div', { class: 'fila' }, h('span', { class: 'nota', style: 'margin:0' }, 'Especie:'), sel), h('div', { class: 'kpis' }, ...ficha),
     h('h3', {}, 'Calendario de trabajo'), calendario(tareas),
     es.g === 'huerta' ? nota(`Sectores: ${es.ciclos.map(c => `${c.sector} (${fmt(c.m2)} m², ${c.trasplante ? `semillero en ${MES3[c.siembra - 1]} y trasplante en ${MES3[c.trasplante - 1]}` : `siembra en ${MES3[(c.siembra || c.campo[0]) - 1]}`}, cosecha ${c.cosecha.map(m => MES3[m - 1]).join('-')}, ${fmt(c.kg)} kg)`).join('; ')}. Riego en los meses en que la lluvia efectiva no cubre la demanda del cultivo.`)
       : nota(`Entrada en producción: ${fr.edad_prod === 0 ? 'en el primer año' : `desde el año ${fr.edad_prod + 1} de la planta`}. Vida productiva: ${fmt(fr.vida)} años${fr.vida <= 3 ? ', con un tercio del cultivo renovado cada año' : ''}. Costo de la planta: ${usd(fr.planta, 2)}. Insumos ${usd(fr.costo)} y ${fmt(fr.jor)} jornales por hectárea de la especie y por año.`),
     h('h3', {}, 'Destino mes a mes en régimen'), elM, h('h3', {}, 'Producción y destino por año'), elY,
-    h('h3', {}, 'Precios y fuente'), precios, h('p', { class: 'nota', html: `${claseCert(es.clase).outerHTML} ${es.f} Clase de certeza: ${es.clase}. Estacionalidad: ${es.estac}. Merma comercial ${pct(es.merma, 0)} de lo que sale a la venta; acondicionamiento ${usd(es.acond, 2)} por kg; ${es.alm ? `conservación en la casa hasta ${es.alm} ${es.alm === 1 ? 'mes' : 'meses'} con 5 % de pérdida por mes` : 'se consume fresco, sin conservación en la casa'}. Demanda supuesta: ${fmt(es.dem, 1)} kg por persona y año en la casa y ${fmt(es.q)} kg por año por cada módulo de mil consumidores de los pedidos.` })));
+    h('h3', {}, 'Precios y fuente'), precios, h('p', { class: 'nota', html: `${claseCert(es.clase).outerHTML} ${es.f} Clase de certeza: ${es.clase}. Estacionalidad: ${es.estac}. Merma comercial ${pct(es.merma, 0)} de lo que sale a la venta; acondicionamiento ${usd(es.acond, 2)} por kg; ${es.alm ? `conservación en la casa hasta ${es.alm} ${es.alm === 1 ? 'mes' : 'meses'} con 5 % de pérdida por mes` : 'se consume fresco, sin conservación en la casa'}. Demanda supuesta: ${fmt(es.dem, 1)} kg por persona y año en la casa. El mercado de cada localidad se dimensiona con ${fmt(es.q / 1000, 2)} kg por persona y año.` })));
   grafico(elM, { aria: `Destino mensual de ${es.n}`, legend: {}, xAxis: { type: 'category', data: MES3 }, yAxis: { type: 'value', name: 'kg' },
-    series: [{ name: 'Consumo de la casa', type: 'bar', stack: 'm', data: x.casa_mes, color: COL.oro }, { name: 'Venta por pedidos', type: 'bar', stack: 'm', data: x.venta_mes, color: COL.bosque },
+    series: [{ name: 'Consumo de la casa', type: 'bar', stack: 'm', data: x.casa_mes, color: COL.oro }, { name: 'Venta por la red comercial', type: 'bar', stack: 'm', data: x.venta_mes, color: COL.bosque },
       { name: 'Pérdida en la despensa', type: 'bar', stack: 'm', data: x.perdida_mes, color: COL.gris }, { name: 'Necesidad de la casa', type: 'line', data: x.dem_mes, color: COL.rojo, symbol: 'none', lineStyle: { type: 'dashed' } }] });
   grafico(elY, { aria: `Producción de ${es.n} por año`, legend: {}, xAxis: { type: 'category', data: D.meta.anios }, yAxis: { type: 'value', name: 'kg' },
     series: [{ name: 'Consumo de la casa', type: 'bar', stack: 'y', data: fis.autoconsumo, color: COL.oro }, { name: 'Venta', type: 'bar', stack: 'y', data: fis.venta, color: COL.bosque },

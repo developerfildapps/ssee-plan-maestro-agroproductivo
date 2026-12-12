@@ -53,7 +53,7 @@ WAT['POZO2']['desde'] = 0; WAT['POZO3']['desde'] = 1; WAT['ALB']['desde'] = 1
 G0.update(GAP=3, POB=150, CEE=40, CEB=40, GAB=15, LEC=20, CEK=60, PD2=1.5, CHP=2, CHL=2, CHC=2, MNI=2.0, TIL=1.0)   # las copias heredaban un arranque de una sola unidad
 BLOQUE13 = [a for a in v12.BLOQUE if a != 'CHA'] + ['CEK', 'PD2', 'CHP', 'CHL', 'CHC']
 
-def escenario13(tec='cen', precio='loc', mercado=None, cerdo_com=True, til=None, f_precio=1.0, f_costo=1.0, til_agua=None, cana=True, canal_f=1.0, rampa_f=1.0, galpon=None, f_dem=1.0, f_agua=1.0, techo_extra=0.0, avi=None, demo='central', destino=True, mayorista=True, agro=True, suero=True, **kw):
+def escenario13(tec='cen', precio='loc', mercado=None, cerdo_com=True, til=None, f_precio=1.0, f_costo=1.0, til_agua=None, cana=True, canal_f=1.0, rampa_f=1.0, galpon=None, f_dem=1.0, f_agua=1.0, techo_extra=0.0, avi=None, demo='central', destino=True, mayorista=True, agro=True, suero=True, comercial=True, canales=None, max_locales=None, forzar_locales=None, f_part=1.0, **kw):
     for a in REVENTA: A[a] = copy.deepcopy(_stub)
     A['MAN']['cost'] = P13['mani_base']                      # el molde vuelve a su valor de origen antes de recalcular el capital de trabajo
     escenario12(tec, precio, 'mixto', ped_f=canal_f, **kw)
@@ -165,6 +165,30 @@ def escenario13(tec='cen', precio='loc', mercado=None, cerdo_com=True, til=None,
         fc_ = 1.10 if tec == 'con' else 1.0
         G['suero16'] = dict(curvas=suero16.curvas(tec, G['p_maiz_c']), f=v12.PRES['mort_cerdo'] * fc_, usd_km=P12['ped']['usd_km'], tec=tec)
     else: G['suero16'] = None
+    # ---- sistema comercial profesional (corrección estructural del 11/12/2026): sin venta por pedidos individuales ni punto de venta por
+    # consumidores equivalentes. La producción se coloca en mayoristas, comercio minorista, institucional, locales propios y venta en origen.
+    if comercial:
+        import comercial17 as C17
+        M = C17.matriz(PROD)
+        if precio == 'ref':                                   # precios de ciudad en todas las localidades
+            for p_ in M:
+                for c_ in M[p_]['precios']: M[p_]['precios'][c_]['pueblo'] = M[p_]['precios'][c_]['ciudad']
+        if f_precio != 1.0:
+            for p_ in ('pollo', 'cerdo', 'queso', 'tilapia', 'huevo', 'chp'):   # longaniza y chorizo fresco ya toman el precio escalado de PROD
+                for c_ in M[p_]['precios']:
+                    for k_ in M[p_]['precios'][c_]: M[p_]['precios'][c_][k_] *= f_precio
+        if not mayorista:
+            for p_ in M: M[p_]['precios'].pop('MAY', None)
+        if canales is not None:                               # comparación de estrategias: solo los canales indicados (la venta en origen queda siempre)
+            for p_ in M: M[p_]['precios'] = {c_: v_ for c_, v_ in M[p_]['precios'].items() if c_ in canales or c_ == 'ORI'}
+        C17.P['max_locales'] = max_locales; C17.P['forzar'] = forzar_locales; C17.P['f_part'] = f_part
+        pc = C17.consumo_pc(PROD)
+        if f_dem != 1.0: pc = {k_: v_ * f_dem for k_, v_ in pc.items()}
+        S6.COM17 = dict(M=M, pc=pc, fy27=5.0/12.0)
+        PROD['pollo']['s2'] = None                           # el pollo a mayoristas tiene su precio en la matriz comercial
+        S6.CANALES[:] = []
+        for a_ in ('PD', 'PD2', 'PV', 'FLE'): UB[a_] = 0.0
+    else: S6.COM17 = None
 
 def extra13(piso=True, lb_final=None, anio_lb=None):
     def f(lp, b, Lx, add):

@@ -58,6 +58,8 @@ A['POX']['n'] = 'Pollo faenado comprado a terceros habilitados'; A['POX']['u'] =
 A['PD']['n'] = 'Venta por pedidos con entrega en puntos comunitarios'; A['LEC']['n'] = 'Lechones destetados para la venta'; A['LEC']['u'] = '10 lechones'
 if 'lechon' not in PROD: PROD['lechon'] = dict(n='Lechón destetado', u='cabeza', dem=0, pa=0, s1=(0, 0), s2=P12['lechon_venta']); S.PK.append('lechon')
 if 'PIL' not in FIX: S.FK.append('PIL')
+# Histórico (11/12/2026): la Orden eliminó la venta por pedidos individuales. Con escenario13(comercial=True) su tope es 0,
+# los planes valuados la ponen en cero y la venta sale de comercial17. Se conserva para reproducir las versiones anteriores.
 def ped_costo(n_mil=1.0, modalidad='puntos', km_ruta=None):
     """Costo anual y jornales de la venta por pedidos para n_mil miles de consumidores. Sirve al modelo y a las curvas por volumen."""
     p = P12['ped']; pedidos = n_mil*1000/p['hogar']                      # pedidos por semana

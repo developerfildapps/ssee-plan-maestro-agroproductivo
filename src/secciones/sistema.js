@@ -27,7 +27,7 @@ export function render(main, ctx) {
   const destino = (p, extra = []) => {
     const f = fl(p); if (!f) return null;
     const venta = f.v1 + f.v2;
-    return [['Venta por pedidos', f.v1, COL.venta], ['Venta a otros compradores', f.v2, '#3f7a5a'], ['Consumo de la casa', f.auto, COL.propio], ...extra, ['Merma', f.merma || 0, '#a7a08a'], ['Sin destino', f.desp, COL.sin]];
+    return [['Venta por la red comercial', f.v1 + f.v2, COL.venta], ['Consumo de la casa', f.auto, COL.propio], ...extra, ['Merma', f.merma || 0, '#a7a08a'], ['Sin destino', f.desp, COL.sin]];
   };
   const cadenas = [];
   const card = (titulo, pasos, partes, total, valor, notaTxt) => h('div', { class: 'card cadena' }, h('h3', {}, titulo),
@@ -37,7 +37,7 @@ export function render(main, ctx) {
   const ea = a => im.econ_act[a];
   const escala = a => ea(a) ? (reg ? ea(a).reg.fisico : (ea(a).anual.fisico[k] || 0)) : 0;
   const prodAct = (a, p) => ea(a) && ea(a).produccion[p] ? (reg ? ea(a).produccion_reg[p] : (ea(a).produccion[p][k] || 0)) : 0;
-  const valor = (p) => { const f = fl(p); if (!f) return ''; const pr = P[p] || {}; return `Facturación ${usd(f.v1 * (pr.precio_local || 0) + f.v2 * (pr.precio_otro || 0))}; consumo de la casa valuado a precio de compra ${usd(f.auto * (pr.precio_compra || 0))}.`; };
+  const valor = (p) => { const f = fl(p); if (!f) return ''; const pr = P[p] || {}; return `Facturación ${usd(f.fac || 0)}; consumo de la casa valuado a precio de compra ${usd(f.auto * (pr.precio_compra || 0))}.`; };
 
   // pollos
   const fp = fl('pollo');
@@ -97,11 +97,11 @@ export function render(main, ctx) {
   const simples = ['tilapia', 'huevo', 'miel', 'cafe', 'cacao', ...Object.keys(D.agro.especies), 'plat', 'arroz', 'legum'].filter(p => F[p] && fl(p).bruto > 0.5);
   main.append(seccion('Cadenas productivas', `Valores del ${periodo}. Las barras muestran el destino de cada producto en su unidad.`, h('div', { class: 'grid g2' }, ...cadenas)));
   main.append(seccion('Productos que se venden o se consumen tal como salen', null, tabla(['Producto', 'Unidad', 'Producido', 'Venta', 'Consumo de la casa', 'Merma', 'Facturación', 'Consumo valuado'],
-    simples.map(p => { const f = fl(p), pr = P[p] || {}; return [n(p), u(p), fmt(f.bruto), fmt(f.v1 + f.v2), fmt(f.auto), fmt(f.merma || 0), usd(f.v1 * (pr.precio_local || 0) + f.v2 * (pr.precio_otro || 0)), usd(f.auto * (pr.precio_compra || 0))]; }), { num: [2, 3, 4, 5, 6, 7] })));
+    simples.map(p => { const f = fl(p), pr = P[p] || {}; return [n(p), u(p), fmt(f.bruto), fmt(f.v1 + f.v2), fmt(f.auto), fmt(f.merma || 0), usd(f.fac || 0), usd(f.auto * (pr.precio_compra || 0))]; }), { num: [2, 3, 4, 5, 6, 7] })));
 
   // flujo económico
   const prods = Object.keys(F).filter(p => fl(p) && fl(p).bruto > 0.5);
-  const filas = prods.map(p => { const f = fl(p), pr = P[p] || {}; const fac = f.v1 * (pr.precio_local || 0) + f.v2 * (pr.precio_otro || 0), aho = f.auto * (pr.precio_compra || 0);
+  const filas = prods.map(p => { const f = fl(p), pr = P[p] || {}; const fac = f.fac || 0, aho = f.auto * (pr.precio_compra || 0);
     const tr = (f.proceso + f.obra) * (pr.precio_local || pr.precio_otro || pr.precio_compra || 0); return [n(p), fac, aho, tr]; }).filter(r => r[1] + r[2] + r[3] > 0.5).sort((a, b) => b[1] - a[1]);
   const facTot = sum(filas.map(r => r[1])), ventasModelo = v(A.ventas);
   const ee = h('div', { class: 'chart alto' });

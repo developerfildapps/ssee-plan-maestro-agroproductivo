@@ -62,6 +62,8 @@ def calcular(pl, d, esc='esperado'):
         dest[p] = dict(bruto=bruto, proceso=proc, obra=obra, auto=np.array(d['auto'][p]), v1=np.array(d['v1'][p]), v2=np.array(d['v2'][p]), desp=np.array(d['desp'][p]),
                        merma=np.array(d['mer'][p]) if 'mer' in d else np.zeros(NY), uso=np.array(d['uso'][p]) if 'uso' in d else np.zeros(NY),
                        control=bruto - proc - obra - neto)
+        prr = PROD[p]
+        dest[p]['fac'] = (np.array(d['ing'][p], float) if 'ing' in d else dest[p]['v1'] * prr['s1'][1] + dest[p]['v2'] * (prr.get('s2') or 0.0))
     # ---- economía por actividad y año
     imp = 1 + G['imprev']; pmc = G['p_maiz_c']
     maiz_uso = {a: L[a] * max(A[a].get('maiz', 0.0), 0.0) for a in AK if L[a].max() > 1e-9 and A[a].get('maiz', 0.0) > 0}
@@ -85,7 +87,7 @@ def calcular(pl, d, esc='esperado'):
                 pa = prod_a[p][a]; tot = ds['bruto']
                 f = np.divide(pa, tot, out=np.zeros(NY), where=tot > 1e-9)
                 pr = PROD[p]
-                fac += f * (ds['v1'] * pr['s1'][1] + ds['v2'] * (pr.get('s2') or 0.0))
+                fac += f * ds['fac']
                 aho += f * ds['auto'] * pr['pa']
                 tout += f * (ds['proceso'] + ds['obra']) * precio_ref(p)
             else:

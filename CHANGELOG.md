@@ -2,6 +2,10 @@
 
 Versiones del Plan Maestro Agroproductivo. Ninguna versión anterior se borró: los archivos históricos siguen en el proyecto con su estado.
 
+## Versión 13.3 · 2026-12-11
+
+Sistema comercial profesional. Sale la venta por pedidos individuales y el punto de venta dimensionado por consumidores equivalentes. La producción propia se vende a comercios minoristas independientes, instituciones y gastronomía, mayoristas, locales propios y compradores que retiran en la finca, con precio neto por canal y localidad, camión refrigerado, personal comercial, locales con costo completo, crédito a clientes, incobrables y merma. Las escalas productivas no cambian. La facturación de régimen de C pasa de USD 1.908.697 a 1.681.762, su aporte de USD 405.059 a 133.322 por año y el efectivo externo de USD 336.507 a 715.520. La implementación A conserva su nombre aprobado, que describe el criterio con que se diseñó su plan productivo; con este sistema comercial es la que más efectivo externo pide.
+
 ## Versión 13.2 · 2026-12-11
 
 Huerta, frutales y suero. La huerta de 0,23 ha pasa a once especies en sectores rotados con siembras escalonadas y los frutales a siete especies con marco, curva de producción y cosecha propias. Cada especie tiene precio, merma, acondicionamiento y consumo de la casa mes a mes. El suero de la quesería entra en la ración de los cerdos de 25 a 60 kg por formulación de mínimo costo, limitado por el suero de cada mes. Las superficies, escalas, obras y calendarios no cambian.

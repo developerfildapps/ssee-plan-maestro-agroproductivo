@@ -18,20 +18,22 @@ Auditoría de cierre del 11 de diciembre de 2026. Cuando dos instrucciones de la
 | Ingreso de 8 seminaristas por año, formación de 9 años, 4 padres residentes y capacidad máxima de 100 residentes | 11/12/2026 | Régimen de 76 residentes desde 2034 y gasto de USD 376.200 por año. Reemplaza el gasto fijo de USD 495.000 del 9/12/2026, que queda como el gasto con la casa llena |
 | USD 450 por persona y por mes durante 11 meses, con un mes de vacaciones | 9 y 11/12/2026 | USD 4.950 por persona y por año. Las vacaciones no son egresos |
 | Los egresados no se quedan como padres residentes | 11/12/2026 | Cuatro padres durante todo el horizonte |
-| Ningún producto queda sin destino | 11/12/2026 | Queso adicional, cría de terneros, venta por pedidos, venta mayorista condicionada, mermas y transformación ajustada al destino. Sin cambios de escala, superficie, obra ni calendario |
+| Ningún producto queda sin destino | 11/12/2026 | Queso adicional, cría de terneros, venta por la red comercial, venta mayorista condicionada, mermas y transformación ajustada al destino. Sin cambios de escala, superficie, obra ni calendario |
 | Huerta y frutales por especie, dentro de las superficies aprobadas | 11/12/2026 | Once hortalizas en sectores rotados en 0,23 ha y siete frutales con marco y curva propios. Cambian la composición, los parámetros y la inversión en plantas de los frutales; no cambian superficies, escalas ni calendarios |
 | Suero de la quesería en la ración porcina | 11/12/2026 | Ración de mínimo costo con suero líquido en las categorías que lo admiten, limitada por el suero de cada mes. El ahorro es menor costo de la ración y no se factura |
 | La leche no se vende cruda | 11/12/2026 | La norma ecuatoriana no permite su consumo directo |
 | 25 personas de la Orden como trabajo sin costo | 8 y 9/12/2026 | 6.250 jornales por año sin costo monetario |
 | Retiros, visitas y las 500 ha quedan fuera del plan | 8 y 9/12/2026 | No están en el modelo |
 | Máxima ganancia sostenible y mínimo efectivo externo razonable, sin achicar el proyecto | 11/12/2026 | Las tres implementaciones llegan a la misma escala final |
+| Sistema comercial profesional sin venta por pedidos individuales | 11/12/2026 | Comercio minorista independiente, institucional y gastronómico, mayoristas, locales propios con productos propios y venta en origen. Mezcla de canales por optimización con la producción fija. Las escalas productivas no cambian |
+| Los locales propios venden solo productos propios | 11/12/2026 | No se compran productos para completar el surtido |
 | No se reduce la explotación ni se agregan negocios | Versiones 13 y 13.2 | Las corridas fijan como piso el 97 % de la escala final de las actividades principales |
 
 ## Decisiones técnicas propuestas y aceptadas
 
 | Decisión | Versión |
 |---|---|
-| Venta propia por pedidos en Pedro Pablo Gómez, Jipijapa, Paján y Puerto López | 12 y 13 |
+| Venta propia por pedidos en Pedro Pablo Gómez, Jipijapa, Paján y Puerto López | 12 y 13. Eliminada por la Orden el 11/12/2026 |
 | Sitio de granjas sur-sudeste y segundo sitio porcino a ubicar en el bloque sur | 8 y 13.2 |
 | Estanques de tilapia en el bajo, reservorios, pozos y cosecha de techos | 13.2 |
 | Unidad avícola de 3.240 m² en tres galpones de 12 × 90 m | 13.2 |
@@ -47,7 +49,8 @@ Auditoría de cierre del 11 de diciembre de 2026. Cuando dos instrucciones de la
 | Compra de producto terminado para revender | Decisión de producción propia (11/12/2026) |
 | Engorde con lechón comprado | Decisión de ciclo completo con vientres propios (auditoría de cierre) |
 | Actividades en el bosque de pendiente media | Preservación del bosque |
-| Local propio de venta como canal principal | Menor resultado que la venta por pedidos (versión 12) |
+| Local propio dimensionado por consumidores equivalentes | Reemplazado el 11/12/2026 por locales con costo completo dentro del sistema comercial |
+| Venta por pedidos individuales, reparto a domicilio y captación de hogares | Eliminada por la Orden el 11/12/2026 |
 | Ponedoras comerciales, pollos con balanceado comprado, camión propio y venta de lechones | Estudiadas por el optimizador y no elegidas en ninguna implementación |
 
 ## Decisiones tomadas por iniciativa propia durante las versiones
@@ -58,6 +61,9 @@ Auditoría de cierre del 11 de diciembre de 2026. Cuando dos instrucciones de la
 | Inversión de cada año cargada de enero a marzo desde 2028 | El cronograma de esos años tiene precisión anual. Es la convención prudente para el efectivo | Vigente. 2027 sigue el plan trimestral |
 | Costos de operación completos desde el primer año de cada módulo | Los animales en crecimiento comen antes de venderse | Vigente |
 | Precio de venta del cerdo al 85 % del relevado por kg de canal | Diferencia entre canal y cortes vendidos | Vigente, a validar con ventas |
+| Ningún local propio abre en 2027 | El primer año se vende a comercios e instituciones y se prueban precio, rotación y recompra | Vigente |
+| Participación alcanzable por canal y localidad, compra semanal por cliente, precio institucional y márgenes del comercio | Sin datos de compradores identificados. Se publican como hipótesis con su sensibilidad | A validar con las pruebas comerciales V1 y V9 |
+| La implementación A conserva su nombre | Es la definición aprobada de su plan productivo. Con el sistema comercial profesional pide más efectivo externo que B y C | Pendiente de decisión de la Orden |
 | Granja porcina comercial al 40 % el primer año | Supone cerdas compradas servidas: primeros cerdos terminados hacia el séptimo mes | Vigente desde la auditoría de cierre |
 | Obra avícola pagada por secciones enteras de 360 m² | La obra no se hace por lote de pollitos | Vigente desde la auditoría de cierre |
 | Queso de medio año en 2027 | La planta láctea se construye en el segundo semestre | Vigente desde la auditoría de cierre |

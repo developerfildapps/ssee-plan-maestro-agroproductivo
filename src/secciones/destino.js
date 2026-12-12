@@ -3,9 +3,9 @@ import { grafico, ejeUSD } from '../charts.js';
 import { IMPLS, tag } from './comun.js';
 
 const PARTES = [['autoconsumo', 'Consumo del seminario', '#b8913a'], ['transformacion', 'Transformación propia', '#2f6f9f'], ['uso_interno', 'Uso interno', '#8b5e3c'],
-  ['venta_pedidos', 'Venta por pedidos', '#1f3d2b'], ['venta_otros', 'Venta a otros compradores', '#3f7a5a'], ['merma', 'Merma', '#a7a08a']];
+  ['venta_red', 'Venta por la red comercial', '#1f3d2b'], ['venta_otros', 'Venta a otros compradores', '#3f7a5a'], ['merma', 'Merma', '#a7a08a']];
 const USO_TXT = { leche: 'cría de los terneros', cana: 'obra de galpones', canap: 'obra de galpones', maiz: 'alimento de los animales' };
-const USO_ESP = 'compostera: lo que excede los pedidos del año';
+const USO_ESP = 'compostera: lo que la red comercial no coloca en el año';
 const TRANS_TXT = { leche: 'queso', cerdo: 'chacinados', cana: 'caña preservada', manic: 'maní procesado' };
 let prodSel = 'leche';
 
@@ -44,10 +44,10 @@ export function render(main, { D }) {
   // ---- conciliación económica del año
   const C = M.comunes, ef = lista.filter(p => Math.abs(M.eco[p].facturacion[k]) + Math.abs(M.eco[p].ahorro[k]) + Math.abs(M.eco[p].costos[k]) > 0.5).map(p => { const x = M.eco[p]; return [nom(p), usd(x.facturacion[k]), usd(x.ahorro[k]), usd(x.costos[k]), usd(x.margen[k]), usd(x.aporte[k])]; });
   const tot = key => sum(lista.map(p => M.eco[p][key][k]));
-  const com = [['Teca de lindero', usd(C.teca[k]), '', '', usd(C.teca[k]), usd(C.teca[k])], ['Canales comerciales: pedidos, punto de venta y camión', '', '', usd(C.canales[k]), usdS(-C.canales[k]), usdS(-C.canales[k])],
+  const com = [['Teca de lindero', usd(C.teca[k]), '', '', usd(C.teca[k]), usd(C.teca[k])], ['Sistema comercial: logística, locales, incobrables y gastos de venta', '', '', usd(C.canales[k]), usdS(-C.canales[k]), usdS(-C.canales[k])], ['Crédito a clientes y stock comercial', '', '', usd((C.ctc || [])[k] || 0), usdS(-((C.ctc || [])[k] || 0)), usdS(-((C.ctc || [])[k] || 0))],
     ['Nitrógeno del estiércol que reemplaza fertilizante', '', '', usdS(C.credito_N[k]), usdS(-C.credito_N[k]), usdS(-C.credito_N[k])], ['Mano de obra contratada', '', '', usd(C.mano_obra[k]), usdS(-C.mano_obra[k]), usdS(-C.mano_obra[k])],
     ['Estructura y coordinación', '', '', usd(C.estructura[k]), usdS(-C.estructura[k]), usdS(-C.estructura[k])], ['Inversión y reposición', '', '', usd(C.inversion[k]), usdS(-C.inversion[k]), usdS(-C.inversion[k])]];
-  const apTot = tot('aporte') + C.teca[k] - C.canales[k] - C.otras_actividades[k] - C.credito_N[k] - C.mano_obra[k] - C.estructura[k] - C.inversion[k];
+  const apTot = tot('aporte') + C.teca[k] - C.canales[k] - C.otras_actividades[k] - C.credito_N[k] - C.mano_obra[k] - C.estructura[k] - C.inversion[k] - ((C.ctc || [])[k] || 0);
   main.append(seccion(`Conciliación económica de ${y}`, 'Costos de cada producto: insumos de sus actividades con imprevistos, maíz y acondicionamiento. La materia prima propia que se transforma lleva su costo al producto transformado y no se factura. Los costos comunes se restan una sola vez.',
     tabla(['Producto', 'Facturación', 'Consumo valuado', 'Costos directos', 'Margen monetario', 'Aporte económico'],
       [...ef, ...com.map(r => Object.assign(r, { _cls: 'mute' })), Object.assign(['<b>Aporte del año</b>', `<b>${usd(tot('facturacion') + C.teca[k])}</b>`, `<b>${usd(tot('ahorro'))}</b>`, '', '', `<b>${usd(apTot)}</b>`], { _cls: 'total' })],

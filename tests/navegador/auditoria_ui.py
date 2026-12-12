@@ -11,7 +11,10 @@ PROHIBIDO = [r'\bNaN\b', r'\bundefined\b', r'\bnull\b', r'\bInfinity\b', '—', 
              r'(?<![A-Za-zÁÉÍÓÚáéíóúñ])(POC|POB|CEK|CEC|CEE|CEB|VAKr|VASr|VABr|GUL|GUR|GUB|PRE|CHP|CHL|CHC|QUE|MZP|MZB|PD2|SIT2|SALA|LAC|PRES)(?![A-Za-záéíóúñ])',
              r'presupuesto vigente', r'(?<!no se compran )lechones para engorde',
              # retiradas el 11/12/2026: la opción sin tope y las comparaciones con la versión 13
-             r'[Ss]in tope', r'[Ss]in límite de efectivo', r'implementación D\b', r'\bD · ', r'[Vv]ersión 13(?![.,]\d)', r'[Vv]ersiones 13', r'\bv13\b(?!\.)', r'(?<![\d.])13\.1(?![.\d])', r'cuatro implementaciones', r'[Cc]uatro maneras']
+             r'[Ss]in tope', r'[Ss]in límite de efectivo', r'implementación D\b', r'\bD · ', r'[Vv]ersión 13(?![.,]\d)', r'[Vv]ersiones 13', r'\bv13\b(?!\.)', r'(?<![\d.])13\.1(?![.\d])', r'cuatro implementaciones', r'[Cc]uatro maneras',
+             # retiradas el 11/12/2026: venta por pedidos individuales, reparto a domicilio y escala en consumidores equivalentes
+             r'[Vv]enta por pedidos', r'por pedidos', r'WhatsApp', r'a domicilio', r'[Cc]anastas?\b', r'[Cc]onsumidores equivalentes', r'mil consumidores', r'puntos comunitarios']
+PERMITIDO = ('No hay venta por pedidos a hogares ni reparto a domicilio', 'venta por pedidos individuales que la Orden eliminó', 'Fue diseñada para el menor efectivo con la venta por pedidos', 'Antes todo el pollo por pedidos', 'Antes: toma y armado de pedidos', 'Antes: rutas de reparto', 'Sale el trabajo de armado y reparto de pedidos', 'eliminada por la Orden')
 async def main():
     rapido = 'rapido' in sys.argv
     async with async_playwright() as p:
@@ -35,6 +38,7 @@ async def main():
                             # la sección de antecedentes puede nombrar las descartadas; los códigos dentro de la documentación técnica se revisan aparte
                             ctxt = txt[max(0, m.start() - 50):m.end() + 30].replace('\n', ' ')
                             if s == 'documentacion': continue   # la matriz de hallazgos cita los textos corregidos
+                            if any(k in txt[max(0, m.start() - 160):m.end() + 160] for k in PERMITIDO): continue   # negación explícita o comparación con el modelo anterior
                             hall.append(ctxt)
                     if 'No se pudo mostrar' in txt or len(txt) < 200 or e or hall:
                         malos.append(dict(s=s, i=i, y=y, err=e[:3], txt=hall[:4], largo=len(txt)))

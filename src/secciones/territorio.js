@@ -29,14 +29,14 @@ export async function render(main, { D }) {
   main.append(h('p', { class: 'lede' }, `Predio de ${fmt(D.territorio.total_ha, 2)} ha de la Orden de San Elías en el sitio San Plácido, parroquia Pedro Pablo Gómez, cantón Jipijapa, Manabí. Tiene un bloque norte con el seminario, el núcleo y el bajo, y un bloque sur cubierto de bosque.`));
   // contexto regional
   const m = h('div', { class: 'mapa', style: 'height:380px;border-radius:10px;border:1px solid var(--linea)' });
-  main.append(seccion('Localización', 'El predio en su región, con las ciudades del mercado previsto. Las ciudades se marcan en su ubicación aproximada.', m));
+  main.append(seccion('Localización', 'El predio en su región, con las localidades de la red comercial estudiada. Las ciudades se marcan en su ubicación aproximada.', m));
   const map = L.map(m, { scrollWheelZoom: false }).setView([-1.55, -80.6], 10);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a>', maxZoom: 18 }).addTo(map);
   L.geoJSON(G.limite, { style: { color: '#9b3b2f', weight: 2, fillOpacity: .2 } }).bindTooltip('Predio del seminario').addTo(map);
   D.mercado.lugares.forEach(l => {
     let ll = l.lat ? [l.lat, l.lon] : null;
     if (!ll) { const p = G.puntos.features.find(f => f.properties.nombre.startsWith('Casa parroquial')); if (p) ll = [p.geometry.coordinates[1], p.geometry.coordinates[0]]; }
-    if (ll) L.circleMarker(ll, { radius: 7, color: '#1f3d2b', fillColor: '#b8913a', fillOpacity: .9 }).bindTooltip(`${l.n} · ${fmt(l.pob)} habitantes (censo 2022) · nivel ${l.nivel}`).addTo(map);
+    if (ll) L.circleMarker(ll, { radius: 7, color: '#1f3d2b', fillColor: '#b8913a', fillOpacity: .9 }).bindTooltip(`${l.n} · ${fmt(l.pob)} habitantes (censo 2022)`).addTo(map);
   });
   // distribución
   const polys = G.uso_v5.features.map(f => f.properties).sort((a, b) => b.ha - a.ha);

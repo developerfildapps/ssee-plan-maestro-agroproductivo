@@ -22,6 +22,9 @@ for a in S.AK: pl['b'].setdefault(a, [0.0]*ND)
 for a in list(pl['b']):
     if a not in S.AK: pl['b'].pop(a)
     else: pl['b'][a] = (list(pl['b'][a]) + [0.0]*ND)[:ND]
+if S6.COM17:                                                 # sistema comercial profesional: sin pedidos individuales ni punto de venta por consumidores
+    for a in ('PD', 'PD2', 'PV', 'FLE'): pl['b'][a] = [0.0]*ND
+    pl['fix']['FRIO'] = None
 for k in S.FK: pl['fix'].setdefault(k, None)
 for k in list(pl['fix']):
     if k not in S.FK: pl['fix'].pop(k)

@@ -12,7 +12,7 @@ export const CONDICION = {
   PRE: 'Usa caña de la plantación propia desde 2031.',
   GUL: 'Sin comprador de caña curada confirmado.', GUR: 'Sin comprador de caña curada confirmado.', GUB: 'Sin comprador de caña curada confirmado.',
   CHP: 'Pendiente de habilitación sanitaria de la sala de chacinados.', CHL: 'Pendiente de habilitación sanitaria de la sala de chacinados.', CHC: 'Pendiente de habilitación sanitaria de la sala de chacinados.',
-  QUE: 'Pendiente de habilitación sanitaria de la planta láctea.', PD: 'Demanda proyectada, a validar con los primeros pedidos.', PD2: 'Demanda proyectada, a validar con los primeros pedidos.',
+  QUE: 'Pendiente de habilitación sanitaria de la planta láctea.', 
   ARR: 'La cosecha depende del invierno: el modelo usa el rinde esperado de años normales, secos y Niño.'
 };
 const unidadProd = (D, p) => (D.productos[p] || {}).u_txt || '';

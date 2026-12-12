@@ -9,8 +9,8 @@ const DET = {
   SALm: ['Sitio de granjas', 'Hasta 1.133 pollos por día de faena', 'Línea manual con enfriado y cámara chica'],
   SALA: ['Núcleo', 'Despiece, chacinados y faena de aves con permisos', 'Requiere habilitación sanitaria'],
   LAC: ['Núcleo', 'Queso con leche propia', 'Requiere habilitación sanitaria'], PRES: ['Núcleo', 'Preservado y secado de caña', 'Pileta de inmersión y secadero'],
-  FRIO: ['Reparto', 'Camioneta con furgón térmico y cámara', ''], SIT2: ['Segundo sitio, a ubicar en el bloque sur', 'Plataforma, camino, agua, cerco y energía para la granja porcina', 'Sin coordenadas: zona de búsqueda'],
-  PIL: ['Seminario', 'Pruebas comercial y productiva', ''], BEN: ['Núcleo', 'Beneficio de café', ''], VIV: ['Núcleo', 'Vivero bajo sombra', ''], RIE: ['Huerta y cacao', 'Conducción y cabezal de riego', ''], EXT: ['Apiario', 'Extractor y equipo apícola', ''], TOS: ['Núcleo', 'Tostadora y molino de maní y café', '']};
+  FRIO: ['Núcleo', 'Camioneta con furgón térmico y cámara, reemplazada por el camión del sistema comercial', ''], SIT2: ['Segundo sitio, a ubicar en el bloque sur', 'Plataforma, camino, agua, cerco y energía para la granja porcina', 'Sin coordenadas: zona de búsqueda'],
+  PIL: ['Seminario', 'Pruebas comerciales con establecimientos y pruebas productivas', ''], BEN: ['Núcleo', 'Beneficio de café', ''], VIV: ['Núcleo', 'Vivero bajo sombra', ''], RIE: ['Huerta y cacao', 'Conducción y cabezal de riego', ''], EXT: ['Apiario', 'Extractor y equipo apícola', ''], TOS: ['Núcleo', 'Tostadora y molino de maní y café', '']};
 export function render(main, { D, sub }) {
   const i = state.impl;
   main.append(h('div', { class: 'eyebrow' }, 'Agroindustria e infraestructura'), h('h1', {}, 'Instalaciones y obras'));

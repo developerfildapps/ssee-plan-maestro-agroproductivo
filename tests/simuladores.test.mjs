@@ -12,7 +12,8 @@ for (const i of ['A', 'B', 'C']) {
 }
 // sensibilidad lineal de precios con plan fijo frente a la corrida del modelo
 for (const i of ['A', 'B', 'C']) {
-  const c = D.sens[i].control_p95; const bien = Math.abs(c.modelo - c.lineal) < 50;
+  // desde el 11/12/2026 la red comercial se vuelve a optimizar con cada precio: la respuesta del modelo deja de ser exactamente lineal
+  const c = D.sens[i].control_p95; const bien = Math.abs(c.modelo - c.lineal) < Math.max(50, 0.12 * Math.abs(c.modelo));   // la corrida reacomoda canales y locales y pierde hasta 12 % menos que el cálculo lineal
   console.log(bien ? 'OK  ' : 'FALLA', i, 'precios −5 %: modelo', Math.round(c.modelo), 'cálculo del navegador', Math.round(c.lineal)); ok = ok && bien;
 }
 process.exit(ok ? 0 : 1);

@@ -6,8 +6,8 @@ aprobadas. La huerta mantiene su superficie (0,15 ha en 2027 y 0,23 ha desde 202
 los frutales mantienen la superficie de cada implementación y se plantan con una mezcla fija de especies.
 El plátano y la yuca siguen en la actividad independiente PLA y el fréjol seco en LEG: no se repiten aquí.
 
-Cada especie es un producto propio del modelo: consumo por persona, precio de compra evitada, precio de venta por pedidos,
-merma, acondicionamiento, tope de demanda por pedidos, perfil mensual de cosecha y meses de conservación.
+Cada especie es un producto propio del modelo: consumo por persona, precio de compra evitada, precio de venta al comercio,
+merma, acondicionamiento, consumo por persona para dimensionar el mercado, perfil mensual de cosecha y meses de conservación.
 El consumo de la casa se calcula por mes con la población de cada año y la casa vacía en diciembre.
 """
 import numpy as np
@@ -19,27 +19,27 @@ EF_RIEGO = 0.90; LLU_EF = 0.70                                                 #
 
 # ------------------------------------------------------------------ especies: consumo, precios y comercialización
 # dem: kg por persona y por año dentro de los 70 kg de hortalizas y los 70 kg de fruta del modelo vigente.
-# pa: precio de compra evitada (lo que la casa pagaría en el mercado local). pv: precio de venta por pedidos.
+# pa: precio de compra evitada (lo que la casa pagaría en el mercado local). pv: precio de venta al comercio.
 # pprod: precio al productor de referencia (no se usa como ingreso). merma: pérdida comercial de lo que sale a la venta.
-# acond: USD por kg enviado (lavado, clasificación, funda, gaveta o atado). q: tope de venta por pedidos, kg por 1.000 consumidores
+# acond: USD por kg enviado (lavado, clasificación, funda, gaveta o atado). q: consumo por persona para dimensionar el mercado, kg por 1.000 personas
 # equivalentes y por año (10 % del consumo por persona, hipótesis). alm: meses que el producto se conserva para la casa.
 SIPA_TOM = 'SIPA, precio al productor de tomate riñón de invernadero: caja de unas 35 lb a USD 7,98 en diciembre de 2025'
 ESP = dict(
     tomate=dict(n='Tomate riñón', g='huerta', dem=16.0, pa=1.00, pv=0.75, pprod=0.50, merma=0.10, acond=0.04, alm=0,
-                f='Productor: ' + SIPA_TOM + '. Público: USD 0,30 a 0,65 la libra en mercados de Guayaquil (El Comercio). Venta por pedidos: hipótesis entre ambos.',
-                clase='Productor E; público E; pedidos G', estac='Precio más alto de enero a mayo, cuando la costa cosecha menos'),
+                f='Productor: ' + SIPA_TOM + '. Público: USD 0,30 a 0,65 la libra en mercados de Guayaquil (El Comercio). Venta al comercio: hipótesis entre ambos.',
+                clase='Productor E; público E; comercio G', estac='Precio más alto de enero a mayo, cuando la costa cosecha menos'),
     pimiento=dict(n='Pimiento', g='huerta', dem=6.0, pa=1.10, pv=0.80, pprod=0.50, merma=0.08, acond=0.04, alm=0,
                   f='Sin precio relevado. Hipótesis por comparación con el tomate.', clase='G', estac='Sube en la época de lluvias'),
     pepino=dict(n='Pepino', g='huerta', dem=8.0, pa=0.70, pv=0.50, pprod=0.30, merma=0.08, acond=0.03, alm=0,
                 f='Sin precio relevado. Hipótesis.', clase='G', estac='Estable, con baja en la época seca por mayor oferta'),
     cebolla=dict(n='Cebolla colorada', g='huerta', dem=10.0, pa=1.10, pv=0.80, pprod=0.40, merma=0.05, acond=0.03, alm=3,
-                 f='Público: USD 0,50 la libra (Primicias, 2025). Productor: USD 18 el quintal en 2021 (El Comercio). Pedidos: hipótesis.',
-                 clase='Público E; productor E; pedidos G', estac='Muy variable por la cebolla importada del Perú'),
+                 f='Público: USD 0,50 la libra (Primicias, 2025). Productor: USD 18 el quintal en 2021 (El Comercio). Comercio: hipótesis.',
+                 clase='Público E; productor E; comercio G', estac='Muy variable por la cebolla importada del Perú'),
     zapallo=dict(n='Zapallo', g='huerta', dem=8.0, pa=0.60, pv=0.40, pprod=0.25, merma=0.04, acond=0.02, alm=3,
                  f='Sin precio relevado. Hipótesis.', clase='G', estac='Más barato al final de las lluvias'),
     camote=dict(n='Camote', g='huerta', dem=7.0, pa=0.90, pv=0.60, pprod=0.30, merma=0.05, acond=0.02, alm=1,
                 f='Público por comparación con la yuca: USD 0,45 la libra en la planilla de precios de la Orden. Productor por comparación con la yuca del SIPA (funda de 150 lb a USD 20,16).',
-                clase='Comparable E; pedidos G', estac='Estable'),
+                clase='Comparable E; comercio G', estac='Estable'),
     berenjena=dict(n='Berenjena', g='huerta', dem=4.0, pa=1.00, pv=0.70, pprod=0.40, merma=0.08, acond=0.04, alm=0,
                    f='Sin precio relevado. Hipótesis.', clase='G', estac='Estable'),
     acelga=dict(n='Acelga', g='huerta', dem=4.0, pa=1.50, pv=1.00, pprod=0.60, merma=0.15, acond=0.06, alm=0,
@@ -51,28 +51,28 @@ ESP = dict(
     aromaticas=dict(n='Hierbas aromáticas y ají', g='huerta', dem=1.5, pa=3.00, pv=2.00, pprod=1.00, merma=0.15, acond=0.08, alm=0,
                     f='Albahaca, orégano, hierba luisa, cebollín y ají. Sin precio relevado. Hipótesis.', clase='G', estac='Estable'),
     naranja=dict(n='Naranja', g='fruta', dem=24.0, pa=0.45, pv=0.30, pprod=0.20, merma=0.08, acond=0.02, alm=1,
-                 f='Productor y mayorista: USD 4 el ciento en Chone (El Diario, mayo de 2026); de USD 2 a 7 el ciento según la calidad en el mercado mayorista de Portoviejo (julio de 2025). Un ciento pesa unos 20 kg. Público y pedidos: hipótesis.',
-                 clase='Productor E; pedidos G', estac='Cosecha principal de mayo a agosto, con precio bajo; naranja veranera de octubre a diciembre'),
+                 f='Productor y mayorista: USD 4 el ciento en Chone (El Diario, mayo de 2026); de USD 2 a 7 el ciento según la calidad en el mercado mayorista de Portoviejo (julio de 2025). Un ciento pesa unos 20 kg. Precio al público y al comercio: hipótesis.',
+                 clase='Productor E; comercio G', estac='Cosecha principal de mayo a agosto, con precio bajo; naranja veranera de octubre a diciembre'),
     mandarina=dict(n='Mandarina', g='fruta', dem=6.0, pa=0.70, pv=0.50, pprod=0.42, merma=0.08, acond=0.02, alm=1,
-                   f='Mayorista: USD 5 a 5,50 el ciento en Chone (El Diario, mayo de 2026). Un ciento pesa unos 12 kg.', clase='Mayorista E; pedidos G',
+                   f='Mayorista: USD 5 a 5,50 el ciento en Chone (El Diario, mayo de 2026). Un ciento pesa unos 12 kg.', clase='Mayorista E; comercio G',
                    estac='Cosecha de abril a agosto'),
     limon=dict(n='Limón sutil', g='fruta', dem=6.0, pa=1.20, pv=0.80, pprod=0.55, merma=0.08, acond=0.02, alm=0,
                f='SIPA, precio al productor de la malla de unas 80 lb: de USD 6,16 a 46,24 en 2025, USD 11,55 en diciembre de 2025. Promedio usado: USD 20 la malla.',
-               clase='Productor E, muy variable; pedidos G', estac='Escasez y precio alto de agosto a octubre'),
+               clase='Productor E, muy variable; comercio G', estac='Escasez y precio alto de agosto a octubre'),
     aguacate=dict(n='Aguacate', g='fruta', dem=10.0, pa=2.00, pv=1.50, pprod=1.15, merma=0.10, acond=0.03, alm=0,
                   f='SIPA, precio al productor del aguacate fuerte: gaveta de unas 44 lb de USD 18,25 a 39,88 en 2024 y 2025; USD 23 en diciembre de 2025.',
-                  clase='Productor E; pedidos G', estac='Temporada de junio a octubre en la costa'),
+                  clase='Productor E; comercio G', estac='Temporada de junio a octubre en la costa'),
     guanabana=dict(n='Guanábana', g='fruta', dem=4.0, pa=1.50, pv=1.10, pprod=0.80, merma=0.15, acond=0.04, alm=0,
                    f='Sin precio relevado. Hipótesis.', clase='G', estac='Temporada de julio a octubre'),
     papaya=dict(n='Papaya', g='fruta', dem=12.0, pa=0.90, pv=0.60, pprod=0.50, merma=0.12, acond=0.03, alm=0,
-                f='Productor: USD 0,50 a 0,94 por kg en Ecuador (Tridge, abril de 2025). Pedidos: hipótesis.', clase='Productor F; pedidos G',
+                f='Productor: USD 0,50 a 0,94 por kg en Ecuador (Tridge, abril de 2025). Comercio: hipótesis.', clase='Productor F; comercio G',
                 estac='Producción todo el año'),
     maracuya=dict(n='Maracuyá', g='fruta', dem=8.0, pa=1.00, pv=0.70, pprod=0.50, merma=0.06, acond=0.02, alm=1,
-                  f='SIPA, precio al productor: USD 0,50 a 0,51 por kg de diciembre de 2024 a diciembre de 2025.', clase='Productor E; pedidos G',
+                  f='SIPA, precio al productor: USD 0,50 a 0,51 por kg de diciembre de 2024 a diciembre de 2025.', clase='Productor E; comercio G',
                   estac='Más producción en las lluvias'),
 )
 for k_, v_ in ESP.items():
-    v_['q'] = round(v_['dem'] * 1000 * 0.10, 1)                 # tope de pedidos: 10 % del consumo por persona de 1.000 consumidores (hipótesis)
+    v_['q'] = round(v_['dem'] * 1000 * 0.10, 1)                 # mercado: 10 % del consumo por persona de 1.000 personas (hipótesis)
 HUERTA = [k for k, v in ESP.items() if v['g'] == 'huerta']
 FRUTA = [k for k, v in ESP.items() if v['g'] == 'fruta']
 

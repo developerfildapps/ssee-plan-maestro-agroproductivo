@@ -8,6 +8,7 @@ from scipy.sparse import lil_matrix
 NY = 25      # horizonte de evaluación (2027-2051)
 ND = int(os.environ.get('SSEE_ND', 10))      # años con decisiones (2027-2036 por defecto; v12 lo extiende por variable de entorno)
 HO = max(15, ND + 4)      # horizonte del optimizador
+COM17 = None      # 11/12/2026: sistema comercial profesional (comercial17); None = esquema anterior
 CANALES = ['PV']   # v12: canales de venta directa que dan capacidad de venta
 Y0 = 2027
 MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']
@@ -233,6 +234,11 @@ def simular(plan, esc='esperado', pers=None, pm=None, ym=None, tipos=None, costo
                no_usado=np.zeros(NY), mes=np.zeros((NY, 12)), disp_mes=np.zeros((NY, 12)), uso={}, dmaiz=np.zeros(NY), dresto=np.zeros(NY), ahorro=np.zeros(NY), costo=np.zeros(NY),
                jornales=np.zeros(NY), inversion=np.zeros(NY), cerdos=np.zeros(NY), dias=np.zeros(NY))
     ps_ = G.get('poc_sec'); bsec = secciones_poc(b['POC']) if (ps_ and 'POC' in b) else None
+    CM = COM17
+    if CM:
+        import comercial17 as _c17
+        cst = _c17.Estado(); com = [None]*NY; ingp = {p: np.zeros(NY) for p in PK}
+        for k_ in ('com_costo', 'com_personal', 'com_fte', 'ctc', 'com_inv', 'com_repo', 'cxc'): R[k_] = np.zeros(NY)
     for y in range(NY):
         t = esc if tipos is None else tipos[y]
         mp = (lambda p: 1.0) if pm is None else (lambda p: pm[p][y])
@@ -308,7 +314,9 @@ def simular(plan, esc='esperado', pers=None, pm=None, ym=None, tipos=None, costo
             # La materia prima que no se transforma vuelve a su producto (cerdo en canal, maní en cáscara) con su propio destino.
             for p_, a_, src in D14['procesos']:
                 if a_ not in A or prod[p_][y] <= 1e-9 or PROD[p_]['s2'] is not None: continue
-                pr = PROD[p_]; capx = pr['dem'] * pe[y] + pr['s1'][0] + pr.get('q', 0.0) * chan
+                pr = PROD[p_]
+                if CM: capx = pr['dem'] * pe[y] + _c17.cap_total(cst, PROD, CM['M'], CM['pc'], p_, y)
+                else: capx = pr['dem'] * pe[y] + pr['s1'][0] + pr.get('q', 0.0) * chan
                 ex = prod[p_][y] - capx
                 if ex > 1e-9:
                     u = ex / A[a_]['out'][p_]; dv = u * (-A[a_]['out'][src])
@@ -358,7 +366,35 @@ def simular(plan, esc='esperado', pers=None, pm=None, ym=None, tipos=None, costo
                 else: s16['no_usado'][y] = disp_
             else: s16['no_usado'][y] = disp_
         # destino de la producción
-        for p in PK:
+        if CM:
+            rest_ = {}
+            for p in PK:
+                pr = PROD[p]; dmd = pr['dem'] * pe[y]
+                if AG16 and pr.get('cosecha') is not None:
+                    import agro16 as _a16
+                    am_, pm_, vm_, dm_ = _a16.mensual(prod[p][y], pr, pe[y], AG16['vac'], AG16['perdida_alm'])
+                    auto[p][y] = am_.sum(); mer[p][y] += pm_.sum(); rest_[p] = vm_.sum()
+                    ag16[p]['casa'][y] = am_; ag16[p]['venta'][y] = vm_; ag16[p]['perdida'][y] = pm_; ag16[p]['dem'][y] = dm_
+                else:
+                    auto[p][y] = min(prod[p][y], dmd); rest_[p] = max(prod[p][y] - auto[p][y], 0.0)
+                R['evitado'][y] += auto[p][y] * pr['pa'] * mp(p)
+            fy_ = CM.get('fy27', 5.0/12.0) if y == 0 else 1.0
+            o_ = _c17.resolver(y, {p: rest_[p] for p in rest_ if rest_[p] > 1e-6 and p in CM['M']}, cst, PROD, CM['M'], CM['pc'], fy=fy_)
+            com[y] = o_
+            for p in PK:
+                sv_ = sum(q_ for k_, q_ in o_['x'].items() if k_[0] == p); mm_ = o_['merma'].get(p, 0.0)
+                v1[p][y] = sv_; mer[p][y] += mm_; ingp[p][y] = o_['ing'].get(p, 0.0) * mp(p)
+                left_ = max(rest_.get(p, 0.0) - sv_ - mm_, 0.0)
+                if D14 and p in D14['uso_interno']: usoi[p][y] = left_
+                else: desp[p][y] = left_
+                if D14 and D14['acond'].get(p):
+                    ca = (sv_ + mm_) * D14['acond'][p] * costo_m; cost += ca; d14['acond'][p][y] = ca
+                R['ventas'][y] += ingp[p][y]
+            cc_ = sum(o_['costos'].values()); cost += cc_ * costo_m; R['com_costo'][y] = cc_ * costo_m
+            R['com_inv'][y] = sum(o_['inversion'].values()); R['com_repo'][y] = sum(o_['reposicion'].values())
+            R['inversion'][y] += R['com_inv'][y]; R['reposicion'][y] += R['com_repo'][y]
+            R['ctc'][y] = o_['d_cxc'] + o_['d_stock']; R['cxc'][y] = o_['cxc']
+        for p in (PK if not CM else []):
             pr = PROD[p]; dmd = pr['dem'] * pe[y]
             if AG16 and pr.get('cosecha') is not None:   # 11/12/2026: hortalizas y frutas por especie, con consumo de la casa mes a mes
                 import agro16 as _a16
@@ -395,6 +431,10 @@ def simular(plan, esc='esperado', pers=None, pm=None, ym=None, tipos=None, costo
         R['coord'][y] = (G['coord_costo'] if tot.sum() > G['coord_umbral'] else 0.0) + G.get('adm_jornal', 0.0) * max(0.0, G.get('adm_fijo', 0.0) + G.get('adm_frac', 0.0)*tot.sum() - G.get('adm_orden', 0.0))
         R['estructura'][y] = G['estructura'] if tot.sum() > 0 else 0.0
         R['costos'][y] = cost * (1 + G['imprev']) - cred
+        if CM:
+            cp_ = sum(com[y]['costo_personal'].values()); R['com_personal'][y] = cp_; R['mo_contratada'][y] += cp_
+            R['com_fte'][y] = com[y]['fte'] * (fy_ if y == 0 else 1.0)
+            R['jornales'][y] += R['com_fte'][y] * 250.0; R['jor_contratados'][y] += R['com_fte'][y] * 250.0
     # teca en linderos
     if plan.get('teca', True):
         T = TECA
@@ -420,6 +460,7 @@ def simular(plan, esc='esperado', pers=None, pm=None, ym=None, tipos=None, costo
                 R['madera'][y] += (vol if age < 20 else 0) * ha * pr_ * (0 if age < 6 else 1)
     R['ventas'] = R['ventas'] + np.maximum(R['teca'], 0)
     eg = R['costos'] + R['mo_contratada'] + R['estructura'] + R['coord'] + R['inversion'] + R['reposicion']
+    if CM: eg = eg + R['ctc']
     R['caja_unidad'] = R['ventas'] - eg
     R['aporte'] = R['caja_unidad'] + R['evitado']
     R['economico'] = R['aporte'] - R['jor_hundidos'] * G['jornal']
@@ -453,7 +494,9 @@ def simular(plan, esc='esperado', pers=None, pm=None, ym=None, tipos=None, costo
         n_act=int(len(set(FAM[a] for a in AK if L[a][-1] > 1e-6))),
     )
     if detalle:
-        return dict(R=R, K=K, L=L, prod=prod, auto=auto, v1=v1, v2=v2, desp=desp, jm=jm, pers=pers, mer=mer, uso=usoi, d14=d14, ag16=ag16, s16=s16)
+        out_ = dict(R=R, K=K, L=L, prod=prod, auto=auto, v1=v1, v2=v2, desp=desp, jm=jm, pers=pers, mer=mer, uso=usoi, d14=d14, ag16=ag16, s16=s16)
+        if CM: out_.update(ing=ingp, com=com, com_estado=cst)
+        return out_
     return K
 
 # ---------------------------------------------------------------- optimizador
@@ -751,6 +794,8 @@ def caja_mensual(plan, esc='esperado', meses=36, **kw):
             # tercero; salas, plantas, pozos y reservorios en el segundo semestre. Desde 2028 el plan tiene precisión anual y la
             # inversión del año se carga de enero a marzo, que es la convención prudente.
             partes = inv27(plan, b); resid = inv - sum(v for _, v in partes)
+            if COM17 and 'com_inv' in R and R['com_inv'][0] > 0:             # camión, local y notificaciones: un mes antes de la primera venta
+                partes.append(((6,), R['com_inv'][0])); resid -= R['com_inv'][0]
             if abs(resid) > 0.01: partes.append(((0, 1, 2), resid))           # teca de lindero y otros movimientos del año
             for (meses, v) in partes:
                 for m in meses: un[o+m] -= v/len(meses)
@@ -764,13 +809,17 @@ def caja_mensual(plan, esc='esperado', meses=36, **kw):
         tot = d['jm'][y]; cap = cap_hundido()
         for m in range(12): un[o+m] -= max(0.0, tot[m]-cap)*G['jornal'] + (R['estructura'][y] + R['coord'][y])/12.0
         vmz = R['maiz_vend'][y]*G['p_maiz_v']; un[o+6] += vmz
-        vcafe = d['v2']['cafe'][y]*PROD['cafe']['s2']
+        vcafe = d['ing']['cafe'][y] if 'ing' in d else d['v2']['cafe'][y]*PROD['cafe']['s2']
         for m in (7, 8, 9): un[o+m] += vcafe/3.0
-        vmiel = d['v1']['miel'][y]*PROD['miel']['s1'][1] + d['v2']['miel'][y]*PROD['miel']['s2']
+        vmiel = d['ing']['miel'][y] if 'ing' in d else d['v1']['miel'][y]*PROD['miel']['s1'][1] + d['v2']['miel'][y]*PROD['miel']['s2']
         for m in (8, 9, 10, 11): un[o+m] += vmiel/4.0
         resto = R['ventas'][y] - vmz - vcafe - vmiel
-        iv = 7 if (y == 0 and G.get('calendario27', True)) else ini      # 2027: primer lote de pollos en el tercer trimestre y venta por pedidos desde agosto
+        iv = 7 if (y == 0 and G.get('calendario27', True)) else ini      # 2027: primer lote de pollos en el tercer trimestre y ventas a comercios e instituciones desde agosto
         for m in range(iv, 12): un[o+m] += resto/(12-iv)
+        if 'ing' in d:                                                        # personal comercial y crédito a clientes
+            mc_ = 6 if (y == 0 and G.get('calendario27', True)) else 0
+            for m in range(mc_, 12): un[o+m] -= R['com_personal'][y]/(12-mc_)
+            for m in range(iv, 12): un[o+m] -= R['ctc'][y]/(12-iv)
         ms = [m for m in range(ini, 11)]
         for m in ms: ap[o+m] += R['evitado'][y]/len(ms)
     ap = ap + un

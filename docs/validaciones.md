@@ -2,15 +2,15 @@
 
 Cada validación condiciona una parte del plan. Las fechas salen del plan de ejecución 2027.
 
-## V1 · Ventas reales con los primeros lotes propios
+## V1 · Pruebas comerciales con lotes propios en comercios e instituciones
 
-- Qué se mide: Precio cobrado, recompra y volumen por consumidor en Pedro Pablo Gómez, Jipijapa y Paján.
-- Motivo: En la implementación recomendada el 60 % se sostiene con el pollo en USD 1,44 la libra o más, con los demás precios sin cambios. Cada punto de precio de todas las carnes, el queso, la tilapia y el huevo mueve unos USD 18.000 por año.
-- Método: Registro de cada pedido de los primeros lotes, con precio, cliente y repetición.
-- Responsable: Responsable de ventas designado por la Orden.
+- Qué se mide: Precio, volumen semanal, frecuencia, plazo de pago, requisitos de calidad, devoluciones y recompra de carnicerías, pollerías, tiendas, restaurantes, hoteles e instituciones de Pedro Pablo Gómez, Jipijapa, Paján y Puerto López.
+- Motivo: En la implementación recomendada el 60 % se sostiene con el pollo en USD 1,86 la libra o más, con los demás precios sin cambios. Cada punto de precio de todas las carnes, el queso, la tilapia y el huevo mueve unos USD 14.000 por año. La capacidad de cada canal es una hipótesis de participación alcanzable: con la mitad, el aporte de C cae a USD -4.451 por año.
+- Método: Lotes propios ofrecidos a establecimientos reales con precio por escrito y una planilla por establecimiento: kg, precio, plazo, devoluciones y recompra. Ningún contacto en nombre de la Orden sin su autorización.
+- Responsable: Responsable comercial designado por la Orden.
 - Plazo: agosto de 2027 a enero de 2028.
-- Condiciona: Segundo bloque de galpones y nivel B de destinos.
-- Si el resultado es desfavorable: Se frena la ampliación avícola y el plan queda en la escala vendida.
+- Condiciona: Segundo bloque de galpones, primer local propio en Jipijapa y ritmo de la red comercial.
+- Si el resultado es desfavorable: Se frena la ampliación avícola y la red queda en los clientes que compran.
 
 ## V2 · Infiltración del bajo
 
@@ -82,15 +82,15 @@ Cada validación condiciona una parte del plan. Las fechas salen del plan de eje
 - Condiciona: Galpones de caña antes de 2031.
 - Si el resultado es desfavorable: Compra de caña o construcción convencional.
 
-## V9 · Compradores de los excedentes
+## V9 · Locales propios y mayoristas
 
-- Qué se mide: Tiendas y mayoristas para el pollo que exceda los pedidos, demanda de legumbres secas en los pedidos y capacidad de la planta láctea sobre su volumen nominal.
-- Motivo: Esas ventas y el queso adicional son proyecciones condicionadas.
-- Método: Tres compradores con precio por escrito y una semana de prueba de la planta con 10 % más de leche.
-- Responsable: Responsable de ventas con el encargado de la planta láctea.
-- Plazo: agosto de 2027 a junio de 2028.
-- Condiciona: Ventas condicionadas del pollo, las legumbres y el maní en cáscara.
-- Si el resultado es desfavorable: El pollo se ajusta con menos lotes en esos años; legumbres al consumo de la casa y la leche que sobre a los terneros.
+- Qué se mide: Alquiler, permisos y flujo de público de tres locales disponibles en Jipijapa antes del primer local; precio y volumen de dos mayoristas para el pollo de los años de crecimiento; compradores de legumbres y maní en cáscara; capacidad de la planta láctea sobre su volumen nominal.
+- Motivo: El local propio es el canal de mayor margen y su capacidad es una hipótesis; el mayorista coloca lo que la red todavía no vende.
+- Método: Relevamiento de locales con contrato modelo, dos cotizaciones de mayoristas por escrito y una semana de prueba de la planta con 10 % más de leche.
+- Responsable: Responsable comercial con el encargado de la planta láctea.
+- Plazo: septiembre de 2027 a junio de 2028.
+- Condiciona: Apertura de locales, ventas a mayoristas y ventas de legumbres y maní en cáscara.
+- Si el resultado es desfavorable: Sin local, la venta sigue a comercios e instituciones con menor margen; sin mayorista, menos lotes de pollo en los años de crecimiento.
 
 ## V10 · Análisis del suero y prueba de consumo
 

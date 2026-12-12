@@ -35,15 +35,15 @@ function matriz(main, D) {
     ['Costo de galpón y equipo por m²', i => usd(D.impl[i].metodo_det.obra_m2 + D.impl[i].metodo_det.equipo_m2, 2), i => D.impl[i].metodo_det.obra_m2 + D.impl[i].metodo_det.equipo_m2, 'USD 100 por m² es el presupuesto de referencia: USD 70 de obra relevados por la Orden y USD 30 de equipo, sin cotización. La caña guadua baja la obra y el equipo según un presupuesto todavía sin cotizar.'],
     ['Galpón construido en 2027', i => `${fmt(fis(i, 2027).galpon_construido_m2)} m² (${fis(i, 2027).secciones} sección${fis(i, 2027).secciones === 1 ? '' : 'es'})`, i => fis(i, 2027).galpon_construido_m2, 'La primera sección de 12 × 30 m entra en el segundo semestre de 2027 con 10.000 pollitos.'],
     ['Galpón construido en 2029', i => `${fmt(fis(i, 2029).galpon_construido_m2)} m² (${fis(i, 2029).secciones} secciones)`, i => fis(i, 2029).galpon_construido_m2, 'Con más efectivo se construyen más secciones en los primeros años.'],
-    ['Año de la escala avícola completa', i => primero(i, f => f.galpon_m2 >= 0.99 * finalPollos(i)), i => primero(i, f => f.galpon_m2 >= 0.99 * finalPollos(i)), 'Las ampliaciones esperan los excedentes cuando el efectivo externo es menor.'],
+    ['Año de la escala avícola completa', i => primero(i, f => f.galpon_m2 >= 0.99 * finalPollos(i)), i => primero(i, f => f.galpon_m2 >= 0.99 * finalPollos(i)), 'En el plan de A las ampliaciones esperan los excedentes.'],
     ['Inversión de 2027', i => usd(D.impl[i].anual.inversion[0]), i => D.impl[i].anual.inversion[0], 'Es el primer desembolso de cada implementación, con capital de trabajo.'],
     ['Obras de agua', i => listaAnios(D.impl[i].wat).map(([k, y]) => `${k} ${y}`).join(' · '), i => sum(listaAnios(D.impl[i].wat).map(([, y]) => y)), 'El orden de las obras de agua acompaña el crecimiento de los animales y los estanques.'],
-    ['Lechería: vacas en 2029', i => fmt(fis(i, 2029).vacas), i => fis(i, 2029).vacas, 'Con menos efectivo se posterga la compra de los vientres. Después el rodeo crece por retención de vaquillonas.'],
+    ['Lechería: vacas en 2029', i => fmt(fis(i, 2029).vacas), i => fis(i, 2029).vacas, 'Con un plan más gradual se posterga la compra de los vientres. Después el rodeo crece por retención de vaquillonas.'],
     ['Granja porcina comercial', i => D.impl[i].fix.SIT2 ? 'segundo sitio en ' + D.impl[i].fix.SIT2 : 'sin segundo sitio', i => D.impl[i].fix.SIT2 || 9999, 'Condicionada a ubicar el sitio y a la respuesta de Agrocalidad.'],
     ['Cerdos terminados en 2030', i => fmt(fis(i, 2030).cerdos), i => fis(i, 2030).cerdos, 'Los cerdos comerciales llegan con el segundo sitio. Todos salen de madres propias.'],
     ['Estanques de tilapia en 2029', i => fmt(fis(i, 2029).tilapia_ha, 2) + ' ha', i => fis(i, 2029).tilapia_ha, 'Condicionados a la prueba de infiltración del bajo.'],
     ['Agroindustria', i => ['SALA', 'LAC', 'PRES'].map(k => `${({ SALA: 'Sala', LAC: 'Láctea', PRES: 'Preservado' })[k]} ${D.impl[i].fix[k] || 'no se construye'}`).join(' · '), i => sum(['SALA', 'LAC', 'PRES'].map(k => D.impl[i].fix[k] || 0)), 'Las plantas entran cuando existe materia prima propia para procesar.'],
-    ['Consumidores en 2029', i => fmt(fis(i, 2029).consumidores), i => fis(i, 2029).consumidores, 'La venta por pedidos crece con la producción.'],
+    ['Red comercial en 2030', i => `${fmt(fis(i, 2030).locales)} locales, ${fmt(fis(i, 2030).clientes)} clientes`, i => fis(i, 2030).clientes, 'La red comercial sigue a la producción: comercios e instituciones desde 2027 y locales propios desde 2028.'],
     ['Puestos remunerados en régimen', i => fmt(D.impl[i].resumen.emp, 1), i => D.impl[i].resumen.emp, 'El empleo final es casi igual. Cambia cuándo se contrata.'],
     ['Jornales pagados en 2029', i => fmt(D.impl[i].anual.jor_contratados[2]), i => D.impl[i].anual.jor_contratados[2], 'Más obras tempranas significan más contratación temprana.'],
     ['Capital de trabajo invertido', i => usd(sum(D.impl[i].partidas.map(p => sum(p.ct)))), i => sum(D.impl[i].partidas.map(p => sum(p.ct))), 'El capital de trabajo depende de la escala final, no del ritmo.'],
@@ -55,7 +55,7 @@ function matriz(main, D) {
     ['Aporte en régimen', i => usd(D.impl[i].resumen.aporte), i => D.impl[i].resumen.aporte, 'Las diferencias finales son chicas; las grandes están en los primeros años.'],
     ['Primer flujo anual positivo', i => D.impl[i].resumen.primer_flujo, i => D.impl[i].resumen.primer_flujo, ''],
     ['Primer excedente transferible', i => D.impl[i].resumen.primer_transferible, i => D.impl[i].resumen.primer_transferible, ''],
-    ['Año del 60 % del gasto', i => D.impl[i].resumen.anio60 || 'no llega', i => D.impl[i].resumen.anio60 || 9999, 'Con menos efectivo los excedentes tardan más en financiar las ampliaciones.'],
+    ['Año del 60 % del gasto', i => D.impl[i].resumen.anio60 || 'no llega', i => D.impl[i].resumen.anio60 || 9999, 'Con el sistema comercial profesional ninguna implementación llega al 60 % del gasto en el horizonte con las hipótesis centrales.'],
     ['Plena producción', i => D.impl[i].resumen.madura, i => D.impl[i].resumen.madura, '']];
   let soloDif = false, verFact = true;
   const w = h('div');
@@ -177,7 +177,7 @@ function causal(main, D) {
 }
 const GACT = { pollos_y_ventas: ['POC', 'POB', 'PD', 'PD2', 'PV'], cerdos_y_chacinados: ['CEC', 'CEK', 'CEE', 'CEB', 'LEC', 'CHP', 'CHL', 'CHC'], lecheria: ['VAB', 'VAK', 'VAS', 'VAKr', 'VASr', 'QUE'], guadua: ['GUR', 'GUL', 'GUB', 'PRE'], tilapia: ['TIL'], agua: [], cultivos: ['ARR', 'FRU', 'LEG', 'MAN', 'MIE', 'MNI', 'MZB', 'MZP', 'PLA', 'HUE', 'CAF', 'CAC', 'GAP'] };
 const GOBRAS = { pollos_y_ventas: [], cerdos_y_chacinados: ['SIT2', 'SALA'], lecheria: ['LAC'], guadua: ['PRES'], tilapia: [], agua: ['POZO2', 'POZO3', 'ALB', 'RES1', 'RES2', 'TEC'], cultivos: ['TOS', 'BEN', 'EXT', 'VIV', 'RIE'] };
-const POR_QUE = { pollos_y_ventas: 'Los pollos son el 60 % de la facturación y cada sección de galpón se paga con ventas. La venta por pedidos crece con la producción.', cerdos_y_chacinados: 'La granja porcina comercial necesita un segundo sitio y su plataforma. Los chacinados usan cerdo propio.', lecheria: 'Los vientres se compran al inicio y el rodeo crece por retención.', guadua: 'La plantación tarda cuatro años en dar caña y el preservado espera esa caña.', tilapia: 'Los estanques se excavan en el bajo y se llenan con lluvia y escorrentía.', agua: 'Las obras de agua acompañan el crecimiento de la demanda de seca.', cultivos: 'Los cultivos abastecen la casa y dan maíz para el alimento.' };
+const POR_QUE = { pollos_y_ventas: 'Los pollos son la mayor parte de la facturación y cada sección de galpón se paga con ventas. La red comercial coloca el pollo según la capacidad de cada canal.', cerdos_y_chacinados: 'La granja porcina comercial necesita un segundo sitio y su plataforma. Los chacinados usan cerdo propio.', lecheria: 'Los vientres se compran al inicio y el rodeo crece por retención.', guadua: 'La plantación tarda cuatro años en dar caña y el preservado espera esa caña.', tilapia: 'Los estanques se excavan en el bajo y se llenan con lluvia y escorrentía.', agua: 'Las obras de agua acompañan el crecimiento de la demanda de seca.', cultivos: 'Los cultivos abastecen la casa y dan maíz para el alimento.' };
 function factor(el, D, par, g) {
   const X = 'C', Y = 'A', sw = D.causal.swaps[par].efectos.find(e => e.grupo === g);
   const acts = GACT[g], obras = GOBRAS[g];
@@ -194,7 +194,7 @@ function factor(el, D, par, g) {
   el.innerHTML = '';
   el.append(h('dl', { class: 'kv' },
     h('dt', {}, '1. Qué decisión cambia'), h('dd', {}, `Inversión del grupo por año (2027 a 2036). C: ${porAnio(X).map(v => fmt(v / 1000)).join(' · ')} mil. ${Y}: ${porAnio(Y).map(v => fmt(v / 1000)).join(' · ')} mil.`),
-    h('dt', {}, '2. Por qué cambia'), h('dd', {}, POR_QUE[g] + ' Con menos efectivo, A espera los excedentes para cada paso.'),
+    h('dt', {}, '2. Por qué cambia'), h('dd', {}, POR_QUE[g] + ' A crece más despacio y espera los excedentes para cada paso.'),
     h('dt', {}, '3. Infraestructura afectada'), h('dd', {}, [...new Set(invG(X).concat(invG(Y)).map(p => p.n))].join('; ') || 'ninguna'),
     h('dt', {}, '4. Cuánto cuesta'), h('dd', {}, `C ${usd(tot(X, p => p.v))}; ${Y} ${usd(tot(Y, p => p.v))} en 20 años`),
     h('dt', {}, '5. Cuándo se ejecuta'), h('dd', {}, `C concentra el ${pct(sum(porAnio(X).slice(0, 3)) / Math.max(1, sum(porAnio(X))), 0)} en 2027-2029; ${Y} el ${pct(sum(porAnio(Y).slice(0, 3)) / Math.max(1, sum(porAnio(Y))), 0)}`),
@@ -203,7 +203,7 @@ function factor(el, D, par, g) {
     h('dt', {}, '8. Efectivo inmovilizado'), h('dd', {}, `Capital de trabajo del grupo: C ${usd(tot(X, p => p.ct))}; ${Y} ${usd(tot(Y, p => p.ct))}`),
     h('dt', {}, '9. Empleo'), h('dd', {}, `${fmt(jor(X))} jornales por año en régimen en C; ${fmt(jor(Y))} en ${Y}`),
     h('dt', {}, '10. Qué depende de este grupo'), h('dd', {}, deps.join('; ') || 'Ninguna instalación fija'),
-    h('dt', {}, '11. Adelanto o retraso'), h('dd', {}, `Con solo este cambio, C llega al 60 % en ${sw.a60 || 'ningún año'} (en lugar de ${D.impl.C.resumen.anio60}) y a plena producción en ${sw.madura}`),
+    h('dt', {}, '11. Adelanto o retraso'), h('dd', {}, (sw.a60 ? `Con solo este cambio C llega al 60 % en ${sw.a60}` + (D.impl.C.resumen.anio60 ? ` en lugar de ${D.impl.C.resumen.anio60}` : '. Sin el cambio C no llega al 60 % en el horizonte') : (D.impl.C.resumen.anio60 ? `Con solo este cambio C deja de llegar al 60 %, que alcanzaba en ${D.impl.C.resumen.anio60}` : 'Con solo este cambio C sigue sin llegar al 60 % en el horizonte')) + `. La plena producción llega en ${sw.madura}.`),
     h('dt', {}, '12. Resultado final'), h('dd', {}, `Efectivo externo ${usdS(sw.ext)}; aporte en régimen ${usdS(sw.aporte)}; valor actual ${usdS(sw.van)}`)));
 }
 
@@ -248,19 +248,19 @@ function incremental(main, D) {
     (() => { const ac = D.incremental.find(x => x.de === 'A' && x.a === 'C');
       const ab = D.incremental.find(x => x.de === 'A' && x.a === 'B'), bc = D.incremental.find(x => x.de === 'B' && x.a === 'C');
       const adel = x => x.adelanto60 > 0 ? `adelantan el 60 % ${x.adelanto60} año${x.adelanto60 === 1 ? '' : 's'}` : 'no adelantan el 60 %';
-      return nota(`De A a C, ${usd(ac.capital)} más ${adel(ac)}, suman ${usd(ac.van)} de valor actual y se recuperan en ${ac.recupero_txt}. B necesita ${usd(bc.capital)} menos que C y suma más valor actual, siempre que se confirmen las cotizaciones y el cálculo estructural de la caña. Con precios 10 % más bajos todas necesitan más efectivo.`); })()));
+      return nota(`${ac.capital < 0 ? `De A a C el efectivo externo baja ${usd(-ac.capital)}: con el sistema comercial profesional el plan de A vende a escala más tarde y acumula más déficit. C suma ${usd(ac.van)} de valor actual` : `De A a C, ${usd(ac.capital)} más ${adel(ac)}, suman ${usd(ac.van)} de valor actual y se recuperan en ${ac.recupero_txt}`}. B necesita ${usd(Math.abs(bc.capital))} ${bc.capital >= 0 ? 'menos' : 'más'} que C y suma ${bc.van <= 0 ? 'más' : 'menos'} valor actual, siempre que se confirmen las cotizaciones y el cálculo estructural de la caña. Con precios 10 % más bajos todas necesitan más efectivo.`); })()));
 }
 
 // ------------------------------------------------------------------ 13.11 conclusiones
 function conclusiones(main, D) {
   const T = {
-    A: ['Es la opción cuando la Orden quiere poner el menor efectivo con plazos razonables y acepta llegar al 60 % en {a60}. Con un tope todavía menor el ahorro es chico y el 60 % se atrasa tres años más.', 'Construye {sec30} secciones hasta 2030 y espera los excedentes para cada ampliación.', 'La explotación tarda más en vender a escala y su máximo déficit llega tarde, en {mes}. Para entonces las ventas ya compensan una parte de la inversión.', 'Riesgo: con precios 10 % más bajos su efectivo externo sube a {p90}.'],
+    A: ['Fue diseñada para el menor efectivo con la venta por pedidos. Con el sistema comercial profesional es la que más efectivo pide: {ext}.', 'Construye {sec30} secciones hasta 2030 y espera los excedentes para cada ampliación.', 'La explotación tarda más en vender a escala y los costos comerciales fijos llegan antes que el volumen. Su máximo déficit llega en {mes}.', 'Riesgo: con precios 10 % más bajos su efectivo externo sube a {p90}.'],
     B: ['Es la opción si las cotizaciones y el cálculo estructural confirman el galpón de caña.', 'Construye con caña guadua y la cuadrilla de la Orden. El mismo programa de obras cuesta menos efectivo.', 'Hasta 2031 la caña sale del guadual existente o de compra: la plantación propia todavía no produce.', 'Riesgo: el presupuesto de caña es una hipótesis. Con precios 10 % más bajos su efectivo externo sube a {p90}.'],
-    C: ['Es la opción recomendada con el presupuesto de referencia de galpones: llega al 60 % en {a60}.', 'Construye {sec30} secciones de galpón hasta 2030, la sala de chacinados en {sala} y el segundo sitio porcino en {sit2}, condicionado a Agrocalidad.', 'Su máximo déficit llega en {mes}. Después las ventas financian el resto del crecimiento.', 'Riesgo: con precios 10 % más bajos su efectivo externo sube a {p90}.']};
+    C: ['Es la opción recomendada con el presupuesto de referencia de galpones. Con el sistema comercial profesional no llega al 60 % del gasto en el horizonte: su aporte de régimen es {aporte}.', 'Construye {sec30} secciones de galpón hasta 2030, la sala de chacinados en {sala} y el segundo sitio porcino en {sit2}, condicionado a Agrocalidad.', 'Su máximo déficit llega en {mes}. Después las ventas financian el resto del crecimiento.', 'Riesgo: con precios 10 % más bajos su efectivo externo sube a {p90}.']};
   const w = h('div', { class: 'grid g2' });
   IMPLS.forEach(i => {
     const r = D.impl[i].resumen, rep = s => s.replace('{a60}', r.anio60 || 'ningún año').replace('{mes}', mesTxt(r.mes_ext)).replace('{p90}', usd(D.grid[i].p90.ext))
-      .replace('{sec30}', fmt(D.impl[i].fisico[3].secciones)).replace('{sala}', D.impl[i].fix.SALA || 'ningún año').replace('{sit2}', D.impl[i].fix.SIT2 || 'ningún año');
+      .replace('{sec30}', fmt(D.impl[i].fisico[3].secciones)).replace('{ext}', usd(r.ext)).replace('{aporte}', usd(r.aporte) + ' por año').replace('{sala}', D.impl[i].fix.SALA || 'ningún año').replace('{sit2}', D.impl[i].fix.SIT2 || 'ningún año');
     w.append(h('div', { class: 'card', style: `border-left:6px solid ${IMPLCOL[i]}` }, h('h3', {}, tag(i), D.impl[i].nombre),
       h('dl', { class: 'kv' }, h('dt', {}, '¿Cuánto dinero necesita?'), h('dd', {}, usd(r.ext) + ' como máximo, en ' + mesTxt(r.mes_ext)),
         h('dt', {}, '¿Cuándo empieza a aportar?'), h('dd', {}, `Primer flujo anual positivo en ${r.primer_flujo}; primer excedente transferible en ${r.primer_transferible}`),

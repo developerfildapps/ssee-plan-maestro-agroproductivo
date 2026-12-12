@@ -101,6 +101,7 @@ lineas = [
     'Destino de la producción: matriz física y conciliación económica por producto de cada implementación, parámetros de destino y ventas condicionadas.',
     'Huerta y frutales: matriz por especie de cada implementación con facturación, consumo valuado, margen y aporte por fórmula; parámetros comerciales por especie y sectores de la huerta.',
     'Suero: suero generado, usado y enviado a la compostera por año con fórmulas, ahorro neto en la ración porcina y comparación de raciones por categoría.',
+    'Sistema comercial: modelo anterior y modelo comercial profesional, matriz de precios por canal, red de clientes, locales propios, logística, personal, estrategias y serie anual por implementación.',
     'Resumen: las tres implementaciones con efectivo externo máximo, aporte, cobertura y VAN.',
     'Cascada: del total de ventas al aporte económico en régimen (promedio de 2042 a 2051).',
     'Caja anual: caja monetaria por año de 2027 a 2046 para cada implementación.',
@@ -692,9 +693,74 @@ anchos(ws, [44, 14, 14, 14, 14, 16, 14, 14, 12, 12, 12])
 
 # ---------------------------------------------------------------- huerta y frutales por especie (11/12/2026)
 AG = D['agro']; E = AG['especies']; MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
+# ---------------------------------------------------------------- sistema comercial (11/12/2026)
+CM = D['comercial']; CNOM = {c['id']: c['n'] for c in CM['canales']}; LNOM = {l['id']: l['n'] for l in CM['localidades']}; LNOM['FIN'] = 'Finca'
+ws = hoja('Sistema comercial', 'Sistema comercial profesional', 'Sin venta por pedidos individuales. Valores del modelo en azul; diferencias, márgenes, equilibrios y totales con fórmulas. Las capacidades de canal son demanda estimada.')
+f = 4
+ws.cell(f, 1, 'Modelo anterior (venta por pedidos) y modelo comercial profesional').font = NEGRITA; f += 1
+for i in IMPL:
+    ws.cell(f, 1, f'Implementación {i} · {D["impl"][i]["nombre"]}').font = NEGRITA; f += 1
+    cabecera(ws, f, ['Indicador', 'Modelo anterior', 'Modelo comercial profesional', 'Diferencia', 'Causa']); f += 1
+    for r in D['impl'][i]['antes_comercial']:
+        fm_ = {'usd': USD, 'usd2': '#,##0.00', 'pct': PCT, 'n1': NUM, 'anio': '0'}[r['tipo']]
+        ws.cell(f, 1, r['n'])
+        val(ws, f, 2, r['antes'] if r['antes'] is not None else 'no llega', fm_); val(ws, f, 3, r['despues'] if r['despues'] is not None else 'no llega', fm_)
+        if r['tipo'] != 'anio' and r['antes'] is not None and r['despues'] is not None: frm(ws, f, 4, f'=C{f}-B{f}', fm_)
+        ws.cell(f, 5, r['causa']).alignment = Alignment(wrap_text=True); f += 1
+    f += 1
+ws.cell(f, 1, 'Matriz de precios por canal: USD por unidad, precio de pueblo (Pedro Pablo Gómez, Jipijapa, Paján y Puerto López)').font = NEGRITA; f += 1
+ORDC = ['MAY', 'MIN', 'INS', 'LOC', 'ORI']
+cabecera(ws, f, ['Producto', 'Unidad'] + [CNOM[c] for c in ORDC] + [f'Costo comercial {c}' for c in ORDC[:4]] + [f'Margen neto {c}' for c in ORDC[:4]] + ['Certeza', 'Origen del dato']); f += 1
+for r in CM['matriz']:
+    ws.cell(f, 1, r['n']); ws.cell(f, 2, r['u'])
+    for k, c in enumerate(ORDC):
+        if c in r['precios']: val(ws, f, 3 + k, r['precios'][c]['pueblo'], '#,##0.00')
+    for k, c in enumerate(ORDC[:4]):
+        if c in r['costo']:
+            val(ws, f, 8 + k, r['costo'][c], '#,##0.00')
+            frm(ws, f, 12 + k, f'={COL(3 + k)}{f}-{COL(8 + k)}{f}', '#,##0.00')
+    ws.cell(f, 16, r['cert']); ws.cell(f, 17, r['fuente']); f += 1
+f += 1
+for i in IMPL:
+    ws.cell(f, 1, f'Red comercial de la implementación {i}, promedio de 2042 a 2046').font = NEGRITA; f += 1
+    cabecera(ws, f, ['Canal', 'Localidad', 'Clientes', 'Ventas por año', 'Costo comercial', 'Margen comercial', 'Plazo de pago, días', 'Productos principales']); f += 1
+    f0 = f
+    for r in CM['impl'][i]['red']:
+        ws.cell(f, 1, CNOM[r['canal']]); ws.cell(f, 2, LNOM[r['loc']]); val(ws, f, 3, r['clientes'], NUM); val(ws, f, 4, r['ing']); val(ws, f, 5, r['costo'])
+        frm(ws, f, 6, f'=D{f}-E{f}'); val(ws, f, 7, r['plazo'], ENT); ws.cell(f, 8, ', '.join(p[0] for p in r['productos'])); f += 1
+    ws.cell(f, 1, 'Total').font = NEGRITA
+    for c_ in (3, 4, 5, 6): frm(ws, f, c_, f'=SUM({COL(c_)}{f0}:{COL(c_)}{f - 1})', NUM if c_ == 3 else USD, NEGRITA)
+    f += 2
+ws.cell(f, 1, 'Locales propios: evaluación con la implementación C').font = NEGRITA; f += 1
+cabecera(ws, f, ['Localidad', 'Alquiler por año', 'Adecuación y equipos', 'Personal mínimo por año', 'Costo fijo por año', 'Margen adicional sobre la venta', 'Venta de equilibrio', 'Capacidad', 'Venta proyectada', 'Decisión']); f += 1
+for e in CM['locales_eval']:
+    ws.cell(f, 1, e['n']); val(ws, f, 2, e['renta']); val(ws, f, 3, e['adecuacion']); val(ws, f, 4, e['personal_min']); val(ws, f, 5, e['fijo']); val(ws, f, 6, e['tasa'], PCT)
+    frm(ws, f, 7, f'=IFERROR(E{f}/F{f},0)'); val(ws, f, 8, e['capacidad']); val(ws, f, 9, e['ventas']); ws.cell(f, 10, e['decision']); f += 1
+f += 1
+ws.cell(f, 1, 'Estrategias con la producción de la implementación C').font = NEGRITA; f += 1
+cabecera(ws, f, ['Estrategia', 'Aporte por año', 'VAN a 10 %', 'Efectivo externo', 'Sin vender en régimen, USD por año', 'Locales']); f += 1
+for e in CM['estrategias'] + CM['locales_comp']:
+    ws.cell(f, 1, e['n']); val(ws, f, 2, e['aporte']); val(ws, f, 3, e['van']); val(ws, f, 4, e['ext']); val(ws, f, 5, e.get('sin_vender_usd', 0))
+    ws.cell(f, 6, ', '.join(f'{LNOM[x[0]]} {x[1]}' for x in e['locales']) or 'ninguno'); f += 1
+f += 1
+for i in IMPL:
+    ws.cell(f, 1, f'Serie anual de la implementación {i}').font = NEGRITA; f += 1
+    cabecera(ws, f, ['Año'] + [CNOM[c] for c in ORDC] + ['Ventas totales', 'Costo comercial', 'Cuentas por cobrar', 'Stock', 'Aumento del capital de trabajo', 'Locales', 'Camiones', 'Clientes', 'Puestos comerciales']); f += 1
+    for a in CM['impl'][i]['serie']:
+        val(ws, f, 1, a['anio'], '0', NEGRO)
+        for k, c in enumerate(ORDC): val(ws, f, 2 + k, a['canal'].get(c, 0))
+        frm(ws, f, 7, f'=SUM(B{f}:F{f})'); val(ws, f, 8, a['costo_total']); val(ws, f, 9, a['cxc']); val(ws, f, 10, a['stock']); val(ws, f, 11, a['ctc'])
+        val(ws, f, 12, len(a['locales']), ENT); val(ws, f, 13, a['camiones'], ENT); val(ws, f, 14, a['clientes'], ENT); val(ws, f, 15, a['fte'], NUM); f += 1
+    f += 1
+ws.cell(f, 1, 'Fuentes').font = NEGRITA; f += 1
+for r in CM['fuentes']: ws.cell(f, 1, r[0]); ws.cell(f, 2, r[1]); ws.cell(f, 3, r[2]); f += 1
+f += 1; ws.cell(f, 1, 'Hipótesis').font = NEGRITA; f += 1
+for r in CM['hipotesis']: ws.cell(f, 1, r[0]); ws.cell(f, 2, r[1]); ws.cell(f, 3, r[2]); f += 1
+anchos(ws, [44, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 14, 60])
+
 ws = hoja('Huerta y frutales', 'Huerta y frutales por especie', 'Régimen, promedio de 2042 a 2046. Cantidades del modelo en azul; facturación, consumo valuado, margen y aporte con fórmulas a partir de los precios de la tabla de parámetros.')
 ws.cell(4, 1, 'Parámetros comerciales por especie').font = NEGRITA
-cabecera(ws, 5, ['Especie', 'Grupo', 'Demanda de la casa, kg por persona y año', 'Compra evitada, USD/kg', 'Venta por pedidos, USD/kg', 'Productor, USD/kg', 'Merma comercial', 'Acondicionamiento, USD/kg', 'Conservación, meses', 'Clase de certeza', 'Fuente'])
+cabecera(ws, 5, ['Especie', 'Grupo', 'Demanda de la casa, kg por persona y año', 'Compra evitada, USD/kg', 'Venta al comercio, USD/kg', 'Productor, USD/kg', 'Merma comercial', 'Acondicionamiento, USD/kg', 'Conservación, meses', 'Clase de certeza', 'Fuente'])
 FILA_P = {}
 for k_, (e, v) in enumerate(E.items()):
     r = 6 + k_; FILA_P[e] = r
@@ -707,7 +773,7 @@ fila = 7 + len(E)
 for i in IMPL:
     s = D['impl'][i]['agro']['especies']; fru = D['impl'][i]['agro']['fru_ha'][15]
     ws.cell(fila, 1, f"Implementación {i} · {D['impl'][i]['nombre']} · frutales {fru:.2f} ha en régimen".replace('.', ',')).font = NEGRITA
-    cabecera(ws, fila + 1, ['Especie', 'Producción, kg', 'Casa, kg', 'Venta, kg', 'Merma, kg', 'Compostera, kg', 'Costos', 'Facturación', 'Consumo valuado', 'Margen', 'Aporte', 'Control: facturación del modelo'])
+    cabecera(ws, fila + 1, ['Especie', 'Producción, kg', 'Casa, kg', 'Venta, kg', 'Merma, kg', 'Compostera, kg', 'Costos', 'Facturación', 'Consumo valuado', 'Margen', 'Aporte', 'Control: facturación del modelo', 'Precio neto promedio por canal, USD/kg'])
     r0 = fila + 2
     for k_, e in enumerate(E):
         r = r0 + k_; x = s.get(e, {}); f_ = D['impl'][i]['matriz']['fis'].get(e)
@@ -715,7 +781,8 @@ for i in IMPL:
         for j, key in enumerate(['prod', 'casa', 'venta', 'merma']): val(ws, r, 2 + j, x.get(key, 0), ENT)
         val(ws, r, 6, sum(f_['uso_interno'][15:20]) / 5 if f_ else 0, ENT); val(ws, r, 7, x.get('costos', 0), USD)
         pr = FILA_P[e]
-        frm(ws, r, 8, f"=D{r}*'Huerta y frutales'!$E${pr}"); frm(ws, r, 9, f"=C{r}*'Huerta y frutales'!$D${pr}")
+        vk_ = x.get('venta', 0); val(ws, r, 13, (x.get('fact', 0) / vk_) if vk_ > 1e-9 else 0, '0.0000')   # mezcla de comercio, institucional y local propio del modelo
+        frm(ws, r, 8, f"=D{r}*M{r}"); frm(ws, r, 9, f"=C{r}*'Huerta y frutales'!$D${pr}")
         frm(ws, r, 10, f'=H{r}-G{r}'); frm(ws, r, 11, f'=J{r}+I{r}'); val(ws, r, 12, x.get('fact', 0), USD)
     r = r0 + len(E); ws.cell(r, 1, 'Total').font = NEGRITA
     for c in range(2, 13): frm(ws, r, c, f'=SUM({COL(c)}{r0}:{COL(c)}{r - 1})', ENT if c < 7 else USD, NEGRITA)

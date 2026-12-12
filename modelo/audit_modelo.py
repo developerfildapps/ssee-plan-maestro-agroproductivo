@@ -1,9 +1,9 @@
-"""Controles independientes del modelo sobre los planes de las cuatro implementaciones."""
+"""Controles independientes del modelo sobre los planes de las tres implementaciones."""
 import sys, json; sys.argv=['x']; sys.path.insert(0,'/home/claude/v6')
 import numpy as np
 import v13; from v13 import *
 J0=json.load(open('/home/claude/v13/avicola13.json')); J=J0['mod']; KC=3*J0['pres']['canas']/J['ub_poc']
-RUNS=dict(A=('conv_B_100','conv'),B=('guad_B_own_150','guad'),C=('conv_B_250','conv'),D=('conv_A','conv'))
+RUNS=dict(A=('conv_B_100','conv'),B=('guad_B_own_150','guad'),C=('conv_B_250','conv'))   # D retirada por la Orden el 11/12/2026
 for i,(run,av) in RUNS.items():
     escenario13(avi=dict(J, canas_lote=KC) if av=='guad' else dict(J, obra_m2=70.0, equipo_m2=30.0, jor_m2=1.5))
     r=json.load(open(f'/home/claude/v132/r/{run}.json')); pl=r['plan']
@@ -14,7 +14,7 @@ for i,(run,av) in RUNS.items():
     # ventas superiores a producción
     for p in prod:
         for y in range(20):
-            tot=d['auto'][p][y]+d['v1'][p][y]+d['v2'][p][y]+d['desp'][p][y]
+            tot=d['auto'][p][y]+d['v1'][p][y]+d['v2'][p][y]+d['desp'][p][y]+d['mer'][p][y]+d['uso'][p][y]   # merma y uso interno son destinos
             if abs(tot-max(prod[p][y],0))>1 and prod[p][y]>0: print('  balance', p, 2027+y, round(tot), round(prod[p][y]))
     # producción en el primer año de actividades con rezago biológico
     for a in ('CEC','CEK','CEE','VAK','VAS','VAB','VAKr','VASr','TIL','CHP','CHL','CHC','QUE','GAP','POC'):

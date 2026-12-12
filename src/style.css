@@ -246,3 +246,5 @@ tr.total td{border-top:2px solid var(--linea);background:var(--suave)}
 .tabla.matriz th,.tabla.matriz td{font-size:13px;padding:6px 7px}
 .tabla.matriz th{white-space:normal;vertical-align:bottom}
 .tabla.matriz td:first-child{min-width:96px}
+
+.tabla.com td:last-child{min-width:260px}.tabla.com td:first-child{min-width:120px}

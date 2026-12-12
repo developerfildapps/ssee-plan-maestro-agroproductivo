@@ -17,12 +17,12 @@ for p in S.PK:
     pr = PROD[p]; ds = _DS[p]; v1 = float(ds['v1'][Y]); v2 = float(ds['v2'][Y]); au = float(ds['auto'][Y]); bruto = float(ds['bruto'][Y])
     if bruto <= 0: continue
     prod[p] = dict(n=pr.get('n', p), u=pr['u'], producido=bruto, proceso=float(ds['proceso'][Y]), uso_interno=float(ds['obra'][Y] + ds['uso'][Y]), merma=float(ds['merma'][Y]), auto=au, venta1=v1, venta2=v2,
-                   sin_destino=float(ds['desp'][Y]), precio1=pr['s1'][1], precio2=pr.get('s2') or 0.0, precio_auto=pr['pa'], fact=v1*pr['s1'][1] + v2*(pr.get('s2') or 0.0), ahorro=au*pr['pa'])
+                   sin_destino=float(ds['desp'][Y]), precio1=(float(ds['fac'][Y])/(v1+v2) if v1+v2 > 1e-9 else pr['s1'][1]), precio2=pr.get('s2') or 0.0, precio_auto=pr['pa'], fact=float(ds['fac'][Y]), ahorro=au*pr['pa'])
 # ---------- ficha por actividad
 UBI = dict(GRJ='Sitio de granjas sur-sudeste (UTM 550745 E, 9816715 N)', GR2='Segundo sitio de granjas en el bloque sur, a ubicar con GPS a 700 m o más del sitio avícola', BJD='Bajo junto a Lepanto (centro UTM 550126 E, 9817202 N)',
            RIP='Riberas y fondos de valle', REC='Laderas fuertes del bloque norte', SEC='Vegetación secundaria (unidad SAF)', PL='Tierra plana abierta junto al núcleo', LAD='Ladera abierta del bloque norte', BAJ='Borde del bajo')
 OTR = dict(QUE='Planta láctea en el núcleo', PRE='Planta de preservado en el núcleo', CHP='Sala de despiece y chacinados en el núcleo', CHL='Sala de despiece y chacinados en el núcleo', CHC='Sala de despiece y chacinados en el núcleo', MAN='Tostadora en el núcleo',
-           MIE='Apiarios en el borde del bosque', PD='Centro de armado de pedidos en el núcleo; destinos Pedro Pablo Gómez, Paján y Jipijapa', PD2='Segundo nivel: Puerto López y resto de los tres cantones', PV='Local propio', GAP='Gallinero existente', LEG='Asociadas al maíz')
+           MIE='Apiarios en el borde del bosque', GAP='Gallinero existente', LEG='Asociadas al maíz')
 fich = []
 ing_act = {a: 0.0 for a in L}; aho_act = {a: 0.0 for a in L}
 for p, q in prod.items():
@@ -44,13 +44,16 @@ tierra = {cl: dict(disponible=av, usada=sum(float(L[a][Y])*A[a]['land'][1] for a
 act = []
 for cl, t in tierra.items():
     if t['disponible'] > 0 and t['usada'] >= 0.98*t['disponible']: act.append(f'tierra {cl}: {t["usada"]:.2f} de {t["disponible"]:.2f} ha')
-cons = sum(float(L[a][Y]) for a in ('PD', 'PD2', 'PV') if a in L)
-for a in ('PD', 'PD2', 'TIL', 'CEK', 'MIE', 'CAF', 'PRE'):
+cons = 0.0
+for a in ('TIL', 'CEK', 'MIE', 'CAF', 'PRE'):
     if a in L and float(L[a][Y]) >= 0.98*UB[a] > 0: act.append(f'tope de {a}: {float(L[a][Y]):.2f}')
-for p in ('pollo', 'cerdo', 'chp', 'chl', 'chc', 'queso', 'tilapia', 'huevo', 'mani', 'miel'):
-    if p in prod and PROD[p].get('q'):
-        capd = PROD[p]['s1'][0] + PROD[p]['q']*cons
-        if prod[p]['venta1'] >= 0.98*capd: act.append(f'mercado de {p}: {prod[p]["venta1"]:.0f} de {capd:.0f}')
+if d.get('com'):                                              # sistema comercial: capacidad de canal agotada en el año de régimen
+    import comercial17 as _c17
+    o_ = d['com'][Y]
+    for (p_, c_, l_), q_ in o_['x'].items():
+        if c_ == 'ORI': continue
+        cap_ = _c17.capacidad(p_, c_, l_, S6.COM17['pc'], 99)
+        if q_ >= 0.98*cap_ > 0 and p_ in ('pollo', 'cerdo', 'queso', 'tilapia', 'huevo'): act.append(f'mercado de {p_} en {c_} {l_}: {q_:.0f} de {cap_:.0f}')
 # ---------- dietas de tilapia y de lechería con el mismo método
 v12.REQ.clear(); v12.REQ.update(tilapia_inicio=('c', 3000, 32.0, 1.70, 0.90, 5.0, 0.10, 0.05, 0.04), tilapia_engorde=('c', 2900, 28.0, 1.45, 0.80, 6.0, 0.20, 0.05, 0.04),
                                vaca_concentrado=('c', 2950, 16.0, 0.60, 0.80, 9.0, 0.35, 0.02, 0.03), ternero_iniciador=('c', 3100, 18.0, 0.85, 0.80, 6.0, 0.10, 0.03, 0.04))

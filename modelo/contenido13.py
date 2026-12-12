@@ -18,13 +18,13 @@ MATRIZ = [
  ['Balanceados', 'Molino chico', 'Planta de USD 18.000 (v8)', 'Sin definición', 'Fuera del plan de referencia', 'Molino desde 2027 y {maiz_t} t de maíz por año', 'Seguía a las granjas', '', ''],
  ['Faena, despiece y chacinados', 'Faena avícola básica', '16,2 t de chacinados (v8)', 'Factible en el predio', '10,2 t con cerdo comprado', '{chac} t con cerdo propio: {chp} artesanal, {chl} longaniza y {chc} cuencano', 'Precio único de USD 3,30 y carne comprada', 'Hipótesis del modelo', 'Precio y mercado por producto'],
  ['Preservado de guadua', 'Sin escala', '17.000 cañas', 'Sin definición', '13.640 cañas', '{canas} cañas desde 2031', 'Sigue a la guadua', '', ''],
- ['Comercialización propia', '2.550 consumidores (v6)', '8.000 (v8); 15.000 en sensibilidad (v6)', 'Diversas vías', '5.000 consumidores', '{cons} consumidores equivalentes', 'Tope de 5.000 tomado de la población de la parroquia', 'Hipótesis del modelo', 'Nivel A hasta 7.650 y nivel B hasta 4.850'],
+ ['Comercialización propia', '2.550 consumidores (v6)', '8.000 (v8); 15.000 en sensibilidad (v6)', 'Diversas vías', '5.000 consumidores', '{com_red}', 'La Orden eliminó la venta por pedidos individuales el 11/12/2026', 'Decisión de la Orden', 'Red de comercios, instituciones, mayoristas, locales propios y venta en origen'],
 ]
 
 RESTR_COLS = ['Restricción', 'Verificación', 'Solución incorporada', 'Inversión', 'Ganancia anual recuperada', 'Momento']
 RESTR = [
  ['Compra y reventa de producto terminado', 'Era una posibilidad del modelo v12', 'Eliminada del conjunto de decisiones; prueba de regresión de producción propia', '0', 'El plan de referencia v12 valía {gx75} sin reventa', 'Vigente'],
- ['Mercado de 5.000 consumidores', 'Hipótesis: la Orden no fijó techo', 'Nivel A (Pedro Pablo Gómez, Paján, Jipijapa) hasta 7.650 y nivel B (Puerto López y resto de los tres cantones) hasta 4.850 con canal 30 % más caro', 'USD 4.000 por cada 1.000 consumidores', '{d_mercado}', 'Curva 2027 a 2031'],
+ ['Venta por pedidos individuales eliminada por la Orden', 'Decisión de la Orden del 11/12/2026', 'Cinco canales con capacidad por canal y localidad, camión refrigerado, personal comercial y locales propios con costo completo', '{com_inv}', '{com_dif}', '2027 en adelante'],
  ['Tope de 10 madres', 'Real: Resolución 0287. La distancia interna máxima del predio es 1.916 m', 'Traspatio comercial desde 2027 y granja comercial en un segundo sitio con evaluación de barreras de Agrocalidad', 'USD 30.000 del sitio más galpones', '{d_cerdos}', '2029, condicionado'],
  ['Tilapia en 0,25 ha', 'Hipótesis: los pozos reponían 5 mm por día', 'Estanques de 1,8 m en el bajo; lluvia sobre el espejo 24.840 m³ y escorrentía 19.560 m³ por año; reposición de 250 m³ por ha y mes seco', 'USD 12.000 de obra adicional; USD 22.000 a 99.000 si la infiltración pasa de 3 mm por día', '{d_tilapia}', '2028 y 2030'],
  ['Faltante de agua de junio a noviembre', 'Real: el balance mensual de la v12 no cerraba', 'Reservorios de 6.000 m³, cosecha de techos, pozos y albarrada como inversiones que el modelo elige; cierre mensual obligatorio', '{inv_agua}', 'Sostiene cacao, huerta y estanques', '2028 a 2031'],
@@ -44,7 +44,7 @@ VALID = [
  ['Ubicación del segundo sitio', 'Recorrida con GPS del bloque sur según el protocolo', 'Encargado de campo', '4 jornales', 'Febrero de 2027', 'Dónde va la granja comercial y su camino'],
  ['Infiltración del bajo', 'Pozo de prueba de 10 por 10 m y 1,5 m de hondo; lectura diaria de nivel durante 15 días', 'Encargado de campo', 'USD 400 de máquina (estimado)', 'Junio y julio de 2027', 'Estanques sin revestir, con arcilla o con geomembrana'],
  ['Caudal de los pozos', 'Prueba de bombeo de 8 horas en el pozo actual y aforo del arroyo', 'Encargado de campo', 'USD 300 a 600 (estimado)', 'Septiembre y octubre de 2027', 'Segundo y tercer pozo y riego del cacao'],
- ['Precio y demanda reales', 'Registro semanal de pedidos, precio cobrado, recompra y costo de reparto con los primeros lotes propios', 'Responsable de ventas', 'Incluido en la operación', 'Agosto de 2027 a enero de 2028', 'Segundo y tercer bloque de galpones'],
+ ['Precio y volumen con comercios reales', 'Lotes propios ofrecidos a carnicerías, pollerías, tiendas, restaurantes e instituciones con precio por escrito; registro por establecimiento', 'Responsable comercial', 'Incluido en la operación', 'Agosto de 2027 a enero de 2028', 'Segundo bloque de galpones y primer local propio'],
  ['Comprador de caña curada', 'Cartas de compra por 7.000 cañas o más', 'Padre administrador', 'Sin costo', 'Antes de 2030', 'Planta de preservado'],
  ['Jornales efectivos de la Orden', 'Planilla de asistencia de ocho semanas', 'Padre administrador', 'Sin costo', 'Enero y febrero de 2027', 'Cuántos puestos contratar en 2027'],
  ['Licencia de agua', 'Certificado de disponibilidad y licencia de exploración para los pozos nuevos', 'Padre administrador', 'Trámite sin tasa; estudio a cotizar', 'Primer semestre de 2027', 'Perforación de 2028'],
@@ -55,25 +55,19 @@ PROTOCOLOS = [
  ['Infiltración del bajo', 'Excavar en junio un pozo de 10 por 10 m y 1,5 m de hondo en el centro del bajo. Llenarlo hasta 1,2 m. Clavar una regla. Leer el nivel todos los días a la misma hora durante 15 días. Poner al lado una tina de 60 cm de diámetro llena de agua y leerla igual. La infiltración es la bajada del pozo menos la bajada de la tina. Con 2,5 mm por día o menos los estanques van sin revestir.'],
  ['Prueba de bombeo', 'En septiembre u octubre medir el nivel del pozo en reposo. Bombear 8 horas seguidas llenando un tanque de volumen conocido y anotar el tiempo de cada llenado. Medir el nivel al apagar y cada 15 minutos durante 2 horas. Repetir a los 7 días.'],
  ['Aforo del arroyo', 'Una vez por mes de junio a diciembre, llenar un balde de 20 litros en un salto o caño y medir el tiempo tres veces. Si no hay salto, medir ancho, hondo y velocidad con un flotador en 5 m.'],
- ['Registro comercial', 'Planilla semanal por punto de entrega: hogares que pidieron, kg por producto, precio cobrado, cobros pendientes, hogares que repiten, km recorridos y horas de armado y reparto.'],
+ ['Registro comercial', 'Planilla semanal por establecimiento: kg por producto, precio, plazo de pago, cobros pendientes, devoluciones, recompra, km recorridos y horas de visita y entrega.'],
 ]
 
 EJEC_COLS = ['Período', 'Obras', 'Cultivos y animales', 'Equipos y personal', 'Trámites, mediciones y ventas', 'Desembolso']
 EJEC = [
  ['Enero a marzo de 2027', 'Replanteo del camino y del sitio sur-sudeste; reparación del gallinero y de la bodega', 'Siembra de maíz, arroz, legumbres, plátano y huerta; 0,5 ha de café; primeros frutales; 5 ha de guadua en riberas con chusquines del predio; 10 colmenas; compra de 20 vientres lecheros', 'Cotización de galpones, molino, faena, sala y planta láctea; planilla de jornales de la Orden', 'Registro avícola y porcino de traspatio en Agrocalidad; oficio por la granja comercial; RUC y facturación; certificado de disponibilidad de agua; recorrida del segundo sitio', '{d_q1}'],
  ['Abril a junio de 2027', 'Camino de 600 m y plataforma del sitio; primer galpón de pollos de 200 m²; corral porcino de traspatio; molino y bodega; pozo de prueba en el bajo', '10 madres y un padrillo; 100 gallinas; primer lote de 500 pollitos en junio', 'Molino de USD 8.729; equipo de faena avícola; congeladores y hieleras; un encargado de granja', 'Inscripción de los primeros hogares en Pedro Pablo Gómez y Paján; permiso de ARCSA de la sala', '{d_q2}'],
- ['Julio a diciembre de 2027', 'Sala de despiece y chacinados; planta láctea; ampliación a 600 m² de galpones según ventas', 'Lotes semanales de pollos hasta {pollos_2027} en el año; primeras faenas de cerdo en diciembre', 'Responsable de ventas y reparto; dos ayudantes de faena por jornal', 'Venta por pedidos desde agosto; prueba de infiltración; prueba de bombeo; registro comercial semanal', '{d_s2}'],
+ ['Julio a diciembre de 2027', 'Sala de despiece y chacinados; planta láctea; ampliación a 600 m² de galpones según ventas', 'Lotes semanales de pollos hasta {pollos_2027} en el año; primeras faenas de cerdo en diciembre', 'Responsable comercial, vendedor, administrativo, chofer y ayudante; camión con furgón refrigerado; dos ayudantes de faena por jornal', 'Ventas a comercios e instituciones desde agosto; prueba de infiltración; prueba de bombeo; registro comercial semanal', '{d_s2}'],
  ['2028', 'Primera hectárea de estanques; reservorio de 6.000 m³; albarrada; tercer pozo con licencia; galpones hasta {techo_2028} m²', 'Cacao 0,5 ha con riego; tilapia en la primera hectárea; guadua en laderas fuertes; 20 colmenas más', 'Contratación según la tabla de mano de obra', 'Entrada a Jipijapa; decisión sobre el segundo sitio con la respuesta de Agrocalidad', '{d_2028}'],
  ['2029', 'Segundo sitio de granjas y primer módulo de {cerdos_2029} cerdos por año; galpones hasta {techo_2029} m²', 'Cacao hasta 1 ha; pie de cría porcino propio', 'Encargado de la granja porcina', 'Entrada al segundo nivel de destinos si el primero está cubierto', '{d_2029}'],
  ['2030 y 2031', 'Segunda hectárea de estanques; segundo reservorio; planta de preservado; galpones hasta {techo_2031} m²', 'Cacao 1,75 ha; primeras cañas de guadua para curar', 'Equipo de preservado', 'Venta de caña curada con cartas de compra', '{d_3031}'],
- ['Régimen, desde {anio_regimen}', 'Reposiciones y mantenimiento', '{pollos} pollos, {cerdos} cerdos, {til_t} t de tilapia, {leche} litros de leche y {canas} cañas curadas por año', '{puestos} puestos remunerados y los jornales de la Orden', '{cons} consumidores equivalentes', 'Reposiciones'],
+ ['Régimen, desde {anio_regimen}', 'Reposiciones y mantenimiento', '{pollos} pollos, {cerdos} cerdos, {til_t} t de tilapia, {leche} litros de leche y {canas} cañas curadas por año', '{puestos} puestos remunerados y los jornales de la Orden', '{com_red}', 'Reposiciones'],
 ]
 
-MERCADO_COLS = ['Destino', 'Población del censo de 2022', 'Nivel', 'Consumidores equivalentes del diseño', 'Parte de la población', 'Estado']
-MERCADO = [
- ['Pedro Pablo Gómez (parroquia de Jipijapa)', '4.067', 'A', 'Incluida en Jipijapa', '', 'Demanda estimada; se valida con los primeros lotes'],
- ['Jipijapa (cantón; ciudad 44.870)', '78.117', 'A', '', '', 'Demanda estimada'],
- ['Paján (cantón; ciudad 7.686)', '41.879', 'A', '7.650 entre Jipijapa y Paján', '6,4 % de 119.996', 'Demanda estimada'],
- ['Puerto López (cantón; ciudad 12.598)', '25.630', 'B', 'Hasta 4.850 más, con mayor penetración en los tres cantones', '12.500 es el 8,6 % de 145.626', 'Mercado potencial'],
- ['Guayaquil', '2,7 millones', 'Fuera del diseño', 'Salida para excedentes y caña curada', '', 'Pollo a USD 1,40 la libra: no cubre flete y canal con trabajo pago'],
-]
+MERCADO_COLS = ['Localidad', 'Población del censo de 2022', 'Área de compra', 'km por camino desde la finca', 'Canales en régimen', 'Decisión']
+MERCADO = []   # 11/12/2026: la tabla sale del sistema comercial (comercial_datos.json)

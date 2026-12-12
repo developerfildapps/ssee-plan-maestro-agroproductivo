@@ -41,11 +41,11 @@ def matriz(pl, d, FX):
         venta = ds['v1'] + ds['v2']
         dif = prod + ent - (ds['auto'] + ds['proceso'] + uso + venta + ds['merma'])
         fis[p] = dict(produccion=prod, entradas=ent, autoconsumo=ds['auto'], transformacion=ds['proceso'], uso_interno=uso,
-                      venta=venta, venta_pedidos=ds['v1'], venta_otros=ds['v2'], merma=ds['merma'], existencias=_z(), diferencia=dif,
+                      venta=venta, venta_red=ds['v1'], venta_otros=ds['v2'], merma=ds['merma'], existencias=_z(), diferencia=dif,
                       sin_destino=ds['desp'])
     mp = np.array(R['maiz_prod']); mc = np.array(R['maiz_comp']); mu = np.array(R['maiz_uso']); mv = np.array(R['maiz_vend'])
     if mp.max() > 0 or mc.max() > 0:
-        fis['maiz'] = dict(produccion=mp, entradas=mc, autoconsumo=_z(), transformacion=_z(), uso_interno=mu, venta=mv, venta_pedidos=_z(),
+        fis['maiz'] = dict(produccion=mp, entradas=mc, autoconsumo=_z(), transformacion=_z(), uso_interno=mu, venta=mv, venta_red=_z(),
                            venta_otros=mv, merma=_z(), existencias=_z(), diferencia=mp + mc - mu - mv, sin_destino=_z())
     # ------------------------------------------------------------------ costos absorbidos
     pool = {p: _z() for p in list(fis) + ['maiz']}
@@ -104,17 +104,18 @@ def matriz(pl, d, FX):
         if p == 'maiz':
             fac = mv * G['p_maiz_v']; aho = _z()
         else:
-            pr = PROD[p]; fac = f['venta_pedidos'] * pr['s1'][1] + f['venta_otros'] * (pr.get('s2') or 0.0); aho = f['autoconsumo'] * pr['pa']
+            pr = PROD[p]; fac = dest[p]['fac'] if 'fac' in dest.get(p, {}) else f['venta_red'] * pr['s1'][1] + f['venta_otros'] * (pr.get('s2') or 0.0); aho = f['autoconsumo'] * pr['pa']
         c = pool.get(p, _z())
         eco[p] = dict(facturacion=fac, ahorro=aho, costos=c, margen=fac - c, aporte=fac + aho - c)
     teca = np.maximum(np.array(R['teca']), 0.0)
-    comunes = dict(teca=teca, canales=comun['canales'], otras_actividades=comun['otras'], credito_N=-np.array(R['credito_N']),
+    if 'com_costo' in R: comun['canales'] = comun['canales'] + np.array(R['com_costo']) * (1 + G['imprev'])     # sistema comercial: logística, locales, incobrables y gastos de venta
+    comunes = dict(teca=teca, canales=comun['canales'], otras_actividades=comun['otras'], credito_N=-np.array(R['credito_N']), ctc=(np.array(R['ctc']) if 'ctc' in R else _z()),
                    mano_obra=np.array(R['mo_contratada']), estructura=np.array(R['estructura']) + np.array(R['coord']),
                    inversion=np.array(R['inversion']) + np.array(R['reposicion']))
     tot_fac = sum((e['facturacion'] for e in eco.values()), _z()) + teca
     tot_aho = sum((e['ahorro'] for e in eco.values()), _z())
     tot_cost_op = sum((e['costos'] for e in eco.values()), _z()) + comun['canales'] + comun['otras'] - np.array(R['credito_N'])
-    aporte = tot_fac + tot_aho - tot_cost_op - comunes['mano_obra'] - comunes['estructura'] - comunes['inversion']
+    aporte = tot_fac + tot_aho - tot_cost_op - comunes['mano_obra'] - comunes['estructura'] - comunes['inversion'] - comunes['ctc']
     control = dict(ventas=tot_fac - np.array(R['ventas']), evitado=tot_aho - np.array(R['evitado']), costos=tot_cost_op - np.array(R['costos']),
                    aporte=aporte - np.array(R['aporte']))
     # ------------------------------------------------------------------ subproductos (estimación por coeficientes)

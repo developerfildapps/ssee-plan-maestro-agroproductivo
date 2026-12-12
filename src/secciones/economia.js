@@ -2,7 +2,7 @@ import { h, fmt, usd, usdS, pct, state, seccion, nota, tabla, sum, mesCorto, mes
 import { grafico, cascada, ejeUSD, IMPLCOL } from '../charts.js';
 import { IMPLS, info } from './comun.js';
 
-const GN = { pollos: 'Pollos', cerdos: 'Cerdos', chacinados: 'Chacinados', lecheria: 'Lechería y queso', guadua: 'Guadua', tilapia: 'Tilapia', cultivos: 'Cultivos y otros', comercial: 'Venta por pedidos', granjas: 'Granjas', agua: 'Agua' };
+const GN = { pollos: 'Pollos', cerdos: 'Cerdos', chacinados: 'Chacinados', lecheria: 'Lechería y queso', guadua: 'Guadua', tilapia: 'Tilapia', cultivos: 'Cultivos y otros', comercial: 'Sistema comercial', granjas: 'Granjas', agua: 'Agua' };
 export function render(main, { D }) {
   const i = state.impl, d = D.impl[i], r = d.resumen, A = d.anual, anios = D.meta.anios;
   main.append(h('div', { class: 'eyebrow' }, 'Economía y rentabilidad'), h('h1', {}, `Los números de la implementación ${i}`));
@@ -52,7 +52,7 @@ function simulador(main, D) {
   const pago = h('input', { type: 'checkbox' }); pago.addEventListener('change', () => { v.pago = pago.checked; calc(); });
   box.append(h('label', { class: 'chip' }, pago, 'Pagar todo el trabajo de la Orden'));
   const reset = h('button', { class: 'btn sec', onclick: () => { Object.assign(v, { pollo: 100, cerdo: 100, chac: 100, queso: 100, tilapia: 100, canap: 100, huevo: 100, maiz: 100, jornal: 25, pago: false }); pago.checked = false; Object.entries(ins).forEach(([k, [r, o, suf]]) => { r.value = v[k]; o.textContent = fmt(v[k]) + suf; }); calc(); } }, 'Restaurar');
-  main.append(seccion('Simulador económico con el proyecto fijo', `Sensibilidad lineal del aporte de régimen con el plan de cada implementación sin cambios. Cada control mueve el precio de su producto en la venta local, en la venta a otros destinos y en el valor del consumo propio. El maíz comprado se mueve con su precio. La corrida de estrés del modelo con precios −5 % baja solo el precio local de carnes, queso, tilapia y huevo y el de los chacinados: con esa misma definición, el cálculo lineal difiere del modelo en ${usd(Math.max(...IMPLS.map(i => Math.abs(D.sens[i].control_p95.modelo - D.sens[i].control_p95.lineal))), 2)} como máximo.`, box, reset, out));
+  main.append(seccion('Simulador económico con el proyecto fijo', `Sensibilidad lineal del aporte de régimen con el plan de cada implementación sin cambios. Cada control mueve el precio de su producto en todos sus canales de venta, neto de incobrables, y en el valor del consumo propio. Con la red comercial la corrida del modelo pierde menos que este cálculo lineal, porque reacomoda canales y locales: con las carnes 5 % más baratas la recomendada pierde ${usd(Math.abs(D.sens.C.control_p95.modelo))} por año y el cálculo lineal da ${usd(Math.abs(D.sens.C.control_p95.lineal))}. El maíz comprado se mueve con su precio. La corrida de estrés del modelo con precios −5 % baja solo el precio local de carnes, queso, tilapia y huevo y el de los chacinados: con esa misma definición, el cálculo lineal difiere del modelo en ${usd(Math.max(...IMPLS.map(i => Math.abs(D.sens[i].control_p95.modelo - D.sens[i].control_p95.lineal))), 2)} como máximo.`, box, reset, out));
   const calc = () => {
     const filas = IMPLS.map(i => {
       const s = D.sens[i], vp = s.ventas_producto, base = D.impl[i].resumen.aporte;
@@ -74,5 +74,5 @@ function simulador(main, D) {
   };
   calc();
   const est = D.estres;
-  main.append(seccion('Escenarios precalculados sobre la recomendada', 'Corridas del modelo con el plan C fijo, un cambio por vez.', tabla(['Cambio', 'Aporte', 'Cobertura', 'Efectivo externo', 'Año del 60 %'], [['Sin cambios', usd(D.impl.C.resumen.aporte), pct(D.impl.C.resumen.cobertura), usd(D.impl.C.resumen.ext), D.impl.C.resumen.anio60], ...est.map(e => [e.cambio, usd(e.aporte), pct(e.aporte / D.meta.gasto), usd(e.ext), e.anio60 || 'no llega'])], { num: [1, 2, 3] })));
+  main.append(seccion('Escenarios precalculados sobre la recomendada', 'Corridas del modelo con el plan C fijo, un cambio por vez.', tabla(['Cambio', 'Aporte', 'Cobertura', 'Efectivo externo', 'Año del 60 %'], [['Sin cambios', usd(D.impl.C.resumen.aporte), pct(D.impl.C.resumen.cobertura), usd(D.impl.C.resumen.ext), D.impl.C.resumen.anio60 || 'no llega'], ...est.map(e => [e.cambio, usd(e.aporte), pct(e.aporte / D.meta.gasto), usd(e.ext), e.anio60 || 'no llega'])], { num: [1, 2, 3] })));
 }

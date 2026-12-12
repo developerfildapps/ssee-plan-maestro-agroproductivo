@@ -16,7 +16,9 @@ d = simular(pl, detalle=True); R = d['R']; L = d['L']; NYr = 20
 GRUPO = dict(POC='pollos', POB='pollos', CEC='cerdos', CEK='cerdos', CEE='cerdos', CEB='cerdos', LEC='cerdos', CHP='chacinados', CHL='chacinados', CHC='chacinados',
              VAB='lecheria', VAK='lecheria', VAS='lecheria', VAKr='lecheria', VASr='lecheria', QUE='lecheria', GUR='guadua', GUL='guadua', GUB='guadua', PRE='guadua', TIL='tilapia',
              PD='comercial', PD2='comercial', PV='comercial')
-GFIX = dict(SIT='granjas', CAM='granjas', BOD='granjas', MOL2='granjas', SALm='pollos', PIL='comercial', SIT2='cerdos', SALA='chacinados', LAC='lecheria', PRES='guadua', FRIO='comercial', SUE='cerdos')
+GFIX = dict(SIT='granjas', CAM='granjas', BOD='granjas', MOL2='granjas', SALm='pollos', PIL='comercial', SIT2='cerdos', SALA='chacinados', LAC='lecheria', PRES='guadua', FRIO='comercial', SUE='cerdos',
+            COMV='comercial', COML='comercial', COMN='comercial')
+COMN_ = dict(COMV='Camiones con furgón refrigerado para el reparto comercial', COML='Locales propios: adecuación y equipamiento', COMN='Notificaciones sanitarias de productos procesados')
 def grupo(a): return GRUPO.get(a, GFIX.get(a, 'agua' if a in WAT else 'cultivos'))
 # ---- inversión por partida y año (la suma reproduce R['inversion'])
 part = {}
@@ -37,6 +39,9 @@ for k, y0 in pl['wat'].items():
     if y0 is not None and k in WAT: add(k, int(y0), WAT[k]['c'], 'agua')
 for y in range(NYr):                                         # equipo de manejo del suero (tanques, canoas y accesorios)
     if d.get('s16') is not None and d['s16']['inversion'][y] > 0: add('SUE', y, float(d['s16']['inversion'][y]), 'instalacion')
+if d.get('com'):                                            # sistema comercial: camiones, locales y notificaciones sanitarias
+    for y in range(NYr):
+        for k_, kk_ in (('camiones', 'COMV'), ('locales', 'COML'), ('notificaciones', 'COMN')): add(kk_, y, float(d['com'][y]['inversion'][k_]), 'comercial')
 res = [R['inversion'][y] - sum(e['v'][y] for e in part.values()) for y in range(NYr)]
 if max(abs(x) for x in res) > 1: part['OTR'] = dict(k='OTR', tipo='otros', grupo='otros', v=res, ct=[0.0]*NYr)
 # ---- ventas por producto y año; costos por actividad (asignación proporcional dentro del año al total del modelo)
@@ -44,7 +49,7 @@ mp = lambda p: 1.0
 ventas_p = {}
 for p in d['v1']:
     pr = PROD[p]; s1 = pr['s1'][1] if pr.get('s1') else 0.0; s2 = pr.get('s2') or 0.0
-    v = [float(d['v1'][p][y]*s1 + d['v2'][p][y]*s2) for y in range(NYr)]
+    v = [float(d['ing'][p][y]) if 'ing' in d else float(d['v1'][p][y]*s1 + d['v2'][p][y]*s2) for y in range(NYr)]
     if max(v) > 0.5: ventas_p[p] = v
 vm = [float(R['maiz_vend'][y]*G['p_maiz_v']) for y in range(NYr)]
 if max(vm) > 0.5: ventas_p['maiz'] = [a + b for a, b in zip(ventas_p.get('maiz', [0.0]*NYr), vm)]
@@ -59,10 +64,12 @@ for a in S.AK:
     c = [float(L[a][y]*A[a]['cost'] + L[a][y]*A[a].get('maiz', 0.0)*G['p_maiz_c']) for y in range(NYr)]
     if max(c) > 0.5: cbase[a] = c
 cg = {}
+ccom_ = [float(R['com_costo'][y])*(1+G['imprev']) if 'com_costo' in R else 0.0 for y in range(NYr)]
 for y in range(NYr):
     s = sum(c[y] for c in cbase.values()) or 1.0
     for a, c in cbase.items():
-        g = grupo(a); cg.setdefault(g, [0.0]*NYr)[y] += R['costos'][y]*c[y]/s
+        g = grupo(a); cg.setdefault(g, [0.0]*NYr)[y] += (R['costos'][y] - ccom_[y])*c[y]/s
+    if ccom_[y]: cg.setdefault('comercial', [0.0]*NYr)[y] += ccom_[y]
 # ---- componentes mensuales: reproducen caja_mensual del modelo
 C = {k: np.zeros(240) for k in ('inversion_fija', 'capital_trabajo', 'reposicion', 'costos', 'mano_obra_estructura', 'ventas')}
 granos = ('MZP', 'MZL', 'MZB', 'ARR', 'LEG'); cap = S.cap_hundido()
@@ -73,7 +80,7 @@ for y in range(NYr):
             v, c_ = e['v'][0], e['ct'][0]
             if abs(v) < 1e-9: continue
             k = e['k']
-            tramos = ([(3, 4, 5), (6, 7, 8)], 0.5) if k == 'POC' else ([(0, 1, 2) if (k in S.Q1_27 or k == 'OTR') else (3, 4, 5) if k in S.Q2_27 else (6, 7, 8, 9, 10, 11)], 1.0)
+            tramos = ([(3, 4, 5), (6, 7, 8)], 0.5) if k == 'POC' else ([(6,)], 1.0) if k in COMN_ else ([(0, 1, 2) if (k in S.Q1_27 or k == 'OTR') else (3, 4, 5) if k in S.Q2_27 else (6, 7, 8, 9, 10, 11)], 1.0)
             for ms in tramos[0]:
                 for m in ms:
                     C['inversion_fija'][o+m] -= (v - c_)*tramos[1]/len(ms); C['capital_trabajo'][o+m] -= c_*tramos[1]/len(ms)
@@ -88,13 +95,17 @@ for y in range(NYr):
     tot = d['jm'][y]
     for m in range(12): C['mano_obra_estructura'][o+m] -= max(0.0, tot[m]-cap)*G['jornal'] + (R['estructura'][y] + R['coord'][y])/12.0
     vmz = R['maiz_vend'][y]*G['p_maiz_v']; C['ventas'][o+6] += vmz
-    vcafe = d['v2']['cafe'][y]*PROD['cafe']['s2']
+    vcafe = d['ing']['cafe'][y] if 'ing' in d else d['v2']['cafe'][y]*PROD['cafe']['s2']
     for m in (7, 8, 9): C['ventas'][o+m] += vcafe/3.0
-    vmiel = d['v1']['miel'][y]*PROD['miel']['s1'][1] + d['v2']['miel'][y]*PROD['miel']['s2']
+    vmiel = d['ing']['miel'][y] if 'ing' in d else d['v1']['miel'][y]*PROD['miel']['s1'][1] + d['v2']['miel'][y]*PROD['miel']['s2']
     for m in (8, 9, 10, 11): C['ventas'][o+m] += vmiel/4.0
     resto = R['ventas'][y] - vmz - vcafe - vmiel
     iv = 7 if (y == 0 and G.get('calendario27', True)) else ini
     for m in range(iv, 12): C['ventas'][o+m] += resto/(12-iv)
+    if 'ing' in d:                                           # personal comercial y crédito a clientes, igual que sistema6.caja_mensual
+        mc_ = 6 if (y == 0 and G.get('calendario27', True)) else 0
+        for m in range(mc_, 12): C['mano_obra_estructura'][o+m] -= R['com_personal'][y]/(12-mc_)
+        for m in range(iv, 12): C['capital_trabajo'][o+m] -= R['ctc'][y]/(12-iv)
 un = sum(C.values()); dif = float(np.abs(np.array(r['mensual']) - un).max())
 assert dif < 2.0, dif
 ac = np.cumsum(un); mes = int(np.argmin(ac))
@@ -108,7 +119,8 @@ for y in range(NYr):
     fis.append(dict(anio=2027+y, pollitos=round(100*(g0('POC', y)+g0('POB', y))), galpon_m2=round(m2), secciones=int(math.ceil(m2/360.0 - 1e-6)) if m2 > 0 else 0, galpon_construido_m2=360*(int(math.ceil(m2/360.0 - 1e-6)) if m2 > 0 else 0),
                     cerdos=round(10*sum(g0(a, y) for a in ('CEC', 'CEK', 'CEE', 'CEB'))), madres_traspatio=round(g0('CEC', y)), vacas=round(10*sum(g0(a, y) for a in ('VAK', 'VAS', 'VAB', 'VAKr', 'VASr', 'VABr'))),
                     tilapia_ha=round(g0('TIL', y), 2), guadua_ha=round(g0('GUR', y)+g0('GUL', y)+g0('GUB', y), 2), canas_preservadas=round(1000*g0('PRE', y)),
-                    consumidores=round(1000*(g0('PD', y)+g0('PD2', y)+g0('PV', y))), colmenas=round(10*g0('MIE', y)), cafe_ha=round(g0('CAF', y), 2), cacao_ha=round(g0('CAC', y), 2),
+                    locales=(len(d['com'][y]['locales']) if d.get('com') else 0), camiones=(d['com'][y]['camiones'] if d.get('com') else 0),
+                    clientes=(round(sum(d['com'][y]['clientes'].values())) if d.get('com') else 0), personal_comercial=(round(d['com'][y]['fte'], 1) if d.get('com') else 0), colmenas=round(10*g0('MIE', y)), cafe_ha=round(g0('CAF', y), 2), cacao_ha=round(g0('CAC', y), 2),
                     chacinados_t=round(g0('CHP', y)+g0('CHL', y)+g0('CHC', y), 1), queso_lotes=round(g0('QUE', y), 2), gallinas=round(100*g0('GAP', y))))
 # ---- caña guadua: cosecha, venta y uso en la obra de galpones (v13.2: la caña de obra no se vende)
 canas = dict(cosecha=[round(float(R['cana_cosecha'][y])) for y in range(NYr)],
@@ -140,7 +152,7 @@ aguap = dict(LLU=[float(x) for x in LLU], ET0=[float(x) for x in ET0], SECO=[flo
              f_seco_pozo=G['f_seco_pozo'], f_seco_pozo2=G['f_seco_pozo2'], f_seco_alb=G['f_seco_alb'], wat_m3mes={k: WAT[k]['m3mes'] for k in WAT}, grj_m2=LAND['GRJ']*1e4,
              agua_act={a: A[a].get('agua', 0.0) for a in S.AK if A.get(a) and A[a].get('agua')}, riego=['CAC', 'HUE', 'FRU', 'TIL', 'PLA'])
 out = dict(nombre=nombre, avi=avik, canas=canas, flujos=flujos, matriz=matriz, econ_act=econ_act, conciliacion=conc, fuentes=fuentes, avi_mod=AVI[avik], mensual={k: [round(float(x)) for x in v] for k, v in C.items()}, mes_max=mes+1, acum_min=float(ac.min()), dif_control=dif,
-           partidas=[dict(e, n=(A[e['k']]['n'] if e['k'] in A else FIX[e['k']]['n'] if e['k'] in FIX else WAT[e['k']]['n'] if e['k'] in WAT else 'Otros movimientos de inversión'),
+           partidas=[dict(e, n=(A[e['k']]['n'] if e['k'] in A else FIX[e['k']]['n'] if e['k'] in FIX else WAT[e['k']]['n'] if e['k'] in WAT else COMN_[e['k']] if e['k'] in COMN_ else 'Otros movimientos de inversión'),
                           v=[round(x) for x in e['v']], ct=[round(x) for x in e['ct']]) for e in part.values()],
            ventas_producto={p: [round(x) for x in v] for p, v in ventas_p.items()}, ventas_grupo={g: [round(x) for x in v] for g, v in vg.items()}, costos_grupo={g: [round(x) for x in v] for g, v in cg.items()},
            Ly={a: [round(x, 3) for x in v] for a, v in Ly.items()}, fisico=fis, precios=precios, agua_param=aguap,
@@ -183,5 +195,23 @@ if s16 is not None:
     suero['comparacion'] = comp
     suero['param'] = dict(imp=G['imprev'], pmc=G['p_maiz_c'], jornal=G['jornal'], km_dia=SU.LOG['km_dia'], usd_dia=SU.LOG['usd_dia'], usd_km=G['suero16']['usd_km'], f=G['suero16']['f'])
 out['agro16'] = agro; out['suero16'] = suero
+if d.get('com'):
+    import comercial17 as C17
+    ra = lambda v: round(float(v), 2)
+    anios = []
+    for y in range(NYr):
+        o = d['com'][y]; xs = {}
+        for (p, c, l), q in o['x'].items():
+            pz = C17.matriz  # noqa
+            prc = S6.COM17['M'][p]['precios'][c][C17.LX[l]['clase'] if l != 'FIN' else 'pueblo']
+            xs[f'{p}|{c}|{l}'] = [ra(q), ra(q*prc), ra(prc)]
+        anios.append(dict(anio=2027+y, x=xs, canal={k: ra(v) for k, v in o['ing_canal'].items()}, loc={k: ra(v) for k, v in o['ing_loc'].items()},
+                          costos={k: ra(v) for k, v in o['costos'].items()}, personal=o['personal'], costo_personal={k: ra(v) for k, v in o['costo_personal'].items()},
+                          inversion={k: ra(v) for k, v in o['inversion'].items()}, reposicion={k: ra(v) for k, v in o['reposicion'].items()},
+                          cxc=ra(o['cxc']), stock=ra(o['stock']), ctc=ra(R['ctc'][y]), km_propio=ra(o['km_propio']), km_flete=ra(o['km_flete']),
+                          viajes={l: [ra(a), ra(b)] for l, (a, b) in o['viajes'].items()}, clientes={f'{c}|{l}': ra(v) for (c, l), v in o['clientes'].items()},
+                          locales=o['locales'], camiones=o['camiones'], sin_vender={p: ra(v) for p, v in o['sin_vender'].items() if v > 0.5},
+                          merma={p: ra(v) for p, v in o['merma'].items() if v > 0.01}, fte=ra(o['fte']), costo_total=ra(sum(o['costos'].values()) + sum(o['costo_personal'].values()))))
+    out['comercial'] = dict(anios=anios, apertura={l: 2027+y0 for l, y0 in d['com_estado'].abiertos.items()}, camiones_compra=[2027+y0 for y0 in d['com_estado'].camiones])
 json.dump(out, open('/home/claude/v132/web/%s.json' % nombre, 'w'), default=float)
 print(nombre, 'control', round(dif, 3), 'mes', mes+1, 'min', round(ac.min()), 'ext', round(r['ext']), 'partidas', len(part), 'grupos ventas', list(vg.keys()))

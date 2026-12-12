@@ -34,4 +34,15 @@ dg = [abs(ws.cell(r, 4).value - ws.cell(r, 17).value) for r in range(1, ws.max_r
       if isinstance(ws.cell(r, 4).value, (int, float)) and isinstance(ws.cell(r, 17).value, (int, float)) and ws.cell(r, 1).value != 'Total']
 neg = [ws.cell(r, 8).value for r in range(1, ws.max_row + 1) if isinstance(ws.cell(r, 8).value, (int, float)) and ws.cell(r, 1).value != 'Total' and isinstance(ws.cell(r, 17).value, (int, float))]
 control(len(dg) == len(D['orden']) * len(D['meta']['anios']) and max(dg) < 1 and min(neg) > -1, f'Excel: suero generado = leche − queso y el suero usado no supera el disponible en las implementaciones publicadas ({len(dg)} años)')
+# sistema comercial (11/12/2026): la hoja reproduce la plataforma
+ws = wb['Sistema comercial']
+val = lambda r, c: ws.cell(r, c).value
+filas = {(val(r, 1), k): r for k in range(1) for r in range(1, ws.max_row + 1)}
+ap = [r for r in range(1, ws.max_row + 1) if val(r, 1) == 'Aporte anual al seminario']
+control(len(ap) == len(D['orden']) and all(abs(val(r, 3) - next(f['despues'] for f in D['impl'][i]['antes_comercial'] if f['n'] == 'Aporte anual al seminario')) < 1 and abs(val(r, 4) - (val(r, 3) - val(r, 2))) < 1 for r, i in zip(ap, D['orden'])),
+        'Excel: el aporte antes y después del sistema comercial coincide con la plataforma y su diferencia sale por fórmula')
+nm = [r for r in range(1, ws.max_row + 1) if val(r, 1) in {f['n'] for f in D['comercial']['matriz']} and isinstance(val(r, 16), str)]
+control(len(nm) == len(D['comercial']['matriz']), f"Excel: la matriz de precios tiene los {len(D['comercial']['matriz'])} productos de la plataforma")
+tot = [r for r in range(1, ws.max_row + 1) if val(r, 1) == 'Total' and isinstance(val(r, 4), (int, float))]
+control(len(tot) >= len(D['orden']) and all(abs(val(r, 4) - sum(x['ing'] for x in D['comercial']['impl'][i]['red'])) < 2 for r, i in zip(tot, D['orden'])), 'Excel: las ventas de la red comercial suman lo publicado en cada implementación')
 print('RESULTADO', 'OK' if ok else 'FALLA'); sys.exit(0 if ok else 1)

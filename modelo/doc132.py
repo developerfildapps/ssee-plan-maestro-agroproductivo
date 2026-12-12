@@ -37,7 +37,7 @@ t.append('# Plan Maestro Agroproductivo · versión 13.2, documento consolidado'
 t.append(f"Seminario de Pedro Pablo Gómez, Orden de San Elías. Sitio San Plácido, Jipijapa, Manabí. {D['meta']['fecha'][8:10]} de diciembre de 2026.")
 t.append('Las cifras son proyecciones del modelo del proyecto. No son resultados obtenidos. El ahorro alimentario es comida que la casa deja de comprar y nunca se cuenta como efectivo disponible. Este documento reemplaza las cifras publicadas antes de la auditoría de cierre y de la corrección demográfica del 11 de diciembre de 2026. Las versiones anteriores se conservan.')
 
-t.append('## Resultado de la versión 13.2 con la auditoría de cierre y la corrección demográfica')
+t.append('## Resultado de la versión 13.2 con la auditoría de cierre, la corrección demográfica y el sistema comercial profesional')
 c, g = comp['conv'], comp['guad']
 t.append(f"La unidad avícola queda en tres galpones de 12 × 90 m divididos en nueve secciones, con {miles(c['m2'])} m² de crianza. El techo sale de la densidad por mes, el ciclo de 60 días y la mortalidad para {miles(c['pollitos'])} pollitos ingresados y {miles(c['faenados'])} pollos faenados por año. Los 3.710 m² que admite el sitio quedan como capacidad disponible.")
 t.append(f"El presupuesto de galpones de caña guadua con mano de obra de la Orden es una hipótesis: solo el cemento tiene precio publicado. Las implementaciones A y C usan el presupuesto de referencia de USD 70 por m² de obra relevado por la Orden y USD 30 por m² de equipo, sin cotización. La implementación B usa la guadua y queda condicionada a cotizaciones, cálculo estructural e inventario de caña.")
@@ -48,6 +48,32 @@ for i in D['orden']:
 t.append(tabla(['Implementación', 'Construcción avícola', 'Efectivo externo máximo', 'Mes del pico', 'Aporte en régimen', 'Flujo monetario', 'Cobertura del gasto', 'Año del 60 %', 'Año del 100 %', 'Plena producción', 'Puestos'], filas))
 t.append(f"Régimen: {D['meta']['regimen']}. Gasto anual del seminario en régimen: {usd(D['meta']['gasto'])}, con {miles(D['demografia']['central']['anual']['residentes'][20])} residentes. La cobertura de régimen usa ese gasto. Los años del 60 % y del 100 % comparan el aporte de cada año con el gasto de ese año. El efectivo externo máximo es el mayor déficit de la caja mensual acumulada, con capital de trabajo. En 2027 la inversión sigue el plan trimestral y la primera venta es en agosto. Desde 2028 el modelo carga la inversión de cada año en el primer trimestre, por eso los picos caen en marzo. La obra avícola se paga por secciones enteras de 360 m².")
 t.append('Los topes nominales de las versiones anteriores ya no se usan como nombre. Cada implementación se nombra por el efectivo externo que el modelo mide.')
+
+# ---- sistema comercial profesional (11/12/2026)
+CM = D['comercial']; CN_ = {c['id']: c['n'] for c in CM['canales']}; LN_ = {l['id']: l['n'] for l in CM['localidades']}; LN_['FIN'] = 'Finca'
+t.append('## Sistema comercial profesional')
+t.append('La Orden eliminó la venta por pedidos individuales el 11 de diciembre de 2026. La producción propia se vende por cinco canales: comercio minorista independiente (carnicerías, pollerías, tiendas, minimercados, verdulerías y mercados municipales), institucional y gastronómico (restaurantes, hoteles, comedores, instituciones y comunidades religiosas), mayoristas y distribuidores, locales propios que venden solo productos de la finca y venta de grandes volúmenes en origen con retiro del comprador. Las escalas productivas no cambian.')
+t.append('El modelo resuelve cada año la mezcla de canales que deja más excedente con la producción fija. Usa el precio neto de cada canal y localidad, la merma y las devoluciones, los incobrables, el costo financiero del plazo de pago, un camión liviano con furgón refrigerado, chofer y ayudante, el flete contratado para cargas de mayorista, el personal comercial y los locales con alquiler, adecuación, equipos, servicios, permisos y personal. Primero decide la red con el mercado maduro y después opera el año con la rampa real de clientes. Ningún local abre en 2027.')
+t.append('El consumo por persona multiplicado por la población del área de compra da el mercado potencial de cada localidad. La parte que la Orden puede abastecer en cada canal es una hipótesis: no hay compradores identificados, compras validadas ni compromisos.')
+AD = {i: {r['n']: r for r in I[i]['antes_comercial']} for i in D['orden']}
+_f = lambda r, k: ('no llega' if r[k] is None else (pct(r[k]) if r['tipo'] == 'pct' else ('USD ' + miles(r[k], 2) if r['tipo'] == 'usd2' else (miles(r[k], 1) if r['tipo'] == 'n1' else (str(r[k]) if r['tipo'] == 'anio' else usd(r[k]))))))
+for i in D['orden']:
+    t.append(f"Implementación {i} · {I[i]['nombre']}: modelo anterior y modelo comercial profesional.")
+    t.append(tabla(['Indicador', 'Modelo anterior', 'Modelo comercial profesional', 'Causa'], [[r['n'], _f(r, 'antes'), _f(r, 'despues'), r['causa']] for r in I[i]['antes_comercial']]))
+t.append('Matriz de precios de los productos principales, en USD por unidad, para Pedro Pablo Gómez, Jipijapa, Paján y Puerto López.')
+_p = lambda r, c: ('USD ' + miles(r['precios'][c]['pueblo'], 2)) if c in r['precios'] else 'no se vende'
+t.append(tabla(['Producto', 'Unidad', 'Mayorista', 'Comercio', 'Institucional', 'Local propio', 'Origen', 'Certeza'], [[r['n'], r['u'], _p(r, 'MAY'), _p(r, 'MIN'), _p(r, 'INS'), _p(r, 'LOC'), _p(r, 'ORI'), r['cert']] for r in CM['matriz'][:12]]))
+t.append('Red comercial de la implementación recomendada, promedio de 2042 a 2046.')
+t.append(tabla(['Canal', 'Localidad', 'Clientes', 'Ventas por año', 'Costo comercial', 'Margen', 'Plazo de pago'], [[CN_[r['canal']], LN_[r['loc']], ('un local' if r['canal'] == 'LOC' else miles(r['clientes'], 1)), usd(r['ing']), usd(r['costo']), usd(r['margen']), (f"{r['plazo']} días" if r['plazo'] else 'contado')] for r in CM['impl']['C']['red']]))
+t.append('Locales propios evaluados con la implementación C.')
+t.append(tabla(['Localidad', 'Costo fijo por año', 'Margen adicional', 'Venta de equilibrio', 'Capacidad', 'Venta proyectada', 'Decisión'], [[e['n'], usd(e['fijo']), pct(e['tasa']), usd(e['equilibrio']) if e['equilibrio'] else 'no se alcanza', usd(e['capacidad']), usd(e['ventas']), e['decision']] for e in CM['locales_eval']]))
+G_ = CM['impl']['C']['logistica']
+t.append(f"Logística de la implementación C en régimen: {miles(G_['camiones'])} camión, {miles(G_['km'])} km y {miles(G_['viajes'])} viajes por año, USD {miles(G_['por_km'], 2)} por km y USD {miles(G_['por_kg'], 2)} por kg entregado. Con flete contratado el mismo recorrido costaría {usd(G_['flete_todo'])}. El camión propio conviene por encima de {miles(G_['km_equilibrio'])} km por año.")
+t.append('Estrategias con la producción de la implementación C.')
+t.append(tabla(['Estrategia', 'Aporte por año', 'VAN a 10 %', 'Efectivo externo', 'Locales'], [[e['n'], usd(e['aporte']), usd(e['van']), usd(e['ext']), ', '.join(f"{LN_[x[0]]} {x[1]}" for x in e['locales']) or 'ninguno'] for e in CM['estrategias'] + CM['locales_comp']]))
+t.append('Sensibilidad de la implementación C a las hipótesis comerciales.')
+t.append(tabla(['Cambio', 'Aporte por año', 'VAN a 10 %', 'Efectivo externo'], [[e['n'], usd(e['aporte']), usd(e['van']), usd(e['ext'])] for e in CM['sensibilidad']]))
+t.append('Hoja de ruta: de agosto a diciembre de 2027 se ofrecen lotes propios a establecimientos reales de Pedro Pablo Gómez, Jipijapa, Paján y Puerto López, con precio por escrito y una planilla por establecimiento. Ningún establecimiento se contacta en nombre de la Orden sin su autorización. El primer local abre en Jipijapa en 2028 si se cumplen sus condiciones: un año de ventas a comercios de la localidad, tres locales relevados con contrato modelo, permisos y venta proyectada por encima del equilibrio.')
 
 DM = D['demografia']; DP = DM['param']; AN = DM['central']['anual']
 t.append('## Evolución del seminario y corrección demográfica')
@@ -72,7 +98,7 @@ t.append(tabla(['Implementación', 'Aporte', 'Flujo monetario', 'Efectivo extern
                  f"{usd(I[i]['antes_agro']['ext'])} → {usd(R[i]['ext'])}", f"{usd(I[i]['antes_agro']['van'])} → {usd(R[i]['van'])}", f"{pct(I[i]['antes_agro']['cobertura'])} → {pct(R[i]['cobertura'])}"] for i in D['orden']]))
 SC = I['C']['agro']['especies']; fruC = I['C']['agro']['fru_ha'][15]
 t.append(f"Matriz por especie de la implementación recomendada, régimen (promedio de 2042 a 2046), en kg por año. Frutales en régimen: {miles(fruC, 2)} ha.")
-t.append(tabla(['Especie', 'Superficie', 'Producción', 'Casa', 'Venta', 'Merma', 'Precio por pedidos', 'Clase', 'Margen'],
+t.append(tabla(['Especie', 'Superficie', 'Producción', 'Casa', 'Venta', 'Merma', 'Precio al comercio', 'Clase', 'Margen'],
                [[E[e]['n'], (f"{miles(sum(c['m2'] for c in E[e]['ciclos']))} m² sembrados" if E[e]['g'] == 'huerta' else f"{miles(next(f['share'] for f in AG['frutales']['especies'] if f['e'] == e) * fruC, 2)} ha"),
                  miles(SC[e]['prod']), miles(SC[e]['casa']), miles(SC[e]['venta']), miles(SC[e]['merma']), 'USD ' + miles(E[e]['pv'], 2), E[e]['clase'], usd(SC[e]['margen'])] for e in E if e in SC]))
 t.append('Las especies evaluadas que no entran son ' + '; '.join(f"{x['n'].lower()}: {x['por'][0].lower() + x['por'][1:]}" for x in AG['huerta']['no_elegidas'] + AG['frutales']['no_elegidas']))

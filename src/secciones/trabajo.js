@@ -25,7 +25,7 @@ export function render(main, { D }) {
   main.append(seccion('Puestos pagados en las tres implementaciones', 'Jornales pagados de producción y administración de cada año, divididos por 250.', el3));
   grafico(el3, { aria: 'Puestos pagados por implementación', legend: {}, xAxis: { type: 'category', data: anios }, yAxis: { type: 'value', name: 'puestos' }, series: IMPLS.map(x => ({ name: `${x} · ${D.impl[x].corto}`, type: 'line', color: IMPLCOL[x], symbol: 'none', data: D.impl[x].trabajo.puestos_pagados })) });
   main.append(seccion('Dónde está el trabajo', null, tabla(['Tipo de trabajo', 'Detalle'], [['Granja', 'Crianza de pollos y cerdos, ordeño, estanques, apiario'], ['Agroindustria', `Faena de pollos (unos ${fmt(D.avicola.conj.faena.puestos)} puestos en día de faena), despiece, chacinados, quesería, preservado de caña, planta de alimento`],
-    ['Cultivos', 'Maíz, huerta, frutales, café, cacao, guadua'], ['Construcción', `Obras de la cuadrilla de la Orden; en galpones de caña, unos ${fmt(D.avicola.pres.jornales_total)} jornales por galpón`], ['Comercial', 'Toma de pedidos, armado y reparto'], ['Administración', 'Coordinación, registros y trámites']])));
+    ['Cultivos', 'Maíz, huerta, frutales, café, cacao, guadua'], ['Construcción', `Obras de la cuadrilla de la Orden; en galpones de caña, unos ${fmt(D.avicola.pres.jornales_total)} jornales por galpón`], ['Comercial', 'Responsable comercial, vendedores, facturación y cobranza, chofer, ayudante, encargados y vendedores de local'], ['Administración', 'Coordinación, registros y trámites']])));
 }
 
 export function actualiza(st, p, ctx) { ctx.main.innerHTML = ''; render(ctx.main, ctx); }

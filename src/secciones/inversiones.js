@@ -2,7 +2,7 @@ import { h, fmt, usd, state, seccion, nota, tabla, sum, enlace } from '../util.j
 import { grafico, ejeUSD, IMPLCOL, cascada } from '../charts.js';
 import { IMPLS } from './comun.js';
 
-const GN = { pollos: 'Pollos', cerdos: 'Cerdos', chacinados: 'Chacinados', lecheria: 'Lechería y queso', guadua: 'Guadua', tilapia: 'Tilapia', cultivos: 'Cultivos y otros', comercial: 'Venta por pedidos', granjas: 'Sitio de granjas, camino, bodega y planta', agua: 'Obras de agua', otros: 'Otros' };
+const GN = { pollos: 'Pollos', cerdos: 'Cerdos', chacinados: 'Chacinados', lecheria: 'Lechería y queso', guadua: 'Guadua', tilapia: 'Tilapia', cultivos: 'Cultivos y otros', comercial: 'Sistema comercial', granjas: 'Sitio de granjas, camino, bodega y planta', agua: 'Obras de agua', otros: 'Otros' };
 const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const mesTxt = m => `${MES[m % 12]} de ${2027 + Math.floor(m / 12)}`;
 let anioSel = null, mesSel = null;
@@ -74,7 +74,7 @@ export function render(main, { D }) {
       h('div', { class: 'grid g2' },
         h('div', {}, h('h3', {}, `Qué se invierte en ${2027 + y}`), parts.length ? tabla(['Partida', 'USD'], parts.map(q => [q.n, usd(q.v[y])]), { num: [1] }) : h('p', { class: 'nota' }, 'Ese año no hay inversiones nuevas.')),
         h('div', {}, h('h3', {}, `Capacidad instalada en ${2027 + y}`), tabla(['Concepto', 'Cantidad'], [['Pollitos ingresados por año', fmt(fis.pollitos)], ['Galpones en servicio', `${fmt(fis.galpon_m2)} m², ${fmt(fis.secciones)} secciones`],
-          ['Capacidad porcina', `${fmt(fis.cerdos)} cerdos terminados por año`], ['Vacas', fmt(fis.vacas)], ['Tilapia', `${fmt(fis.tilapia_ha, 2)} ha`], ['Consumidores equivalentes', fmt(fis.consumidores)]], { num: [1] }))));
+          ['Capacidad porcina', `${fmt(fis.cerdos)} cerdos terminados por año`], ['Vacas', fmt(fis.vacas)], ['Tilapia', `${fmt(fis.tilapia_ha, 2)} ha`], ['Red comercial', `${fmt(fis.locales)} locales propios, ${fmt(fis.camiones)} camión y ${fmt(fis.clientes)} clientes`]], { num: [1] }))));
   };
   msel.addEventListener('change', pintaMes);
   main.append(seccion('Qué pasa en un mes', `Por defecto, el mes de mayor necesidad: ${p.txt}. El modelo carga la inversión de cada año entre enero y marzo desde 2028, porque el cronograma de esos años tiene precisión anual; por eso el pico cae en un primer trimestre. 2027 sigue el plan de ejecución por trimestre.`, h('div', { class: 'fila' }, h('label', {}, 'Mes ', msel)), panel));
@@ -99,7 +99,7 @@ export function render(main, { D }) {
   main.append(seccion('Aporte externo acumulado de las tres implementaciones', null, (() => { const e = h('div', { class: 'chart' }); setTimeout(() => grafico(e, { aria: 'Aportes acumulados por implementación', xAxis: { type: 'category', data: anios }, yAxis: ejeUSD(),
     series: IMPLS.map(x => { const a = D.impl[x].fuentes.anual.aporte; let s = 0; return { name: `${x} · ${D.impl[x].corto}`, type: 'line', step: 'end', color: IMPLCOL[x], symbol: 'none', data: a.map(v => (s += v)) }; }) }), 0); return e; })(),
     h('p', {}, h('a', { href: enlace('comparador') }, 'Ver en el comparador qué decisiones explican las diferencias →'))));
-  main.append(nota('Cobros: el modelo supone venta por pedidos con pago contra entrega, sin cuentas por cobrar. No hay variación de existencias aparte: el capital de trabajo de cada actividad la representa. Los retiros son de dinero; el ahorro alimentario no se puede retirar porque es comida que la casa deja de comprar.'));
+  main.append(nota('Cobros: comercios a 7 días, instituciones a 30 y mayoristas a 15; los locales propios y la venta en origen cobran al contado. El aumento de las cuentas por cobrar y del stock comercial entra cada año como capital de trabajo. El capital de trabajo de cada actividad productiva representa sus existencias. Los retiros son de dinero; el ahorro alimentario no se puede retirar porque es comida que la casa deja de comprar.'));
 }
 const kpi = (v, l) => h('div', { class: 'kpi' }, h('div', { class: 'kpi-v' }, v), h('div', { class: 'kpi-l' }, l));
 export function actualiza(st, p, ctx) { if (p.anio !== undefined) anioSel = p.anio; ctx.main.innerHTML = ''; render(ctx.main, ctx); }

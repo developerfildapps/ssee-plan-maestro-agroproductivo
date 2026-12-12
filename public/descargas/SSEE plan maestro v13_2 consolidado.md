@@ -4,7 +4,7 @@ Seminario de Pedro Pablo Gómez, Orden de San Elías. Sitio San Plácido, Jipija
 
 Las cifras son proyecciones del modelo del proyecto. No son resultados obtenidos. El ahorro alimentario es comida que la casa deja de comprar y nunca se cuenta como efectivo disponible. Este documento reemplaza las cifras publicadas antes de la auditoría de cierre y de la corrección demográfica del 11 de diciembre de 2026. Las versiones anteriores se conservan.
 
-## Resultado de la versión 13.2 con la auditoría de cierre y la corrección demográfica
+## Resultado de la versión 13.2 con la auditoría de cierre, la corrección demográfica y el sistema comercial profesional
 
 La unidad avícola queda en tres galpones de 12 × 90 m divididos en nueve secciones, con 3.240 m² de crianza. El techo sale de la densidad por mes, el ciclo de 60 días y la mortalidad para 181.550 pollitos ingresados y 172.473 pollos faenados por año. Los 3.710 m² que admite el sitio quedan como capacidad disponible.
 
@@ -12,13 +12,161 @@ El presupuesto de galpones de caña guadua con mano de obra de la Orden es una h
 
 | Implementación | Construcción avícola | Efectivo externo máximo | Mes del pico | Aporte en régimen | Flujo monetario | Cobertura del gasto | Año del 60 % | Año del 100 % | Plena producción | Puestos |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| A · Mínimo efectivo externo razonable | Construcción convencional contratada | USD 176.979 | marzo de 2034 | USD 397.761 | USD 371.312 | 105,7 % | 2035 | 2036 | 2036 | 35,0 |
-| B · Guadua y mano de obra propia | Estructura de caña guadua con mano de obra de la Orden | USD 213.245 | marzo de 2031 | USD 413.586 | USD 383.031 | 109,9 % | 2032 | 2032 | 2035 | 35,2 |
-| C · Implementación recomendada | Construcción convencional contratada | USD 336.507 | marzo de 2031 | USD 405.059 | USD 372.484 | 107,7 % | 2032 | 2034 | 2034 | 35,3 |
+| A · Mínimo efectivo externo razonable | Construcción convencional contratada | USD 948.410 | marzo de 2035 | USD 125.473 | USD 99.024 | 33,4 % | None | no llega | 2036 | 37,5 |
+| B · Guadua y mano de obra propia | Estructura de caña guadua con mano de obra de la Orden | USD 600.482 | marzo de 2034 | USD 138.315 | USD 107.759 | 36,8 % | None | no llega | 2036 | 40,7 |
+| C · Implementación recomendada | Construcción convencional contratada | USD 715.520 | marzo de 2033 | USD 133.322 | USD 100.746 | 35,4 % | None | no llega | 2032 | 38,7 |
 
 Régimen: promedio de 2042 a 2051. Gasto anual del seminario en régimen: USD 376.200, con 76 residentes. La cobertura de régimen usa ese gasto. Los años del 60 % y del 100 % comparan el aporte de cada año con el gasto de ese año. El efectivo externo máximo es el mayor déficit de la caja mensual acumulada, con capital de trabajo. En 2027 la inversión sigue el plan trimestral y la primera venta es en agosto. Desde 2028 el modelo carga la inversión de cada año en el primer trimestre, por eso los picos caen en marzo. La obra avícola se paga por secciones enteras de 360 m².
 
 Los topes nominales de las versiones anteriores ya no se usan como nombre. Cada implementación se nombra por el efectivo externo que el modelo mide.
+
+## Sistema comercial profesional
+
+La Orden eliminó la venta por pedidos individuales el 11 de diciembre de 2026. La producción propia se vende por cinco canales: comercio minorista independiente (carnicerías, pollerías, tiendas, minimercados, verdulerías y mercados municipales), institucional y gastronómico (restaurantes, hoteles, comedores, instituciones y comunidades religiosas), mayoristas y distribuidores, locales propios que venden solo productos de la finca y venta de grandes volúmenes en origen con retiro del comprador. Las escalas productivas no cambian.
+
+El modelo resuelve cada año la mezcla de canales que deja más excedente con la producción fija. Usa el precio neto de cada canal y localidad, la merma y las devoluciones, los incobrables, el costo financiero del plazo de pago, un camión liviano con furgón refrigerado, chofer y ayudante, el flete contratado para cargas de mayorista, el personal comercial y los locales con alquiler, adecuación, equipos, servicios, permisos y personal. Primero decide la red con el mercado maduro y después opera el año con la rampa real de clientes. Ningún local abre en 2027.
+
+El consumo por persona multiplicado por la población del área de compra da el mercado potencial de cada localidad. La parte que la Orden puede abastecer en cada canal es una hipótesis: no hay compradores identificados, compras validadas ni compromisos.
+
+Implementación A · Mínimo efectivo externo razonable: modelo anterior y modelo comercial profesional.
+
+| Indicador | Modelo anterior | Modelo comercial profesional | Causa |
+| --- | --- | --- | --- |
+| Facturación anual de régimen | USD 1.907.586 | USD 1.657.284 | El pollo y el cerdo ya no se venden todos a precio de consumidor: una parte va a comercios, instituciones y mayoristas con su margen |
+| Precio neto promedio del pollo (USD por kg) | USD 3,75 | USD 3,17 | Antes todo el pollo por pedidos a USD 1,70 la libra; ahora mezcla de locales propios, comercios, instituciones y mayoristas |
+| Parte del precio al público que recibe la Orden | 99,9 % | 88,8 % | Margen del comercio y descuento de mayoristas sobre la parte que no vende el local propio |
+| Costos comerciales anuales | USD 204.312 | USD 218.726 | Antes: toma y armado de pedidos, bolsas, reparto y captación. Ahora: personal comercial, locales, camión, incobrables y merma |
+| Logística anual | USD 29.324 | USD 37.963 | Antes: rutas de reparto a puntos comunitarios. Ahora: camión refrigerado propio con tripulación y flete para cargas de mayorista |
+| Inversión comercial de los primeros 10 años | USD 41.800 | USD 159.200 | Camiones con furgón refrigerado, adecuación y equipamiento de locales y notificaciones sanitarias, con reposiciones |
+| Capital de trabajo comercial (máximo) | USD 20.600 | USD 43.342 | Crédito a comercios (7 días), instituciones (30 días) y mayoristas (15 días) más el stock de locales y cámara |
+| Empleo total (puestos equivalentes) | 35,0 | 37,5 | Sale el trabajo de armado y reparto de pedidos; entran vendedores, choferes, ayudantes, encargados y vendedores de local |
+| Ganancia monetaria anual de la unidad | USD 371.312 | USD 99.024 | La facturación baja USD 250.302 y el costo comercial sube USD 14.414 |
+| Aporte anual al seminario | USD 397.761 | USD 125.473 | La ganancia monetaria más el ahorro alimentario, que no cambia |
+| Efectivo externo máximo | USD 176.979 | USD 948.410 | Los años de crecimiento dejan menos caja y la inversión comercial se adelanta |
+| VAN del aporte a 10 % | USD 1.469.519 | USD 1.481 | Menor flujo anual en todo el horizonte |
+| Año en que el aporte cubre el 60 % del gasto | 2035 | no llega | Con el aporte de régimen por debajo del 60 % del gasto comunitario, ese año no llega en el horizonte |
+| Año en que el aporte cubre el 100 % del gasto | 2036 | no llega | Mismo motivo |
+
+Implementación B · Guadua y mano de obra propia: modelo anterior y modelo comercial profesional.
+
+| Indicador | Modelo anterior | Modelo comercial profesional | Causa |
+| --- | --- | --- | --- |
+| Facturación anual de régimen | USD 1.908.556 | USD 1.707.760 | El pollo y el cerdo ya no se venden todos a precio de consumidor: una parte va a comercios, instituciones y mayoristas con su margen |
+| Precio neto promedio del pollo (USD por kg) | USD 3,75 | USD 3,33 | Antes todo el pollo por pedidos a USD 1,70 la libra; ahora mezcla de locales propios, comercios, instituciones y mayoristas |
+| Parte del precio al público que recibe la Orden | 99,9 % | 91,7 % | Margen del comercio y descuento de mayoristas sobre la parte que no vende el local propio |
+| Costos comerciales anuales | USD 204.312 | USD 260.126 | Antes: toma y armado de pedidos, bolsas, reparto y captación. Ahora: personal comercial, locales, camión, incobrables y merma |
+| Logística anual | USD 29.324 | USD 66.315 | Antes: rutas de reparto a puntos comunitarios. Ahora: camión refrigerado propio con tripulación y flete para cargas de mayorista |
+| Inversión comercial de los primeros 10 años | USD 41.800 | USD 221.400 | Camiones con furgón refrigerado, adecuación y equipamiento de locales y notificaciones sanitarias, con reposiciones |
+| Capital de trabajo comercial (máximo) | USD 20.600 | USD 43.894 | Crédito a comercios (7 días), instituciones (30 días) y mayoristas (15 días) más el stock de locales y cámara |
+| Empleo total (puestos equivalentes) | 35,2 | 40,7 | Sale el trabajo de armado y reparto de pedidos; entran vendedores, choferes, ayudantes, encargados y vendedores de local |
+| Ganancia monetaria anual de la unidad | USD 383.031 | USD 107.759 | La facturación baja USD 200.796 y el costo comercial sube USD 55.814 |
+| Aporte anual al seminario | USD 413.586 | USD 138.315 | La ganancia monetaria más el ahorro alimentario, que no cambia |
+| Efectivo externo máximo | USD 213.245 | USD 600.482 | Los años de crecimiento dejan menos caja y la inversión comercial se adelanta |
+| VAN del aporte a 10 % | USD 1.952.610 | USD 264.912 | Menor flujo anual en todo el horizonte |
+| Año en que el aporte cubre el 60 % del gasto | 2032 | no llega | Con el aporte de régimen por debajo del 60 % del gasto comunitario, ese año no llega en el horizonte |
+| Año en que el aporte cubre el 100 % del gasto | 2032 | no llega | Mismo motivo |
+
+Implementación C · Implementación recomendada: modelo anterior y modelo comercial profesional.
+
+| Indicador | Modelo anterior | Modelo comercial profesional | Causa |
+| --- | --- | --- | --- |
+| Facturación anual de régimen | USD 1.908.697 | USD 1.681.762 | El pollo y el cerdo ya no se venden todos a precio de consumidor: una parte va a comercios, instituciones y mayoristas con su margen |
+| Precio neto promedio del pollo (USD por kg) | USD 3,75 | USD 3,23 | Antes todo el pollo por pedidos a USD 1,70 la libra; ahora mezcla de locales propios, comercios, instituciones y mayoristas |
+| Parte del precio al público que recibe la Orden | 99,9 % | 90,1 % | Margen del comercio y descuento de mayoristas sobre la parte que no vende el local propio |
+| Costos comerciales anuales | USD 204.312 | USD 239.791 | Antes: toma y armado de pedidos, bolsas, reparto y captación. Ahora: personal comercial, locales, camión, incobrables y merma |
+| Logística anual | USD 29.324 | USD 41.166 | Antes: rutas de reparto a puntos comunitarios. Ahora: camión refrigerado propio con tripulación y flete para cargas de mayorista |
+| Inversión comercial de los primeros 10 años | USD 41.800 | USD 175.400 | Camiones con furgón refrigerado, adecuación y equipamiento de locales y notificaciones sanitarias, con reposiciones |
+| Capital de trabajo comercial (máximo) | USD 20.600 | USD 46.243 | Crédito a comercios (7 días), instituciones (30 días) y mayoristas (15 días) más el stock de locales y cámara |
+| Empleo total (puestos equivalentes) | 35,3 | 38,7 | Sale el trabajo de armado y reparto de pedidos; entran vendedores, choferes, ayudantes, encargados y vendedores de local |
+| Ganancia monetaria anual de la unidad | USD 372.484 | USD 100.746 | La facturación baja USD 226.935 y el costo comercial sube USD 35.479 |
+| Aporte anual al seminario | USD 405.059 | USD 133.322 | La ganancia monetaria más el ahorro alimentario, que no cambia |
+| Efectivo externo máximo | USD 336.507 | USD 715.520 | Los años de crecimiento dejan menos caja y la inversión comercial se adelanta |
+| VAN del aporte a 10 % | USD 1.732.236 | USD 118.860 | Menor flujo anual en todo el horizonte |
+| Año en que el aporte cubre el 60 % del gasto | 2032 | no llega | Con el aporte de régimen por debajo del 60 % del gasto comunitario, ese año no llega en el horizonte |
+| Año en que el aporte cubre el 100 % del gasto | 2034 | no llega | Mismo motivo |
+
+Matriz de precios de los productos principales, en USD por unidad, para Pedro Pablo Gómez, Jipijapa, Paján y Puerto López.
+
+| Producto | Unidad | Mayorista | Comercio | Institucional | Local propio | Origen | Certeza |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Pollo en canal | kg | USD 2,38 | USD 2,89 | USD 3,32 | USD 3,75 | no se vende | media |
+| Cerdo en canal | kg | USD 2,88 | USD 2,94 | USD 3,58 | USD 4,22 | no se vende | media |
+| Huevos | cubeta de 30 | USD 3,40 | USD 3,65 | USD 3,77 | USD 3,90 | USD 3,40 | media |
+| Queso fresco | libra | USD 2,00 | USD 2,40 | USD 2,70 | USD 3,00 | no se vende | media |
+| Tilapia | kg | USD 3,60 | USD 4,62 | USD 5,31 | USD 6,00 | no se vende | baja |
+| Chorizo artesanal parrillero | kg | USD 7,17 | USD 8,27 | USD 9,65 | USD 11,02 | no se vende | baja |
+| Longaniza manaba | kg | USD 3,58 | USD 4,13 | USD 4,82 | USD 5,51 | no se vende | baja |
+| Chorizo fresco tipo cuencano | kg | USD 3,22 | USD 3,72 | USD 4,34 | USD 4,96 | no se vende | baja |
+| Miel | kg | USD 4,00 | USD 11,43 | USD 12,86 | USD 14,29 | USD 4,00 | baja |
+| Café oro | kg | USD 5,96 | USD 7,93 | USD 8,92 | USD 9,91 | USD 5,96 | media |
+| Maní tostado, pasta y sal prieta | libra | no se vende | USD 1,60 | USD 1,80 | USD 2,00 | no se vende | baja |
+| Legumbres secas | kg | no se vende | USD 1,20 | USD 1,46 | USD 1,72 | no se vende | baja |
+
+Red comercial de la implementación recomendada, promedio de 2042 a 2046.
+
+| Canal | Localidad | Clientes | Ventas por año | Costo comercial | Margen | Plazo de pago |
+| --- | --- | --- | --- | --- | --- | --- |
+| Locales propios | Jipijapa | un local | USD 426.005 | USD 77.685 | USD 348.320 | 1 días |
+| Locales propios | Portoviejo | un local | USD 300.000 | USD 57.572 | USD 242.428 | 1 días |
+| Locales propios | Pedro Pablo Gómez | un local | USD 150.000 | USD 27.271 | USD 122.729 | 1 días |
+| Locales propios | Paján | un local | USD 150.000 | USD 27.978 | USD 122.022 | 1 días |
+| Locales propios | Puerto López | un local | USD 140.120 | USD 26.874 | USD 113.245 | 1 días |
+| Mayoristas y distribuidores | Portoviejo | 1,1 | USD 138.264 | USD 9.088 | USD 129.176 | 15 días |
+| Institucional y gastronómico | Jipijapa | 14,4 | USD 112.028 | USD 9.923 | USD 102.104 | 30 días |
+| Institucional y gastronómico | Puerto López | 8,9 | USD 69.644 | USD 6.750 | USD 62.894 | 30 días |
+| Institucional y gastronómico | Paján | 5,1 | USD 39.587 | USD 3.655 | USD 35.931 | 30 días |
+| Mayoristas y distribuidores | Jipijapa | 0,3 | USD 34.648 | USD 1.868 | USD 32.780 | 15 días |
+| Institucional y gastronómico | Pedro Pablo Gómez | 2,5 | USD 19.272 | USD 1.650 | USD 17.622 | 30 días |
+| Institucional y gastronómico | Portoviejo | 1,4 | USD 10.714 | USD 876 | USD 9.838 | 30 días |
+| Comercio minorista independiente | Puerto López | 1,4 | USD 8.863 | USD 876 | USD 7.987 | 7 días |
+| Comercio minorista independiente | Portoviejo | 0,4 | USD 3.948 | USD 314 | USD 3.634 | 7 días |
+| Comercio minorista independiente | Jipijapa | 0,2 | USD 1.067 | USD 73 | USD 994 | 7 días |
+
+Locales propios evaluados con la implementación C.
+
+| Localidad | Costo fijo por año | Margen adicional | Venta de equilibrio | Capacidad | Venta proyectada | Decisión |
+| --- | --- | --- | --- | --- | --- | --- |
+| Pedro Pablo Gómez | USD 26.190 | 24,1 % | USD 108.670 | USD 195.145 | USD 150.000 | Abre en 2032 |
+| Jipijapa | USD 27.990 | 24,1 % | USD 116.139 | USD 450.000 | USD 426.005 | Abre en 2028 |
+| Paján | USD 26.790 | 24,1 % | USD 111.159 | USD 297.277 | USD 150.000 | Abre en 2030 |
+| Puerto López | USD 28.590 | 24,1 % | USD 118.628 | USD 188.823 | USD 140.120 | Abre en 2033 |
+| Portoviejo | USD 30.390 | 24,3 % | USD 124.807 | USD 450.000 | USD 300.000 | Abre en 2034 |
+| Manta | USD 30.390 | 24,3 % | USD 124.807 | USD 450.000 | USD 0 | No abre: la producción ya se coloca con mejor margen en localidades más cercanas |
+
+Logística de la implementación C en régimen: 1 camión, 45.760 km y 520 viajes por año, USD 0,90 por km y USD 0,09 por kg entregado. Con flete contratado el mismo recorrido costaría USD 50.336. El camión propio conviene por encima de 33.533 km por año.
+
+Estrategias con la producción de la implementación C.
+
+| Estrategia | Aporte por año | VAN a 10 % | Efectivo externo | Locales |
+| --- | --- | --- | --- | --- |
+| Solo mayoristas y distribuidores | −USD 117.995 | −USD 1.401.988 | USD 3.397.769 | ninguno |
+| Solo comercio minorista independiente | −USD 117.913 | −USD 1.278.009 | USD 3.217.804 | ninguno |
+| Solo institucional y gastronómico | −USD 729.048 | −USD 4.522.778 | USD 12.190.707 | ninguno |
+| Solo locales propios | −USD 51.033 | −USD 833.885 | USD 2.037.359 | Jipijapa 2028, Paján 2028, Pedro Pablo Gómez 2029, Portoviejo 2029, Puerto López 2030, Manta 2031 |
+| Comercios e instituciones | −USD 15.034 | −USD 676.099 | USD 1.633.210 | ninguno |
+| Comercios, instituciones y mayoristas, sin locales | USD 15.734 | −USD 520.740 | USD 1.220.595 | ninguno |
+| Comercios, instituciones y locales, sin mayoristas | USD 128.561 | USD 83.272 | USD 739.760 | Jipijapa 2028, Paján 2030, Pedro Pablo Gómez 2032, Puerto López 2033, Portoviejo 2034 |
+| Estrategia integrada: los cinco canales con la mezcla óptima | USD 133.322 | USD 118.860 | USD 715.520 | Jipijapa 2028, Paján 2030, Pedro Pablo Gómez 2032, Puerto López 2033, Portoviejo 2034 |
+| Ningún local | USD 15.734 | −USD 520.740 | USD 1.220.595 | ninguno |
+| Un local | USD 103.208 | −USD 10.687 | USD 746.829 | Jipijapa 2028 |
+| Red óptima | USD 133.322 | USD 118.860 | USD 715.520 | Jipijapa 2028, Paján 2030, Pedro Pablo Gómez 2032, Puerto López 2033, Portoviejo 2034 |
+| Cuatro locales desde 2028: Pedro Pablo Gómez, Jipijapa, Paján y Puerto López | USD 133.322 | USD 37.926 | USD 837.445 | Pedro Pablo Gómez 2028, Jipijapa 2028, Paján 2028, Puerto López 2028, Portoviejo 2034 |
+| Seis locales desde 2028, con Portoviejo y Manta | USD 118.311 | −USD 284.369 | USD 1.133.563 | Pedro Pablo Gómez 2028, Jipijapa 2028, Paján 2028, Puerto López 2028, Portoviejo 2028, Manta 2028 |
+
+Sensibilidad de la implementación C a las hipótesis comerciales.
+
+| Cambio | Aporte por año | VAN a 10 % | Efectivo externo |
+| --- | --- | --- | --- |
+| Hipótesis central | USD 133.322 | USD 118.860 | USD 715.520 |
+| Participación alcanzable a la mitad | −USD 4.451 | −USD 696.910 | USD 1.662.219 |
+| Participación alcanzable 50 % más alta | USD 223.066 | USD 637.700 | USD 630.728 |
+| Consumo por persona 25 % más bajo | USD 84.905 | −USD 194.913 | USD 929.672 |
+| Consumo 25 % más bajo y sin mayoristas | USD 87.430 | −USD 222.326 | USD 951.087 |
+| Precios de ciudad en todas las localidades | USD 47.928 | −USD 547.067 | USD 1.238.715 |
+| Precios de carnes, huevo, queso y tilapia 15 % más bajos | −USD 87.260 | −USD 1.164.987 | USD 2.828.587 |
+| Esos precios 5 % más altos | USD 211.882 | USD 553.937 | USD 624.204 |
+
+Hoja de ruta: de agosto a diciembre de 2027 se ofrecen lotes propios a establecimientos reales de Pedro Pablo Gómez, Jipijapa, Paján y Puerto López, con precio por escrito y una planilla por establecimiento. Ningún establecimiento se contacta en nombre de la Orden sin su autorización. El primer local abre en Jipijapa en 2028 si se cumplen sus condiciones: un año de ventas a comercios de la localidad, tres locales relevados con contrato modelo, permisos y venta proyectada por encima del equilibrio.
 
 ## Evolución del seminario y corrección demográfica
 
@@ -43,9 +191,9 @@ Antes de la corrección el modelo comparaba el aporte con un gasto fijo de USD 4
 
 | Implementación | Cobertura antes | Cálculo A | Cálculo B | Monetaria B | Año del 60 % antes y B | Año del 100 % antes y B | Efectivo externo antes y B |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| A · Mínimo efectivo externo razonable | 80,2 % | 105,5 % | 105,7 % | 98,7 % | 2036 y 2035 | no llega y 2036 | USD 186.922 y USD 176.979 |
-| B · Guadua y mano de obra propia | 83,6 % | 110,0 % | 109,9 % | 101,8 % | 2032 y 2032 | no llega y 2032 | USD 217.755 y USD 213.245 |
-| C · Implementación recomendada | 81,9 % | 107,7 % | 107,7 % | 99,0 % | 2032 y 2032 | no llega y 2034 | USD 343.072 y USD 336.507 |
+| A · Mínimo efectivo externo razonable | 80,2 % | 105,5 % | 33,4 % | 26,3 % | 2036 y None | no llega y no llega | USD 186.922 y USD 948.410 |
+| B · Guadua y mano de obra propia | 83,6 % | 110,0 % | 36,8 % | 28,6 % | 2032 y None | no llega y no llega | USD 217.755 y USD 600.482 |
+| C · Implementación recomendada | 81,9 % | 107,7 % | 35,4 % | 26,8 % | 2032 y None | no llega y no llega | USD 343.072 y USD 715.520 |
 
 El efectivo externo sube un poco porque entre 2027 y 2033 la serie nueva tiene unas dos personas más que la anterior. El menor gasto institucional no se convierte en efectivo disponible para invertir. El empleo remunerado no cambia: el trabajo de la Orden no depende de la cantidad de seminaristas.
 
@@ -66,32 +214,32 @@ La huerta de 2.300 m² rota once hortalizas en sectores con siembras escalonadas
 
 | Implementación | Aporte | Flujo monetario | Efectivo externo | VAN | Cobertura |
 | --- | --- | --- | --- | --- | --- |
-| A · Mínimo efectivo externo razonable | USD 396.061 → USD 397.761 | USD 368.272 → USD 371.312 | USD 188.034 → USD 176.979 | USD 1.461.443 → USD 1.469.519 | 105,3 % → 105,7 % |
-| B · Guadua y mano de obra propia | USD 411.658 → USD 413.586 | USD 379.413 → USD 383.031 | USD 218.355 → USD 213.245 | USD 1.944.776 → USD 1.952.610 | 109,4 % → 109,9 % |
-| C · Implementación recomendada | USD 403.183 → USD 405.059 | USD 368.917 → USD 372.484 | USD 342.111 → USD 336.507 | USD 1.724.163 → USD 1.732.236 | 107,2 % → 107,7 % |
+| A · Mínimo efectivo externo razonable | USD 396.061 → USD 125.473 | USD 368.272 → USD 99.024 | USD 188.034 → USD 948.410 | USD 1.461.443 → USD 1.481 | 105,3 % → 33,4 % |
+| B · Guadua y mano de obra propia | USD 411.658 → USD 138.315 | USD 379.413 → USD 107.759 | USD 218.355 → USD 600.482 | USD 1.944.776 → USD 264.912 | 109,4 % → 36,8 % |
+| C · Implementación recomendada | USD 403.183 → USD 133.322 | USD 368.917 → USD 100.746 | USD 342.111 → USD 715.520 | USD 1.724.163 → USD 118.860 | 107,2 % → 35,4 % |
 
 Matriz por especie de la implementación recomendada, régimen (promedio de 2042 a 2046), en kg por año. Frutales en régimen: 0,90 ha.
 
-| Especie | Superficie | Producción | Casa | Venta | Merma | Precio por pedidos | Clase | Margen |
+| Especie | Superficie | Producción | Casa | Venta | Merma | Precio al comercio | Clase | Margen |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Tomate riñón | 950 m² sembrados | 2.127 | 771 | 1.220 | 136 | USD 0,75 | Productor E; público E; pedidos G | USD 548 |
-| Pimiento | 400 m² sembrados | 526 | 339 | 172 | 15 | USD 0,80 | G | USD 27 |
-| Pepino | 600 m² sembrados | 1.278 | 253 | 943 | 82 | USD 0,50 | G | USD 306 |
-| Cebolla colorada | 470 m² sembrados | 663 | 317 | 305 | 41 | USD 0,80 | Público E; productor E; pedidos G | USD 143 |
-| Zapallo | 400 m² sembrados | 564 | 253 | 274 | 36 | USD 0,40 | G | USD 64 |
-| Camote | 400 m² sembrados | 432 | 133 | 282 | 17 | USD 0,60 | Comparable E; pedidos G | USD 131 |
-| Berenjena | 150 m² sembrados | 282 | 127 | 143 | 12 | USD 0,70 | G | USD 63 |
-| Acelga | 100 m² sembrados | 282 | 258 | 20 | 4 | USD 1,00 | G | USD 1 |
-| Lechuga de hoja suelta para calor | 60 m² sembrados | 203 | 95 | 92 | 16 | USD 1,00 | G | USD 65 |
-| Cilantro y culantro | 40 m² sembrados | 150 | 138 | 11 | 2 | USD 1,40 | G | USD 0 |
-| Hierbas aromáticas y ají | 100 m² sembrados | 94 | 86 | 7 | 1 | USD 2,00 | G | USD 5 |
-| Naranja | 0,23 ha | 2.369 | 1.216 | 1.012 | 141 | USD 0,30 | Productor E; pedidos G | USD 210 |
-| Mandarina | 0,09 ha | 713 | 228 | 437 | 48 | USD 0,50 | Mayorista E; pedidos G | USD 180 |
-| Limón sutil | 0,14 ha | 1.026 | 418 | 559 | 49 | USD 0,80 | Productor E, muy variable; pedidos G | USD 389 |
-| Aguacate | 0,18 ha | 1.327 | 380 | 852 | 95 | USD 1,50 | Productor E; pedidos G | USD 1.192 |
-| Guanábana | 0,09 ha | 285 | 127 | 135 | 24 | USD 1,10 | G | USD 113 |
-| Papaya | 0,09 ha | 1.247 | 836 | 362 | 49 | USD 0,60 | Productor F; pedidos G | USD 91 |
-| Maracuyá | 0,09 ha | 701 | 557 | 116 | 28 | USD 0,70 | Productor E; pedidos G | −USD 16 |
+| Tomate riñón | 950 m² sembrados | 2.127 | 771 | 1.302 | 54 | USD 0,75 | Productor E; público E; comercio G | USD 934 |
+| Pimiento | 400 m² sembrados | 526 | 339 | 180 | 8 | USD 0,80 | G | USD 87 |
+| Pepino | 600 m² sembrados | 1.278 | 253 | 984 | 41 | USD 0,50 | G | USD 523 |
+| Cebolla colorada | 470 m² sembrados | 663 | 317 | 309 | 38 | USD 0,80 | Público E; productor E; comercio G | USD 238 |
+| Zapallo | 400 m² sembrados | 564 | 253 | 274 | 36 | USD 0,40 | G | USD 119 |
+| Camote | 400 m² sembrados | 432 | 133 | 285 | 14 | USD 0,60 | Comparable E; comercio G | USD 219 |
+| Berenjena | 150 m² sembrados | 282 | 127 | 149 | 6 | USD 0,70 | G | USD 112 |
+| Acelga | 100 m² sembrados | 282 | 258 | 23 | 1 | USD 1,00 | G | USD 15 |
+| Lechuga de hoja suelta para calor | 60 m² sembrados | 203 | 95 | 104 | 4 | USD 1,00 | G | USD 128 |
+| Cilantro y culantro | 40 m² sembrados | 150 | 138 | 12 | 0 | USD 1,40 | G | USD 9 |
+| Hierbas aromáticas y ají | 100 m² sembrados | 94 | 86 | 8 | 0 | USD 2,00 | G | USD 14 |
+| Naranja | 0,23 ha | 2.369 | 1.216 | 1.056 | 97 | USD 0,30 | Productor E; comercio G | USD 381 |
+| Mandarina | 0,09 ha | 713 | 228 | 456 | 29 | USD 0,50 | Mayorista E; comercio G | USD 281 |
+| Limón sutil | 0,14 ha | 1.026 | 418 | 584 | 24 | USD 0,80 | Productor E, muy variable; comercio G | USD 642 |
+| Aguacate | 0,18 ha | 1.327 | 380 | 909 | 38 | USD 1,50 | Productor E; comercio G | USD 1.732 |
+| Guanábana | 0,09 ha | 285 | 127 | 152 | 6 | USD 1,10 | G | USD 193 |
+| Papaya | 0,09 ha | 1.247 | 836 | 394 | 16 | USD 0,60 | Productor F; comercio G | USD 229 |
+| Maracuyá | 0,09 ha | 701 | 557 | 118 | 25 | USD 0,70 | Productor E; comercio G | USD 21 |
 
 Las especies evaluadas que no entran son yuca: ya está en la actividad independiente de plátano y yuca.; fréjol: el fréjol seco ya está intercalado en el maíz. En la huerta el caupí queda como abono verde de lluvias.; sandía y melón: ocupan de 2 a 4 m² por planta y su precio en Manabí cambia mucho de un mes a otro: no entran en 0,23 ha.; rábano: consumo muy bajo en la casa.; zanahoria: necesita clima más fresco que el del predio.; mango: cosecha de noviembre a enero: coincide con diciembre, cuando la casa está vacía, y con el precio más bajo del año. El árbol ocupa 100 m² y tarda cuatro años en producir.; toronja: consumo bajo en la casa; la naranja y la mandarina cubren los cítricos de jugo.
 
@@ -122,77 +270,77 @@ Ningún producto queda sin destino. La casa consume primero, según la població
 | Producto | Implementaciones | Máximo sin destino en un año | Destino asignado |
 | --- | --- | --- | --- |
 | Leche | A, B, C | 8.268 litros | Queso adicional en la planta láctea hasta 10 % sobre su volumen nominal del año. La leche de 2027 anterior a la planta y la que excede esa holgura queda para la cría de los terneros. |
-| Legumbres secas | A, B, C | 194 kg | Venta por pedidos a USD 1,20 el kg, con 2 % de merma. Proyección condicionada a validar la demanda. |
-| Pollo en canal | A, B, C | 602 kg | Venta a tiendas y mayoristas de la zona a USD 1,15 la libra del pollo que excede la capacidad de los pedidos en los años de crecimiento. Proyección condicionada. |
+| Legumbres secas | A, B, C | 194 kg | Venta a comercios a USD 1,20 el kg, en local propio a USD 1,72 y a acopio a USD 1,02, con su merma por canal. Proyección condicionada a validar la demanda. |
+| Pollo en canal | A, B, C | 602 kg | Venta por la red comercial: locales propios, comercios, instituciones y mayoristas, con precio neto por canal y localidad. Lo que la red todavía no coloca en los años de crecimiento va a mayoristas a USD 1,08 la libra. Proyección condicionada. |
 | Chorizo artesanal parrillero | A, B, C | 50 kg | La sala elabora solo el chorizo que tiene destino. La carne que no se transforma se vende como cerdo en canal. |
 | Maní procesado | A | 54 lb | La tostadora procesa solo el maní que tiene destino. El resto se vende en cáscara. |
 | Maní en cáscara | A | 931 lb | Venta en cáscara a acopiadores de Manabí a USD 70 el quintal. Proyección condicionada. |
 
 | Implementación | Facturación | Flujo monetario | Aporte | Efectivo externo | Cobertura | Año del 100 % |
 | --- | --- | --- | --- | --- | --- | --- |
-| A · Mínimo efectivo externo razonable | USD 1.905.172 → USD 1.907.586 | USD 368.194 → USD 371.312 | USD 395.983 → USD 397.761 | USD 189.207 → USD 176.979 | 105,7 % | 2036 → 2036 |
-| B · Guadua y mano de obra propia | USD 1.904.722 → USD 1.908.556 | USD 379.167 → USD 383.031 | USD 411.412 → USD 413.586 | USD 219.424 → USD 213.245 | 109,9 % | 2034 → 2032 |
-| C · Implementación recomendada | USD 1.904.956 → USD 1.908.697 | USD 368.655 → USD 372.484 | USD 402.920 → USD 405.059 | USD 344.493 → USD 336.507 | 107,7 % | 2034 → 2034 |
+| A · Mínimo efectivo externo razonable | USD 1.905.172 → USD 1.657.284 | USD 368.194 → USD 99.024 | USD 395.983 → USD 125.473 | USD 189.207 → USD 948.410 | 33,4 % | 2036 → no llega |
+| B · Guadua y mano de obra propia | USD 1.904.722 → USD 1.707.760 | USD 379.167 → USD 107.759 | USD 411.412 → USD 138.315 | USD 219.424 → USD 600.482 | 36,8 % | 2034 → no llega |
+| C · Implementación recomendada | USD 1.904.956 → USD 1.681.762 | USD 368.655 → USD 100.746 | USD 402.920 → USD 133.322 | USD 344.493 → USD 715.520 | 35,4 % | 2034 → no llega |
 
-Las diferencias son chicas porque las cantidades sin destino eran chicas frente a la producción. El efectivo externo baja entre USD 6.179 y USD 12.227 porque el pollo y la leche que sobraban en los años de crecimiento ahora se venden o se transforman.
+Las diferencias son chicas porque las cantidades sin destino eran chicas frente a la producción. El efectivo externo baja entre −USD 759.204 y −USD 371.026 porque el pollo y la leche que sobraban en los años de crecimiento ahora se venden o se transforman.
 
 | Parámetro | Valor | Clase | Origen |
 | --- | --- | --- | --- |
 | Holgura operativa de la planta láctea | 0,1 del volumen nominal del año | Hipótesis técnica | Más lotes de cuajada con el mismo equipo; costo variable y jornales por litro iguales a la quesería |
-| Pollo faenado a tiendas y mayoristas | 1,15 USD por libra | Estimación (clase G) | Valor del modelo para el pollo mayorista, a partir del pollo en pie oficial de USD 0,66 a 0,78 |
+| Pollo faenado a mayoristas | 1,08 USD por libra | Precio publicado | Expreso, agosto de 2026: negocios por mayor de Guayaquil a USD 1,08 la libra; en mercados USD 1,40 |
 | Maní en cáscara a acopiadores | 0,7 USD por libra | Precio publicado | El Diario, 28/5/2025: el quintal en Manabí bajó de USD 120 a 70 |
-| Fréjol de palo seco por pedidos | 1,2 USD por kg | Referencia comparable | Piso del fréjol panamito seco mayorista del Ministerio de Agricultura, USD 1,21 a 1,76 el kg (Expreso, 10/2/2026) |
-| Legumbres por consumidor de pedidos | 0,5 kg por consumidor equivalente y por año | Hipótesis sin demanda validada | Supuesto del proyecto |
+| Fréjol de palo seco al comercio | 1,2 USD por kg | Referencia comparable | Piso del fréjol panamito seco mayorista del Ministerio de Agricultura, USD 1,21 a 1,76 el kg (Expreso, 10/2/2026) |
+| Consumo de legumbres secas por persona para dimensionar el mercado | 0,5 kg por persona y por año | Hipótesis sin demanda validada | Supuesto del proyecto |
 | Merma comercial | ver origen | Hipótesis con referencia | Hortalizas y fruta 10 %, plátano y yuca 5 %, legumbres secas 2 %. FAO estima 11,6 % de pérdida promedio de la poscosecha al comercio en América Latina |
 | Acondicionamiento para la venta | ver origen | Estimación sin cotización | Hortalizas y fruta USD 0,03, plátano y yuca USD 0,02, legumbres USD 0,05: bolsa, lavado y clasificación |
 
-Ventas condicionadas a conseguir compradores, suma de 2027 a 2046: A pollo USD 4.105, legumbres USD 2.648, maní en cáscara USD 843; B pollo USD 3.623, legumbres USD 2.648, maní en cáscara USD 0; C pollo USD 6.553, legumbres USD 2.648, maní en cáscara USD 0.
+Ventas condicionadas a conseguir compradores, suma de 2027 a 2046: A pollo USD 1.771.610, legumbres USD 3.843, maní en cáscara USD 785; B pollo USD 438.464, legumbres USD 3.843, maní en cáscara USD 0; C pollo USD 2.015.552, legumbres USD 3.843, maní en cáscara USD 0.
 
 Matriz de la implementación recomendada, promedio de 2042 a 2046, cada producto en su unidad:
 
 | Producto | Producción | Casa | Transformación | Uso interno | Venta | Merma | Sin destino | Facturación | Aporte |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Pollo en canal | 310.365 | 1.393 | 0 | 0 | 308.972 | 0 | 0 | USD 1.157.982 | USD 430.327 |
-| Cerdo en canal | 119.070 | 557 | 19.680 | 0 | 98.833 | 0 | 0 | USD 416.712 | USD 141.887 |
-| Chorizo artesanal parrillero | 7.200 | 35 | 0 | 0 | 7.165 | 0 | 0 | USD 78.982 | USD 49.602 |
+| Pollo en canal | 310.365 | 1.393 | 0 | 0 | 300.611 | 8.361 | 0 | USD 971.980 | USD 244.325 |
+| Cerdo en canal | 119.070 | 557 | 19.680 | 0 | 95.421 | 3.412 | 0 | USD 390.919 | USD 116.094 |
 | Caña guadua preservada | 10.862 | 0 | 0 | 0 | 10.862 | 0 | 0 | USD 54.308 | USD 45.801 |
-| Tilapia | 10.800 | 209 | 0 | 0 | 10.591 | 0 | 0 | USD 63.546 | USD 40.592 |
-| Queso fresco | 13.947 | 836 | 0 | 0 | 13.111 | 0 | 0 | USD 39.333 | USD 30.166 |
-| Longaniza manaba | 9.200 | 70 | 0 | 0 | 9.130 | 0 | 0 | USD 50.322 | USD 14.122 |
+| Chorizo artesanal parrillero | 7.200 | 35 | 0 | 0 | 6.952 | 213 | 0 | USD 69.904 | USD 40.523 |
+| Tilapia | 10.800 | 209 | 0 | 0 | 10.167 | 424 | 0 | USD 61.004 | USD 38.050 |
+| Queso fresco | 13.947 | 836 | 0 | 0 | 12.586 | 524 | 0 | USD 37.759 | USD 28.593 |
 | Terneros y vacas de descarte | 16.630 | 0 | 0 | 0 | 16.630 | 0 | 0 | USD 16.630 | USD 13.492 |
-| Miel | 774 | 70 | 0 | 0 | 704 | 0 | 0 | USD 10.062 | USD 10.270 |
+| Longaniza manaba | 9.200 | 70 | 0 | 0 | 8.849 | 282 | 0 | USD 46.366 | USD 10.166 |
+| Miel | 774 | 70 | 0 | 0 | 700 | 5 | 0 | USD 9.122 | USD 9.330 |
 | Cacao seco | 41 | 0 | 0 | 0 | 41 | 0 | 0 | USD 5.346 | USD 4.519 |
-| Plátano y yuca | 7.038 | 4.877 | 0 | 0 | 2.053 | 108 | 0 | USD 616 | USD 2.940 |
+| Plátano y yuca | 7.038 | 4.877 | 0 | 0 | 2.140 | 22 | 0 | USD 1.177 | USD 3.501 |
 | Leche | 54.093 | 3.483 | 50.610 | 0 | 0 | 0 | 0 | USD 0 | USD 2.826 |
-| Aguacate | 1.327 | 380 | 0 | 0 | 852 | 95 | 0 | USD 1.279 | USD 1.952 |
+| Aguacate | 1.327 | 380 | 0 | 0 | 909 | 38 | 0 | USD 1.818 | USD 2.492 |
+| Tomate riñón | 2.127 | 771 | 0 | 0 | 1.302 | 54 | 0 | USD 1.302 | USD 1.705 |
 | Arroz pilado | 1.309 | 1.309 | 0 | 0 | 0 | 0 | 0 | USD 0 | USD 1.553 |
-| Tomate riñón | 2.127 | 771 | 0 | 0 | 1.220 | 136 | 0 | USD 915 | USD 1.319 |
+| Legumbres secas | 891 | 697 | 0 | 0 | 192 | 2 | 0 | USD 331 | USD 1.311 |
 | Café oro | 154 | 154 | 0 | 0 | 0 | 0 | 0 | USD 0 | USD 1.262 |
-| Legumbres secas | 891 | 697 | 0 | 0 | 190 | 4 | 0 | USD 228 | USD 1.208 |
-| Huevos | 2.628 | 492 | 0 | 0 | 2.136 | 0 | 0 | USD 8.329 | USD 975 |
-| Limón sutil | 1.026 | 418 | 0 | 0 | 559 | 49 | 0 | USD 448 | USD 891 |
-| Papaya | 1.247 | 836 | 0 | 0 | 362 | 49 | 0 | USD 217 | USD 843 |
-| Naranja | 2.369 | 1.216 | 0 | 0 | 1.012 | 141 | 0 | USD 303 | USD 757 |
-| Maracuyá | 701 | 557 | 0 | 0 | 116 | 28 | 0 | USD 81 | USD 541 |
-| Cebolla colorada | 663 | 317 | 0 | 0 | 305 | 41 | 0 | USD 244 | USD 491 |
-| Pepino | 1.278 | 253 | 0 | 0 | 943 | 82 | 0 | USD 472 | USD 483 |
-| Pimiento | 526 | 339 | 0 | 0 | 172 | 15 | 0 | USD 138 | USD 400 |
-| Acelga | 282 | 258 | 0 | 0 | 20 | 4 | 0 | USD 20 | USD 389 |
-| Mandarina | 713 | 228 | 0 | 0 | 437 | 48 | 0 | USD 219 | USD 340 |
-| Guanábana | 285 | 127 | 0 | 0 | 135 | 24 | 0 | USD 148 | USD 303 |
-| Cilantro y culantro | 150 | 138 | 0 | 0 | 11 | 2 | 0 | USD 15 | USD 276 |
-| Hierbas aromáticas y ají | 94 | 86 | 0 | 0 | 7 | 1 | 0 | USD 13 | USD 264 |
-| Camote | 432 | 133 | 0 | 0 | 282 | 17 | 0 | USD 169 | USD 251 |
-| Zapallo | 564 | 253 | 0 | 0 | 274 | 36 | 0 | USD 110 | USD 216 |
-| Lechuga de hoja suelta para calor | 203 | 95 | 0 | 0 | 92 | 16 | 0 | USD 92 | USD 207 |
-| Berenjena | 282 | 127 | 0 | 0 | 143 | 12 | 0 | USD 100 | USD 189 |
+| Limón sutil | 1.026 | 418 | 0 | 0 | 584 | 24 | 0 | USD 700 | USD 1.144 |
+| Papaya | 1.247 | 836 | 0 | 0 | 394 | 16 | 0 | USD 355 | USD 981 |
+| Naranja | 2.369 | 1.216 | 0 | 0 | 1.056 | 97 | 0 | USD 475 | USD 928 |
+| Huevos | 2.628 | 492 | 0 | 0 | 2.114 | 21 | 0 | USD 8.246 | USD 892 |
+| Pepino | 1.278 | 253 | 0 | 0 | 984 | 41 | 0 | USD 689 | USD 700 |
+| Cebolla colorada | 663 | 317 | 0 | 0 | 309 | 38 | 0 | USD 339 | USD 586 |
+| Maracuyá | 701 | 557 | 0 | 0 | 118 | 25 | 0 | USD 118 | USD 579 |
+| Pimiento | 526 | 339 | 0 | 0 | 180 | 8 | 0 | USD 198 | USD 460 |
+| Mandarina | 713 | 228 | 0 | 0 | 456 | 29 | 0 | USD 320 | USD 441 |
+| Acelga | 282 | 258 | 0 | 0 | 23 | 1 | 0 | USD 34 | USD 403 |
+| Guanábana | 285 | 127 | 0 | 0 | 152 | 6 | 0 | USD 228 | USD 383 |
+| Camote | 432 | 133 | 0 | 0 | 285 | 14 | 0 | USD 257 | USD 338 |
+| Cilantro y culantro | 150 | 138 | 0 | 0 | 12 | 0 | 0 | USD 24 | USD 285 |
+| Hierbas aromáticas y ají | 94 | 86 | 0 | 0 | 8 | 0 | 0 | USD 23 | USD 273 |
+| Zapallo | 564 | 253 | 0 | 0 | 274 | 36 | 0 | USD 165 | USD 271 |
+| Lechuga de hoja suelta para calor | 203 | 95 | 0 | 0 | 104 | 4 | 0 | USD 156 | USD 271 |
+| Berenjena | 282 | 127 | 0 | 0 | 149 | 6 | 0 | USD 149 | USD 238 |
 | Caña guadua rolliza | 10.866 | 0 | 10.862 | 0 | 5 | 0 | 0 | USD 10 | USD 9 |
 | Maíz | 7.971 | 0 | 0 | 704.342 | 0 | 0 | 0 | USD 0 | USD 0 |
 
 Pendiente de validar:
 
-- Compradores mayoristas del pollo que exceda los pedidos en los años de crecimiento.
-- Demanda de legumbres secas en los pedidos.
+- Mayoristas para el pollo que la red todavía no coloca en los años de crecimiento.
+- Compradores de legumbres secas en comercios y acopio.
 - Capacidad real de la planta láctea para procesar hasta 10 % sobre su volumen nominal.
 - Acopiadores de maní en cáscara (solo implementación A).
 - Composición de la huerta y de los frutales: sin ella las hortalizas, la fruta y el plátano tienen un precio por grupo y no por cultivo.
@@ -241,66 +389,66 @@ Los aportes entran justo cuando la caja se quedaría sin fondos, así la caja nu
 
 | Año | Aporte A | Aporte B | Aporte C | Retiro A | Retiro B | Retiro C |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2027 | USD 118.310 | USD 140.847 | USD 190.639 | USD 0 | USD 0 | USD 0 |
-| 2028 | USD 43.992 | USD 47.604 | USD 105.866 | USD 0 | USD 0 | USD 0 |
-| 2029 | USD 0 | USD 8.304 | USD 17.709 | USD 0 | USD 0 | USD 0 |
-| 2030 | USD 0 | USD 10.898 | USD 0 | USD 0 | USD 0 | USD 0 |
-| 2031 | USD 0 | USD 5.594 | USD 22.294 | USD 0 | USD 115.043 | USD 105.113 |
-| 2032 | USD 0 | USD 0 | USD 0 | USD 0 | USD 225.144 | USD 187.366 |
-| 2033 | USD 11.637 | USD 0 | USD 0 | USD 0 | USD 183.770 | USD 164.788 |
-| 2034 | USD 3.035 | USD 0 | USD 0 | USD 110.846 | USD 349.406 | USD 352.380 |
-| 2035 | USD 0 | USD 0 | USD 0 | USD 242.516 | USD 394.798 | USD 254.011 |
-| 2036 | USD 0 | USD 0 | USD 0 | USD 365.941 | USD 417.465 | USD 389.391 |
-| 2037 | USD 0 | USD 0 | USD 0 | USD 389.759 | USD 413.077 | USD 399.017 |
-| 2038 | USD 0 | USD 0 | USD 0 | USD 404.799 | USD 365.729 | USD 408.470 |
+| 2027 | USD 170.395 | USD 193.775 | USD 254.596 | USD 0 | USD 0 | USD 0 |
+| 2028 | USD 101.004 | USD 95.241 | USD 143.850 | USD 0 | USD 0 | USD 0 |
+| 2029 | USD 40.065 | USD 78.719 | USD 95.054 | USD 0 | USD 0 | USD 0 |
+| 2030 | USD 57.967 | USD 121.728 | USD 86.846 | USD 0 | USD 0 | USD 0 |
+| 2031 | USD 91.959 | USD 95.724 | USD 126.589 | USD 0 | USD 0 | USD 0 |
+| 2032 | USD 107.354 | USD 3.384 | USD 0 | USD 0 | USD 0 | USD 0 |
+| 2033 | USD 135.699 | USD 0 | USD 8.582 | USD 0 | USD 0 | USD 36.491 |
+| 2034 | USD 129.268 | USD 11.910 | USD 0 | USD 0 | USD 76.406 | USD 15.256 |
+| 2035 | USD 114.693 | USD 0 | USD 0 | USD 74.816 | USD 122.820 | USD 90.048 |
+| 2036 | USD 0 | USD 0 | USD 0 | USD 129.509 | USD 175.324 | USD 150.904 |
+| 2037 | USD 0 | USD 0 | USD 0 | USD 142.135 | USD 171.900 | USD 150.247 |
+| 2038 | USD 0 | USD 0 | USD 0 | USD 127.839 | USD 117.018 | USD 127.117 |
 
 Fuentes y usos de la implementación recomendada. Cada fila cumple: caja inicial + cobros + aportes − gastos − inversión fija − capital de trabajo − reposiciones − retiro = caja final.
 
 | Año | Caja inicial | Cobros | Aportes | Gastos | Inversión fija | Capital de trabajo | Reposiciones | Retiro | Caja final |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2027 | USD 0 | USD 79.206 | USD 190.639 | USD 86.824 | USD 163.254 | USD 12.450 | USD 0 | USD 0 | USD 7.317 |
-| 2028 | USD 7.317 | USD 304.952 | USD 105.866 | USD 216.930 | USD 117.945 | USD 15.570 | USD 0 | USD 0 | USD 67.690 |
-| 2029 | USD 67.690 | USD 547.024 | USD 17.709 | USD 394.394 | USD 103.812 | USD 16.980 | USD 0 | USD 0 | USD 117.237 |
-| 2030 | USD 117.237 | USD 820.816 | USD 0 | USD 650.404 | USD 122.454 | USD 23.070 | USD 0 | USD 0 | USD 142.125 |
-| 2031 | USD 142.125 | USD 1.051.808 | USD 22.294 | USD 916.105 | USD 149.781 | USD 45.228 | USD 0 | USD 105.113 | USD 0 |
-| 2032 | USD 0 | USD 1.189.808 | USD 0 | USD 884.942 | USD 23.205 | USD 1.911 | USD 0 | USD 187.366 | USD 92.384 |
-| 2033 | USD 92.384 | USD 1.413.368 | USD 0 | USD 1.198.338 | USD 95.766 | USD 46.860 | USD 0 | USD 164.788 | USD 0 |
-| 2034 | USD 0 | USD 1.576.484 | USD 0 | USD 1.210.204 | USD 588 | USD 3.240 | USD 720 | USD 352.380 | USD 9.352 |
-| 2035 | USD 9.352 | USD 1.719.068 | USD 0 | USD 1.385.084 | USD 57.807 | USD 20.388 | USD 11.130 | USD 254.011 | USD 0 |
-| 2036 | USD 0 | USD 1.810.132 | USD 0 | USD 1.410.556 | USD 4.164 | USD 5.865 | USD 156 | USD 389.391 | USD 0 |
-| 2037 | USD 0 | USD 1.849.964 | USD 0 | USD 1.438.767 | USD 3.324 | USD 3.477 | USD 5.379 | USD 399.017 | USD 0 |
-| 2038 | USD 0 | USD 1.855.412 | USD 0 | USD 1.439.109 | USD 399 | USD 9 | USD 7.425 | USD 408.470 | USD 0 |
+| 2027 | USD 0 | USD 71.065 | USD 254.596 | USD 102.183 | USD 207.652 | USD 15.826 | USD 0 | USD 0 | USD 0 |
+| 2028 | USD 0 | USD 283.124 | USD 143.850 | USD 273.876 | USD 130.743 | USD 18.603 | USD 0 | USD 0 | USD 3.752 |
+| 2029 | USD 3.752 | USD 495.308 | USD 95.054 | USD 430.003 | USD 99.312 | USD 17.847 | USD 0 | USD 0 | USD 46.952 |
+| 2030 | USD 46.952 | USD 731.236 | USD 86.846 | USD 637.555 | USD 134.355 | USD 24.543 | USD 0 | USD 0 | USD 68.581 |
+| 2031 | USD 68.581 | USD 930.296 | USD 126.589 | USD 913.414 | USD 150.381 | USD 49.296 | USD 0 | USD 0 | USD 12.375 |
+| 2032 | USD 12.375 | USD 1.074.970 | USD 0 | USD 907.437 | USD 39.405 | USD 4.692 | USD 0 | USD 0 | USD 135.811 |
+| 2033 | USD 135.811 | USD 1.263.224 | USD 8.582 | USD 1.213.377 | USD 108.864 | USD 48.885 | USD 0 | USD 36.491 | USD 0 |
+| 2034 | USD 0 | USD 1.405.652 | USD 0 | USD 1.261.450 | USD 16.788 | USD 6.768 | USD 720 | USD 15.256 | USD 104.670 |
+| 2035 | USD 104.670 | USD 1.531.852 | USD 0 | USD 1.415.821 | USD 55.308 | USD 18.213 | USD 57.132 | USD 90.048 | USD 0 |
+| 2036 | USD 0 | USD 1.605.400 | USD 0 | USD 1.441.695 | USD 4.164 | USD 8.481 | USD 156 | USD 150.904 | USD 0 |
+| 2037 | USD 0 | USD 1.631.748 | USD 0 | USD 1.470.059 | USD 3.324 | USD 5.241 | USD 2.877 | USD 150.247 | USD 0 |
+| 2038 | USD 0 | USD 1.637.196 | USD 0 | USD 1.470.433 | USD 399 | USD 189 | USD 15.624 | USD 127.117 | USD 23.434 |
 
 ## Diferencias entre implementaciones
 
-A y C usan el mismo método de construcción. C pone USD 159.528 más de efectivo externo, adelanta 3 años el 60 % del gasto y suma USD 262.716 de VAN. El capital adicional se recupera en julio de 2032.
+A y C usan el mismo método de construcción. C pone −USD 232.891 más de efectivo externo, adelanta 0 años el 60 % del gasto y suma USD 117.379 de VAN. El capital adicional se recupera en enero de 2034.
 
-B cambia el método de construcción. Frente a A pone USD 36.266 más y suma USD 483.090 de VAN. Frente a B, la recomendada pone USD 123.262 más y tiene USD 220.374 menos de VAN. Ese capital adicional no se recupera en 20 años.
+B cambia el método de construcción. Frente a A pone −USD 347.929 más y suma USD 263.430 de VAN. Frente a B, la recomendada pone USD 115.038 más y tiene USD 146.051 menos de VAN. Ese capital adicional no se recupera en 20 años.
 
 El efecto de la guadua se aisló con el mismo tope de efectivo, cambiando un componente por vez.
 
 | Tope | Paso | Efectivo externo máximo | Aporte | VAN | Año del 60 % |
 | --- | --- | --- | --- | --- | --- |
-| USD 100.000 | Construcción convencional (presupuesto de referencia) | USD 176.979 | USD 397.761 | USD 1.469.519 | 2035 |
-| USD 100.000 | Misma obra con caña guadua y el equipo de referencia | USD 130.949 | USD 404.888 | USD 1.590.915 | 2035 |
-| USD 100.000 | Equipo según el presupuesto desagregado | USD 114.555 | USD 408.822 | USD 1.643.906 | 2035 |
-| USD 100.000 | Calendario reoptimizado para galpón barato | USD 139.949 | USD 411.038 | USD 1.864.325 | 2032 |
-| USD 150.000 | Construcción convencional (presupuesto de referencia) | USD 226.778 | USD 400.847 | USD 1.631.847 | 2032 |
-| USD 150.000 | Misma obra con caña guadua y el equipo de referencia | USD 176.143 | USD 407.082 | USD 1.756.900 | 2032 |
-| USD 150.000 | Equipo según el presupuesto desagregado | USD 161.583 | USD 410.525 | USD 1.811.300 | 2032 |
-| USD 150.000 | Calendario reoptimizado para galpón barato | USD 213.245 | USD 413.586 | USD 1.952.610 | 2032 |
+| USD 100.000 | Construcción convencional (presupuesto de referencia) | USD 948.410 | USD 125.473 | USD 1.481 | None |
+| USD 100.000 | Misma obra con caña guadua y el equipo de referencia | USD 777.999 | USD 132.600 | USD 121.522 | None |
+| USD 100.000 | Equipo según el presupuesto desagregado | USD 704.224 | USD 136.534 | USD 174.513 | None |
+| USD 100.000 | Calendario reoptimizado para galpón barato | USD 734.106 | USD 135.325 | USD 203.103 | None |
+| USD 150.000 | Construcción convencional (presupuesto de referencia) | USD 859.920 | USD 130.378 | USD 93.471 | None |
+| USD 150.000 | Misma obra con caña guadua y el equipo de referencia | USD 682.470 | USD 136.613 | USD 217.672 | None |
+| USD 150.000 | Equipo según el presupuesto desagregado | USD 608.695 | USD 140.056 | USD 272.072 | None |
+| USD 150.000 | Calendario reoptimizado para galpón barato | USD 600.482 | USD 138.315 | USD 264.912 | None |
 
-Paso de C a A por grupo de decisiones, con el resto del plan fijo. La diferencia total es −USD 159.528. La suma de los efectos individuales da −USD 114.269 y el resto, −USD 45.259, es la interacción entre grupos.
+Paso de C a A por grupo de decisiones, con el resto del plan fijo. La diferencia total es USD 232.891. La suma de los efectos individuales da USD 204.153 y el resto, USD 28.738, es la interacción entre grupos.
 
 | Grupo de decisiones | Cambio de efectivo externo | Cambio de aporte | Cambio de VAN |
 | --- | --- | --- | --- |
-| Pollos y venta por pedidos | −USD 46.319 | −USD 5.277 | −USD 115.190 |
-| Cerdos y chacinados | −USD 57.265 | USD 0 | −USD 81.350 |
-| Lechería y queso | −USD 13.657 | −USD 1.501 | −USD 50.827 |
-| Guadua y preservado | USD 41.666 | USD 0 | USD 1.999 |
-| Tilapia | USD 3.493 | USD 0 | −USD 45.916 |
-| Obras de agua | −USD 33.400 | USD 670 | USD 6.114 |
-| Cultivos, café, cacao, miel y huerta | −USD 8.788 | −USD 1.190 | USD 535 |
+| Pollos | USD 11.313 | −USD 5.277 | −USD 10.995 |
+| Cerdos y chacinados | USD 67.916 | −USD 3.566 | −USD 17.039 |
+| Lechería y queso | USD 67.670 | −USD 1.473 | −USD 53.022 |
+| Guadua y preservado | USD 15.347 | USD 0 | USD 15.325 |
+| Tilapia | USD 67.741 | USD 0 | −USD 35.690 |
+| Obras de agua | −USD 13.400 | USD 670 | USD 6.114 |
+| Cultivos, café, cacao, miel y huerta | −USD 12.434 | −USD 2.703 | −USD 5.907 |
 
 ## Unidad avícola
 
@@ -346,17 +494,19 @@ El numeral 13.1.3 de la Resolución 0286 pide 3 km entre una granja avícola y u
 
 | Cambio | Efectivo externo máximo | Aporte | Cobertura | Año del 60 % |
 | --- | --- | --- | --- | --- |
-| Precios de carnes, queso, tilapia y huevo 5 % más altos | USD 289.759 | USD 495.858 | 131,8 % | 2032 |
-| Precios 5 % más bajos | USD 433.255 | USD 314.261 | 83,5 % | 2032 |
-| Precios 10 % más bajos | USD 530.004 | USD 223.462 | 59,4 % | 2034 |
-| Precios 15 % más bajos | USD 670.889 | USD 132.663 | 35,3 % | no llega |
-| Costos de granja, alimento y maíz 10 % más altos | USD 458.595 | USD 294.331 | 78,2 % | 2032 |
-| Compra por consumidor 25 % más baja, con venta mayorista del pollo que sobra | USD 475.459 | USD 267.880 | 71,2 % | 2032 |
-| Sin comprador de caña curada | USD 336.507 | USD 350.752 | 93,2 % | 2032 |
-| Todo el trabajo de la Orden pagado a USD 25 | USD 891.517 | USD 248.809 | 66,1 % | 2034 |
-| Pozos y albarrada al 60 % y estanques con más reposición | USD 346.506 | USD 405.059 | 107,7 % | 2032 |
-| Precios de referencia de carnicería de ciudad | USD 1.684.146 | USD 396 | 0,1 % | no llega |
-| Compra por consumidor 25 % más baja y sin comprador mayorista para el pollo que sobra | USD 862.675 | USD 72.099 | 19,2 % | no llega |
+| Precios de carnes, queso, tilapia y huevo 5 % más altos | USD 624.204 | USD 211.882 | 56,3 % | 2032 |
+| Precios 5 % más bajos | USD 949.303 | USD 61.008 | 16,2 % | no llega |
+| Precios 10 % más bajos | USD 1.747.900 | −USD 16.110 | -4,3 % | no llega |
+| Precios 15 % más bajos | USD 2.828.587 | −USD 87.260 | -23,2 % | no llega |
+| Costos de granja, alimento y maíz 10 % más altos | USD 1.226.538 | USD 22.593 | 6,0 % | no llega |
+| Consumo por persona 25 % más bajo en todas las localidades | USD 929.672 | USD 84.905 | 22,6 % | no llega |
+| Sin comprador de caña curada | USD 757.031 | USD 79.014 | 21,0 % | no llega |
+| Todo el trabajo de la Orden pagado a USD 25 | USD 2.351.275 | −USD 22.928 | -6,1 % | no llega |
+| Pozos y albarrada al 60 % y estanques con más reposición | USD 715.520 | USD 133.322 | 35,4 % | no llega |
+| Precios de referencia de carnicería de ciudad | USD 1.238.715 | USD 47.928 | 12,7 % | no llega |
+| Consumo por persona 25 % más bajo y sin mayoristas | USD 951.087 | USD 87.430 | 23,2 % | no llega |
+| Participación alcanzable de la Orden a la mitad en cada canal y localidad | USD 1.662.219 | −USD 4.451 | -1,2 % | no llega |
+| Participación alcanzable 50 % más alta | USD 630.728 | USD 223.066 | 59,3 % | 2032 |
 
 ## Plan de ejecución 2027
 
@@ -377,23 +527,24 @@ El numeral 13.1.3 de la Resolución 0286 pide 3 km entre una granja avícola y u
 | T2 | Primera sección de galpón de 12 × 30 m y corral de traspatio de hasta 10 madres, entre el segundo y el tercer trimestre | Primera sección de galpón de 12 × 30 m, entre el segundo y el tercer trimestre | Cuadrilla de la Orden | V4 |
 | T2 | Prueba de infiltración del bajo |  | Encargado de granja | V2 |
 | T3 | Primer lote de pollitos y faena básica con frío chico |  | Encargado de granja | V4 |
-| T3 | Venta por pedidos en Pedro Pablo Gómez y Paján |  | Responsable de ventas | V1 |
+| T3 | Primeras ventas a comercios e instituciones de Pedro Pablo Gómez, Jipijapa, Paján y Puerto López con camión refrigerado propio |  | Responsable comercial, vendedor, chofer y ayudante | V1 |
 | T3 | Prueba de bombeo de 8 horas |  | Contratista de perforación | V3 |
 | T3 | Obra de planta láctea | Obra de tostadora de maní | Contratista |  |
-| T4 | Registro de ventas, recompra y precio de los primeros lotes |  | Responsable de ventas | V1 |
+| T4 | Registro por establecimiento: precio, volumen, plazo, devoluciones y recompra |  | Responsable comercial | V1 |
+| T4 | Relevamiento de locales en Jipijapa y cotización de dos mayoristas |  | Responsable comercial | V9 |
 | T4 | Revisión de la Orden con ventas reales antes del segundo bloque de galpones (enero de 2028) |  | Superior con dos padres |  |
 
 | Implementación | T1 | T2 | S2 |
 | --- | --- | --- | --- |
-| A | USD 16.990 | USD 67.374 | USD 20.740 |
-| B | USD 48.096 | USD 55.437 | USD 32.940 |
-| C | USD 48.042 | USD 82.782 | USD 44.878 |
+| A | USD 16.990 | USD 62.374 | USD 67.940 |
+| B | USD 48.096 | USD 50.437 | USD 80.140 |
+| C | USD 48.042 | USD 77.782 | USD 92.078 |
 
 ## Validaciones pendientes
 
 | Código | Validación | Qué se mide | Plazo | Responsable | Condiciona | Si el resultado es desfavorable |
 | --- | --- | --- | --- | --- | --- | --- |
-| V1 | Ventas reales con los primeros lotes propios | Precio cobrado, recompra y volumen por consumidor en Pedro Pablo Gómez, Jipijapa y Paján | agosto de 2027 a enero de 2028 | Responsable de ventas designado por la Orden | Segundo bloque de galpones y nivel B de destinos | Se frena la ampliación avícola y el plan queda en la escala vendida |
+| V1 | Pruebas comerciales con lotes propios en comercios e instituciones | Precio, volumen semanal, frecuencia, plazo de pago, requisitos de calidad, devoluciones y recompra de carnicerías, pollerías, tiendas, restaurantes, hoteles e instituciones de Pedro Pablo Gómez, Jipijapa, Paján y Puerto López | agosto de 2027 a enero de 2028 | Responsable comercial designado por la Orden | Segundo bloque de galpones, primer local propio en Jipijapa y ritmo de la red comercial | Se frena la ampliación avícola y la red queda en los clientes que compran |
 | V2 | Infiltración del bajo | Pérdida de agua de un pozo de prueba en el bajo durante una semana de seca | junio de 2027 | Encargado de granja | Estanques de tilapia | Revestimiento o menos superficie de estanques |
 | V3 | Caudal de los pozos | Prueba de bombeo de 8 horas en la seca | septiembre de 2027 | Contratista de perforación con el encargado | Pozos 2 y 3, cacao con riego y crecimiento de las granjas | Más reservorio o menos superficie regada |
 | V4 | Respuesta de Agrocalidad | Consulta formal sobre distancias del sitio avícola y del segundo sitio porcino | enero a junio de 2027 | Padre administrador con veterinario autorizado | Toda la obra avícola y la granja porcina comercial | Traslado del diseño a otro sitio con los mismos módulos |
@@ -401,7 +552,7 @@ El numeral 13.1.3 de la Resolución 0286 pide 3 km entre una granja avícola y u
 | V6 | Verificación territorial y térmica del diseño avícola | Levantamiento del sitio con nivel y GPS y registro de temperatura y humedad | enero de 2027 en adelante | Encargado de granja con un topógrafo | Replanteo de galpones y densidad de cada mes | Décima sección o menor densidad |
 | V7 | Autorización del desmonte | Permiso para el desmonte de hasta 0,7 ha de bosque en el sitio avícola y del camino | primer semestre de 2027 | Padre administrador | Terrazas y camino del sitio avícola | Búsqueda de otro sitio sin bosque |
 | V8 | Inventario del guadual existente | Cañas maduras aprovechables del guadual cercano a Lepanto | enero de 2027 | Encargado de granja | Galpones de caña antes de 2031 | Compra de caña o construcción convencional |
-| V9 | Compradores de los excedentes | Tiendas y mayoristas para el pollo que exceda los pedidos, demanda de legumbres secas en los pedidos y capacidad de la planta láctea sobre su volumen nominal | agosto de 2027 a junio de 2028 | Responsable de ventas con el encargado de la planta láctea | Ventas condicionadas del pollo, las legumbres y el maní en cáscara | El pollo se ajusta con menos lotes en esos años; legumbres al consumo de la casa y la leche que sobre a los terneros |
+| V9 | Locales propios y mayoristas | Alquiler, permisos y flujo de público de tres locales disponibles en Jipijapa antes del primer local; precio y volumen de dos mayoristas para el pollo de los años de crecimiento; compradores de legumbres y maní en cáscara; capacidad de la planta láctea sobre su volumen nominal | septiembre de 2027 a junio de 2028 | Responsable comercial con el encargado de la planta láctea | Apertura de locales, ventas a mayoristas y ventas de legumbres y maní en cáscara | Sin local, la venta sigue a comercios e instituciones con menor margen; sin mayorista, menos lotes de pollo en los años de crecimiento |
 | V10 | Análisis del suero y prueba de consumo | Materia seca, proteína, lactosa, sodio y acidez del suero de la quesería propia, y consumo voluntario de los cerdos de 25 a 60 kg | primer trimestre de 2032, antes del primer año con suero | Encargado de la planta láctea con el veterinario | Uso del suero en la ración | Se baja la inclusión o el suero va a la compostera; el modelo vuelve a la dieta aprobada |
 | V11 | Inventario de frutales existentes | Aguacates, naranjos y limoneros del predio: cantidad, edad, estado y ubicación | enero de 2027 | Encargado de granja | Cantidad de plantas nuevas de cada especie y fecha de la primera cosecha | Sin efecto: el plan ya compra todas las plantas |
 
@@ -414,7 +565,7 @@ El numeral 13.1.3 de la Resolución 0286 pide 3 km entre una granja avícola y u
 | Suero de la quesería sin efecto en la dieta porcina | Modelo v13.2: el suero iba a los cerdos y la dieta no lo descontaba | Ración de mínimo costo con suero en las categorías aptas, asignación mensual limitada por el suero producido y costos de manejo | corregida con hipótesis |
 | Inventario de frutales existentes | Pedido de la Orden: aguacates, naranjos y limoneros identificados | No hay conteo ni ubicación en los archivos del proyecto; el plan los toma como plantas nuevas hasta el inventario de la validación V11 | pendiente de la Orden |
 | Producción sin destino | Modelo v13.2: leche, legumbres, pollo, chacinados y maní quedaban como sobrante sin valor en algunos años de las implementaciones | Cada producto tiene destino: queso adicional, cría de terneros, venta por pedidos, venta mayorista condicionada o transformación ajustada al destino | corregida |
-| Legumbres y maní en cáscara sin parámetros comerciales | Modelo v13.2: sin precio ni capacidad de venta | Precio de referencia publicado o comparable, capacidad por consumidor y venta condicionada | corregida con hipótesis |
+| Legumbres y maní en cáscara sin parámetros comerciales | Modelo v13.2: sin precio ni capacidad de venta | Precio de referencia publicado o comparable y venta condicionada; desde el 11/12/2026 la capacidad sale de la red comercial por canal y localidad | corregida con hipótesis |
 | Hortalizas, fruta y plátano sin merma ni acondicionamiento | Modelo v13.2: toda la producción vendida llegaba al cliente sin costo de preparación | Merma comercial y costo de acondicionamiento por kilo | corregida con hipótesis |
 | Ahorro de la guadua cargado como confirmado | Presentación, planilla en línea, documento y Excel anteriores a la consolidación | A y C usan el presupuesto de referencia y la guadua queda como implementación B condicionada | corregida |
 | Agua avícola sin la faena | Modelo anterior: 0,10 m³ por lote y mes | 0,185 m³ por lote y mes con bebida, lavado, faena y personal | corregida |
@@ -426,13 +577,13 @@ El numeral 13.1.3 de la Resolución 0286 pide 3 km entre una granja avícola y u
 | Título de la planilla en línea | «Inversión por etapas · Versión 7» contiene hojas de las versiones 12, 13 y 13.2 | Se documenta; el título no se cambió para no romper enlaces | documentada |
 | Caña propia contada como material de obra y como venta | Corridas con galpones de guadua (implementación B y variantes) de la versión 13.2 inicial | Desde 2031 la caña de cada sección nueva y de cada reposición sale de la cosecha propia y se descuenta de la venta, primero la rolliza y después la preservada; el faltante se compra a USD 3,50. Se volvieron a correr las 16 corridas con guadua | corregida |
 | Inversión de cada año cargada en el primer trimestre | Caja mensual del modelo | Se informa en la plataforma; el efectivo externo real puede ser algo menor si la obra se escalona dentro del año | documentada |
-| Implementación mínima por encima de su tope | Tope nominal de USD 100.000 | El plan mide USD 176.979 con la unidad avícola de 3.240 m², el sitio de USD 12.000, la bodega con silos y el segundo reservorio adelantado por el agua de faena | documentada |
+| Implementación mínima por encima de su tope | Tope nominal de USD 100.000 | El plan mide USD 948.410 con la unidad avícola de 3.240 m², el sitio de USD 12.000, la bodega con silos y el segundo reservorio adelantado por el agua de faena | documentada |
 
 ## Limitaciones
 
 ### Del modelo y los datos
 
-- El presupuesto de los galpones de caña guadua es una hipótesis. Solo el cemento tiene precio publicado. Por eso la implementación B queda condicionada a cotizaciones, al cálculo estructural y al inventario de caña, y las otras tres usan el presupuesto de referencia de USD 70 por m² de obra relevado por la Orden y USD 30 por m² de equipo, sin cotización.
+- El presupuesto de los galpones de caña guadua es una hipótesis. Solo el cemento tiene precio publicado. Por eso la implementación B queda condicionada a cotizaciones, al cálculo estructural y al inventario de caña, y las otras usan el presupuesto de referencia de USD 70 por m² de obra relevado por la Orden y USD 30 por m² de equipo, sin cotización.
 - La consulta a Agrocalidad sobre los numerales 13.1.3 de la Resolución 0286 y 6.1.3 de la Resolución 0287 no se envió. El texto está en la sección Diseño avícola y en las descargas.
 - El sitio avícola del sur-sudeste ocupa 0,68 ha de bosque y unos 0,3 ha de camino. Necesita autorización de desmonte antes de cualquier obra.
 - El relieve del bloque norte sale del levantamiento. El del bloque sur es una estimación a partir de FinnApp y la vista 3D lo marca con otra clase de certidumbre.
@@ -441,20 +592,22 @@ El numeral 13.1.3 de la Resolución 0286 pide 3 km entre una granja avícola y u
 - El modelo decide por año. En 2027 la inversión sigue el plan trimestral y la primera venta es en agosto. Desde 2028 carga la inversión de cada año en el primer trimestre: por eso el pico de efectivo cae en marzo.\n- Las reglas de obra avícola por secciones enteras y de medio año de queso en 2027 se aplican al valuar cada plan. El optimizador eligió los planes sin esas reglas: un plan óptimo con ellas puede ser algo distinto.\n- La granja porcina comercial rinde 40 % el primer año: supone cerdas compradas servidas. El traspatio no produce el año de su construcción.\n- Los costos de operación de cada módulo se cargan completos desde el primer año.\n- El jornal contratado es de USD 25 por día. La Orden había indicado USD 20 y falta su confirmación.
 - La caña propia que va a la obra de los galpones de guadua se descuenta de la venta desde 2031. Cuando sale de la caña ya preservada, el preservado queda pagado dos veces: en la planta y en el presupuesto del galpón. Son unos USD 1.300 en 20 años en la implementación B, a favor de la prudencia.
 - Las cañas de obra de 2027 a 2030 salen del guadual existente, que no está inventariado. El modelo no carga su compra.
-- Los precios de venta y la demanda son supuestos del plan hasta la validación V1 con los primeros lotes.
+- Los precios por canal y la capacidad de cada canal en cada localidad son supuestos del plan hasta las pruebas comerciales V1 y V9 con establecimientos reales. La participación alcanzable de la Orden es una hipótesis: con la mitad, el aporte de la implementación C cae a USD -4.451 por año; con 50 % más, sube a USD 223.066 y llega al 60 % del gasto en 2032.
+- Los kilómetros por camino salen de la distancia en línea recta por 1,35. El costo del furgón refrigerado, el flete contratado, el alquiler de cada localidad y los equipos de los locales son estimaciones sin cotización.
+- El modelo comercial decide cada año con el mercado maduro y opera con la rampa real de clientes. No optimiza los 20 años a la vez: un local podría convenir antes o después de lo que muestra el plan.
 - La Orden no informó la antigüedad de los 16 seminaristas actuales. El modelo los toma como dos cohortes de 8 que ingresaron en 2025 y 2026. La sección Evolución del seminario muestra la alternativa con los 16 repartidos en los nueve años de formación.
 - La Orden no informó en qué mes ingresa y egresa cada cohorte. El modelo usa mayo.
 - La leche que sobra va a queso adicional hasta 10 % sobre el volumen nominal de la planta láctea. Esa holgura es una hipótesis técnica a probar con una semana de operación.
-- La venta del pollo que excede los pedidos en los años de crecimiento, las legumbres por pedidos y el maní en cáscara son proyecciones condicionadas a conseguir compradores (validación V9).
+- La venta a mayoristas del pollo que la red todavía no coloca en los años de crecimiento, las legumbres y el maní en cáscara son proyecciones condicionadas a conseguir compradores (validación V9).
 - Las mermas comerciales y el costo de acondicionamiento de cada especie de la huerta y de los frutales, del plátano y de las legumbres son hipótesis con referencia, sin medición propia.
 - Rendimientos, marcos de plantación, coeficientes de trabajo y calendarios de la huerta y de los frutales son hipótesis de referencia para ladera con riego. Se ajustan con los registros de los dos primeros años.
-- Pimiento, pepino, zapallo, berenjena, acelga, lechuga, cilantro, hierbas aromáticas y guanábana no tienen precio relevado y su precio por pedidos es una hipótesis. Las demás especies parten de precios publicados del SIPA, de la prensa de Manabí o de la planilla de precios de la Orden.
-- La demanda de la casa por especie y la capacidad de los pedidos por especie son supuestos del plan. Lo que excede los pedidos va a la compostera sin valor.
+- Pimiento, pepino, zapallo, berenjena, acelga, lechuga, cilantro, hierbas aromáticas y guanábana no tienen precio relevado y su precio al comercio es una hipótesis. Las demás especies parten de precios publicados del SIPA, de la prensa de Manabí o de la planilla de precios de la Orden.
+- La demanda de la casa por especie y el consumo por persona que dimensiona el mercado de cada especie son supuestos del plan. Lo que la red comercial no coloca va a la compostera sin valor.
 - Con las 0,23 ha aprobadas, la huerta de la implementación C cubre en régimen unos 57 % de los kilos de hortalizas que necesita la casa y los frutales unos 77 % de la fruta. La estación de lluvias limita el tomate de enero a marzo y la cebolla y el camote se guardan poco tiempo.
 - Los archivos del proyecto no registran conteo ni ubicación de aguacates, naranjos ni limoneros existentes. El plan compra todas las plantas. El inventario de la validación V11 reduce la compra y adelanta la cosecha.
 - La composición del suero propio no está medida. El modelo usa la del suero dulce líquido de referencia de Iowa State y un tope del 25 % de la materia seca de la ración. La validación V10 analiza el suero y el consumo de los cerdos antes del primer año de uso.
 - El reparto mensual de la leche, de 85 % a 120 % del promedio, es una hipótesis.
-- El suero entra en la ración desde el año en que su ahorro cubre el manejo y los jornales: 2032 en B, C y D y 2038 en A. Antes va a la compostera.
+- El suero entra en la ración desde el año en que su ahorro cubre el manejo y los jornales: 2032 en B y C y 2038 en A. Antes va a la compostera.
 
 ### De la plataforma
 

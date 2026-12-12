@@ -44,7 +44,7 @@ function inicio(main, { D, ir }) {
     ['Lechería y queso', `${fmt(f.vacas)} vacas`, 'Ladera, silvopastura y bajo'],
     ['Guadua', `${ha2(f.guadua_ha)} y ${fmt(f.canas_preservadas)} cañas preservadas`, 'Riberas, laderas fuertes y bajo'],
     ['Café, cacao, miel y huevos', `${ha2(f.cafe_ha)} de café, ${ha2(f.cacao_ha)} de cacao, ${fmt(f.colmenas)} colmenas, ${fmt(f.gallinas)} gallinas`, 'Bloque norte'],
-    ['Venta por pedidos', fmt(f.consumidores) + ' consumidores equivalentes', 'Pedro Pablo Gómez, Jipijapa, Paján y Puerto López']], { caption: `Implementación ${i}, año 2046` })));
+    ['Red comercial', `${fmt(f.locales)} locales propios, ${fmt(f.clientes)} clientes y ${fmt(f.camiones)} camión refrigerado`, 'Comercios, instituciones, mayoristas, locales propios y venta en origen en Pedro Pablo Gómez, Jipijapa, Paján, Puerto López y Portoviejo']], { caption: `Implementación ${i}, año 2046` })));
   // cómo leer
   main.append(seccion('Cómo recorrer la plataforma', null, h('div', { class: 'grid g3' },
     card('En cinco minutos', 'Esta portada, el propósito y la presentación ejecutiva cuentan qué es el proyecto, dónde está, qué produce y cuánto necesita.', 'presentacion', 'Presentación'),
