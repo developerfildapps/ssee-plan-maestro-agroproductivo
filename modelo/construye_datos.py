@@ -275,13 +275,22 @@ acts = {a: e for a, e in acts.items() if any(e['por_impl'].values())}
 for e in acts.values():
     e['en_recomendada'] = 'C' in e['por_impl'] and (e['por_impl']['C']['escala'] or 0) > 1e-6
     e['estado'] = 'incluida en la recomendada' if e['en_recomendada'] else ('solo en otras implementaciones' if any(v['escala'] > 1e-6 for v in e['por_impl'].values()) else 'contemplada, sin escala en las cuatro implementaciones')
+# clientes enteros (11/12/2026): el modelo trata la cantidad de clientes como continua; la plataforma la redondea hacia arriba
+# por canal y localidad, igual que la tabla de la red comercial
+_ent = lambda dct: int(sum(math.ceil(v - 0.05) for v in dct.values() if v > 0.05))
+for im in IMPL:
+    i = im['id']; wx_ = jl(V132 + 'web/%s.json' % im['run'])['comercial']['anios']
+    for y, a in enumerate(wx_):
+        D[i]['fisico'][y]['clientes'] = _ent(a['clientes'])
+        COM['impl'][i]['serie'][y]['clientes'] = _ent(a['clientes'])
+    COM['impl'][i]['clientes_red'] = int(sum(max(1, math.ceil(r['clientes'] - 0.05)) for r in COM['impl'][i]['red'] if r['canal'] not in ('LOC', 'ORI')))
 # textos de la matriz de actividades de la versión 13
 import importlib.util
 spec = importlib.util.spec_from_file_location('c13', '/home/claude/v6/contenido13.py'); c13 = importlib.util.module_from_spec(spec); spec.loader.exec_module(c13)
 FMT = jl(V13 + 'datos13.json')['fmt']
 _sc = COM['impl']['C']['serie']; _rg = range(15, 20); _ad = {f['n']: f for f in COM['impl']['C']['antes']}
 _mil = lambda x: '{:,.0f}'.format(x).replace(',', '.')
-FMT.update(com_red=f"Red de {_mil(np.mean([_sc[y]['clientes'] for y in _rg]))} clientes, {len(_sc[19]['locales'])} locales propios y {_sc[19]['camiones']} camión refrigerado",
+FMT.update(com_red=f"Red de {COM['impl']['C']['clientes_red']} clientes, {len(_sc[19]['locales'])} locales propios y {_sc[19]['camiones']} camión refrigerado",
            com_inv='USD ' + _mil(_ad['Inversión comercial de los primeros 10 años']['despues']) + ' en 10 años', com_dif=('Pérdida de USD ' if _ad['Aporte anual al seminario']['dif'] < 0 else 'Ganancia de USD ') + _mil(abs(_ad['Aporte anual al seminario']['dif'])) + ' por año frente al modelo comercial anterior')
 def fm(s):
     try: return s.format(**FMT)

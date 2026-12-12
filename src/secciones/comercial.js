@@ -19,7 +19,7 @@ export async function render(main, { D }) {
   main.append(h('div', { class: 'kpis' },
     kpi(usd(rg(s => s.ventas)), 'Ventas por año, 2042 a 2046'), kpi(usd(rg(s => s.costo_total)), 'Costo comercial por año'),
     kpi(fmt(S[19].locales.length), 'Locales propios en 2046'), kpi(fmt(S[19].camiones), 'Camiones refrigerados'),
-    kpi(fmt(rg(s => s.clientes)), 'Clientes activos'), kpi(fmt(rg(s => s.fte), 1), 'Puestos comerciales')));
+    kpi(fmt(ci.clientes_red), 'Clientes en la red, 2042 a 2046'), kpi(fmt(rg(s => s.fte), 1), 'Puestos comerciales')));
 
   // ---- red: qué se vende, a quién y dónde
   main.append(seccion('Qué se vende, a quién y dónde', `Implementación ${i} · ${d.nombre}. Promedio de 2042 a 2046. El costo comercial incluye personal de venta, local, incobrables y logística asignada por kilo. La compra por cliente es una hipótesis hasta las pruebas con establecimientos reales.`,
