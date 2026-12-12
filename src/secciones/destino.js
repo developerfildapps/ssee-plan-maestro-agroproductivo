@@ -55,10 +55,10 @@ export function render(main, { D }) {
     nota(`Aporte del año en el modelo: ${usd(im.anual.aporte[k])}. Diferencia de la conciliación: ${usd(apTot - im.anual.aporte[k], 2)}.`)));
 
   // ---- antes y después en las implementaciones
-  const ab = IMPLS.map(x => { const a = D.impl[x].antes_destino, r = D.impl[x].resumen;
-    return [`<span class="impl-tag i${x.toLowerCase()}" aria-hidden="true">${x}</span>${D.impl[x].corto}`, usdS(r.ventas - a.ventas), usdS(r.costos_reg - a.costos), usdS(r.caja - a.caja), usdS(r.aporte - a.aporte),
+  const ab = IMPLS.map(x => { const a = D.impl[x].antes_destino, r = (D.impl[x].hist || D.impl[x]).resumen;
+    return [`<span class="impl-tag i${x.toLowerCase()}" aria-hidden="true">${x}</span>${(D.impl[x].hist || D.impl[x]).corto}`, usdS(r.ventas - a.ventas), usdS(r.costos_reg - a.costos), usdS(r.caja - a.caja), usdS(r.aporte - a.aporte),
       usdS(r.ext - a.ext), pct(r.cobertura), `${a.anio100 || 'no llega'} → ${r.anio100 || 'no llega'}`, fmt(r.jornales_reg - a.jornales)]; });
-  main.append(seccion('Qué cambió con la corrección de destinos', 'Diferencias en régimen, promedio de 2042 a 2051, frente a la versión publicada antes de esta corrección. Las escalas, las superficies, las obras y los calendarios no cambian.',
+  main.append(seccion('Qué cambió con la corrección de destinos', 'Historial de la versión del 11/12/2026: diferencias en régimen, promedio de 2042 a 2051, frente a la versión publicada antes de esta corrección. Las escalas, las superficies, las obras y los calendarios no cambian.',
     tabla(['Implementación', 'Facturación', 'Costos', 'Flujo monetario', 'Aporte', 'Efectivo externo', 'Cobertura', 'Año del 100 %', 'Jornales'], ab, { num: [1, 2, 3, 4, 5, 6, 8] }),
     nota('El ahorro alimentario no cambia: el consumo de la casa sigue la misma población. Jornales: diferencia por año en régimen.')));
 

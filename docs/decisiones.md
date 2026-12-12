@@ -2,6 +2,19 @@
 
 Auditoría de cierre del 11 de diciembre de 2026. Cuando dos instrucciones de la Orden se contradicen, rige la más reciente.
 
+## Reoptimización del 12 de diciembre de 2026
+
+| Decisión | Cómo la aplica el modelo |
+|---|---|
+| Tres propuestas con tope estricto de efectivo externo: USD 200.000, USD 300.000 y USD 400.000 | El máximo déficit de la caja mensual y la suma de inyecciones externas quedan bajo el tope. El optimizador apunta al 95 % del tope |
+| Sin préstamos, donaciones ni aportes extraordinarios de la Orden | El único financiamiento es el efectivo externo de la propuesta |
+| Producción, infraestructura, transformación, mercado y financiamiento en un solo problema | La red comercial (localidades, locales, flete y personal) entra en la optimización con su costo y su rampa |
+| Crecimiento con reproducción propia | Vacas de fundación y vaquillonas retenidas; cerdas de genética inicial limitadas y cachorras retenidas; se compran pollitos BB y alevines |
+| La escala de 181.550 pollitos y 3.240 m² deja de ser fija | El galpón se dimensiona por secciones de 360 m² según el margen de cada canal |
+| Dos hectáreas de tilapia | Piso de 2 ha al final del horizonte en las tres propuestas |
+| Continuidad de clientes | La venta a comercios e instituciones de cada localidad no baja de un año al siguiente |
+| Versiones anteriores como historial | Rama `version-antes-reoptimizacion`, corridas en `modelo/corridas/historico_antes_reoptimizacion` y el documento consolidado anterior en el anexo del nuevo |
+
 ## Decisiones expresas de la Orden
 
 | Decisión | Fecha | Cómo la aplica el modelo |

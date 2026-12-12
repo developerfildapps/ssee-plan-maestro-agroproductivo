@@ -22,7 +22,7 @@ export async function render(main, { D }) {
     kpi(fmt(ci.clientes_red), 'Clientes en la red, 2042 a 2046'), kpi(fmt(rg(s => s.fte), 1), 'Puestos comerciales')));
 
   // ---- red: qué se vende, a quién y dónde
-  main.append(seccion('Qué se vende, a quién y dónde', `Implementación ${i} · ${d.nombre}. Promedio de 2042 a 2046. El costo comercial incluye personal de venta, local, incobrables y logística asignada por kilo. La compra por cliente es una hipótesis hasta las pruebas con establecimientos reales.`,
+  main.append(seccion('Qué se vende, a quién y dónde', `Propuesta ${i} · ${d.nombre}. Promedio de 2042 a 2046. El costo comercial incluye personal de venta, local, incobrables y logística asignada por kilo. La compra por cliente es una hipótesis hasta las pruebas con establecimientos reales.`,
     tabla(['Canal', 'Localidad', 'Clientes', 'Venta semanal por cliente o local', 'kg semanales por cliente o local', 'Entregas por semana', 'Plazo de pago', 'Ventas por año', 'Costo comercial', 'Margen comercial', 'Productos principales'],
       ci.red.map(r => {
         const n = r.canal === 'LOC' ? 1 : Math.max(1, Math.ceil(r.clientes - 0.05));   // clientes enteros: el modelo los trata como continuos
@@ -46,7 +46,7 @@ export async function render(main, { D }) {
   // ---- matriz de precios
   const pr = (o, c) => !o[c] ? 'no se vende' : (Math.abs(o[c].pueblo - o[c].ciudad) > 0.005 ? `${usd(o[c].pueblo, 2)} · ciudad ${usd(o[c].ciudad, 2)}` : usd(o[c].pueblo, 2));
   const porCanal = o => ORD.filter(c => o[c] !== undefined).map(c => `${CC[c]} ${usd(o[c], 2)}`).join('<br>');
-  main.append(seccion('Matriz de precios por canal', 'Precio neto que recibe la Orden por unidad, antes de sus costos comerciales. El precio de ciudad rige en Portoviejo, Manta y Guayaquil. El costo comercial por canal y el margen neto son de la implementación C en régimen, para Pedro Pablo Gómez, Jipijapa, Paján y Puerto López.',
+  main.append(seccion('Matriz de precios por canal', 'Precio neto que recibe la Orden por unidad, antes de sus costos comerciales. El precio de ciudad rige en Portoviejo, Manta y Guayaquil. El costo comercial por canal y el margen neto son de la propuesta C en régimen, para Pedro Pablo Gómez, Jipijapa, Paján y Puerto López.',
     tabla(['Producto', 'Unidad', 'Mayorista', 'Comercio minorista', 'Institucional', 'Local propio', 'En origen', 'Costo comercial por canal', 'Margen neto por canal', 'Certeza', 'Origen del dato'],
       C.matriz.map(f => [f.n, f.u, pr(f.precios, 'MAY'), pr(f.precios, 'MIN'), pr(f.precios, 'INS'), pr(f.precios, 'LOC'), pr(f.precios, 'ORI'), porCanal(f.costo), porCanal(f.margen), f.cert, f.fuente]), { ordenable: true }),
     nota('Se distinguen el precio al consumidor (local propio), el precio al comercio (precio al público menos el margen del comercio), el precio institucional (punto medio entre ambos, hipótesis) y el precio al mayorista o en origen. Los precios están netos de IVA. El costo comercial suma personal de venta, local, incobrables, merma valorizada, costo financiero del plazo de pago a 10 % anual y logística por kilo.')));
@@ -54,7 +54,7 @@ export async function render(main, { D }) {
   // ---- mapa regional y localidades
   const m = h('div', { style: 'height:440px;border-radius:10px;border:1px solid var(--linea)' });
   const ley = h('div', { class: 'nota', html: '<b>Referencias.</b> Círculo verde oscuro: local propio previsto, con su año de apertura. Círculo ocre: localidad con compradores potenciales que la red atiende. Círculo gris: localidad estudiada que la red no atiende. Línea: ruta del camión desde la finca, más gruesa cuanto más volumen. Compradores confirmados: ninguno. Todo lo que muestra el mapa es proyección.' });
-  main.append(seccion('Mapa de la red comercial proyectada', `Implementación ${i}, régimen. Las ubicaciones son las de cada ciudad; ningún establecimiento está identificado.`, m, ley));
+  main.append(seccion('Mapa de la red comercial proyectada', `Propuesta ${i}, régimen. Las ubicaciones son las de cada ciudad; ningún establecimiento está identificado.`, m, ley));
   const lim = await fetch('./data/geo/limite.geojson').then(x => x.json());
   const map = L.map(m, { scrollWheelZoom: false }).setView([-1.45, -80.45], 9);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a>' }).addTo(map);
@@ -76,12 +76,12 @@ export async function render(main, { D }) {
 
   // ---- locales propios
   const LE = C.locales_eval;
-  main.append(seccion('Locales propios', 'Evaluación de un local de 50 m² en cada localidad, con la implementación C. El margen adicional es lo que el local cobra por encima de vender lo mismo a comercios de la localidad, después de su merma. El equilibrio es la venta anual que paga alquiler, servicios, permisos, encargado, un vendedor y la depreciación del equipamiento. No se usa el costo anterior por cada 1.000 consumidores.',
+  main.append(seccion('Locales propios', 'Evaluación de un local de 50 m² en cada localidad, con la propuesta C. El margen adicional es lo que el local cobra por encima de vender lo mismo a comercios de la localidad, después de su merma. El equilibrio es la venta anual que paga alquiler, servicios, permisos, encargado, un vendedor y la depreciación del equipamiento. No se usa el costo anterior por cada 1.000 consumidores.',
     tabla(['Localidad', 'Alquiler por año', 'Adecuación y equipos', 'Personal mínimo por año', 'Costo fijo por año', 'Margen adicional', 'Venta de equilibrio', 'Capacidad', 'Venta proyectada', 'Margen operativo', 'Recupero', 'Empleo', 'Efectivo para abrir', 'Decisión'],
       LE.map(e => [e.n, usd(e.renta), usd(e.adecuacion), usd(e.personal_min), usd(e.fijo), pct(e.tasa), e.equilibrio ? usd(e.equilibrio) : 'no se alcanza', usd(e.capacidad), usd(e.ventas), usd(e.margen), e.recupero ? `${fmt(e.recupero, 1)} años` : 'no abre', fmt(e.empleo), usd(e.caja), e.decision]),
       { num: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], ordenable: true }),
     tabla(['Partida del local', 'USD', 'Origen'], LE[0].equipos.map(q => [q[0], usd(q[1]), q[2]]), { num: [1] }),
-    tabla(['Red de locales', 'Locales y apertura', 'Aporte por año', 'VAN a 10 %', 'Efectivo externo'], C.locales_comp.map(e => [e.n, e.locales.map(x => `${LN[x[0]]} ${x[1]}`).join(', ') || 'ninguno', usd(e.aporte), usd(e.van), usd(e.ext)]), { num: [2, 3, 4], caption: 'Implementación C con la misma producción' }),
+    tabla(['Red de locales', 'Locales y apertura', 'Aporte por año', 'VAN a 10 %', 'Efectivo externo'], C.locales_comp.map(e => [e.n, e.locales.map(x => `${LN[x[0]]} ${x[1]}`).join(', ') || 'ninguno', usd(e.aporte), usd(e.van), usd(e.ext)]), { num: [2, 3, 4], caption: 'Propuesta C con la misma producción' }),
     nota('Condiciones para abrir un local: un año de ventas a comercios de la localidad, tres locales relevados con contrato modelo, permiso de funcionamiento de ARCSA y patente municipal, cámara y vitrinas instaladas, y venta proyectada por encima del equilibrio con la rampa de los primeros años.')));
 
   // ---- logística
@@ -113,12 +113,12 @@ export async function render(main, { D }) {
     nota('Vida útil de referencia general para producto refrigerado; se ajusta con el registro sanitario de cada producto.')));
 
   // ---- estrategias
-  main.append(seccion('Estrategias comparadas', 'La misma producción de la implementación C vendida con distintos conjuntos de canales. La venta en origen de caña, ganado, cacao y maní en cáscara está en todas.',
+  main.append(seccion('Estrategias comparadas', 'La misma producción de la propuesta C vendida con distintos conjuntos de canales. La venta en origen de caña, ganado, cacao y maní en cáscara está en todas.',
     tabla(['Estrategia', 'Aporte por año', 'VAN a 10 %', 'Efectivo externo', 'Sin vender en régimen', 'Locales'], C.estrategias.map(e => [e.n, usd(e.aporte), usd(e.van), usd(e.ext), e.sin_vender_usd ? usd(e.sin_vender_usd) + ' por año' : 'nada', e.locales.map(x => `${LN[x[0]]} ${x[1]}`).join(', ') || 'ninguno']), { num: [1, 2, 3, 4], ordenable: true }),
-    tabla(['Sensibilidad de la implementación C', 'Aporte por año', 'VAN a 10 %', 'Efectivo externo', '60 % del gasto'], C.sensibilidad.map(e => [e.n, usd(e.aporte), usd(e.van), usd(e.ext), e.a60 || 'no llega']), { num: [1, 2, 3] })));
+    tabla(['Sensibilidad de la propuesta C', 'Aporte por año', 'VAN a 10 %', 'Efectivo externo', '60 % del gasto'], C.sensibilidad.map(e => [e.n, usd(e.aporte), usd(e.van), usd(e.ext), e.a60 || 'no llega']), { num: [1, 2, 3] })));
 
   // ---- hoja de ruta
-  main.append(seccion('Hoja de ruta comercial', 'Secuencia de la implementación C. Ningún establecimiento se contacta en nombre de la Orden sin su autorización.',
+  main.append(seccion('Hoja de ruta comercial', 'Secuencia de la propuesta C. Ningún establecimiento se contacta en nombre de la Orden sin su autorización.',
     tabla(['Año', 'Hito', 'Localidad'], C.hoja_ruta.map(e => [e.anio, e.tipo === 'apertura de local' ? 'Apertura del local propio' : `Primera venta: ${CN[e.canal].toLowerCase()}`, LN[e.loc]])),
     h('ol', {}, ...[
       'Agosto a diciembre de 2027: lotes propios ofrecidos a carnicerías, pollerías, tiendas, restaurantes, hoteles e instituciones de Pedro Pablo Gómez, Jipijapa, Paján y Puerto López, con precio por escrito y planilla por establecimiento.',
@@ -131,8 +131,8 @@ export async function render(main, { D }) {
 
   // ---- antes y después
   const fv = (t, v) => v === null || v === undefined ? 'no llega' : t === 'usd' ? usd(v) : t === 'usd2' ? usd(v, 2) : t === 'pct' ? pct(v) : t === 'n1' ? fmt(v, 1) : String(v);
-  main.append(seccion('Modelo anterior y modelo comercial profesional', `Implementación ${i}. La columna anterior es la venta por pedidos individuales que la Orden eliminó el 11/12/2026. La producción no cambia.`,
-    tabla(['Indicador', 'Modelo anterior', 'Modelo comercial profesional', 'Diferencia', 'Causa'], d.antes_comercial.map(f => [f.n, fv(f.tipo, f.antes), fv(f.tipo, f.despues), f.tipo === 'anio' ? 'no aplica' : fv(f.tipo === 'pct' ? 'pct' : f.tipo, f.dif), f.causa]), { num: [1, 2, 3] })));
+  main.append(seccion('Versión comercial y reoptimización', `Propuesta ${i} frente a la propuesta recomendada de la versión comercial del 11/12/2026, con los mismos precios, costos y reglas comerciales.`,
+    tabla(['Indicador', 'Versión comercial (11/12/2026)', `Propuesta ${i}`, 'Diferencia', 'Causa'], d.antes_comercial.map(f => [f.n, fv(f.tipo, f.antes), fv(f.tipo, f.despues), f.tipo === 'anio' ? 'no aplica' : fv(f.tipo === 'pct' ? 'pct' : f.tipo, f.dif), f.causa]), { num: [1, 2, 3] })));
 
   // ---- productos y volúmenes
   const P = D.productos, F = d.flujos;

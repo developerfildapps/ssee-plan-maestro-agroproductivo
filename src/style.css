@@ -248,3 +248,10 @@ tr.total td{border-top:2px solid var(--linea);background:var(--suave)}
 .tabla.matriz td:first-child{min-width:96px}
 
 .tabla.com td:last-child{min-width:260px}.tabla.com td:first-child{min-width:120px}
+/* reoptimización (12/12/2026) */
+.cards3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:14px 0 22px}
+.cards3 .card.rec{border-color:var(--bosque,#1f3d2b);border-width:2px}
+.cards3 .card-t{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:8px}
+.cards3 .kv{display:flex;flex-direction:column;margin:6px 0}
+.cards3 .kv b{font-size:20px}.cards3 .kv span{font-size:13px;color:var(--mute)}
+.tabla.densa td,.tabla.densa th{font-size:13px;line-height:1.35;vertical-align:top}

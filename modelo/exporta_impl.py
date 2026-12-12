@@ -155,7 +155,7 @@ out = dict(nombre=nombre, avi=avik, canas=canas, flujos=flujos, matriz=matriz, e
            partidas=[dict(e, n=(A[e['k']]['n'] if e['k'] in A else FIX[e['k']]['n'] if e['k'] in FIX else WAT[e['k']]['n'] if e['k'] in WAT else COMN_[e['k']] if e['k'] in COMN_ else 'Otros movimientos de inversión'),
                           v=[round(x) for x in e['v']], ct=[round(x) for x in e['ct']]) for e in part.values()],
            ventas_producto={p: [round(x) for x in v] for p, v in ventas_p.items()}, ventas_grupo={g: [round(x) for x in v] for g, v in vg.items()}, costos_grupo={g: [round(x) for x in v] for g, v in cg.items()},
-           Ly={a: [round(x, 3) for x in v] for a, v in Ly.items()}, fisico=fis, precios=precios, agua_param=aguap,
+           Ly={a: [round(x, 5) for x in v] for a, v in Ly.items()}, fisico=fis, precios=precios, agua_param=aguap,
            unidades={a: dict(ub=UB.get(a), n=A[a]['n'], u=A[a].get('u', ''), inv=A[a]['inv'], wcu=v11.WCU.get(a, 0.0), cost=A[a]['cost'], jor=A[a].get('jor', 0), invj=A[a].get('invj', 0), vida=A[a].get('vida'), land=A[a]['land'], agua=A[a].get('agua', 0), maiz=A[a].get('maiz', 0), out=A[a].get('out', {})) for a in S.AK if a in A},
            fix={k: dict(n=FIX[k]['n'], c=FIX[k]['c'], vida=FIX[k].get('vida'), req=FIX[k]['req']) for k in FIX}, wat={k: dict(n=WAT[k]['n'], c=WAT[k]['c'], m3mes=WAT[k].get('m3mes'), vida=WAT[k].get('vida')) for k in WAT},
            R25={k: [round(float(x)) for x in np.array(R[k])] for k in ('ventas', 'evitado', 'costos', 'mo_contratada', 'estructura', 'coord', 'inversion', 'reposicion', 'jornales', 'jor_contratados', 'caja_unidad', 'aporte', 'maiz_prod', 'maiz_uso', 'maiz_comp', 'maiz_vend')},
@@ -213,5 +213,5 @@ if d.get('com'):
                           locales=o['locales'], camiones=o['camiones'], sin_vender={p: ra(v) for p, v in o['sin_vender'].items() if v > 0.5},
                           merma={p: ra(v) for p, v in o['merma'].items() if v > 0.01}, fte=ra(o['fte']), costo_total=ra(sum(o['costos'].values()) + sum(o['costo_personal'].values()))))
     out['comercial'] = dict(anios=anios, apertura={l: 2027+y0 for l, y0 in d['com_estado'].abiertos.items()}, camiones_compra=[2027+y0 for y0 in d['com_estado'].camiones])
-json.dump(out, open('/home/claude/v132/web/%s.json' % nombre, 'w'), default=float)
+json.dump(out, open(os.environ.get('SSEE_WEB', '/home/claude/v132/web') + '/%s.json' % nombre, 'w'), default=float)
 print(nombre, 'control', round(dif, 3), 'mes', mes+1, 'min', round(ac.min()), 'ext', round(r['ext']), 'partidas', len(part), 'grupos ventas', list(vg.keys()))

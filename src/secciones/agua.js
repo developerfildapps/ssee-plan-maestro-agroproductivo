@@ -6,7 +6,7 @@ import { balanceAgua, nivelesFinales } from '../sim/agua.js';
 export function render(main, { D }) {
   const i = state.impl, P = D.agua.param, L = nivelesFinales(D, i), wat = D.impl[i].wat, m3 = MESES.map(m => m.slice(0, 3));
   main.append(h('div', { class: 'eyebrow' }, 'Agua y sustentabilidad'), h('h1', {}, 'El agua del año seco'));
-  main.append(h('p', { class: 'lede' }, `La comunidad tiene prioridad. El balance mensual del año de régimen suma la demanda de la casa, los animales, la faena, el riego y los estanques, y la compara con los pozos, la albarrada, los techos y el almacenamiento de los reservorios. Implementación ${i}.`));
+  main.append(h('p', { class: 'lede' }, `La comunidad tiene prioridad. El balance mensual del año de régimen suma la demanda de la casa, los animales, la faena, el riego y los estanques, y la compara con los pozos, la albarrada, los techos y el almacenamiento de los reservorios. Propuesta ${i}.`));
   const lluvia = h('div', { class: 'chart' });
   main.append(seccion('Lluvia y evaporación', 'Precipitación y evapotranspiración de referencia por mes del modelo. La estación seca va de junio a noviembre.', lluvia));
   grafico(lluvia, { aria: 'Lluvia y evapotranspiración mensual', xAxis: { type: 'category', data: m3 }, yAxis: { type: 'value', name: 'mm' }, series: [{ name: 'Lluvia', type: 'bar', data: P.LLU, color: '#2f6f9f' }, { name: 'Evapotranspiración', type: 'line', data: P.ET0, color: '#9b3b2f' }] });
@@ -23,7 +23,7 @@ export function render(main, { D }) {
   defs.forEach(([k, t, a, b, s, d]) => { const o = h('output', {}, fmt(ctr[k], d)), r = h('input', { type: 'range', min: a, max: b, step: s, value: ctr[k], 'aria-label': t }); ins[k] = [r, o, d];
     r.addEventListener('input', () => { ctr[k] = +r.value; o.textContent = fmt(ctr[k], d); calc(); }); grid.append(h('label', { class: 'ctrl' }, h('span', {}, t, ' ', o), r)); });
   const reset = h('button', { class: 'btn sec', onclick: () => { Object.assign(ctr, ref); Object.entries(ins).forEach(([k, [r, o, d]]) => { r.value = ctr[k]; o.textContent = fmt(ctr[k], d); }); calc(); } }, 'Restaurar los valores del modelo');
-  main.append(seccion('Simulador hídrico', 'Usa las mismas ecuaciones del modelo, traducidas al navegador y verificadas contra el modelo en las tres implementaciones. Con los valores iniciales reproduce el balance del modelo.', grid, reset, el1, el2, res));
+  main.append(seccion('Simulador hídrico', 'Usa las mismas ecuaciones del modelo, traducidas al navegador y verificadas contra el modelo en las tres propuestas. Con los valores iniciales reproduce el balance del modelo.', grid, reset, el1, el2, res));
   const c1 = grafico(el1, { aria: 'Balance mensual', xAxis: { type: 'category', data: m3 }, yAxis: { type: 'value', name: 'm³' }, series: [] });
   const c2 = grafico(el2, { aria: 'Nivel de los estanques', xAxis: { type: 'category', data: m3 }, yAxis: { type: 'value', name: 'm' }, series: [] });
   const calc = () => {

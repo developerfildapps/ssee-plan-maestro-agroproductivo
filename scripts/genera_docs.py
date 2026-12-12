@@ -56,8 +56,8 @@ t += [fila([x['arch'], x['ver'], x['estado'], x['vig'], x['desact'], x['dep']]) 
 escribe('docs/inventario.md', '\n'.join(t))
 
 # Resumen de las implementaciones publicadas
-t = ['# Las tres implementaciones', '', f"Gasto anual del seminario en régimen: {usd(D['meta']['gasto'])}, con 76 residentes. El año del 60 % compara el aporte con el gasto de cada año. Régimen: {D['meta']['regimen']}. {D['meta']['nota']}", '',
-     fila(['Implementación', 'Construcción', 'Efectivo externo máximo', 'Mes del pico', 'Aporte en régimen', 'Flujo monetario', 'Cobertura', 'Año del 60 %', 'Plena producción']), fila(['---'] * 9)]
+t = ['# Las tres propuestas', '', 'Versión 18: cada propuesta es el plan reoptimizado con su tope estricto de efectivo externo.', '', f"Gasto anual del seminario en régimen: {usd(D['meta']['gasto'])}, con 76 residentes. El año del 60 % compara el aporte con el gasto de cada año. Régimen: {D['meta']['regimen']}. {D['meta']['nota']}", '',
+     fila(['Propuesta', 'Construcción', 'Efectivo externo máximo', 'Mes del pico', 'Aporte en régimen', 'Flujo monetario', 'Cobertura', 'Año del 60 %', 'Plena producción']), fila(['---'] * 9)]
 for i in D['orden']:
     im = D['impl'][i]
     r = im['resumen']

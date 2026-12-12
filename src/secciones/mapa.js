@@ -23,7 +23,7 @@ function crearMapa(el, i, conControles) {
   const capas = {};
   capas.uso = L.geoJSON(G.uso_v5, { style: f => ({ color: f.properties.color, weight: 1, fillOpacity: .35 }), onEachFeature: (f, l) => l.on('click', e => {
     const p = f.properties, u = USO132(D, i, p.id);
-    L.popup().setLatLng(e.latlng).setContent(`<h4>${p.nombre}</h4><b>${fmt(p.ha, 2)} ha</b> del relevamiento<br><b>Versión ${D.meta.version}, implementación ${i}:</b> ${u.length ? u.map(x => `${x.n} (${fmt(x.ha, 2)} ha)`).join('; ') : (['VAL', 'PRO', 'RIB'].includes(p.id) ? 'protección' : p.id === 'BOS' ? 'conservación, apiario y sitios de granjas' : 'sin actividad del modelo')}<br><span style="color:#5f5c54">Versión 5.1 (histórico): ${p.uso}</span>`).openOn(map);
+    L.popup().setLatLng(e.latlng).setContent(`<h4>${p.nombre}</h4><b>${fmt(p.ha, 2)} ha</b> del relevamiento<br><b>Versión ${D.meta.version}, propuesta ${i}:</b> ${u.length ? u.map(x => `${x.n} (${fmt(x.ha, 2)} ha)`).join('; ') : (['VAL', 'PRO', 'RIB'].includes(p.id) ? 'protección' : p.id === 'BOS' ? 'conservación, apiario y sitios de granjas' : 'sin actividad del modelo')}<br><span style="color:#5f5c54">Versión 5.1 (histórico): ${p.uso}</span>`).openOn(map);
   }) });
   capas.curvas = L.geoJSON(G.curvas, { style: f => ({ color: '#f6f1e7', weight: f.properties.z % 10 === 0 ? 1.2 : .5, opacity: .8 }), interactive: false });
   capas.sitio = L.geoJSON(G.sitio_sse, { style: f => ({ color: '#f59e0b', weight: 1.5, dashArray: f.properties.ha < 1 ? '4 4' : null, fillOpacity: .1 }) }).bindTooltip(l => `${l.feature.properties.nombre}: ${fmt(l.feature.properties.ha, 2)} ha (estimado)`);
@@ -56,7 +56,7 @@ function pintarGalpones(m) {
     secciones(f).forEach((poly, k) => {
       n++; const a = anioSeccion(i, n), hecho = a && a <= y;
       L.polygon(poly, { color: '#7c2d12', weight: 1.5, fillColor: hecho ? '#ea580c' : '#fed7aa', fillOpacity: hecho ? .85 : .25, dashArray: hecho ? null : '3 3' })
-        .bindPopup(`<h4>Sección ${n} de 12 × 30 m</h4>${f.properties.nombre}. Plataforma a cota ${f.properties.cota} m.<br>Implementación ${i}: ${a ? 'construida en ' + a : 'no se construye'}.<br>${hecho ? 'Existe en ' + y : 'Todavía no existe en ' + y}. Proyectado y condicionado a Agrocalidad.`).addTo(m.capas.galpones);
+        .bindPopup(`<h4>Sección ${n} de 12 × 30 m</h4>${f.properties.nombre}. Plataforma a cota ${f.properties.cota} m.<br>Propuesta ${i}: ${a ? 'construida en ' + a : 'no se construye'}.<br>${hecho ? 'Existe en ' + y : 'Todavía no existe en ' + y}. Proyectado y condicionado a Agrocalidad.`).addTo(m.capas.galpones);
     });
   });
 }
@@ -67,7 +67,7 @@ function controles(m, cont) {
   const bs = h('select', { 'aria-label': 'Mapa base' }, h('option', { value: 'sat' }, 'Imagen satelital'), h('option', { value: 'osm' }, 'OpenStreetMap'), h('option', { value: 'no' }, 'Sin mapa base'));
   bs.addEventListener('change', () => { Object.values(m.base).forEach(l => m.map.removeLayer(l)); if (m.base[bs.value]) m.base[bs.value].addTo(m.map); }); cont.append(bs);
   cont.append(h('h4', {}, 'Proyecto (versión ' + D.meta.version + ')'),
-    chk('Galpones por año e implementación', c.galpones, true), chk('Sitio sur-sudeste (pendiente hasta 25 % y 20 %)', c.sitio, true), chk('Prolongaciones de 12 × 30 m evaluadas', c.prolong, false),
+    chk('Galpones por año e propuesta', c.galpones, true), chk('Sitio sur-sudeste (pendiente hasta 25 % y 20 %)', c.sitio, true), chk('Prolongaciones de 12 × 30 m evaluadas', c.prolong, false),
     chk('Variante de 72, 99 y 99 m', c.variante, false), chk('Zona de búsqueda del segundo sitio y distancias por olor', c.zonas, true), chk('Uso del suelo por unidad', c.uso, true));
   cont.append(h('h4', {}, 'Relevamiento'), chk('Puntos de referencia', c.ref, true), chk('Fotos georreferenciadas', c.fotos, true), chk('Observaciones de campo', c.obs, false), chk('Curvas de nivel cada 2 m', c.curvas, false),
     chk('Propuestas de la versión 5.1 (histórico)', c.infra51, false), chk('Teca en el lindero (histórico)', c.teca, false));
@@ -98,12 +98,12 @@ export async function render(main, ctx) {
   D = ctx.D; G = G || await cargarGeo(); mapas = [];
   vista = ctx.sub === '3d' ? '3d' : ctx.sub === 'comparar' ? 'comparar' : '2d';
   main.append(h('div', { class: 'eyebrow' }, 'Mapa interactivo'), h('h1', {}, 'La finca en el mapa'));
-  main.append(h('p', { class: 'lede' }, 'Capas del relevamiento y del proyecto. Los galpones cambian con la implementación y el año elegidos arriba: las secciones llenas existen en ese año y las punteadas todavía no.'));
-  main.append(h('div', { class: 'tabs no-print' }, ...[['2d', 'Mapa'], ['comparar', 'Comparar dos implementaciones'], ['3d', 'Vista 3D del relieve']].map(([id, t]) => h('a', { class: 'tab' + (vista === id ? ' on' : ''), href: enlace('mapa', id === '2d' ? '' : id) }, t))));
+  main.append(h('p', { class: 'lede' }, 'Capas del relevamiento y del proyecto. Los galpones cambian con la propuesta y el año elegidos arriba: las secciones llenas existen en ese año y las punteadas todavía no.'));
+  main.append(h('div', { class: 'tabs no-print' }, ...[['2d', 'Mapa'], ['comparar', 'Comparar dos propuestas'], ['3d', 'Vista 3D del relieve']].map(([id, t]) => h('a', { class: 'tab' + (vista === id ? ' on' : ''), href: enlace('mapa', id === '2d' ? '' : id) }, t))));
   if (vista === '3d') { const m3 = await import('./terreno3d.js'); return m3.render(main, ctx); }
   if (vista === 'comparar') {
     const sel = state.comp.length >= 2 ? [state.ref, state.comp.find(x => x !== state.ref)] : ['A', 'C'];
-    main.append(nota(`Izquierda: implementación ${sel[0]} (referencia). Derecha: ${sel[1]}. Año ${state.anio}. Los dos mapas se mueven juntos. Elegí la comparación en el comparador o con los selectores de arriba.`));
+    main.append(nota(`Izquierda: propuesta ${sel[0]} (referencia). Derecha: ${sel[1]}. Año ${state.anio}. Los dos mapas se mueven juntos. Elegí la comparación en el comparador o con los selectores de arriba.`));
     const w = h('div', { class: 'mapa2' }); main.append(w);
     sel.forEach(i => { const c = h('div'); const el = h('div', { class: 'mapa' }); c.append(h('h3', {}, `${i} · ${D.impl[i].nombre}`), el, h('p', { class: 'nota', id: 'res-' + i })); w.append(c); mapas.push(crearMapa(el, i)); });
     const [a, b] = mapas; let mov = false;
@@ -121,7 +121,7 @@ export async function render(main, ctx) {
     const fs = G.uso_v5.features.filter(f => ids.includes(f.properties.id)); let target = fs.length ? L.geoJSON({ type: 'FeatureCollection', features: fs }) : null;
     if (a.clase === 'GRJ') target = L.geoJSON(G.sitio_sse); if (a.clase === 'GR2') target = L.geoJSON(G.zonas.features[0]);
     if (target) { m.map.fitBounds(target.getBounds(), { padding: [30, 30] }); const hl = target.setStyle({ color: '#facc15', weight: 4, fill: false }).addTo(m.map); setTimeout(() => m.map.removeLayer(hl), 4000); }
-    const p = a.por_impl[state.impl]; L.popup().setLatLng(m.map.getCenter()).setContent(`<h4>${a.n}</h4>${a.clase_n}. ${p ? `Escala máxima ${fmt(p.escala)} ${p.unidad_fisica}; ${fmt(p.superficie, 2)} ha en régimen; inicio previsto en ${p.inicio}.` : `No integra la implementación ${state.impl}.`}<br><a href="${enlace('actividades', a.a)}">Abrir la ficha</a>`).openOn(m.map);
+    const p = a.por_impl[state.impl]; L.popup().setLatLng(m.map.getCenter()).setContent(`<h4>${a.n}</h4>${a.clase_n}. ${p ? `Escala máxima ${fmt(p.escala)} ${p.unidad_fisica}; ${fmt(p.superficie, 2)} ha en régimen; inicio previsto en ${p.inicio}.` : `No integra la propuesta ${state.impl}.`}<br><a href="${enlace('actividades', a.a)}">Abrir la ficha</a>`).openOn(m.map);
   });
   const share = h('button', { class: 'btn sec', onclick: async () => { const c = m.map.getCenter(); const url = location.href.split('#')[0] + enlace('mapa', '', { v: `${c.lat.toFixed(5)},${c.lng.toFixed(5)},${m.map.getZoom()}` }); try { await navigator.clipboard.writeText(url); share.textContent = 'Enlace copiado'; } catch (e) { prompt('Enlace a esta vista', url); } } }, 'Copiar enlace a esta vista');
   main.append(h('div', { class: 'fila', style: 'margin-top:10px' }, sa, medicion(m, mw), share));
@@ -135,7 +135,7 @@ function resumen() {
   mapas.forEach(m => {
     const el = document.getElementById('res-' + m.i); if (!el) return; const f = D.impl[m.i].fisico[state.anio - 2027];
     const obras = [...Object.entries(D.impl[m.i].fix), ...Object.entries(D.impl[m.i].wat)].filter(([, y]) => y && y <= state.anio).map(([k]) => (D.instalaciones.find(x => x.k === k) || {}).n || k);
-    el.innerHTML = `<b>${state.anio}, implementación ${m.i}:</b> ${fmt(f.galpon_m2)} m² de galpón en ${f.secciones} secciones, ${fmt(f.pollitos)} pollitos por año, ${fmt(f.cerdos)} cerdos, ${fmt(f.vacas)} vacas, ${fmt(f.tilapia_ha, 2)} ha de tilapia, ${fmt(f.guadua_ha, 1)} ha de guadua. Obras hechas: ${obras.join('; ') || 'ninguna'}.`;
+    el.innerHTML = `<b>${state.anio}, propuesta ${m.i}:</b> ${fmt(f.galpon_m2)} m² de galpón en ${f.secciones} secciones, ${fmt(f.pollitos)} pollitos por año, ${fmt(f.cerdos)} cerdos, ${fmt(f.vacas)} vacas, ${fmt(f.tilapia_ha, 2)} ha de tilapia, ${fmt(f.guadua_ha, 1)} ha de guadua. Obras hechas: ${obras.join('; ') || 'ninguna'}.`;
   });
 }
 export function actualiza(st, p, ctx) {

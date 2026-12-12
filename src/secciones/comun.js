@@ -19,7 +19,7 @@ export function info(D, clave) {
 export function resumenImpl(D, i) { return D.impl[i].resumen; }
 export function estadoAnio(D, i, y) { return D.impl[i].fisico[y - 2027]; }
 export function selectorComparacion(D, onCambio) {
-  const w = h('div', { class: 'fila', role: 'group', 'aria-label': 'Implementaciones a comparar' });
+  const w = h('div', { class: 'fila', role: 'group', 'aria-label': 'Propuestas a comparar' });
   w.append(h('span', { class: 'nota', style: 'margin:0' }, 'Comparar:'));
   IMPLS.forEach(i => {
     const cb = h('input', { type: 'checkbox', checked: state.comp.includes(i) ? true : null, 'aria-label': D.impl[i].nombre });
@@ -30,7 +30,7 @@ export function selectorComparacion(D, onCambio) {
     });
     w.append(l);
   });
-  const sel = h('select', { 'aria-label': 'Implementación de referencia' }, ...IMPLS.map(i => h('option', { value: i, selected: i === state.ref ? true : null }, 'Referencia ' + i)));
+  const sel = h('select', { 'aria-label': 'Propuesta de referencia' }, ...IMPLS.map(i => h('option', { value: i, selected: i === state.ref ? true : null }, 'Referencia ' + i)));
   sel.addEventListener('change', () => onCambio({ ref: sel.value, comp: state.comp.includes(sel.value) ? state.comp : [...state.comp, sel.value].sort() }));
   w.append(sel);
   return w;
@@ -39,7 +39,7 @@ export const año = m => 2027 + Math.floor((m - 1) / 12);
 export function implCard(D, i, onclick) {
   const r = D.impl[i].resumen, im = D.impl[i];
   return h('button', { class: 'ic-card' + (state.impl === i ? ' on' : ''), style: `border-top-color:${im.color}`, onclick },
-    h('div', { class: 'eyebrow' }, 'Implementación ', i), h('h3', {}, im.nombre),
+    h('div', { class: 'eyebrow' }, 'Propuesta ', i), h('h3', {}, im.nombre),
     h('div', { class: 'big' }, usd(r.ext)), h('div', { class: 'nota', style: 'margin:0' }, 'efectivo externo máximo, en ', mesTxt(r.mes_ext)),
     h('dl', {}, h('dt', {}, 'Aporte en régimen'), h('dd', {}, usd(r.aporte)), h('dt', {}, 'Cobertura del gasto'), h('dd', {}, pct(r.cobertura)),
       h('dt', {}, 'Año del 60 %'), h('dd', {}, r.anio60 || 'no llega'), h('dt', {}, 'Plena producción'), h('dd', {}, r.madura || 'no llega'),

@@ -58,10 +58,13 @@ for (const i of IM) {
   const S = C.impl[i].serie, mal = [];
   S.forEach(a => {
     const fuera = s(Object.entries(a.canal).filter(([c]) => c !== 'ORI').map(([, v]) => v));
-    if (fuera > 1 && !(a.camiones >= 1 && a.personal.choferes === a.camiones && a.personal.ayudantes === a.camiones && a.costos.combustible_mant + a.costos.flete > 0 && a.costos.seguro_camion > 0)) mal.push(a.anio);
+    // versión 18: el reparto puede ir con camión propio (tripulación, combustible y seguro) o con flete contratado; en los dos casos tiene costo
+    const propio = a.camiones >= 1 && a.personal.choferes === a.camiones && a.personal.ayudantes === a.camiones && a.costos.combustible_mant + a.costos.flete > 0 && a.costos.seguro_camion > 0;
+    const contratado = a.camiones === 0 && a.costos.flete > 0;
+    if (fuera > 1 && !(propio || contratado)) mal.push(a.anio);
   });
   const G = C.impl[i].logistica;
-  control(mal.length === 0 && G.por_kg > 0 && G.fijo > 0 && G.variable > 0, `${i}: toda venta entregada tiene camión, tripulación, combustible, mantenimiento y seguro ${mal.slice(0, 3).join(', ')}`);
+  control(mal.length === 0 && G.por_kg > 0 && G.variable > 0 && (G.fijo > 0 || S.every(a => a.camiones === 0)), `${i}: toda venta entregada tiene su logística pagada: camión con tripulación, combustible y seguro, o flete contratado ${mal.slice(0, 3).join(', ')}`);
 }
 
 // 8. los locales propios tienen su capacidad y sus costos
@@ -103,11 +106,11 @@ for (const i of IM) {
 // 12 a 14. escalas, implementaciones y demografía intactas
 control(JSON.stringify(D.meta.gasto_serie) === JSON.stringify(AC.gasto_serie), 'el gasto del seminario de cada año no cambia');
 control(JSON.stringify(D.demografia) === JSON.stringify(AC.demografia), 'el modelo demográfico no cambia');
-control(IM.every(i => ['run', 'metodo', 'nombre'].every(k => D.impl[i][k])) && D.impl.A.nombre === 'Mínimo efectivo externo razonable', 'las tres implementaciones conservan corrida, método y nombre aprobados');
-control(C.estrategias.length >= 7 && C.estrategias.some(e => e.id === 'conv_B_250') && C.locales_comp.length >= 4, 'se comparan estrategias de canales y redes de locales con la producción de C');
-const integ = C.estrategias.find(e => e.id === 'conv_B_250');
+control(IM.every(i => ['run', 'metodo', 'nombre'].every(k => D.impl[i][k])) && IM.every(i => D.impl[i].nombre.startsWith('Hasta USD ' + (D.impl[i].tope / 1000) + '.000')), 'las tres propuestas tienen corrida, método y el nombre de su tope');
+control(C.estrategias.length >= 7 && C.estrategias.some(e => e.id === D.impl[D.meta.recomendada].run) && C.locales_comp.length >= 4, 'se comparan estrategias de canales y redes de locales con la producción de la propuesta recomendada');
+const integ = C.estrategias.find(e => e.id === D.impl[D.meta.recomendada].run);
 control(C.estrategias.every(e => e.van <= integ.van + 1), 'la estrategia integrada no es superada en valor actual por ninguna estrategia con menos canales');
-control(C.localidades.every(l => l.impl.C && (l.impl.C.total > 1 || /No se atiende/.test(l.impl.C.razon))), 'cada localidad tiene su decisión explicada');
+control(C.localidades.every(l => IM.every(i => l.impl[i] && (l.impl[i].total > 1 || /No se atiende/.test(l.impl[i].razon)))), 'cada localidad tiene su decisión explicada en las tres propuestas');
 control(C.hipotesis.length >= 8 && C.fuentes.length >= 10, 'fuentes e hipótesis comerciales publicadas');
 
 console.log(ok ? '\nRESULTADO comercial: OK' : '\nRESULTADO comercial: HAY FALLAS');

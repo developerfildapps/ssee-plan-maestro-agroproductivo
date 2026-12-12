@@ -62,7 +62,7 @@ export function render(main, { D }) {
 }
 
 function comparacion(D, i) {
-  const im = D.impl[i], a = im.antes_demo, ca = im.calculo_a, b = im.resumen;
+  const im = D.impl[i], a = im.antes_demo, ca = im.calculo_a, b = (im.hist || im).resumen;
   const filas = [
     ['Gasto de comparación', usd(a.gasto), usd(ca.gasto), usd(b.gasto), 'El gasto pasa de 100 residentes a los 76 del régimen.'],
     ['Facturación por año en régimen', usd(a.ventas), usd(ca.ventas), usd(b.ventas), 'Lo que la casa deja de consumir se vende en el mercado local.'],
@@ -79,14 +79,14 @@ function comparacion(D, i) {
     ['Año del primer aporte positivo', anio(a.primer_aporte), anio(ca.primer_aporte), anio(b.primer_aporte), 'Sin cambio.'],
     ['Año del 60 % del gasto', anio(a.anio60), anio(ca.anio60), anio(b.anio60), 'Ahora se compara con el gasto de cada año.'],
     ['Año del 100 % del gasto', anio(a.anio100), anio(ca.anio100), anio(b.anio100), 'Antes no se alcanzaba con USD 495.000.']];
-  return h('div', {}, h('div', { class: 'fila' }, tag(i), h('b', {}, D.impl[i].nombre)), tabla(['Indicador', 'Antes', 'Cálculo A', 'Cálculo B', 'Causa'], filas, { num: [1, 2, 3] }),
-    nota('Valores de régimen, promedio de 2042 a 2051. El cálculo B es el que usa el resto del sitio.'));
+  return h('div', {}, h('div', { class: 'fila' }, tag(i), h('b', {}, (im.hist || im).nombre + ' (versión del 11/12/2026)')), tabla(['Indicador', 'Antes', 'Cálculo A', 'Cálculo B', 'Causa'], filas, { num: [1, 2, 3] }),
+    nota('Valores de régimen, promedio de 2042 a 2051, de las implementaciones publicadas el 11/12/2026. La corrección demográfica sigue vigente en las propuestas de la reoptimización.'));
 }
 
 function resumenImpl3(D) {
-  const filas = IMPLS.map(x => { const im = D.impl[x], a = im.antes_demo, ca = im.calculo_a, b = im.resumen;
-    return [`<span class="impl-tag i${x.toLowerCase()}" aria-hidden="true">${x}</span>${im.corto}`, pct(a.cobertura), pct(ca.cobertura), pct(b.cobertura), pct(b.cobertura_caja), `${anio(a.anio60)} → ${anio(b.anio60)}`, `${anio(a.anio100)} → ${anio(b.anio100)}`, usdS(b.ext - a.ext)]; });
-  return seccion('Las tres implementaciones', 'Cobertura económica antes, con el cálculo A y con el cálculo B. Las tres mantienen su composición, sus escalas y su calendario.',
+  const filas = IMPLS.map(x => { const im = D.impl[x], a = im.antes_demo, ca = im.calculo_a, b = (im.hist || im).resumen;
+    return [`<span class="impl-tag i${x.toLowerCase()}" aria-hidden="true">${x}</span>${(im.hist || im).corto}`, pct(a.cobertura), pct(ca.cobertura), pct(b.cobertura), pct(b.cobertura_caja), `${anio(a.anio60)} → ${anio(b.anio60)}`, `${anio(a.anio100)} → ${anio(b.anio100)}`, usdS(b.ext - a.ext)]; });
+  return seccion('Las tres implementaciones del 11/12/2026', 'Historial: cobertura económica antes, con el cálculo A y con el cálculo B, en las implementaciones publicadas antes de la reoptimización.',
     tabla(['Implementación', 'Antes', 'Cálculo A', 'Cálculo B', 'Monetaria B', 'Año del 60 %', 'Año del 100 %', 'Cambio del efectivo externo'], filas, { num: [1, 2, 3, 4, 7] }));
 }
 

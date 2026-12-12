@@ -96,7 +96,7 @@ export function render(main, { D }) {
   };
   fg.addEventListener('change', pinta);
   main.append(seccion('Cada obra, equipo, animal y plantación', null, fg, w)); pinta();
-  main.append(seccion('Aporte externo acumulado de las tres implementaciones', null, (() => { const e = h('div', { class: 'chart' }); setTimeout(() => grafico(e, { aria: 'Aportes acumulados por implementación', xAxis: { type: 'category', data: anios }, yAxis: ejeUSD(),
+  main.append(seccion('Aporte externo acumulado de las tres propuestas', null, (() => { const e = h('div', { class: 'chart' }); setTimeout(() => grafico(e, { aria: 'Aportes acumulados por propuesta', xAxis: { type: 'category', data: anios }, yAxis: ejeUSD(),
     series: IMPLS.map(x => { const a = D.impl[x].fuentes.anual.aporte; let s = 0; return { name: `${x} · ${D.impl[x].corto}`, type: 'line', step: 'end', color: IMPLCOL[x], symbol: 'none', data: a.map(v => (s += v)) }; }) }), 0); return e; })(),
     h('p', {}, h('a', { href: enlace('comparador') }, 'Ver en el comparador qué decisiones explican las diferencias →'))));
   main.append(nota('Cobros: comercios a 7 días, instituciones a 30 y mayoristas a 15; los locales propios y la venta en origen cobran al contado. El aumento de las cuentas por cobrar y del stock comercial entra cada año como capital de trabajo. El capital de trabajo de cada actividad productiva representa sus existencias. Los retiros son de dinero; el ahorro alimentario no se puede retirar porque es comida que la casa deja de comprar.'));

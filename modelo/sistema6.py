@@ -238,6 +238,11 @@ def simular(plan, esc='esperado', pers=None, pm=None, ym=None, tipos=None, costo
     if CM:
         import comercial17 as _c17
         cst = _c17.Estado(); com = [None]*NY; ingp = {p: np.zeros(NY) for p in PK}
+        if plan.get('com'):                                   # v18: estructura comercial decidida en la optimización integrada
+            import com18 as _c18
+            _c17.P['estructura'] = dict(locales=dict(plan['com']['locales']), camiones=list(plan['com']['camiones']), flete_todos=_c18.P18['flete_todos'],
+                                        umbral_responsable=_c18.P18['umbral_responsable'], horas_paradas=_c18.P18['horas_paradas'], srv_fijo=plan['com'].get('srv_fijo'))
+        else: _c17.P['estructura'] = None
         for k_ in ('com_costo', 'com_personal', 'com_fte', 'ctc', 'com_inv', 'com_repo', 'cxc'): R[k_] = np.zeros(NY)
     for y in range(NY):
         t = esc if tipos is None else tipos[y]
@@ -530,6 +535,8 @@ def optimizar(modelo, esc='esperado', pers=None, verbose=False):
     cn = {y: lp.var(f'cn_{y}') for y in range(HO)}
     co = {y: lp.var(f'co_{y}', 0, 0 if M['sin_coord'] else 1, True) for y in range(HO)}
     dz = lp.var('desm', 0, M['desmonte'])
+    CH = M.get('com_hook')                                   # v18: sistema comercial integrado en la misma optimización
+    if CH: CH.setup(lp, b, s1, s2, HO, ND, pe)
     def Lx(a, y, c=1.0, e=None):
         e = {} if e is None else e
         for cc in range(min(y, ND-1)+1): add(e, b[(a, cc)], c)
@@ -629,6 +636,7 @@ def optimizar(modelo, esc='esperado', pers=None, verbose=False):
                 if k:
                     for cc in range(min(y, ND-1)+1): add(e, b[(a, cc)], k * ramp(a, y-cc) * emult(a, esc))
             add(e, au[(p, y)], -1); add(e, s1[(p, y)], -1); add(e, s2[(p, y)], -1)
+            if CH: CH.prod(p, y, e)
             lp.con(e, lo=0, hi=0)
             pr = PROD[p]
             add(ap[y], au[(p, y)], pr['pa']); add(ev[y], au[(p, y)], pr['pa'])
@@ -666,6 +674,7 @@ def optimizar(modelo, esc='esperado', pers=None, verbose=False):
                 if cc == y: add(ap[y], wy[(k, cc)], -WAT[k]['c']); add(iv[y], wy[(k, cc)], -WAT[k]['c'])
                 elif (y-cc) % WAT[k]['vida'] == 0: add(ap[y], wy[(k, cc)], -WAT[k]['c']*0.5); add(iv[y], wy[(k, cc)], -WAT[k]['c']*0.5)
         if y == 1: add(ap[y], dz, -35*G['jornal'])
+        if CH: CH.flujos(y, ap[y], iv[y])
         # trabajo mensual
         for m in range(12):
             e = {}
@@ -750,6 +759,19 @@ def optimizar(modelo, esc='esperado', pers=None, verbose=False):
                 teca=True, desmonte=round(float(x[dz]), 2))
     plan['milp'] = dict(estado=int(res.status), mensaje=str(res.message)[:90], objetivo=float(-res.fun), brecha=(None if getattr(res, 'mip_gap', None) is None else float(res.mip_gap)),
                         cota=(None if getattr(res, 'mip_dual_bound', None) is None else float(-res.mip_dual_bound)), nodos=(None if getattr(res, 'mip_node_count', None) is None else int(res.mip_node_count)))
+    if CH: plan['com'] = CH.extraer(x)
+    plan['milp']['ap'] = [round(float(sum(c * x[i] for i, c in ap[y].items()) + const[y]), 1) for y in range(HO)]      # v18: aporte por año según el optimizador
+    def _grp(nm):
+        if nm.startswith('b_'): return 'inv_o_costo_' + nm.split('_')[1]
+        if '|' in nm: return 'com_' + nm.split('|')[0]
+        return nm.split('_')[0]
+    parts = []
+    for y in range(HO):
+        dd = {}
+        for i, c in ap[y].items():
+            g_ = _grp(lp.names[i]); dd[g_] = dd.get(g_, 0.0) + c * float(x[i])
+        parts.append({k: round(v, 1) for k, v in dd.items() if abs(v) > 0.5})
+    plan['milp']['ap_partes'] = parts
     # limpieza: quitar fijas sin uso
     for k in FK:
         if not any(sum(plan['b'][a]) > 0 for a in FIX[k]['req']): plan['fix'][k] = None
@@ -833,6 +855,7 @@ def redondear(plan):
     paso = dict(MZP=.05, MZL=.05, MZB=.05, ARR=.05, PLA=.05, LEG=.05, HUE=.01, FRU=.05, GAL=.5, POL=1, CER=1, CAF=.25, CAC=.25, MIE=.5)
     for a in AK:
         st = PASO6.get(a, paso.get(a, 1)); cum = np.cumsum(p['b'][a]); cr = np.round(cum / st) * st
+        if a == 'POC': cr = np.floor(cum / st + 1e-6) * st      # v18: hacia abajo, para que el redondeo no pida una sección de galpón más
         if np.isfinite(UB.get(a, np.inf)): cr = np.minimum(cr, np.floor(UB[a] / st + 1e-9) * st)   # el redondeo no puede pasar el tope de diseño
         nb = np.diff(np.concatenate([[0], cr])); nb[nb < 0] = 0
         p['b'][a] = [round(float(v), 3) for v in nb]

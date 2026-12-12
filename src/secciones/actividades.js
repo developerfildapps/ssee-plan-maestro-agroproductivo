@@ -20,7 +20,7 @@ const nombreProd = (D, p) => (D.productos[p] || {}).n || p;
 let vista = 'anio';
 
 export function estadoEn(p, y) {
-  // estado de una actividad de la implementación en el año y
+  // estado de una actividad de la propuesta en el año y
   const ly = (p.anual && p.anual.escala) || p.Ly || [];
   const k = y - 2027, v = ly[k] || 0, ini = p.inicio;
   if (v > 1e-6) return (k > 0 && (ly[k - 1] || 0) < v - 1e-6) ? { c: 'crece', t: 'En marcha y ampliándose' } : { c: 'vigente', t: 'En marcha' };
@@ -33,8 +33,8 @@ export function render(main, ctx) {
   if (sub) return ficha(main, D, sub);
   const i = state.impl, y = state.anio, im = D.impl[i], k = y - 2027;
   const propias = D.actividades.filter(a => a.por_impl[i]);
-  main.append(h('div', { class: 'eyebrow' }, 'Actividades'), h('h1', {}, `${propias.length} actividades de la implementación ${i} · ${im.nombre}`));
-  main.append(h('p', { class: 'lede' }, 'La lista muestra solo lo que integra la implementación elegida. Las que todavía no empezaron en el año elegido figuran con su fecha de inicio. Las alternativas que el proyecto no eligió y las que la Orden descartó están aparte, al final.'));
+  main.append(h('div', { class: 'eyebrow' }, 'Actividades'), h('h1', {}, `${propias.length} actividades de la propuesta ${i} · ${im.nombre}`));
+  main.append(h('p', { class: 'lede' }, 'La lista muestra solo lo que integra la propuesta elegida. Las que todavía no empezaron en el año elegido figuran con su fecha de inicio. Las alternativas que el proyecto no eligió y las que la Orden descartó están aparte, al final.'));
   const tabsV = h('div', { class: 'fila', role: 'radiogroup', 'aria-label': 'Período' },
     ...[['anio', `Año ${y}`], ['reg', 'Régimen: promedio de 2042 a 2051']].map(([id, txt]) => h('button', { class: 'btn ' + (vista === id ? '' : 'sec'), role: 'radio', 'aria-checked': vista === id ? 'true' : 'false', onclick: () => { vista = id; main.innerHTML = ''; render(main, ctx); } }, txt)));
   const grupos = [...new Set(propias.map(a => a.grupo))];
@@ -87,7 +87,7 @@ export function render(main, ctx) {
   // antecedentes
   const cat = D.catalogo || [], noUsadas = D.actividades.filter(a => !a.por_impl[i]);
   const antes = h('details', { class: 'mas' }, h('summary', {}, `Antecedentes: ${noUsadas.length + cat.filter(c => c.clase === 'alternativa').length} alternativas no elegidas y ${cat.filter(c => c.clase === 'descartada').length} descartadas por la Orden`),
-    h('h3', {}, 'En otras implementaciones, no en esta'), noUsadas.length ? tabla(['Actividad', 'Implementaciones que la usan'], noUsadas.map(a => [a.n, Object.keys(a.por_impl).join(', ')])) : h('p', {}, 'Ninguna.'),
+    h('h3', {}, 'En otras propuestas, no en esta'), noUsadas.length ? tabla(['Actividad', 'Propuestas que la usan'], noUsadas.map(a => [a.n, Object.keys(a.por_impl).join(', ')])) : h('p', {}, 'Ninguna.'),
     h('h3', {}, 'Alternativas estudiadas y no elegidas'), tabla(['Actividad', 'Motivo'], cat.filter(c => c.clase === 'alternativa').map(c => [c.n, c.motivo])),
     h('h3', {}, 'Descartadas por decisión de la Orden'), tabla(['Actividad', 'Motivo'], cat.filter(c => c.clase === 'descartada').map(c => [c.n, c.motivo])),
     h('p', { class: 'nota' }, 'Las descartadas tienen tope cero en el optimizador: ninguna corrida las puede elegir.'));
@@ -98,16 +98,16 @@ function ficha(main, D, id) {
   const a = D.actividades.find(x => x.a === id);
   if (!a) { const c = (D.catalogo || []).find(x => x.a === id); main.append(h('p', {}, h('a', { href: enlace('actividades') }, '← Actividades')), h('h1', {}, c ? c.n : 'Actividad no encontrada'), h('p', {}, c ? `No integra el proyecto. ${c.motivo}.` : 'No existe esa actividad.')); return; }
   const i = state.impl, y = state.anio, k = y - 2027, p = a.por_impl[i], u = a.unidad || {};
-  main.append(h('p', {}, h('a', { href: enlace('actividades') }, '← Actividades de la implementación ' + i)));
+  main.append(h('p', {}, h('a', { href: enlace('actividades') }, '← Actividades de la propuesta ' + i)));
   main.append(h('div', { class: 'eyebrow' }, a.grupo), h('h1', {}, a.n));
   if (CONDICION[a.a]) main.append(nota(CONDICION[a.a], 'cond'));
   if (!p) {
-    main.append(h('p', { class: 'lede' }, `No integra la implementación ${i}. La usan: ${Object.keys(a.por_impl).map(x => `${x} · ${D.impl[x].nombre}`).join('; ')}.`));
+    main.append(h('p', { class: 'lede' }, `No integra la propuesta ${i}. La usan: ${Object.keys(a.por_impl).map(x => `${x} · ${D.impl[x].nombre}`).join('; ')}.`));
   } else {
     const e = estadoEn(p, y);
     const prod = (src) => Object.entries(src).filter(([, v]) => v > 0.5).map(([q, v]) => `${fmt(v)} ${unidadProd(D, q)} de ${nombreProd(D, q).toLowerCase()}`).join('; ') || 'no produce bienes: transforma o presta un servicio';
     const an = key => (p.anual[key] || [])[k] || 0;
-    main.append(h('p', { class: 'lede' }, `Implementación ${i}. ${e.t} en ${y}. Inicio ${p.inicio}, plena escala ${p.pleno}.`));
+    main.append(h('p', { class: 'lede' }, `Propuesta ${i}. ${e.t} en ${y}. Inicio ${p.inicio}, plena escala ${p.pleno}.`));
     main.append(h('div', { class: 'ficha-sec' },
       bloque(`Año ${y}`, [['Escala', `${fmt(an('fisico'))} ${p.unidad_fisica}`], ['Producción', e.c === 'futura' ? `inicio previsto en ${p.inicio}` : prod(Object.fromEntries(Object.entries(p.produccion).map(([q, v]) => [q, v[k] || 0])))],
         ['Facturación', usd(an('facturacion'))], ['Costo directo', usd(an('costo_directo'))], ['Margen monetario', usd(an('margen'))], ['Consumo propio valuado', usd(an('ahorro'))], ['Jornales', fmt(an('jornales'))], ['Inversión', usd(an('inversion'))]]),
@@ -118,7 +118,7 @@ function ficha(main, D, id) {
         ['Instalaciones que usa', D.instalaciones.filter(x => x.req && x.req.includes(a.a)).map(x => x.n).join('; ') || 'ninguna instalación fija']])));
   }
   const el = h('div', { class: 'chart' });
-  main.append(seccion('Escala por año en cada implementación', `En ${(p || Object.values(a.por_impl)[0]).unidad_fisica}. Una línea en cero indica que la actividad no empezó o no integra esa implementación.`, el));
+  main.append(seccion('Escala por año en cada propuesta', `En ${(p || Object.values(a.por_impl)[0]).unidad_fisica}. Una línea en cero indica que la actividad no empezó o no integra esa propuesta.`, el));
   grafico(el, { aria: 'Escala por año', legend: {}, xAxis: { type: 'category', data: D.meta.anios }, yAxis: { type: 'value' },
     series: IMPLS.filter(x => a.por_impl[x]).map(x => ({ name: `${x} · ${D.impl[x].corto}`, type: 'line', step: 'end', symbol: 'none', color: IMPLCOL[x], lineStyle: { width: x === i ? 4 : 2 }, data: a.por_impl[x].anual.fisico })) });
   main.append(h('div', { class: 'fila' }, h('a', { class: 'btn sec', href: enlace('mapa') }, 'Ver en el mapa'), h('a', { class: 'btn sec', href: enlace('inversiones') }, 'Inversiones'), h('a', { class: 'btn sec', href: enlace('cronograma') }, 'Cronograma'), h('a', { class: 'btn sec', href: enlace('sistema') }, 'Sistema productivo')));

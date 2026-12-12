@@ -37,7 +37,7 @@ async def main():
             gtxt = 'USD ' + f"{round(_G[_y - 2027]):,}".replace(',', '.'); ctxt = f"{_cob[_y - 2027] * 100:.1f}".replace('.', ',') + ' %'
             chk(any(gtxt in x and f'Gasto institucional de {_y}' in x for x in kv) and any(ctxt in x for x in kv), f'seminario {_y}: gasto {gtxt} y cobertura {ctxt} de los datos')
         # destino de la producción: el producto elegido, la implementación y el año cambian los valores, y nada queda sin destino
-        _mil = lambda v: f"{round(v):,}".replace(',', '.')
+        _mil = lambda v: f"{int(v + 0.5) if v >= 0 else -int(-v + 0.5):,}".replace(',', '.')   # redondeo a la mitad hacia arriba, como toLocaleString
         for _i, _y, _p in (('C', 2030, 'leche'), ('C', 2030, 'pollo'), ('A', 2036, 'legum'), ('B', 2027, 'leche')):
             await pg.goto(f'{BASE}#/destino?i={_i}&y={_y}', wait_until='networkidle'); await pg.wait_for_timeout(700)
             await pg.select_option('main select[aria-label="Producto"]', _p); await pg.wait_for_timeout(700)

@@ -1,0 +1,1 @@
+{"rec": "B", "impl": {"A": "A200", "B": "B300", "C": "C400"}, "avi": {"A": "conv", "B": "conv", "C": "conv"}, "prev": {"A": "conv_B_100", "B": "guad_B_own_150", "C": "conv_B_250"}}

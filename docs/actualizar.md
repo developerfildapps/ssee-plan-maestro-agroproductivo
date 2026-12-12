@@ -4,6 +4,16 @@ La plataforma lee un solo archivo de datos: `public/data/proyecto.json`. Ninguna
 
 ## Cadena de cálculo
 
+### Versión 18 (reoptimización)
+
+1. `modelo/com18.py` agrega al optimizador de `modelo/sistema6.py` la red comercial: venta por producto, canal, localidad y año, localidades atendidas, locales, flete, personal, galpón por secciones, núcleo de cerdas y continuidad de clientes.
+2. `modelo/run18.py` resuelve una propuesta con su tope. Si la caja mensual simulada pasa el 95 % del tope, baja el tope interno y vuelve a resolver. Las especificaciones están en `modelo/corridas/v18/lista6.jsonl` y su ejecución en `lanza.sh`.
+3. `modelo/fijo18.py` valúa un plan fijo con otro escenario, otra red comercial o decisiones de otro plan. `genaux.py` arma la lista de estrés, estrategias, locales, camión, método constructivo y análisis causal.
+4. `metricas18.py` calcula la caja mensual, la política de transferencias, el VAN y la TIR de la explotación, el valor actual de las transferencias y del aporte y el valor económico con el trabajo de la Orden. `estres.sh` corre las pruebas de robustez de cada propuesta.
+5. `modelo/reopt_datos.py` y `modelo/comercial_datos.py` arman los bloques de la reoptimización y del sistema comercial. `modelo/construye_datos.py` escribe `public/data/proyecto.json`. `modelo/excel18.py` y `modelo/doc18.py` generan la planilla y el documento.
+
+### Cadena heredada de la versión 13.2
+
 1. `modelo/sistema6.py` contiene el modelo de optimización lineal entera y la simulación mensual de caja.
 2. `modelo/v13.py` arma el escenario del modelo y mide cada plan.
 3. `modelo/corre13.py` optimiza cada plan con las especificaciones de `modelo/corridas/etapa1.jsonl` a `etapa3.jsonl`. Los planes de la auditoría de cierre están en `modelo/corridas/planes/`.

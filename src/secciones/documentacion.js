@@ -19,7 +19,7 @@ export async function render(main, { D }) {
   // auditoría de cierre
   const AU = D.auditoria, sevs = ['Crítico', 'Alto', 'Medio', 'Bajo'];
   const IMPL4 = IMPLS;
-  const ad = IMPL4.map(i => { const a = D.impl[i].antes, r = D.impl[i].antes_demo; return [`${i} · ${D.impl[i].nombre}`, usd(a.ext), usd(r.ext), usd(a.aporte), usd(r.aporte), String(a.a60), String(r.anio60 || 'no llega'), usd(a.van), usd(r.van)]; });
+  const ad = IMPL4.map(i => { const a = D.impl[i].antes, r = D.impl[i].antes_demo; return [`${i} · ${(D.impl[i].hist || D.impl[i]).nombre}`, usd(a.ext), usd(r.ext), usd(a.aporte), usd(r.aporte), String(a.a60), String(r.anio60 || 'no llega'), usd(a.van), usd(r.van)]; });
   main.append(seccion(`Auditoría de cierre del ${AU.fecha.split('-').reverse().join('/')}`, `${AU.hallazgos.length} hallazgos: ${sevs.map(s => `${AU.hallazgos.filter(x => x.sev === s).length} ${s.toLowerCase()}${AU.hallazgos.filter(x => x.sev === s).length === 1 ? '' : 's'}`).join(', ')}. Cada fila tiene causa, evidencia, corrección, prueba y estado.`,
     tabla(['Implementación', 'Efectivo externo antes', 'Después', 'Aporte antes', 'Después', '60 % antes', 'Después', 'Valor actual antes', 'Después'], ad, { num: [1, 2, 3, 4, 7, 8], caption: 'Indicadores antes y después de la auditoría' }),
     tabla(['Hallazgo', 'Gravedad', 'Sección', 'Problema', 'Causa raíz', 'Evidencia', 'Impacto', 'Corrección', 'Prueba', 'Estado'], AU.hallazgos.map(x => [x.id, x.sev, x.sec, x.prob, x.causa, x.evid, x.imp, x.corr, x.prueba, x.estado]), { cls: 'compacta' }),

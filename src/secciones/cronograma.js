@@ -12,7 +12,7 @@ export function render(main, { D, q }) {
   const ctl = h('div', { class: 'fila no-print' });
   const sv = h('select', { 'aria-label': 'Período' }, ...VISTAS.map(([id, t]) => h('option', { value: id, selected: id === vista ? true : null }, t)));
   const se = h('select', { 'aria-label': 'Escala' }, ...[['auto', 'Escala automática'], ['m', 'Mensual'], ['t', 'Trimestral'], ['a', 'Anual']].map(([id, t]) => h('option', { value: id, selected: id === escala ? true : null }, t)));
-  const sm = h('select', { 'aria-label': 'Modo' }, h('option', { value: 'una', selected: modo === 'una' ? true : null }, 'Implementación elegida'), h('option', { value: 'comp', selected: modo === 'comp' ? true : null }, 'Comparar implementaciones'));
+  const sm = h('select', { 'aria-label': 'Modo' }, h('option', { value: 'una', selected: modo === 'una' ? true : null }, 'Propuesta elegida'), h('option', { value: 'comp', selected: modo === 'comp' ? true : null }, 'Comparar propuestas'));
   ctl.append(sv, se, sm); main.append(ctl);
   const compSel = h('div'); main.append(compSel);
   const g = h('div', { class: 'gantt', role: 'grid', 'aria-label': 'Diagrama de Gantt' }), det = h('div', { class: 'g-det' });
@@ -63,14 +63,14 @@ export function render(main, { D, q }) {
   };
   sv.addEventListener('change', () => { vista = sv.value; pinta(); }); se.addEventListener('change', () => { escala = se.value; pinta(); }); sm.addEventListener('change', () => { modo = sm.value; pinta(); });
   pinta();
-  main.append(nota('Barra llena: desde el inicio hasta la plena escala. Barra fina: actividad en régimen. Bloque: desembolso de la obra. En 2027 ocupa el trimestre del plan de ejecución; desde 2028 el primer trimestre del año, igual que en la caja mensual. Rombo: hito financiero. Rayado: validación o permiso. En el modo comparar, cada implementación tiene su color.'));
+  main.append(nota('Barra llena: desde el inicio hasta la plena escala. Barra fina: actividad en régimen. Bloque: desembolso de la obra. En 2027 ocupa el trimestre del plan de ejecución; desde 2028 el primer trimestre del año, igual que en la caja mensual. Rombo: hito financiero. Rayado: validación o permiso. En el modo comparar, cada propuesta tiene su color.'));
 }
 export function actualiza(st, p, ctx) { ctx.main.innerHTML = ''; render(ctx.main, ctx); }
 
 function detalle(el, D, id, f, impls) {
   el.innerHTML = '';
   const filas = impls.map(i => {
-    const t = f.por[i]; if (!t) return [i, 'no está en esta implementación', '', '', '', '', ''];
+    const t = f.por[i]; if (!t) return [i, 'no está en esta propuesta', '', '', '', '', ''];
     if (t.tipo === 'ejec') return [i, `T${Math.round((t.inicio % 1) * 4) + 1} de 2027`, `${Math.round((t.fin - t.inicio) * 12)} meses`, t.e.resp, t.e.estado, t.e.cond ? 'Validación ' + t.e.cond : 'sin dependencia', 'sin inversión propia'];
     const dep = t.tipo === 'actividad' ? D.instalaciones.filter(x => x.req && x.req.includes(t.id) && x.anios[i]).map(x => `${x.n} (${x.anios[i]})`).join('; ') : t.tipo === 'obra' ? (t.req || []).map(a => (D.actividades.find(y => y.a === a) || {}).n).filter(Boolean).join('; ') : t.condiciona || '';
     const y = Math.floor(t.inicio), FA = D.impl[i].fuentes.anual, ky = y - 2027;
@@ -86,7 +86,7 @@ function detalle(el, D, id, f, impls) {
     const t = tarde[0], y = Math.floor(f.por[t].inicio);
     const minAntes = Math.min(...D.impl[t].fuentes.mensual.deficit_acum.slice(0, Math.max(1, (Math.floor(f.por[temprano[0]].inicio) - 2027 + 1) * 12)));
     causa = `Empieza en ${Math.min(...ys)} en ${temprano.join(', ')} y en ${y} en ${tarde.join(', ')}. ` + (['CEK', 'SIT2'].includes(id) ? 'Además del efectivo, depende del segundo sitio y de Agrocalidad. ' : ['TIL'].includes(id) ? 'Además depende de la prueba de infiltración. ' : ['GUL', 'GUR', 'GUB', 'PRE'].includes(id) ? 'La caña tarda cuatro años: el dinero no la acelera. ' : '') +
-      `En ${t} el déficit acumulado sin aportes llega a ${usd(minAntes)} hasta el año en que la otra implementación ya hace esta inversión. La obra espera los excedentes de ${y - 1}.`;
+      `En ${t} el déficit acumulado sin aportes llega a ${usd(minAntes)} hasta el año en que la otra propuesta ya hace esta inversión. La obra espera los excedentes de ${y - 1}.`;
   }
   el.append(h('h3', {}, f.n), tabla(['Impl.', 'Fecha', 'Duración', 'Inversión', 'Capacidad o estado', 'Dependencias o condición', 'Financiación'], filas), causa ? h('p', {}, causa) : null);
 }

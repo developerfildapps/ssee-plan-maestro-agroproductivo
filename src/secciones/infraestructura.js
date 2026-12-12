@@ -14,7 +14,7 @@ const DET = {
 export function render(main, { D, sub }) {
   const i = state.impl;
   main.append(h('div', { class: 'eyebrow' }, 'Agroindustria e infraestructura'), h('h1', {}, 'Instalaciones y obras'));
-  main.append(h('p', { class: 'lede' }, 'Cada instalación con su función, capacidad, inversión, actividades que abastece y año de puesta en marcha en cada implementación. Ninguna existe todavía salvo las del seminario.'));
+  main.append(h('p', { class: 'lede' }, 'Cada instalación con su función, capacidad, inversión, actividades que abastece y año de puesta en marcha en cada propuesta. Ninguna existe todavía salvo las del seminario.'));
   const items = D.instalaciones.filter(x => x.usada);
   const card = x => { const det = DET[x.k] || ['', '', ''], acts = (x.req || []).map(a => D.actividades.find(y => y.a === a)).filter(Boolean);
     return h('div', { class: 'card', id: 'i-' + x.k, style: sub === x.k ? 'outline:3px solid var(--oro)' : '' }, h('div', { class: 'eyebrow' }, x.tipo === 'agua' ? 'Obra de agua' : 'Instalación'), h('h3', {}, x.n),
@@ -23,7 +23,7 @@ export function render(main, { D, sub }) {
         h('dt', {}, 'Puesta en marcha'), h('dd', {}, IMPLS.map(k => `${k}: ${x.anios[k] || 'no se construye'}`).join(' · ')), h('dt', {}, 'Estado'), h('dd', {}, x.estado))); };
   main.append(h('div', { class: 'grid g2' }, ...items.map(card)));
   const A = D.avicola;
-  main.append(seccion('Galpones avícolas', null, h('p', {}, `Tres galpones de 12 × 90 m en nueve secciones. Presupuesto de referencia: USD 100 por m² con equipo, sin cotización. Caña guadua (implementación B): USD ${fmt(A.pres.efectivo_m2, 1)} por m² en efectivo y ${fmt(A.pres.jor_m2, 2)} jornales de la Orden por m². `, h('a', { href: enlace('avicola') }, 'Ver el diseño completo →'))));
+  main.append(seccion('Galpones avícolas', null, h('p', {}, `Tres galpones de 12 × 90 m en nueve secciones. Presupuesto de referencia: USD 100 por m² con equipo, sin cotización. Caña guadua (propuesta B): USD ${fmt(A.pres.efectivo_m2, 1)} por m² en efectivo y ${fmt(A.pres.jor_m2, 2)} jornales de la Orden por m². `, h('a', { href: enlace('avicola') }, 'Ver el diseño completo →'))));
   main.append(nota('Pendientes de cotización: planta de alimento, faena, sala de chacinados, planta láctea, cámara de frío, cubierta, malla, cortinas y equipo de galpones. Las habilitaciones sanitarias de faena, sala y quesería no tienen costo ni plazo relevado.', 'cond'));
   if (sub) setTimeout(() => { const e = document.getElementById('i-' + sub); if (e) e.scrollIntoView({ block: 'center' }); }, 50);
 }

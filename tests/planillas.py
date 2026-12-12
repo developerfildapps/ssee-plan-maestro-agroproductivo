@@ -4,7 +4,7 @@ import json, sys, pathlib
 from openpyxl import load_workbook
 R = pathlib.Path(__file__).resolve().parents[1]
 D = json.load(open(R / 'public' / 'data' / 'proyecto.json', encoding='utf-8'))
-wb = load_workbook(R / 'public' / 'descargas' / 'SSEE modelo financiero v13_2.xlsx', data_only=True)
+wb = load_workbook(R / 'public' / 'descargas' / 'SSEE modelo financiero v18.xlsx', data_only=True)
 ok = True
 def control(c, t):
     global ok; print('OK  ' if c else 'FALLA', t); ok = ok and c

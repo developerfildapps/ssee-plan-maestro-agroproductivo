@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
 """Bloque comercial de la plataforma (corrección estructural del 11/12/2026).
 Lee las exportaciones de las tres implementaciones, las corridas de estrategias y sensibilidad, y los datos previos al cambio.
-Escribe /home/claude/v132/web/comercial_datos.json."""
+Versión 18 (reoptimización del 12/12/2026): lee las tres propuestas con tope de efectivo externo desde /home/claude/v18b
+y compara cada una con la implementación recomendada de la versión comercial del 11/12/2026.
+Escribe /home/claude/v18b/web/comercial_datos.json."""
 import sys, os, json, glob, copy
 import numpy as np
 sys.path.insert(0, '/home/claude/v6'); sys.argv = ['x']
@@ -9,18 +11,18 @@ import v13
 from v13 import *
 import comercial17 as C
 
-V132 = '/home/claude/v132/'
-IMPL = dict(A='conv_B_100', B='guad_B_own_150', C='conv_B_250')
-AVIK = dict(A='conv', B='guad', C='conv')
+V132 = '/home/claude/v132/'; V18B = '/home/claude/v18b/'
+CFG = json.load(open(V18B + 'config.json')); REC = CFG['rec']
+IMPL = CFG['impl']; AVIK = CFG['avi']
 J0 = json.load(open('/home/claude/v13/avicola13.json')); J = J0['mod']
 KC = 3*J0['pres']['canas']/J['ub_poc']
 AVI = dict(guad=dict(J, canas_lote=KC), conv=dict(J, obra_m2=70.0, equipo_m2=30.0, jor_m2=1.5), guad_eq30=dict(J, equipo_m2=30.0, canas_lote=KC))
 escenario13('cen', 'loc', avi=AVI['conv'])
 M = S6.COM17['M']; PC = S6.COM17['pc']; P = C.P
-W = {i: json.load(open(V132 + 'web/%s.json' % r)) for i, r in IMPL.items()}
-W0 = {i: json.load(open('/home/claude/dest/bak/web_antes_com17/%s.json' % r)) for i, r in IMPL.items()}
-RUNS = {os.path.basename(f)[:-5]: json.load(open(f)) for f in glob.glob(V132 + 'r/*.json')}
-OLD = json.load(open('/home/claude/dest/bak/proyecto_antes_comercial.json'))
+W = {i: json.load(open(V18B + 'web/%s.json' % r)) for i, r in IMPL.items()}
+RUNS = {os.path.basename(f)[:-5]: json.load(open(f)) for f in glob.glob(V18B + 'r/*.json')}
+OLD = json.load(open('/home/claude/dest/bak/proyecto_antes_reopt.json'))      # plataforma publicada antes de la reoptimización (versión comercial)
+OLDC = {f['n']: f['despues'] for f in OLD['comercial']['impl']['C']['antes']}   # indicadores de la implementación recomendada de la versión comercial
 REG = list(range(15, 20))                                   # 2042 a 2046 en las exportaciones (20 años)
 NOMP = {p: PROD[p].get('n', p) for p in PROD}
 UNI = dict(kg='kg', cubeta='cubeta de 30', lb='libra', qq='quintal', caña='caña', cabeza='cabeza', USD='USD de animal en pie', L='litro')
@@ -90,7 +92,7 @@ for p in ORDEN:
     for c in C.CANALES:
         if c not in pz: continue
         fila['precios'][c] = dict(pueblo=r2(pz[c]['pueblo']), ciudad=r2(pz[c]['ciudad']))
-        cu = costo_unit('C', p, c, pz[c]['pueblo']); fila['costo'][c] = r2(cu); fila['margen'][c] = r2(pz[c]['pueblo'] - cu)
+        cu = costo_unit(REC, p, c, pz[c]['pueblo']); fila['costo'][c] = r2(cu); fila['margen'][c] = r2(pz[c]['pueblo'] - cu)
     matriz.append(fila)
 
 # ------------------------------------------------------------------ localidades
@@ -246,27 +248,27 @@ def sin_vender_run(n, esc):
     loc = sorted(d['com_estado'].abiertos.items(), key=lambda kv: kv[1])
     return dict(sin_vender={p: r0(v) for p, v in out.items()}, sin_vender_usd=r0(val), locales=[[l, 2027 + y] for l, y in loc])
 
-EST = [('E_C_may', 'Solo mayoristas y distribuidores', dict(canales=['MAY'])), ('E_C_min', 'Solo comercio minorista independiente', dict(canales=['MIN'])),
-       ('E_C_ins', 'Solo institucional y gastronómico', dict(canales=['INS'])), ('E_C_loc', 'Solo locales propios', dict(canales=['LOC'])),
-       ('E_C_min_ins', 'Comercios e instituciones', dict(canales=['MIN', 'INS'])), ('E_C_sinloc', 'Comercios, instituciones y mayoristas, sin locales', dict(canales=['MIN', 'INS', 'MAY'])),
-       ('E_C_sinmay', 'Comercios, instituciones y locales, sin mayoristas', dict(canales=['MIN', 'INS', 'LOC'])),
-       ('conv_B_250', 'Estrategia integrada: los cinco canales con la mezcla óptima', {})]
+EST = [(f'E_{REC}_may', 'Solo mayoristas y distribuidores', dict(canales=['MAY'])), (f'E_{REC}_min', 'Solo comercio minorista independiente', dict(canales=['MIN'])),
+       (f'E_{REC}_ins', 'Solo institucional y gastronómico', dict(canales=['INS'])), (f'E_{REC}_loc', 'Solo locales propios', dict(canales=['LOC'])),
+       (f'E_{REC}_min_ins', 'Comercios e instituciones', dict(canales=['MIN', 'INS'])), (f'E_{REC}_sinloc', 'Comercios, instituciones y mayoristas, sin locales', dict(canales=['MIN', 'INS', 'MAY'])),
+       (f'E_{REC}_sinmay', 'Comercios, instituciones y locales, sin mayoristas', dict(canales=['MIN', 'INS', 'LOC'])),
+       (IMPL[REC], 'Estrategia integrada: la mezcla de canales que eligió la optimización', {})]
 estrategias = []
 for n, t, esc in EST:
     e = resumen_run(n)
     if e is None: continue
     e.update(id=n, n=t, canales=esc.get('canales', ['MAY', 'MIN', 'INS', 'LOC']) + ['ORI']); e.update(sin_vender_run(n, esc)); estrategias.append(e)
-LOCV = [('E_C_sinloc', 'Ningún local', dict(canales=['MIN', 'INS', 'MAY'])), ('L_C_1', 'Un local', dict(max_locales=1)), ('conv_B_250', 'Red óptima', {}),
-        ('L_C_red4', 'Cuatro locales desde 2028: Pedro Pablo Gómez, Jipijapa, Paján y Puerto López', dict(forzar_locales=['PPG', 'JIP', 'PAJ', 'PLO'])),
-        ('L_C_red6', 'Seis locales desde 2028, con Portoviejo y Manta', dict(forzar_locales=['PPG', 'JIP', 'PAJ', 'PLO', 'POR', 'MAN']))]
+LOCV = [(f'L_{REC}_0', 'Ningún local', {}), (f'L_{REC}_jip', 'Un local en Jipijapa desde 2028', {}), (IMPL[REC], 'Red elegida por la optimización', {}),
+        (f'L_{REC}_jip_paj', 'Jipijapa desde 2028 y Paján desde 2030', {}), (f'L_{REC}_jip_paj_ppg', 'Jipijapa, Paján y Pedro Pablo Gómez', {}),
+        (f'L_{REC}_cuatro', 'Cuatro locales: Jipijapa, Paján, Pedro Pablo Gómez y Puerto López', {})]
 locales_comp = []
 for n, t, esc in LOCV:
     e = resumen_run(n)
     if e is None: continue
     e.update(id=n, n=t); e.update(sin_vender_run(n, esc)); locales_comp.append(e)
-SENS = [('conv_B_250', 'Hipótesis central', {}), ('S_part50_C', 'Participación alcanzable a la mitad', dict(f_part=0.5)), ('S_part150_C', 'Participación alcanzable 50 % más alta', dict(f_part=1.5)),
-        ('S_dem75_C', 'Consumo por persona 25 % más bajo', dict(f_dem=0.75)), ('S_dem75sm_C', 'Consumo 25 % más bajo y sin mayoristas', dict(f_dem=0.75, mayorista=False)),
-        ('S_ref_C', 'Precios de ciudad en todas las localidades', {}), ('S_p85_C', 'Precios de carnes, huevo, queso y tilapia 15 % más bajos', {}), ('S_p105_C', 'Esos precios 5 % más altos', {})]
+SENS = [(IMPL[REC], 'Hipótesis central', {}), (f'S_part50_{REC}', 'Participación alcanzable a la mitad', dict(f_part=0.5)), (f'S_part150_{REC}', 'Participación alcanzable 50 % más alta', dict(f_part=1.5)),
+        (f'S_dem75_{REC}', 'Consumo por persona 25 % más bajo', dict(f_dem=0.75)), (f'S_dem75sm_{REC}', 'Consumo 25 % más bajo y sin mayoristas', dict(f_dem=0.75, mayorista=False)),
+        (f'S_ref_{REC}', 'Precios de ciudad en todas las localidades', {}), (f'S_p85_{REC}', 'Precios de carnes, huevo, queso y tilapia 15 % más bajos', dict(f_precio=0.85)), (f'S_p105_{REC}', 'Esos precios 5 % más altos', dict(f_precio=1.05))]
 sens = []
 for n, t, esc in SENS:
     e = resumen_run(n)
@@ -322,32 +324,32 @@ def realizacion(w, nuevo):
 
 antes = {}
 for i, run in IMPL.items():
-    ro = OLD['impl'][i]['resumen']; rn = RUNS[run]; wn = W[i]; cv = costo_pedidos_viejo(i)
-    sn = serie(i)
+    rn = RUNS[run]; wn = W[i]; sn = serie(i)
     cnuevo = prom([sn[y]['costo_total'] for y in REG]); logn = ASG[i]['log_kg'] * sum(e['kg'] for e in ASG[i]['loc'].values())
     invn = sum(sn[y]['inversion'] + sn[y]['reposicion'] for y in range(10))
     ctn = max(s['cxc'] + s['stock'] for s in sn)
-    p0 = precio_pollo(W0[i], False); p1 = precio_pollo(wn, True); z0 = realizacion(W0[i], False); z1 = realizacion(wn, True)
+    p1 = precio_pollo(wn, True); z1 = realizacion(wn, True)
     filas = [
-        ('Facturación anual de régimen', ro['ventas'], rn['ventas'], 'usd', 'El pollo y el cerdo ya no se venden todos a precio de consumidor: una parte va a comercios, instituciones y mayoristas con su margen'),
-        ('Precio neto promedio del pollo (USD por kg)', p0, p1, 'usd2', 'Antes todo el pollo por pedidos a USD 1,70 la libra; ahora mezcla de locales propios, comercios, instituciones y mayoristas'),
-        ('Parte del precio al público que recibe la Orden', z0, z1, 'pct', 'Margen del comercio y descuento de mayoristas sobre la parte que no vende el local propio'),
-        ('Costos comerciales anuales', cv['costo'], cnuevo, 'usd', 'Antes: toma y armado de pedidos, bolsas, reparto y captación. Ahora: personal comercial, locales, camión, incobrables y merma'),
-        ('Logística anual', cv['log'], logn, 'usd', 'Antes: rutas de reparto a puntos comunitarios. Ahora: camión refrigerado propio con tripulación y flete para cargas de mayorista'),
-        ('Inversión comercial de los primeros 10 años', inv_com_vieja(i), invn, 'usd', 'Camiones con furgón refrigerado, adecuación y equipamiento de locales y notificaciones sanitarias, con reposiciones'),
-        ('Capital de trabajo comercial (máximo)', cv['ct'], ctn, 'usd', 'Crédito a comercios (7 días), instituciones (30 días) y mayoristas (15 días) más el stock de locales y cámara'),
-        ('Empleo total (puestos equivalentes)', ro['emp'], rn['emp'], 'n1', 'Sale el trabajo de armado y reparto de pedidos; entran vendedores, choferes, ayudantes, encargados y vendedores de local'),
-        ('Ganancia monetaria anual de la unidad', ro['caja'], rn['caja'], 'usd', 'La facturación baja USD {:,.0f} y el costo comercial sube USD {:,.0f}'.format(ro['ventas'] - rn['ventas'], cnuevo - cv['costo']).replace(',', '.')),
-        ('Aporte anual al seminario', ro['aporte'], rn['aporte'], 'usd', 'La ganancia monetaria más el ahorro alimentario, que no cambia'),
-        ('Efectivo externo máximo', ro['ext'], rn['ext'], 'usd', 'Los años de crecimiento dejan menos caja y la inversión comercial se adelanta'),
-        ('VAN del aporte a 10 %', ro['van'], rn['van'], 'usd', 'Menor flujo anual en todo el horizonte'),
-        ('Año en que el aporte cubre el 60 % del gasto', ro['anio60'], rn['anio60'], 'anio', 'Con el aporte de régimen por debajo del 60 % del gasto comunitario, ese año no llega en el horizonte'),
-        ('Año en que el aporte cubre el 100 % del gasto', ro['anio100'], rn.get('anio100'), 'anio', 'Mismo motivo'),
+        ('Facturación anual de régimen', rn['ventas'], 'usd', 'La escala de cada actividad se eligió por su margen neto de costos comerciales y no por volumen'),
+        ('Precio neto promedio del pollo (USD por kg)', p1, 'usd2', 'Mezcla de canales del pollo: más venta en locales propios, comercios e instituciones y menos a mayoristas'),
+        ('Parte del precio al público que recibe la Orden', z1, 'pct', 'Mayor peso de los canales que pagan más por kg'),
+        ('Costos comerciales anuales', cnuevo, 'usd', 'Personal comercial, flete, locales, incobrables y merma dimensionados por el volumen que se vende'),
+        ('Logística anual', logn, 'usd', 'Flete contratado con frecuencia fija solo en las localidades que se atienden'),
+        ('Inversión comercial de los primeros 10 años', invn, 'usd', 'Locales y notificaciones sanitarias en el año en que la venta los paga'),
+        ('Capital de trabajo comercial (máximo)', ctn, 'usd', 'Crédito a comercios, instituciones y mayoristas y stock de locales sobre un volumen menor'),
+        ('Empleo total (puestos equivalentes)', rn['emp'], 'n1', 'Menos escala avícola y comercial en el régimen'),
+        ('Ganancia monetaria anual de la unidad', rn['caja'], 'usd', 'Ventas menos costos, mano de obra, estructura, inversión y reposición'),
+        ('Aporte anual al seminario', rn['aporte'], 'usd', 'La ganancia monetaria más el ahorro alimentario'),
+        ('Efectivo externo máximo', rn['ext'], 'usd', 'Inversión escalonada y caja mensual limitada por el tope de la propuesta'),
+        ('VAN del aporte a 10 %', rn['van'], 'usd', 'Flujo anual positivo desde los primeros años'),
+        ('Año en que el aporte cubre el 60 % del gasto', rn['anio60'], 'anio', 'Primer año en que el aporte llega a 225.720 por año'),
+        ('Año en que el aporte cubre el 100 % del gasto', rn.get('anio100'), 'anio', 'Primer año en que el aporte llega al gasto del año'),
     ]
-    antes[i] = [dict(n=n, antes=(None if a is None else (round(float(a), 4) if t in ('pct', 'usd2', 'n1') else (a if t == 'anio' else r0(a)))),
-                     despues=(None if b is None else (round(float(b), 4) if t in ('pct', 'usd2', 'n1') else (b if t == 'anio' else r0(b)))),
-                     dif=(None if (a is None or b is None or t == 'anio') else (round(float(b) - float(a), 4) if t in ('pct', 'usd2', 'n1') else r0(float(b) - float(a)))), tipo=t, causa=c)
-                for n, a, b, t, c in filas]
+    antes[i] = []
+    for n, b, t, c in filas:
+        a = OLDC.get(n)
+        fa = (lambda x: None if x is None else (round(float(x), 4) if t in ('pct', 'usd2', 'n1') else (x if t == 'anio' else r0(x))))
+        antes[i].append(dict(n=n, antes=fa(a), despues=fa(b), dif=(None if (a is None or b is None or t == 'anio') else (round(float(b) - float(a), 4) if t in ('pct', 'usd2', 'n1') else r0(float(b) - float(a)))), tipo=t, causa=c))
 
 def control_cap(i):
     A_ = W[i]['comercial']['anios']; acc = {}
@@ -391,7 +393,7 @@ datos = dict(
     finca=FINCA, vida=[list(x) for x in VIDA],
     impl={i: dict(serie=serie(i), red=red(i), control_cap=control_cap(i), logistica=logistica(i), personal=personal(i), apertura=W[i]['comercial']['apertura'], camiones_compra=W[i]['comercial']['camiones_compra'],
                   canal_reg={c: dict(ing=r0(e['ing']), costo=r0(e['costo']), kg=r0(e['kg'])) for c, e in ASG[i]['canal'].items()}, antes=antes[i]) for i in IMPL},
-    estrategias=estrategias, locales_comp=locales_comp, locales_eval=eval_locales('C'), sensibilidad=sens, hoja_ruta=hoja_ruta('C'))
-json.dump(datos, open(V132 + 'web/comercial_datos.json', 'w'), ensure_ascii=False, default=float)
+    estrategias=estrategias, locales_comp=locales_comp, locales_eval=eval_locales(REC), sensibilidad=sens, hoja_ruta=hoja_ruta(REC))
+json.dump(datos, open(V18B + 'web/comercial_datos.json', 'w'), ensure_ascii=False, default=float)
 print('comercial_datos', len(locs), 'localidades', len(matriz), 'productos', len(estrategias), 'estrategias', len(locales_comp), 'comparaciones de locales', len(sens), 'sensibilidades')
 for i in IMPL: print(i, [(f['n'][:30], f['antes'], f['despues']) for f in antes[i][:4]])

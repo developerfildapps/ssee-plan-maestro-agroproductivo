@@ -15,7 +15,7 @@ export function render(main, ctx) {
   const precio = p => (P[p] || {}).precio_local || (P[p] || {}).precio_otro || 0;
   const periodo = reg ? 'promedio anual de 2042 a 2051' : `año ${y}`;
   main.append(h('div', { class: 'eyebrow' }, 'Sistema productivo'), h('h1', {}, 'Qué se produce, qué se transforma y adónde va'));
-  main.append(h('p', { class: 'lede' }, `Implementación ${i} · ${im.nombre}, ${periodo}. Cada cadena va del origen al destino final en su propia unidad física: no se suman kilos, litros y cañas entre sí. Producir, transformar, consumir en la casa y vender son cosas distintas y figuran por separado.`));
+  main.append(h('p', { class: 'lede' }, `Propuesta ${i} · ${im.nombre}, ${periodo}. Cada cadena va del origen al destino final en su propia unidad física: no se suman kilos, litros y cañas entre sí. Producir, transformar, consumir en la casa y vender son cosas distintas y figuran por separado.`));
   main.append(h('div', { class: 'fila', role: 'radiogroup', 'aria-label': 'Período' }, ...[['anio', `Año ${y}`], ['reg', 'Régimen: promedio de 2042 a 2051']].map(([id, txt]) =>
     h('button', { class: 'btn ' + (vista === id ? '' : 'sec'), role: 'radio', 'aria-checked': vista === id ? 'true' : 'false', onclick: () => { vista = id; main.innerHTML = ''; render(main, ctx); } }, txt))));
 
@@ -112,8 +112,8 @@ export function render(main, ctx) {
   grafico(ee, { aria: 'Facturación externa por producto', grid: { left: 190 }, xAxis: ejeUSD(), yAxis: { type: 'category', data: filas.map(r => r[0]).reverse(), axisLabel: { width: 180, overflow: 'truncate' } },
     series: [{ name: 'Facturación externa', type: 'bar', data: filas.map(r => Math.round(r[1])).reverse(), color: COL.venta }, { name: 'Consumo de la casa valuado', type: 'bar', data: filas.map(r => Math.round(r[2])).reverse(), color: COL.propio }], legend: {} });
   const SB = D.sistema.subproductos || {};
-  main.append(seccion('Subproductos', 'Implementación C, promedio de 2042 a 2046. Cantidades estimadas con coeficientes técnicos. Ninguno se factura.', tabla(['Subproducto', 'Cantidad por año', 'Destino', 'Nota'],
+  main.append(seccion('Subproductos', 'Propuesta C, promedio de 2042 a 2046. Cantidades estimadas con coeficientes técnicos. Ninguno se factura.', tabla(['Subproducto', 'Cantidad por año', 'Destino', 'Nota'],
     Object.values(SB).map(s => [s.n, `${fmt(s.reg)} ${s.u}`, s.destino, s.nota]), { num: [1] }), h('ul', {}, ...D.sistema.no_modelado.map(t => h('li', {}, t)))));
-  main.append(nota(`Fuente: flujos físicos de la simulación del modelo para la implementación ${i}. Cada cifra se concilia con la producción del modelo: producido = transformado + obra y uso interno + venta + consumo de la casa + merma. La matriz completa está en <a href="#/destino">Destino de la producción</a>. Ver la economía por actividad en <a href="${enlace('actividades')}">Actividades</a>.`));
+  main.append(nota(`Fuente: flujos físicos de la simulación del modelo para la propuesta ${i}. Cada cifra se concilia con la producción del modelo: producido = transformado + obra y uso interno + venta + consumo de la casa + merma. La matriz completa está en <a href="#/destino">Destino de la producción</a>. Ver la economía por actividad en <a href="${enlace('actividades')}">Actividades</a>.`));
 }
 export function actualiza(st, p, ctx) { ctx.main.innerHTML = ''; render(ctx.main, ctx); }

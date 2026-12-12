@@ -136,12 +136,12 @@ export function render(main, { D }) {
   // ---- antes y después
   const antesTxt = () => { const a = ag.antes.hort || {}, b = ag.antes.fruta || {}, S = (l, key) => sum(l.map(e => reg(e)[key] || 0));
     return `Implementación ${i}: con la misma superficie la huerta produce ${fmt(S(huertaE, 'prod') / 1000, 1)} t por año (antes ${fmt((a.prod || 0) / 1000, 1)} t) y la casa recibe ${fmt(S(huertaE, 'casa') / 1000, 1)} t (antes ${fmt((a.casa || 0) / 1000, 1)} t). La versión anterior daba por consumido en el año lo que se cosechaba en cualquier mes. Ahora la casa recibe solo lo que hay en cada mes y lo cosechado con la casa cubierta o vacía se vende. Los frutales dan ${fmt(S(frutaE, 'prod') / 1000, 1)} t (antes ${fmt((b.prod || 0) / 1000, 1)} t).`; };
-  const fila = j => { const a = D.impl[j].agro.antes, r = D.impl[j].resumen, b = D.impl[j].antes_agro, s = D.impl[j].agro.especies;
+  const fila = j => { const hj = D.impl[j].hist || D.impl[j], a = D.impl[j].agro.antes, r = hj.resumen, b = D.impl[j].antes_agro, s = hj.agro_especies || D.impl[j].agro.especies;
     const hE = Object.keys(s).filter(e => E[e].g === 'huerta'), fE = Object.keys(s).filter(e => E[e].g === 'fruta'), S = (l, key) => sum(l.map(e => s[e][key]));
     const ah = a.hort || {}, af = a.fruta || {};
-    return [`<span class="impl-tag i${j.toLowerCase()}" aria-hidden="true">${j}</span>${D.impl[j].corto}`, `${fmt((ah.prod || 0) / 1000, 1)} → ${fmt(S(hE, 'prod') / 1000, 1)} t`, `${fmt((af.prod || 0) / 1000, 1)} → ${fmt(S(fE, 'prod') / 1000, 1)} t`,
+    return [`<span class="impl-tag i${j.toLowerCase()}" aria-hidden="true">${j}</span>${hj.corto}`, `${fmt((ah.prod || 0) / 1000, 1)} → ${fmt(S(hE, 'prod') / 1000, 1)} t`, `${fmt((af.prod || 0) / 1000, 1)} → ${fmt(S(fE, 'prod') / 1000, 1)} t`,
       `${usd((ah.fact || 0) + (af.fact || 0))} → ${usd(S([...hE, ...fE], 'fact'))}`, `${mon((ah.margen || 0) + (af.margen || 0))} → ${mon(S([...hE, ...fE], 'margen'))}`, usdS(r.aporte - b.aporte), usdS(r.ext - b.ext), `${pct(b.cobertura)} → ${pct(r.cobertura)}`, fmt(r.jornales_reg - b.jornales)]; };
-  main.append(seccion('Qué cambió frente a la versión anterior', 'Régimen. Antes: «hortalizas» a 30 t/ha y «fruta» a 8 t/ha con un precio promedio. Ahora: once hortalizas y siete frutales con sus parámetros. Aporte y efectivo externo incluyen también el efecto del suero en la ración porcina.',
+  main.append(seccion('Qué cambió frente a la versión anterior', 'Historial de la versión del 11/12/2026, implementaciones de entonces. Régimen. Antes: «hortalizas» a 30 t/ha y «fruta» a 8 t/ha con un precio promedio. Ahora: once hortalizas y siete frutales con sus parámetros. Aporte y efectivo externo incluyen también el efecto del suero en la ración porcina.',
     tabla(['Implementación', 'Hortalizas', 'Fruta', 'Facturación agrícola', 'Margen agrícola', 'Aporte', 'Efectivo externo', 'Cobertura', 'Jornales'], IMPLS.map(fila), { num: [5, 6, 8] }),
     nota(antesTxt())));
 }

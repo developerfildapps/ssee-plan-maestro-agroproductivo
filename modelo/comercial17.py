@@ -182,6 +182,7 @@ class Estado:
         s.primer = {}              # (canal, localidad) -> primer año de venta
         s.notif = set()            # familias con notificación sanitaria
         s.cxc = 0.0; s.stock = 0.0
+        s.vol = {}                 # v18: (canal, localidad) -> venta anualizada del año anterior a comercios e instituciones (continuidad de clientes)
 
 def edad(st, c, l, y):
     y0 = st.primer.get((c, l)); return 0 if y0 is None else y - y0
@@ -199,12 +200,19 @@ def cap_total(st, PROD, M, pc, p, y):
 import copy as _copy
 _MEMO = {}
 def _clave_estado(st):
-    return (tuple(sorted(st.abiertos.items())), tuple(st.camiones), tuple(sorted(st.primer.items())), tuple(sorted(st.notif)), round(st.cxc, 2), round(st.stock, 2))
+    return (tuple(sorted(st.abiertos.items())), tuple(st.camiones), tuple(sorted(st.primer.items())), tuple(sorted(st.notif)), round(st.cxc, 2), round(st.stock, 2),
+            tuple(sorted((k, round(v, 1)) for k, v in getattr(st, 'vol', {}).items())))
 def resolver(y, disp, st, PROD, M, pc, fy=1.0, tlim=20):
-    k = (y, round(fy, 4), tuple(sorted((p, round(v, 3)) for p, v in disp.items())), _clave_estado(st), id(M), id(pc), P.get('max_locales'), tuple(P.get('forzar') or ()), P.get('f_part', 1.0))
+    k = (y, round(fy, 4), tuple(sorted((p, round(v, 3)) for p, v in disp.items())), _clave_estado(st), id(M), id(pc), P.get('max_locales'), tuple(P.get('forzar') or ()), P.get('f_part', 1.0), repr(P.get('estructura')))
     if k in _MEMO:
         o, st1 = _MEMO[k]
         st.__dict__.update(_copy.deepcopy(st1.__dict__)); return _copy.deepcopy(o)
+    SF_ = (P.get('estructura') or {}).get('srv_fijo')
+    if SF_ is not None:                                      # v18: el desarrollo de clientes empieza el año en que la localidad entra a la red
+        for l_, y0_ in SF_.items():
+            if y >= y0_:
+                for c_ in ('MIN', 'INS'): st.primer.setdefault((c_, l_), y0_)
+        for l_ in LID: st.primer.setdefault(('MAY', l_), 0)
     # 1) decisión con el mercado maduro: qué canales y localidades forman la red y qué locales abren este año
     dec = _resolver(y, disp, st, PROD, M, pc, fy, tlim, madura=True, mutar=False)
     for (p_, c_, l_) in dec['x']:
@@ -231,11 +239,21 @@ def _resolver(y, disp, st, PROD, M, pc, fy=1.0, tlim=20, madura=False, mutar=Tru
         for c in M[p]['precios']:
             locs = ['FIN'] if c == 'ORI' else LID
             for l in locs:
+                SF_ = (P.get('estructura') or {}).get('srv_fijo')
+                if SF_ is not None and c in ('MIN', 'INS', 'LOC') and (l not in SF_ or y < SF_[l]): continue    # v18: localidades atendidas fijas
                 cap = disp[p] if c == 'ORI' else capacidad(p, c, l, pc, 99 if madura else edad(st, c, l, y))
                 if cap <= 1e-9: continue
                 prc = pr(p, c, l)
                 neto = prc * (1 - P['incobrable'][c] - P['tarjeta'].get(c, 0.0)) - prc * P['dias'][c] / 365.0 * TASA
                 X[(p, c, l)] = var(f'x|{p}|{c}|{l}', 0.0, cap, c=neto)
+    # v18: continuidad de clientes. Un comercio o una institución que ya compra no se abandona al año siguiente: la venta a cada canal y
+    # localidad no baja de la del año anterior, salvo que falte producto (la pérdida se penaliza peso por peso)
+    if P.get('estructura') is not None:
+        for (c_, l_), v_ in getattr(st, 'vol', {}).items():
+            t_ = [(X[k], pr(*k)) for k in X if k[1] == c_ and k[2] == l_]
+            if not t_ or v_ <= 1.0: continue
+            SL_ = var(f'perdida|{c_}|{l_}', 0.0, np.inf, c=-P.get('penal_perdida', 1.0))
+            con(t_ + [(SL_, 1.0)], lo=v_ * fy)
     # disponibilidad (lo que sale incluye la merma)
     for p in prods:
         t = [(X[k], 1.0/(1.0 - mer(p, k[1]))) for k in X if k[0] == p]
@@ -245,7 +263,12 @@ def _resolver(y, disp, st, PROD, M, pc, fy=1.0, tlim=20, madura=False, mutar=Tru
     for l in TIENDA_LOC:
         L = LX[l]; ya = l in st.abiertos
         fijo = fy * (costo_anual(P['sal']['encargado']) + L['renta_m2'] * P['local_m2'] * 12 + P['local_serv'] + P['local_perm']) + (0.0 if ya else crf(P['local_vida']) * P['local_inv'])
-        OPEN[l] = var(f'open|{l}', 1.0 if (ya or l in abrir or (l in (P.get('forzar') or ()) and y >= P['local_desde'])) else 0.0, 1.0 if y >= P['local_desde'] else 0.0, integer=True, c=-fijo)
+        ES = P.get('estructura')
+        if ES is not None:                                   # v18: los locales y su año de apertura vienen de la optimización integrada
+            on = 1.0 if (l in ES['locales'] and y >= ES['locales'][l]) else 0.0
+            OPEN[l] = var(f'open|{l}', on, on, integer=True, c=-fijo)
+        else:
+            OPEN[l] = var(f'open|{l}', 1.0 if (ya or l in abrir or (l in (P.get('forzar') or ()) and y >= P['local_desde'])) else 0.0, 1.0 if y >= P['local_desde'] else 0.0, integer=True, c=-fijo)
         VLOC[l] = var(f'vloc|{l}', 0.0, 6.0, integer=True, c=-fy * costo_anual(P['sal']['vend_local']))
         tl = [(X[k], pr(*k)) for k in X if k[1] == 'LOC' and k[2] == l]
         con(tl + [(OPEN[l], -P['local_max'])], hi=0.0)
@@ -266,22 +289,39 @@ def _resolver(y, disp, st, PROD, M, pc, fy=1.0, tlim=20, madura=False, mutar=Tru
         con([(X[k], kg(k[0])) for k in ks] + [(SRV[l], -1e7)], hi=0.0)
         kb = [k for k in ks if k[1] in ('MIN', 'INS', 'LOC')]
         if kb: con([(X[k], kg(k[0])) for k in kb] + [(SB[l], -1e7)], hi=0.0)
-        con([(X[k], kg(k[0]) / (1 - mer(k[0], k[1])) / 52.0) for k in kb] + [(TR[l], -P['cap_kg'])], hi=0.0)
+        if not (P.get('estructura') is not None and P['estructura'].get('flete_todos')):     # sin flete para todos, el comercio y los locales van en camión propio
+            con([(X[k], kg(k[0]) / (1 - mer(k[0], k[1])) / 52.0) for k in kb] + [(TR[l], -P['cap_kg'])], hi=0.0)
         con([(X[k], kg(k[0]) / (1 - mer(k[0], k[1])) / 52.0) for k in ks] + [(TR[l], -P['cap_kg']), (FT[l], -P['cap_kg'])], hi=0.0)
-        con([(TR[l], 1.0), (SB[l], -P['frec'])], lo=0.0)
-        con([(TR[l], 1.0), (FT[l], 1.0), (SRV[l], -1.0)], lo=0.0)
-        tiempo.append((TR[l], P['carga_h'] + 2 * km / P['vel']))
+        ES = P.get('estructura')
+        SF_ = (ES or {}).get('srv_fijo')
+        if ES is not None and ES.get('flete_todos'):        # v18: el flete contratado puede atender cualquier canal
+            frq_ = P['frec'] if (SF_ is None or LX[l]['clase'] == 'pueblo') else 1.0
+            if SF_ is not None and l in SF_ and y >= SF_[l]:  # localidad atendida fija: la frecuencia se paga aunque la venta sea chica
+                con([(TR[l], 1.0), (FT[l], 1.0)], lo=frq_)
+            else: con([(TR[l], 1.0), (FT[l], 1.0), (SB[l], -frq_)], lo=0.0)
+        else: con([(TR[l], 1.0), (SB[l], -P['frec'])], lo=0.0)
+        if not (SF_ is not None and l not in SF_):          # sin frecuencia fija, las cargas completas a mayoristas no obligan a un viaje semanal
+            con([(TR[l], 1.0), (FT[l], 1.0), (SRV[l], -1.0)], lo=0.0)
+        tiempo.append((TR[l], P['carga_h'] + 2 * km / P['vel'] + (ES.get('horas_paradas', 1.5) if (ES is not None and ES.get('flete_todos')) else 0.0)))
         for k in ks:
             c = k[1]
+            pt = not (ES is not None and ES.get('flete_todos'))   # v18: con flete para todos, las paradas van en las horas por viaje propio
             if c in ('MIN', 'INS'):
                 w = pr(*k) / (52.0 * P['ticket'][c][clase])
-                tiempo.append((X[k], P['frec'] * P['stop_h'] * w)); clientes_vi.append((X[k], w)); clientes_all.append((X[k], w))
+                if pt: tiempo.append((X[k], P['frec'] * P['stop_h'] * w))
+                clientes_vi.append((X[k], w)); clientes_all.append((X[k], w))
             elif c == 'MAY':
-                w = pr(*k) / (52.0 * P['ticket']['MAY'][clase]); clientes_all.append((X[k], w)); tiempo.append((X[k], P['stop_h'] * w))
-        if l in OPEN: tiempo.append((OPEN[l], P['frec'] * P['stop_h']))
+                w = pr(*k) / (52.0 * P['ticket']['MAY'][clase]); clientes_all.append((X[k], w))
+                if pt: tiempo.append((X[k], P['stop_h'] * w))
+        if l in OPEN and not (ES is not None and ES.get('flete_todos')): tiempo.append((OPEN[l], P['frec'] * P['stop_h']))
     # camiones y personal
     tripul = costo_anual(P['sal']['chofer']) + costo_anual(P['sal']['ayudante'])
-    NV = var('camiones', float(len(st.camiones)), 20.0, integer=True, c=-fy * (tripul + P['seguro'] * P['camion']) - crf(P['camion_vida']) * P['camion'])
+    ES = P.get('estructura')
+    if ES is not None:                                       # v18: camiones comprados según la optimización integrada
+        nvf = float(sum(1 for y0 in ES['camiones'] if y0 <= y))
+        NV = var('camiones', nvf, nvf, integer=True, c=-fy * (tripul + P['seguro'] * P['camion']))
+    else:
+        NV = var('camiones', float(len(st.camiones)), 20.0, integer=True, c=-fy * (tripul + P['seguro'] * P['camion']) - crf(P['camion_vida']) * P['camion'])
     # los camiones ya comprados no vuelven a cargar la cuota de inversión: se corrige con una constante
     con(tiempo + [(NV, -P['hrs_sem'])], hi=0.0)
     VEN = var('vendedores', 0.0, 50.0, integer=True, c=-fy * (costo_anual(P['sal']['vendedor']) + P['telefono']))
@@ -289,8 +329,11 @@ def _resolver(y, disp, st, PROD, M, pc, fy=1.0, tlim=20, madura=False, mutar=Tru
     ADM = var('administrativos', 0.0, 20.0, integer=True, c=-fy * costo_anual(P['sal']['administrativo']))
     con(clientes_all + [(ADM, -P['cli_adm'])], hi=0.0)
     RES = var('responsable', 0.0, 1.0, integer=True, c=-fy * (costo_anual(P['sal']['responsable']) + P['telefono'] + P['oficina']))
-    for l in SRV: con([(RES, 1.0), (SRV[l], -1.0)], lo=0.0)
-    for l in OPEN: con([(RES, 1.0), (OPEN[l], -1.0)], lo=0.0)
+    if ES is not None and ES.get('umbral_responsable') is not None:   # v18: responsable comercial cuando la venta profesional pasa el umbral
+        con([(X[k], pr(*k)) for k in X if k[1] != 'ORI'] + [(RES, -1e8)], hi=ES['umbral_responsable'])
+    else:
+        for l in SRV: con([(RES, 1.0), (SRV[l], -1.0)], lo=0.0)
+        for l in OPEN: con([(RES, 1.0), (OPEN[l], -1.0)], lo=0.0)
     # solución
     n = len(V); c = -np.array(cobj)
     ri, ci, vv = [], [], []
@@ -320,6 +363,12 @@ def _resolver(y, disp, st, PROD, M, pc, fy=1.0, tlim=20, madura=False, mutar=Tru
         if c in ('MIN', 'INS', 'MAY'): out['clientes'][(c, l)] = out['clientes'].get((c, l), 0.0) + v / (52.0 * P['ticket'][c][LX[l]['clase']])
         if (c, l) not in st.primer: st.primer[(c, l)] = y
     for p in prods: out['sin_vender'][p] = max(0.0, disp[p] - sum(q / (1 - mer(p, k[1])) for k, q in out['x'].items() if k[0] == p))
+    if P.get('estructura') is not None:
+        vv_ = {}
+        for (p_, c_, l_), q_ in out['x'].items():
+            if c_ in ('MIN', 'INS'): vv_[(c_, l_)] = vv_.get((c_, l_), 0.0) + q_ * pr(p_, c_, l_) / max(fy, 1e-9)
+        st.vol = {k: v for k, v in vv_.items() if v > 1.0}
+        out['perdida'] = {f'{c_}|{l_}': g(f'perdida|{c_}|{l_}') for (c_, l_) in getattr(st, 'vol', {}) if g(f'perdida|{c_}|{l_}') > 1.0}
     nv = int(round(g('camiones'))); nuevos = nv - len(st.camiones)
     inv = dict(camiones=0.0, locales=0.0, notificaciones=0.0); repo = dict(camiones=0.0, locales=0.0)
     for _ in range(max(0, nuevos)): st.camiones.append(y); inv['camiones'] += P['camion']

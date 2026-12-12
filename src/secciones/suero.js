@@ -21,7 +21,7 @@ export function render(main, { D }) {
 
   main.append(h('div', { class: 'eyebrow' }, 'La producción'), h('h1', {}, 'Suero de la quesería en la ración porcina'));
   main.append(h('p', { class: 'lede' }, 'El suero sale de la leche que procesa la planta láctea. Entra líquido y en el día a la ración de las categorías que lo admiten y reemplaza parte del maíz, la soya y los demás insumos por formulación de mínimo costo. Las raciones cumplen energía, proteína, lisina y calcio de la dieta aprobada sin superar su materia seca. Lo que no se usa va a la compostera del sitio de granjas.'));
-  main.append(nota(`Implementación ${i} · ${im.nombre}, año ${y}. ${primer >= 0 ? `El suero entra en la ración desde ${2027 + primer}. Antes el ahorro no cubre el manejo y los jornales y el suero va a la compostera.` : 'En esta implementación el ahorro nunca cubre el manejo y el suero va a la compostera.'} El suero es una transferencia interna: la quesería no lo factura y el ahorro aparece como menor costo de la ración. ${cert('proyectado').outerHTML} calculado por el modelo · ${cert('referencia').outerHTML} dato publicado · ${cert('hipotesis').outerHTML} a medir.`));
+  main.append(nota(`Propuesta ${i} · ${im.nombre}, año ${y}. ${primer >= 0 ? `El suero entra en la ración desde ${2027 + primer}. Antes el ahorro no cubre el manejo y los jornales y el suero va a la compostera.` : 'En esta propuesta el ahorro nunca cubre el manejo y el suero va a la compostera.'} El suero es una transferencia interna: la quesería no lo factura y el ahorro aparece como menor costo de la ración. ${cert('proyectado').outerHTML} calculado por el modelo · ${cert('referencia').outerHTML} dato publicado · ${cert('hipotesis').outerHTML} a medir.`));
 
   const kp = [[`${fmt(S.leche[k])} L`, 'Leche procesada en la planta láctea'], [`${fmt(S.queso_kg[k])} kg`, 'Queso elaborado'], [`${fmt(S.generado[k])} L`, 'Suero generado'], [`${fmt(S.usado[k])} L`, 'Suero en la ración'],
     [`${fmt(S.no_usado[k])} L`, 'Suero a la compostera'], [`${fmt(S.dmaiz[k])} kg`, 'Maíz que se deja de dar'], [usd(S.dresto[k]), 'Soya y demás insumos que se dejan de comprar'], [usd(S.ahorro[k]), 'Ahorro bruto de la ración'],
@@ -47,7 +47,7 @@ export function render(main, { D }) {
   const sel = h('select', { 'aria-label': 'Categoría' }, ...catsA.map(c => h('option', { value: c, selected: c === catSel ? true : null }, nomCat(c))));
   sel.addEventListener('change', () => { catSel = sel.value; main.innerHTML = ''; render(main, { D }); });
   const r = S.comparacion[catSel].anios[k], cat = SU.cat.find(x => x.k === catSel), dias = r.dias;
-  const otros = o => sum(OTROS.map(z => o[z] || 0)), uC = S.uso_cat[catSel][k], sh = S.usado[k] > 0.5 ? uC / S.usado[k] : 0;
+  const otros = o => sum(OTROS.map(z => o[z] || 0)), uC = (S.uso_cat[catSel] || [])[k] || 0, sh = S.usado[k] > 0.5 ? uC / S.usado[k] : 0;
   const man = (S.costo[k] + S.jornales[k] * P.jornal) * sh, ahC = (r.costo0 - r.costo1) * dias;
   const fila = (n, a, b, d = 2, u = '') => [n, `${fmt(a, d)}${u}`, `${fmt(b, d)}${u}`, `${b - a >= 0 ? '+' : '−'}${fmt(Math.abs(b - a), d)}${u}`];
   const filas = [fila('Maíz, kg por día', r.base.maiz, r.suero.maiz, 3), fila('Soya, kg por día', r.base.soya, r.suero.soya, 3), fila('Otros ingredientes, kg por día', otros(r.base), otros(r.suero), 3),
@@ -97,8 +97,8 @@ export function render(main, { D }) {
     const pj = s.usado.findIndex(v => v > 0.5);
     return [`<span class="impl-tag i${j.toLowerCase()}" aria-hidden="true">${j}</span>${D.impl[j].corto}`, fmt(rg('generado')), fmt(rg('usado')), fmt(rg('dmaiz')), usd(rg('dresto')), usd(rg('ahorro')), usd(rg('costo') + rg('jornales') * p.jornal), usd(n), pj >= 0 ? String(2027 + pj) : 'no se usa'];
   });
-  main.append(seccion('Suero en las tres implementaciones', 'Promedio de 2042 a 2046. Antes de esta versión el suero figuraba como destino sin efecto en la ración. El efecto en el aporte, la caja y el efectivo externo está en «Qué cambió» de Huerta y frutales.',
-    tabla(['Implementación', 'Suero generado, L', 'En la ración, L', 'Maíz sustituido, kg', 'Soya y otros', 'Ahorro bruto', 'Manejo y jornales', 'Ahorro neto', 'Desde'], ab, { num: [1, 2, 3, 4, 5, 6, 7] })));
+  main.append(seccion('Suero en las tres propuestas', 'Promedio de 2042 a 2046. Antes de esta versión el suero figuraba como destino sin efecto en la ración. El efecto en el aporte, la caja y el efectivo externo está en «Qué cambió» de Huerta y frutales.',
+    tabla(['Propuesta', 'Suero generado, L', 'En la ración, L', 'Maíz sustituido, kg', 'Soya y otros', 'Ahorro bruto', 'Manejo y jornales', 'Ahorro neto', 'Desde'], ab, { num: [1, 2, 3, 4, 5, 6, 7] })));
   main.append(seccion('Fuentes', null, h('ul', {}, ...SU.fuentes.map(f => h('li', { html: `<a href="${f.u}" target="_blank" rel="noopener">${f.n}</a>` })))));
 }
 
