@@ -54,7 +54,7 @@ export function render(main, { D }) {
       { num: [1, 2, 3, 4, 5], ordenable: false }),
     nota(`Aporte del año en el modelo: ${usd(im.anual.aporte[k])}. Diferencia de la conciliación: ${usd(apTot - im.anual.aporte[k], 2)}.`)));
 
-  // ---- antes y después en las cuatro implementaciones
+  // ---- antes y después en las implementaciones
   const ab = IMPLS.map(x => { const a = D.impl[x].antes_destino, r = D.impl[x].resumen;
     return [`<span class="impl-tag i${x.toLowerCase()}" aria-hidden="true">${x}</span>${D.impl[x].corto}`, usdS(r.ventas - a.ventas), usdS(r.costos_reg - a.costos), usdS(r.caja - a.caja), usdS(r.aporte - a.aporte),
       usdS(r.ext - a.ext), pct(r.cobertura), `${a.anio100 || 'no llega'} → ${r.anio100 || 'no llega'}`, fmt(r.jornales_reg - a.jornales)]; });

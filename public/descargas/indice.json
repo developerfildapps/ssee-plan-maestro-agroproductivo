@@ -2,30 +2,23 @@
  {
   "archivo": "SSEE modelo financiero v13_2.xlsx",
   "titulo": "Modelo financiero v13.2",
-  "desc": "Cuatro implementaciones con cascada del régimen, caja anual y mensual, fuentes y usos del dinero, economía por actividad, flujo a 25 años, inversiones, unidad avícola, caña guadua, variantes, estrés, análisis causal, plan 2027 y matriz de la auditoría de cierre. Coberturas, caja, acumulados, efectivo externo y VAN con fórmulas.",
-  "formato": "Excel · 216 KB",
-  "tamano": 221253
+  "desc": "Tres implementaciones con cascada del régimen, caja anual y mensual, fuentes y usos del dinero, economía por actividad, flujo a 25 años, inversiones, unidad avícola, caña guadua, huerta y frutales por especie, suero en la ración porcina, variantes, estrés, análisis causal, plan 2027 y matriz de la auditoría de cierre. Coberturas, caja, acumulados, efectivo externo y VAN con fórmulas.",
+  "formato": "Excel · 176 KB",
+  "tamano": 180520
  },
  {
   "archivo": "SSEE plan maestro v13_2 consolidado.docx",
   "titulo": "Documento consolidado v13.2",
   "desc": "Resultado de la versión 13.2 después de la auditoría de cierre: indicadores antes y después, hallazgos, cuánto aporta la Orden y cuándo, diferencias entre implementaciones, unidad avícola, normativa, estrés, plan 2027, validaciones y limitaciones.",
-  "formato": "Word · 38 KB",
-  "tamano": 39059
+  "formato": "Word · 37 KB",
+  "tamano": 37826
  },
  {
   "archivo": "SSEE plan maestro v13_2 consolidado.md",
   "titulo": "Documento consolidado v13.2, texto",
   "desc": "El mismo documento en Markdown.",
-  "formato": "Markdown · 62 KB",
-  "tamano": 63764
- },
- {
-  "archivo": "SSEE unidad avicola v13_1 con nota v13_2.docx",
-  "titulo": "Diseño de la unidad avícola",
-  "desc": "Diseño de la versión 13.1 con densidad por mes, presupuesto desagregado, servicios, encaje en el sitio y normativa, con la nota de corrección de la versión 13.2.",
-  "formato": "Word · 26 KB",
-  "tamano": 26163
+  "formato": "Markdown · 59 KB",
+  "tamano": 60264
  },
  {
   "archivo": "SSEE consulta Agrocalidad v13_2.docx",
@@ -46,6 +39,6 @@
   "titulo": "Código del modelo",
   "desc": "Scripts Python del modelo de optimización y simulación, la exportación de datos y la planilla, con las listas de corridas de la versión 13.2, con los flujos físicos, la economía por actividad, las fuentes y usos y el control independiente de la auditoría de cierre.",
   "formato": "ZIP · 403 KB",
-  "tamano": 412440
+  "tamano": 412531
  }
 ]

@@ -5,16 +5,16 @@ La plataforma lee un solo archivo de datos: `public/data/proyecto.json`. Ninguna
 ## Cadena de cálculo
 
 1. `modelo/sistema6.py` contiene el modelo de optimización lineal entera y la simulación mensual de caja.
-2. `modelo/v13.py` arma el escenario de la versión 13 y mide cada plan.
+2. `modelo/v13.py` arma el escenario del modelo y mide cada plan.
 3. `modelo/corre13.py` optimiza cada plan con las especificaciones de `modelo/corridas/etapa1.jsonl` a `etapa3.jsonl`. Los planes de la auditoría de cierre están en `modelo/corridas/planes/`.
 4. `modelo/fijo132.py` valora un plan con una variante de construcción avícola: `conv` usa el presupuesto de referencia de USD 70 por m² de obra y USD 30 por m² de equipo, y `guad` usa el presupuesto desagregado de la caña guadua. Informa en `excede_tope` cualquier actividad por encima de su tope de diseño.
-5. `modelo/corre132.py` corre una lista de casos en formato JSONL. La lista vigente es `modelo/corridas/lista_todo2_132.jsonl`.
+5. `modelo/corre132.py` corre una lista de casos en formato JSONL. La lista vigente es `modelo/corridas/lista_vigente.jsonl`, con las implementaciones A, B y C. La opción sin límite de efectivo externo quedó retirada el 11/12/2026: sus corridas anteriores se conservan en `modelo/corridas/resultados/` y ya no se calculan ni se publican.
 6. `modelo/exporta_impl.py` separa la caja mensual de cada corrida en inversión fija, capital de trabajo, reposición, costos, mano de obra y ventas. Comprueba que la suma reproduce la caja del modelo. Con `modelo/flujos132.py` calcula los flujos físicos por producto, la economía por actividad y las fuentes y usos del dinero.
-7. `modelo/audit_modelo.py` controla de forma independiente el balance de cada producto, el rezago biológico, la tierra y el agua de las cuatro implementaciones.
+7. `modelo/audit_modelo.py` controla de forma independiente el balance de cada producto, el rezago biológico, la tierra y el agua de las implementaciones.
 8. `modelo/construye_datos.py` reúne las corridas, el diseño avícola, el agua, el territorio y los textos y escribe `public/data/proyecto.json`.
 9. `python3 scripts/genera_docs.py` actualiza `CHANGELOG.md` y `docs/`, incluida la matriz de hallazgos de `docs/auditoria.md`. `modelo/excel132.py` y `modelo/doc132.py` generan la planilla y el documento consolidado de las descargas.
 10. `npm test` controla que la caja mensual reproduzca el efectivo externo máximo, que la cascada del régimen cierre, que fuentes y usos cumplan su identidad cada año y cada mes, que la economía por actividad concilie con el modelo, que los flujos físicos cierren, que ninguna actividad descartada tenga escala y que no haya correos, teléfonos ni claves en los datos.
-11. `python3 tests/navegador/auditoria_ui.py fotos` recorre cada sección con las cuatro implementaciones y varios años y saca capturas de escritorio, tableta y teléfono. Necesita el sitio compilado servido en `localhost:8765`.
+11. `python3 tests/navegador/auditoria_ui.py fotos` recorre cada sección con las tres implementaciones y varios años y saca capturas de escritorio, tableta y teléfono. Necesita el sitio compilado servido en `localhost:8765`.
 12. Un envío a `main` publica el sitio.
 
 ## Rutas del entorno de trabajo

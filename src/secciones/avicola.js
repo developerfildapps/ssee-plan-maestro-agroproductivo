@@ -13,7 +13,7 @@ export function render(main, { D }) {
   main.append(seccion(`Implementación ${state.impl} en ${state.anio}`, `${im.nombre}. Construcción avícola: ${met.n}. Presupuesto de USD ${fmt(met.obra_m2 + met.equipo_m2, 2)} por m² con equipo.`,
     tabla(['Concepto', 'Valor'], [['Pollitos ingresados en el año', fmt(pol)], ['Parte de la escala plena', pct(pol / B.pollitos)], ['Secciones de 12 × 30 m necesarias para esa escala', `${sec} de 9`]], { num: [1] }), eg,
     nota('La escala por año sale del plan del modelo. Las secciones necesarias se calculan con la misma densidad y el mismo ciclo de la escala plena.')));
-  grafico(eg, { aria: 'Pollitos ingresados por año en las cuatro implementaciones', legend: {}, xAxis: { type: 'category', data: D.meta.anios.slice(0, 12).map(String) }, yAxis: { type: 'value', name: 'pollitos', axisLabel: { formatter: v => fmt(v) } },
+  grafico(eg, { aria: 'Pollitos ingresados por año en las tres implementaciones', legend: {}, xAxis: { type: 'category', data: D.meta.anios.slice(0, 12).map(String) }, yAxis: { type: 'value', name: 'pollitos', axisLabel: { formatter: v => fmt(v) } },
     series: D.orden.map(i => ({ name: i, type: 'line', data: (D.impl[i].Ly.POC || []).slice(0, 12).map(x => Math.round(x * 100)), lineStyle: { width: i === state.impl ? 3 : 1.2 }, color: IMPLCOL[i] })) });
   // qué cuenta el modelo
   main.append(seccion('Qué cuenta el modelo', 'El modelo expresa pollitos ingresados. La meta de 181.550 es de pollitos que entran a los galpones.', tabla(['Concepto', 'Por año'], [
@@ -92,16 +92,15 @@ export function render(main, { D }) {
     ['Cama y gallinaza', `${fmt(CJ.cama.m3_anio)} m³ de cama por año y ${fmt(CJ.cama.gallinaza_t)} t de gallinaza a compost`]]),
     nota(`El alimento avícola cuesta unos ${usd(costoAl)} por año en el modelo. Cada 1 % menos de costo de alimento con el mismo desempeño suma unos ${usd(costoAl / 100)} por año. Las dietas del modelo cumplen los requerimientos: no se propone bajarlas para ganar margen. Comprar maíz en cosecha exige más silos y capital de trabajo; no hay precios estacionales relevados para cuantificarlo.`)));
   // comparación
-  const fila = (n, k, f = v => fmt(v)) => [n, cmp.v13[k] === null || cmp.v13[k] === undefined ? 'sin dato' : (typeof cmp.v13[k] === 'string' ? cmp.v13[k] : f(cmp.v13[k])), typeof cmp.conv[k] === 'string' ? cmp.conv[k] : f(cmp.conv[k]), typeof cmp.guad[k] === 'string' ? cmp.guad[k] : f(cmp.guad[k]),
-    typeof cmp.conv[k] === 'number' && typeof cmp.v13[k] === 'number' ? (cmp.conv[k] - cmp.v13[k] >= 0 ? '+' : '−') + f(Math.abs(cmp.conv[k] - cmp.v13[k])) : 'no comparable'];
-  main.append(seccion('Diseño vigente y diseño optimizado', 'La columna central es la que usan las implementaciones A, C y D. La de caña guadua es la que usa B.', tabla(['Indicador', 'Versión 13', 'Optimizado, convencional', 'Optimizado, caña guadua', 'Diferencia convencional'], [
+  const fila = (n, k, f = v => fmt(v)) => [n, typeof cmp.conv[k] === 'string' ? cmp.conv[k] : f(cmp.conv[k]), typeof cmp.guad[k] === 'string' ? cmp.guad[k] : f(cmp.guad[k]),
+    typeof cmp.conv[k] === 'number' && typeof cmp.guad[k] === 'number' ? (cmp.guad[k] - cmp.conv[k] >= 0 ? '+' : '−') + f(Math.abs(cmp.guad[k] - cmp.conv[k])) : 'no comparable'];
+  main.append(seccion('Construcción convencional y caña guadua', 'La construcción convencional es la que usan las implementaciones A y C. La de caña guadua es la que usa B.', tabla(['Indicador', 'Convencional', 'Caña guadua', 'Diferencia de la guadua'], [
     fila('Galpones', 'galpones', v => v), fila('Superficie útil (m²)', 'm2'), fila('Superficie de cubierta con aleros (m²)', 'cubierta'), fila('Superficie de plataformas (m²)', 'plataforma'), fila('Aves simultáneas, promedio', 'sim_media'), fila('Aves simultáneas, máximo', 'sim_max'),
     fila('Ciclos por sección y año', 'ciclos', v => fmt(v, 2)), fila('Pollitos ingresados', 'pollitos'), fila('Pollos faenados', 'faenados'), fila('Carne (kg)', 'carne'), fila('Obra de galpones', 'obra', usd), fila('Plataformas', 'plataforma_usd', usd), fila('Equipamiento', 'equipo', usd),
     fila('Capital de trabajo', 'ct', usd), fila('Inversión avícola total', 'inv_total', usd), fila('Sitio', 'sitio', usd), fila('Bodega y silos', 'bodega', usd), fila('Alimento (t por año)', 'alimento'), fila('Agua (m³ por año)', 'agua'), fila('Energía (kWh por año)', 'energia'),
     fila('Jornales de obra de la Orden', 'jor_obra'), fila('Jornales de operación por año', 'jor_oper'), fila('Costo operativo de la unidad', 'costo_oper', usd), fila('Ganancia operativa de la unidad', 'ganancia', usd),
-    ['Efectivo externo de la recomendada', usd(D.impl.C.hist.ext), usd(D.impl.C.resumen.ext), usd(D.variantes.find(v => v.id === 'guad_B_250').ext), usdS(D.impl.C.resumen.ext - D.impl.C.hist.ext)],
-    ['Plazos', 'primer lote en 2027, escala completa en 2035', 'iguales', 'iguales', 'sin diferencia']], { num: [1, 2, 3, 4] }),
-    nota('El diseño optimizado se adopta porque está dimensionado desde la biología y el clima, entra en el sitio y corrige el agua de la faena. El ahorro de la caña guadua no se da por confirmado: queda en la implementación B.')));
+    ['Efectivo externo de la recomendada', usd(D.impl.C.resumen.ext), usd(D.variantes.find(v => v.id === 'guad_B_250').ext), usdS(D.variantes.find(v => v.id === 'guad_B_250').ext - D.impl.C.resumen.ext)]], { num: [1, 2, 3] }),
+    nota('El diseño está dimensionado desde la biología y el clima, entra en el sitio y considera el agua de la faena. El ahorro de la caña guadua no se da por confirmado: queda en la implementación B.')));
   // normativa
   const N = D.norma;
   main.append(seccion('Agrocalidad: distancias y exenciones', 'Resoluciones 0286 (predios avícolas) y 0287 (granjas porcinas) de noviembre de 2024. No se presupone ninguna autorización.',

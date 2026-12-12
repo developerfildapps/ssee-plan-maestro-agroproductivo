@@ -24,7 +24,7 @@
 - Los archivos del proyecto no registran conteo ni ubicación de aguacates, naranjos ni limoneros existentes. El plan compra todas las plantas. El inventario de la validación V11 reduce la compra y adelanta la cosecha.
 - La composición del suero propio no está medida. El modelo usa la del suero dulce líquido de referencia de Iowa State y un tope del 25 % de la materia seca de la ración. La validación V10 analiza el suero y el consumo de los cerdos antes del primer año de uso.
 - El reparto mensual de la leche, de 85 % a 120 % del promedio, es una hipótesis.
-- El suero entra en la ración desde el año en que su ahorro cubre el manejo y los jornales: 2032 en B, C y D y 2038 en A. Antes va a la compostera.
+- El suero entra en la ración desde el año en que su ahorro cubre el manejo y los jornales: 2032 en B y C y 2038 en A. Antes va a la compostera.
 
 ## De la plataforma
 

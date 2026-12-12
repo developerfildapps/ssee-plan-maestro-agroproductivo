@@ -24,11 +24,11 @@ async def main():
             chk('y=2035' in pg.url and (await pg.input_value('#sel-anio')) == '2035', f'{sec}: el año pasa a 2035')
         # inicio muestra la facturación de A
         await pg.goto(f'{BASE}#/inicio?i=C&y=2030', wait_until='networkidle'); await pg.wait_for_timeout(500)
-        await pg.click('#sel-impl button[data-i="D"]'); await pg.wait_for_timeout(700)
+        await pg.click('#sel-impl button[data-i="B"]'); await pg.wait_for_timeout(700)
         # el valor esperado sale del archivo de datos publicado, no de una cifra escrita en la prueba
         import json as _j; import pathlib as _p; _D = _j.load(open(_p.Path(__file__).resolve().parents[2] / 'public' / 'data' / 'proyecto.json'))
-        esperado = f"{round(_D['impl']['D']['resumen']['ventas']):,}".replace(',', '.')
-        k = await pg.inner_text('.kpi-v >> nth=0'); chk(esperado in k, f'inicio con D muestra la facturación de D: {k} (datos: USD {esperado})')
+        esperado = f"{round(_D['impl']['B']['resumen']['ventas']):,}".replace(',', '.')
+        k = await pg.inner_text('.kpi-v >> nth=0'); chk(esperado in k, f'inicio con B muestra la facturación de B: {k} (datos: USD {esperado})')
         # evolución del seminario: el selector de año cambia el gasto y la cobertura
         _G = _D['demografia']['central']['anual']['gasto']; _cob = _D['impl']['C']['cobertura_anual']['economica']
         for _y in (2027, 2034):
@@ -56,15 +56,19 @@ async def main():
             chk(any(_mil(_f['produccion'][_k]) in x and f'Producción de {_y}' in x for x in kv) and any(_mil(_f['autoconsumo'][_k]) in x and 'Consumo de la casa' in x for x in kv),
                 f'huerta {_i} {_y} {_e}: producción {_mil(_f["produccion"][_k])} y casa {_mil(_f["autoconsumo"][_k])} de los datos')
         # suero: los litros del año y la categoría elegida salen de los datos
-        for _i, _y in (('C', 2040), ('A', 2030), ('D', 2034)):
+        for _i, _y in (('C', 2040), ('A', 2030), ('B', 2034)):
             await pg.goto(f'{BASE}#/suero?i={_i}&y={_y}', wait_until='networkidle'); await pg.wait_for_timeout(800)
             _s = _D['impl'][_i]['suero']; _k = _y - 2027
             kv = await pg.locator('main .kpi').all_inner_texts()
             chk(any(_mil(_s['usado'][_k]) + ' L' in x and 'Suero en la ración' in x for x in kv) and any(_mil(_s['generado'][_k]) + ' L' in x and 'Suero generado' in x for x in kv),
                 f'suero {_i} {_y}: {_mil(_s["generado"][_k])} L generados y {_mil(_s["usado"][_k])} L en la ración, de los datos')
         await pg.select_option('main select[aria-label="Categoría"]', 'terminacion'); await pg.wait_for_timeout(700)
-        _r = _D['impl']['D']['suero']['comparacion']['terminacion']['anios'][2034 - 2027]
+        _r = _D['impl']['B']['suero']['comparacion']['terminacion']['anios'][2034 - 2027]
         tx = await pg.inner_text('main'); chk(f"{_r['em0']:,}".replace(',', '.') in tx, f"suero: la categoría terminación muestra su energía de {_r['em0']} kcal")
+        # la opción sin tope no está en el selector y una dirección con i=D no la muestra
+        await pg.goto(f'{BASE}#/comparador?i=D&y=2030&c=ABCD&r=D', wait_until='networkidle'); await pg.wait_for_timeout(800)
+        botones = await pg.locator('#sel-impl button').all_inner_texts(); tx = await pg.inner_text('main')
+        chk(len(botones) == 3 and 'i=D' not in pg.url and 'Sin tope' not in tx and 'sin límite de efectivo' not in tx.lower(), f'sin la opción sin tope: {len(botones)} implementaciones en el selector y {pg.url.split("?")[1][:16]}')
         # presentación con teclado
         await pg.goto(f'{BASE}#/presentacion?i=C&y=2030', wait_until='networkidle'); await pg.wait_for_timeout(600)
         a = await pg.inner_text('main'); await pg.keyboard.press('ArrowRight'); await pg.wait_for_timeout(500); bb = await pg.inner_text('main')

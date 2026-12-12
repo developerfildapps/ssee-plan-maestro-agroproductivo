@@ -23,15 +23,15 @@ for r in range(1, ws.max_row + 1):
         sin.append(abs(ws.cell(r, 11).value))
     if ws.cell(r, 1).value == 'Diferencia por redondeo': dif.append(abs(ws.cell(r, 7).value))
 control(len(sin) > 40 and max(sin) < 1, f'Excel: ningún producto sin destino en la hoja de destinos ({len(sin)} filas, máximo {max(sin):.2f})')
-control(len(dif) == 4 and max(dif) < 20, f'Excel: la conciliación por producto reproduce el aporte de cada implementación (diferencia máxima USD {max(dif):.0f} por redondeo a dólares)')
+control(len(dif) == len(D['orden']) and max(dif) < 20, f'Excel: la conciliación por producto reproduce el aporte de cada implementación (diferencia máxima USD {max(dif):.0f} por redondeo a dólares)')
 # huerta, frutales y suero (11/12/2026): las fórmulas de la planilla reproducen la facturación y el suero del modelo
 ws = wb['Huerta y frutales']
 df = [abs(ws.cell(r, 8).value - ws.cell(r, 12).value) for r in range(1, ws.max_row + 1)
       if isinstance(ws.cell(r, 8).value, (int, float)) and isinstance(ws.cell(r, 12).value, (int, float)) and ws.cell(r, 1).value != 'Total']
-control(len(df) == 4 * len(D['agro']['especies']) and max(df) < 1, f'Excel: la facturación por especie con fórmula coincide con el modelo ({len(df)} filas, diferencia máxima USD {max(df):.2f})')
+control(len(df) == len(D['orden']) * len(D['agro']['especies']) and max(df) < 1, f'Excel: la facturación por especie con fórmula coincide con el modelo ({len(df)} filas, diferencia máxima USD {max(df):.2f})')
 ws = wb['Suero']
 dg = [abs(ws.cell(r, 4).value - ws.cell(r, 17).value) for r in range(1, ws.max_row + 1)
       if isinstance(ws.cell(r, 4).value, (int, float)) and isinstance(ws.cell(r, 17).value, (int, float)) and ws.cell(r, 1).value != 'Total']
 neg = [ws.cell(r, 8).value for r in range(1, ws.max_row + 1) if isinstance(ws.cell(r, 8).value, (int, float)) and ws.cell(r, 1).value != 'Total' and isinstance(ws.cell(r, 17).value, (int, float))]
-control(len(dg) == 4 * len(D['meta']['anios']) and max(dg) < 1 and min(neg) > -1, f'Excel: suero generado = leche − queso y el suero usado no supera el disponible en las cuatro implementaciones ({len(dg)} años)')
+control(len(dg) == len(D['orden']) * len(D['meta']['anios']) and max(dg) < 1 and min(neg) > -1, f'Excel: suero generado = leche − queso y el suero usado no supera el disponible en las implementaciones publicadas ({len(dg)} años)')
 print('RESULTADO', 'OK' if ok else 'FALLA'); sys.exit(0 if ok else 1)

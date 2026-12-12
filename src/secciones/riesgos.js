@@ -11,10 +11,10 @@ export function render(main, { D, q }) {
     h('dl', { class: 'kv' }, ...[['Qué se verifica', v.que], ['Por qué importa', v.porque], ['Cómo', v.como], ['Quién', v.quien], ['Cuándo', v.cuando], ['Qué decisión condiciona', v.condiciona], ['Si sale mal', v.desfavorable]].flatMap(([a, b]) => [h('dt', {}, a), h('dd', {}, b)]))))));
   if (vsel) setTimeout(() => { const e = document.getElementById('v-' + vsel); if (e) e.scrollIntoView({ block: 'center' }); }, 50);
   // restricciones
-  main.append(seccion('Restricciones', 'Estado de cada restricción en la versión 13, con los agregados de la versión 13.2.', tabla(['Restricción', 'Antes', 'Cómo se trata', 'Efecto', 'Referencia', 'Estado'], [...D.textos.restr,
+  main.append(seccion('Restricciones', 'Estado de cada restricción en la versión vigente.', tabla(['Restricción', 'Antes', 'Cómo se trata', 'Efecto', 'Referencia', 'Estado'], [...D.textos.restr,
     ['Distancia de los galpones a centros poblados', 'No estaba identificada', 'Consulta formal a Agrocalidad antes de la obra', 'Decide el sitio avícola', 'Resolución 0286, 13.1.1', 'Condicionada'],
     ['Desmonte del sitio avícola', 'Identificada en la versión 8', 'Trámite de autorización', 'Hasta 0,7 ha de bosque y 0,3 ha de camino', 'Ministerio de Ambiente', 'Condicionada'],
-    ['Presupuesto de galpones de caña', 'USD 45 por m² supuesto en la versión 13.1, sin cotización', 'Presupuesto desagregado y cotizaciones', 'Implementación B', 'Versión 13.1', 'Condicionada'],
+    ['Presupuesto de galpones de caña', 'USD 45 por m² supuesto, sin cotización', 'Presupuesto desagregado y cotizaciones', 'Implementación B', 'Presupuesto desagregado del galpón', 'Condicionada'],
     ['Densidad avícola por mes', 'No estaba modelada', 'Regla con bandas de Ross y clima ERA5', 'Superficie de 3.240 m²', 'Manual Ross 2025', 'A validar con registradores']])));
   // estrés
   const est = D.estres, el = h('div', { class: 'chart alto' });
@@ -25,7 +25,7 @@ export function render(main, { D, q }) {
     series: [{ type: 'bar', data: [D.impl.C.resumen.aporte, ...est.map(e => e.aporte)].reverse().map(v => ({ value: v, itemStyle: { color: v >= .6 * D.meta.gasto ? '#3f7a5a' : '#9b3b2f' } })), markLine: { symbol: 'none', data: [{ xAxis: .6 * D.meta.gasto }], lineStyle: { color: '#9b3b2f', type: 'dashed' } } }] });
   const el2 = h('div', { class: 'chart' });
   const fx = ['p85', 'p90', 'p95', 'p100', 'p105'];
-  main.append(seccion('Precio de las carnes en las cuatro implementaciones', 'Efectivo externo con precios de carnes, queso, tilapia y huevo entre −15 % y +5 %, con cada plan fijo.', el2,
+  main.append(seccion('Precio de las carnes en las tres implementaciones', 'Efectivo externo con precios de carnes, queso, tilapia y huevo entre −15 % y +5 %, con cada plan fijo.', el2,
     nota(`Cada punto de precio mueve unos ${usd(Math.abs(D.sens.C.control_p95.modelo) / 5)} por año de aporte. El 60 % se pierde con precios alrededor de ${fmt((D.impl.C.resumen.aporte - .6 * D.meta.gasto) / (Math.abs(D.sens.C.control_p95.modelo) / 5), 1)} % más bajos en la recomendada. Una caída de precios sube el efectivo externo en todas: más en las que invierten antes.`, 'alerta')));
   grafico(el2, { aria: 'Efectivo externo según precio', xAxis: { type: 'category', data: ['−15 %', '−10 %', '−5 %', 'base', '+5 %'] }, yAxis: ejeUSD(), series: IMPLS.map(i => ({ name: `${i} · ${D.impl[i].corto}`, type: 'line', color: IMPLCOL[i], data: fx.map(k => D.grid[i][k].ext) })) });
   main.append(seccion('Riesgos por tipo', null, tabla(['Tipo', 'Riesgo', 'Medida'], [

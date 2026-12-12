@@ -16,7 +16,7 @@ Cada validación condiciona una parte del plan. Las fechas salen del plan de eje
 
 - Qué se mide: Pérdida de agua de un pozo de prueba en el bajo durante una semana de seca.
 - Motivo: Con más de 2,5 mm por día los estanques sin revestir no sostienen las 2 ha de tilapia.
-- Método: Protocolo de la versión 13: pozo de 1 m, regla graduada y lectura diaria.
+- Método: Protocolo: pozo de 1 m, regla graduada y lectura diaria.
 - Responsable: Encargado de granja.
 - Plazo: junio de 2027.
 - Condiciona: Estanques de tilapia.

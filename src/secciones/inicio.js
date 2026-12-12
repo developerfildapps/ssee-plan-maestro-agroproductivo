@@ -11,7 +11,7 @@ function inicio(main, { D, ir }) {
       h('h1', {}, 'Plan Maestro Agroproductivo'),
       h('p', { class: 'sub' }, 'Seminario de Pedro Pablo Gómez · Orden de San Elías'),
       h('p', { class: 'lede' }, 'Una explotación propia de 107 ha produce alimentos para el seminario, vende lo que produce y transforma, genera trabajo y sostiene una parte del gasto de la casa. El bosque del bloque sur y las riberas quedan protegidos.'),
-      h('div', { class: 'fila' }, h('a', { class: 'btn', href: enlace('comparador') }, 'Comparar las cuatro implementaciones'), h('a', { class: 'btn sec', href: enlace('mapa') }, 'Recorrer el mapa'), h('a', { class: 'btn sec', href: enlace('presentacion') }, 'Ver la presentación'))),
+      h('div', { class: 'fila' }, h('a', { class: 'btn', href: enlace('comparador') }, 'Comparar las tres implementaciones'), h('a', { class: 'btn sec', href: enlace('mapa') }, 'Recorrer el mapa'), h('a', { class: 'btn sec', href: enlace('presentacion') }, 'Ver la presentación'))),
     h('figure', { style: 'margin:0' }, h('img', { src: 'fotos/f3-05.jpg', alt: 'Laderas verdes y agua en superficie junto al camino nuevo de Lepanto, 9 de diciembre de 2026' }),
       h('figcaption', { class: 'nota' }, 'Junto al camino nuevo de Lepanto, 9 de diciembre de 2026. Foto de la Orden.'))));
   main.append(h('div', { class: 'eyebrow' }, 'Implementación seleccionada: ', i, ' · ', im.nombre));
@@ -31,9 +31,9 @@ function inicio(main, { D, ir }) {
   main.append(seccion('De la facturación al aporte', 'La facturación no es ganancia. Del total vendido se descuentan costos, mano de obra contratada, estructura, inversión y reposiciones. Queda el flujo monetario. El ahorro alimentario se suma aparte.', el));
   cascada(el, [{ n: 'Facturación', v: c.ventas, tipo: 'total' }, { n: 'Costos operativos', v: -c.costos }, { n: 'Mano de obra contratada', v: -c.mano_obra }, { n: 'Estructura y coordinación', v: -c.estructura },
     { n: 'Inversión y reposición', v: -(c.inversion + c.reposicion) }, { n: 'Flujo monetario', v: c.caja, tipo: 'total' }, { n: 'Ahorro alimentario', v: c.evitado }, { n: 'Aporte', v: c.aporte, tipo: 'total' }], 'Cascada de la facturación al aporte');
-  // cuatro implementaciones
+  // implementaciones
   const cards = h('div', { class: 'implcards' }, ...IMPLS.map(x => implCard(D, x, () => setState({ impl: x }))));
-  main.append(seccion('Cuatro maneras de llegar al mismo proyecto', 'Las cuatro implementaciones producen lo mismo cuando maduran. Cambian el efectivo que la Orden pone, el ritmo de las obras y el método de construcción de los galpones.', cards,
+  main.append(seccion('Tres maneras de llegar al mismo proyecto', 'Las tres implementaciones producen lo mismo cuando maduran. Cambian el efectivo que la Orden pone, el ritmo de las obras y el método de construcción de los galpones.', cards,
     h('p', {}, h('a', { href: enlace('comparador') }, 'Ver qué decisiones explican las diferencias →'))));
   // qué produce
   const f = D.impl[i].fisico[19];

@@ -8,12 +8,12 @@ Auditoría de cierre del 11 de diciembre de 2026. Cuando dos instrucciones de la
 |---|---|---|
 | Producción agropecuaria propia. Solo se vende lo que produce la finca | 11/12/2026, reiterada en la auditoría | Ninguna actividad compra producto terminado. La prueba de producción propia corre en cada corrida |
 | Se pueden comprar insumos, material de implantación, reproductores, pollitos BB, alevines, maquinaria, materiales y servicios | 11/12/2026 | Maíz, soya y núcleo comprados para el alimento; pollitos, alevines, vientres lecheros y cerdas de plantel comprados |
-| Cerdos en ciclo completo con vientres propios. No se compran lechones para engorde | Auditoría de cierre. Reemplaza la versión 13, que admitía lechones para engorde propio | El engorde con lechón comprado (CEE y CEB) queda con tope cero en el optimizador. La implementación D lo usaba y se volvió a optimizar |
-| Dos hectáreas de tilapia como objetivo de diseño | Versión 13 | Estanques de 2 ha en el bajo en las cuatro implementaciones |
+| Cerdos en ciclo completo con vientres propios. No se compran lechones para engorde | Auditoría de cierre del 11/12/2026 | El engorde con lechón comprado (CEE y CEB) queda con tope cero en el optimizador |
+| Dos hectáreas de tilapia como objetivo de diseño | 11/12/2026 | Estanques de 2 ha en el bajo en las tres implementaciones |
 | Trabajo humano digno. No se automatiza para reemplazar trabajadores | Versión 10 | El trabajo es un objetivo del modelo y no un costo a eliminar |
 | Bosque y áreas protegidas preservados | Versión 5.1, reiterada | Las actividades dentro del bosque quedan con tope cero. El sitio avícola ocupa 0,68 ha de bosque y queda condicionado a la autorización de desmonte |
 | Galpones lejos de Lepanto y del seminario por el olor | Revisión 7.1 | Sitio sur-sudeste, a 583 m del seminario |
-| Piso de 60 % del gasto anual | Versión 5.1 y versión 13 | Indicador de cada implementación. Desde el 11/12/2026 se compara con el gasto de cada año |
+| Piso de 60 % del gasto anual | Versión 5.1, reiterado el 11/12/2026 | Indicador de cada implementación. Desde el 11/12/2026 se compara con el gasto de cada año |
 | Población actual de 20 personas: 16 seminaristas y 4 padres | 11/12/2026 | Gasto actual de USD 99.000 por año |
 | Ingreso de 8 seminaristas por año, formación de 9 años, 4 padres residentes y capacidad máxima de 100 residentes | 11/12/2026 | Régimen de 76 residentes desde 2034 y gasto de USD 376.200 por año. Reemplaza el gasto fijo de USD 495.000 del 9/12/2026, que queda como el gasto con la casa llena |
 | USD 450 por persona y por mes durante 11 meses, con un mes de vacaciones | 9 y 11/12/2026 | USD 4.950 por persona y por año. Las vacaciones no son egresos |
@@ -24,7 +24,7 @@ Auditoría de cierre del 11 de diciembre de 2026. Cuando dos instrucciones de la
 | La leche no se vende cruda | 11/12/2026 | La norma ecuatoriana no permite su consumo directo |
 | 25 personas de la Orden como trabajo sin costo | 8 y 9/12/2026 | 6.250 jornales por año sin costo monetario |
 | Retiros, visitas y las 500 ha quedan fuera del plan | 8 y 9/12/2026 | No están en el modelo |
-| Máxima ganancia sostenible y mínimo efectivo externo razonable, sin achicar el proyecto | Versión 13 | Las cuatro implementaciones llegan a la misma escala final |
+| Máxima ganancia sostenible y mínimo efectivo externo razonable, sin achicar el proyecto | 11/12/2026 | Las tres implementaciones llegan a la misma escala final |
 | No se reduce la explotación ni se agregan negocios | Versiones 13 y 13.2 | Las corridas fijan como piso el 97 % de la escala final de las actividades principales |
 
 ## Decisiones técnicas propuestas y aceptadas
@@ -32,19 +32,19 @@ Auditoría de cierre del 11 de diciembre de 2026. Cuando dos instrucciones de la
 | Decisión | Versión |
 |---|---|
 | Venta propia por pedidos en Pedro Pablo Gómez, Jipijapa, Paján y Puerto López | 12 y 13 |
-| Sitio de granjas sur-sudeste y segundo sitio porcino a ubicar en el bloque sur | 8 y 13 |
-| Estanques de tilapia en el bajo, reservorios, pozos y cosecha de techos | 13 |
-| Unidad avícola de 3.240 m² en tres galpones de 12 × 90 m | 13.1 y 13.2 |
+| Sitio de granjas sur-sudeste y segundo sitio porcino a ubicar en el bloque sur | 8 y 13.2 |
+| Estanques de tilapia en el bajo, reservorios, pozos y cosecha de techos | 13.2 |
+| Unidad avícola de 3.240 m² en tres galpones de 12 × 90 m | 13.2 |
 | Presupuesto de galpón de USD 70 por m² de obra relevado por la Orden y USD 30 de equipo como referencia | 13.2 |
 | Galpones de caña guadua con mano de obra propia como implementación B condicionada | 13.2 |
-| Cuatro implementaciones del mismo proyecto con distinto efectivo externo | 13 y 13.2 |
+| Tres implementaciones del mismo proyecto con distinto efectivo externo. La opción sin límite de efectivo externo quedó retirada el 11/12/2026 | 13.2 |
 
 ## Alternativas estudiadas y descartadas
 
 | Alternativa | Motivo |
 |---|---|
 | Sitio de granjas en el extremo norte | Casas alrededor (revisión 7.1) |
-| Compra de producto terminado para revender | Decisión de producción propia (versión 13) |
+| Compra de producto terminado para revender | Decisión de producción propia (11/12/2026) |
 | Engorde con lechón comprado | Decisión de ciclo completo con vientres propios (auditoría de cierre) |
 | Actividades en el bosque de pendiente media | Preservación del bosque |
 | Local propio de venta como canal principal | Menor resultado que la venta por pedidos (versión 12) |
@@ -69,7 +69,6 @@ Auditoría de cierre del 11 de diciembre de 2026. Cuando dos instrucciones de la
 |---|---|---|
 | El chorizo fresco tipo cuencano sale de A, B y C, donde tenía 2 t por año | Con el precio relevado rinde menos que vender la carne fresca. Volver a incluirlo cuesta unos USD 2.855 por año de aporte en C | Pendiente de decisión de la Orden |
 | Los cerdos terminados de régimen bajan de 1.580 a 1.520 por año | Dentro del piso de 97 % de la escala de referencia | Informado |
-| D incorpora el corral de traspatio y deja el engorde con lechón comprado | Ciclo completo con madres propias | Aplicado |
 
 ## Hipótesis y condiciones pendientes
 

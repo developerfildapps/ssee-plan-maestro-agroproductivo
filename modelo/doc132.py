@@ -35,12 +35,12 @@ comp = D['avicola']['comparacion']
 t = []
 t.append('# Plan Maestro Agroproductivo · versión 13.2, documento consolidado')
 t.append(f"Seminario de Pedro Pablo Gómez, Orden de San Elías. Sitio San Plácido, Jipijapa, Manabí. {D['meta']['fecha'][8:10]} de diciembre de 2026.")
-t.append('Las cifras son proyecciones del modelo del proyecto. No son resultados obtenidos. El ahorro alimentario es comida que la casa deja de comprar y nunca se cuenta como efectivo disponible. Este documento reemplaza las cifras de las cuatro implementaciones de las versiones 13 y 13.1 las de la versión 13.2 publicada antes de la auditoría de cierre del 11 de diciembre de 2026 y las publicadas antes de la corrección demográfica del mismo día. Las versiones anteriores se conservan.')
+t.append('Las cifras son proyecciones del modelo del proyecto. No son resultados obtenidos. El ahorro alimentario es comida que la casa deja de comprar y nunca se cuenta como efectivo disponible. Este documento reemplaza las cifras publicadas antes de la auditoría de cierre y de la corrección demográfica del 11 de diciembre de 2026. Las versiones anteriores se conservan.')
 
 t.append('## Resultado de la versión 13.2 con la auditoría de cierre y la corrección demográfica')
-c, g, v = comp['conv'], comp['guad'], comp['v13']
-t.append(f"La unidad avícola queda en tres galpones de 12 × 90 m divididos en nueve secciones, con {miles(c['m2'])} m² de crianza. El techo sale de la densidad por mes, el ciclo de 60 días y la mortalidad para {miles(c['pollitos'])} pollitos ingresados y {miles(c['faenados'])} pollos faenados por año. El modelo de la versión 13 usaba {miles(v['m2'])} m². Los 3.710 m² que admite el sitio quedan como capacidad disponible.")
-t.append(f"El presupuesto de galpones de caña guadua con mano de obra de la Orden es una hipótesis: solo el cemento tiene precio publicado. La versión 13.1 aplicó ese ahorro a las cuatro implementaciones. La versión 13.2 lo corrige. Las implementaciones A, C y D usan el presupuesto de referencia de USD 70 por m² de obra relevado por la Orden y USD 30 por m² de equipo, sin cotización. La implementación B usa la guadua y queda condicionada a cotizaciones, cálculo estructural e inventario de caña.")
+c, g = comp['conv'], comp['guad']
+t.append(f"La unidad avícola queda en tres galpones de 12 × 90 m divididos en nueve secciones, con {miles(c['m2'])} m² de crianza. El techo sale de la densidad por mes, el ciclo de 60 días y la mortalidad para {miles(c['pollitos'])} pollitos ingresados y {miles(c['faenados'])} pollos faenados por año. Los 3.710 m² que admite el sitio quedan como capacidad disponible.")
+t.append(f"El presupuesto de galpones de caña guadua con mano de obra de la Orden es una hipótesis: solo el cemento tiene precio publicado. Las implementaciones A y C usan el presupuesto de referencia de USD 70 por m² de obra relevado por la Orden y USD 30 por m² de equipo, sin cotización. La implementación B usa la guadua y queda condicionada a cotizaciones, cálculo estructural e inventario de caña.")
 filas = []
 for i in D['orden']:
     r = R[i]
@@ -124,9 +124,8 @@ t.append('Fuentes y usos de la implementación recomendada. Cada fila cumple: ca
 t.append(tabla(['Año', 'Caja inicial', 'Cobros', 'Aportes', 'Gastos', 'Inversión fija', 'Capital de trabajo', 'Reposiciones', 'Retiro', 'Caja final'],
                [[str(2027 + y)] + [usd(FA[k][y]) for k in ('caja_inicial', 'cobros', 'aporte', 'gastos', 'inv_fija', 'capital_trabajo', 'reposicion', 'retiro', 'caja_final')] for y in range(12)]))
 t.append('## Diferencias entre implementaciones')
-ac, cd, ab, bc = inc[('A', 'C')], inc[('C', 'D')], inc[('A', 'B')], inc[('B', 'C')]
+ac, ab, bc = inc[('A', 'C')], inc[('A', 'B')], inc[('B', 'C')]
 t.append(f"A y C usan el mismo método de construcción. C pone {usd(ac['capital'])} más de efectivo externo, adelanta {ac['adelanto60']} años el 60 % del gasto y suma {usd(ac['van'])} de VAN. El capital adicional se recupera en {ac['recupero_txt']}.")
-t.append(f"D pone {usd(cd['capital'])} más que C y suma {usd(cd['van'])} de VAN. " + ("Alcanza el 60 % el mismo año que C." if R['D']['anio60'] == R['C']['anio60'] else f"Alcanza el 60 % en {R['D']['anio60']} y C en {R['C']['anio60']}."))
 t.append(f"B cambia el método de construcción. Frente a A pone {usd(ab['capital'])} más y suma {usd(ab['van'])} de VAN. Frente a B, la recomendada pone {usd(bc['capital'])} más y tiene {usd(-bc['van'])} menos de VAN. Ese capital adicional {bc['recupero_txt']}.")
 filas = []
 for m in D['metiso']:
@@ -147,8 +146,8 @@ items = [('Superficie de crianza (m²)', 'm2'), ('Cubierta (m²)', 'cubierta'), 
          ('Agua (m³ por año)', 'agua'), ('Obra de galpones (USD)', 'obra'), ('Equipo (USD)', 'equipo'), ('Capital de trabajo (USD)', 'ct'), ('Jornales de obra', 'jor_obra')]
 filas = []
 for n, k in items:
-    filas.append([n] + [('sin dato' if comp[x].get(k) is None else miles(comp[x][k])) for x in ('v13', 'conv', 'guad')])
-t.append(tabla(['Concepto', 'Versión 13', '3.240 m², presupuesto de referencia', '3.240 m², guadua'], filas))
+    filas.append([n] + [('sin dato' if comp[x].get(k) is None else miles(comp[x][k])) for x in ('conv', 'guad')])
+t.append(tabla(['Concepto', '3.240 m², presupuesto de referencia', '3.240 m², guadua'], filas))
 t.append('El ciclo es de 60 días: 42 de crianza, 3 de retiro y 15 de limpieza y vacío sanitario. La densidad cambia por mes según la temperatura, entre 18 y 24 pollos por m², con la guía Ross 2025 para clima cálido. El agua avícola incluye bebida, lavado, faena y personal: 0,185 m³ por lote y por mes.')
 t.append('El sitio sur-sudeste ocupa 0,68 ha de bosque y unos 0,3 ha de camino. Necesita autorización de desmonte. Los galpones quedan a 583 m del seminario y a 723 m del punto de referencia de Lepanto usado para la distancia de olor.')
 
@@ -181,5 +180,9 @@ t.append(tabla(['Archivo', 'Versión', 'Estado', 'Desactualizado'], [[x['arch'],
 t.append('## Anexo: consulta a Agrocalidad')
 t.append(D['avicola']['consulta'])
 
-open(SAL, 'w', encoding='utf-8').write('\n\n'.join(t) + '\n')
+_PUB = [('las cuatro implementaciones', 'las implementaciones'), ('Las cuatro implementaciones', 'Las implementaciones'), ('cuatro implementaciones', 'implementaciones')]
+def _pub(s):
+    for a_, b_ in _PUB: s = s.replace(a_, b_)
+    return s
+open(SAL, 'w', encoding='utf-8').write(_pub('\n\n'.join(t)) + '\n')
 print('escrito', SAL)

@@ -29,7 +29,7 @@ export function render(main, { D }) {
 
   // gasto y aporte
   const el2 = h('div', { class: 'chart' });
-  main.append(seccion('Gasto institucional y aporte de las cuatro implementaciones', `Barras: gasto de cada año con la población de ese año. Líneas: aporte económico de cada implementación, ventas netas de costos más el ahorro alimentario. Las cuatro usan la misma evolución del seminario.`, el2));
+  main.append(seccion('Gasto institucional y aporte de las tres implementaciones', `Barras: gasto de cada año con la población de ese año. Líneas: aporte económico de cada implementación, ventas netas de costos más el ahorro alimentario. Las cuatro usan la misma evolución del seminario.`, el2));
   grafico(el2, { aria: 'Gasto anual del seminario y aporte de cada implementación', legend: {}, xAxis: { type: 'category', data: anios }, yAxis: ejeUSD(),
     series: [{ name: 'Gasto del seminario', type: 'bar', data: A.gasto, color: '#d9d2c3' }, { name: '60 % del gasto', type: 'line', data: A.gasto.map(g => 0.6 * g), color: '#8a8a80', lineStyle: { type: 'dashed' }, symbol: 'none' },
       ...IMPLS.map(x => ({ name: `${x} · ${D.impl[x].corto}`, type: 'line', data: D.impl[x].anual.aporte, color: IMPLCOL[x], symbolSize: 4 }))] });
@@ -57,7 +57,7 @@ export function render(main, { D }) {
 
   // antes y después
   main.append(seccion('Qué cambió con la corrección del 11/12/2026', 'Antes el modelo comparaba todo con un gasto fijo de USD 495.000, el de 100 residentes, y suponía una casa que crecía hasta llenarse. El cálculo A deja los flujos productivos como estaban y solo cambia el gasto. El cálculo B suma los efectos directos de la nueva población: menos consumo de la casa desde 2034, más producto para vender y menos ahorro alimentario. Las decisiones productivas son las mismas en los tres casos.', comparacion(D, i)));
-  main.append(resumenCuatro(D));
+  main.append(resumenImpl3(D));
   main.append(seccion('Supuestos de la evolución demográfica', null, h('ul', {}, ...DM.supuestos.map(s => h('li', {}, s)))));
 }
 
@@ -83,10 +83,10 @@ function comparacion(D, i) {
     nota('Valores de régimen, promedio de 2042 a 2051. El cálculo B es el que usa el resto del sitio.'));
 }
 
-function resumenCuatro(D) {
+function resumenImpl3(D) {
   const filas = IMPLS.map(x => { const im = D.impl[x], a = im.antes_demo, ca = im.calculo_a, b = im.resumen;
     return [`<span class="impl-tag i${x.toLowerCase()}" aria-hidden="true">${x}</span>${im.corto}`, pct(a.cobertura), pct(ca.cobertura), pct(b.cobertura), pct(b.cobertura_caja), `${anio(a.anio60)} → ${anio(b.anio60)}`, `${anio(a.anio100)} → ${anio(b.anio100)}`, usdS(b.ext - a.ext)]; });
-  return seccion('Las cuatro implementaciones', 'Cobertura económica antes, con el cálculo A y con el cálculo B. Las cuatro mantienen su composición, sus escalas y su calendario.',
+  return seccion('Las tres implementaciones', 'Cobertura económica antes, con el cálculo A y con el cálculo B. Las tres mantienen su composición, sus escalas y su calendario.',
     tabla(['Implementación', 'Antes', 'Cálculo A', 'Cálculo B', 'Monetaria B', 'Año del 60 %', 'Año del 100 %', 'Cambio del efectivo externo'], filas, { num: [1, 2, 3, 4, 7] }));
 }
 

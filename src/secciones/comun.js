@@ -1,6 +1,6 @@
 import { h, esc, fmt, usd, pct, state, mesTxt, cert, $ } from '../util.js';
 
-export const IMPLS = ['A', 'B', 'C', 'D'];
+export const IMPLS = ['A', 'B', 'C'];
 export const tag = i => h('span', { class: 'impl-tag i' + i.toLowerCase(), 'aria-hidden': 'true' }, i);
 export const nomImpl = (D, i) => h('span', {}, tag(i), D.impl[i].nombre);
 export function info(D, clave) {

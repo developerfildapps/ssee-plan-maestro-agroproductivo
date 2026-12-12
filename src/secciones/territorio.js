@@ -1,4 +1,5 @@
 import { h, fmt, usd, state, tabla, seccion, nota, enlace, cert } from '../util.js';
+import { IMPLS } from './comun.js';
 import { grafico } from '../charts.js';
 import L from 'leaflet';
 
@@ -45,7 +46,7 @@ export async function render(main, { D }) {
     series: [{ type: 'bar', data: polys.map(p => ({ value: p.ha, itemStyle: { color: p.color } })).reverse(), label: { show: true, position: 'right', formatter: p => fmt(p.value, 2) + ' ha' } }] });
   const filas = polys.map(p => { const u = USO132(D, i, p.id); return [p.nombre, fmt(p.ha, 2), u.length ? u.map(x => `${x.n} (${fmt(x.ha, 2)} ha)`).join('; ') : (['VAL', 'PRO', 'RIB'].includes(p.id) ? 'Protección' : p.id === 'BOS' ? 'Conservación y apiario' : 'sin uso asignado'), `<span class="nota">${p.uso}</span>`]; });
   main.append(tabla(['Unidad', 'ha', `Uso en régimen en la versión ${D.meta.version}, implementación ${i}`, 'Uso descripto en la versión 5.1 (histórico)'], filas, { num: [1], caption: 'Unidades de terreno y su uso' }));
-  main.append(tabla(['Clase de tierra del modelo', 'Disponible (ha)', ...['A', 'B', 'C', 'D'].map(x => 'Usada ' + x)], Object.entries(D.territorio.clases.C).map(([k, v]) => [D.territorio.clase_n[k] || k, fmt(v.disponible, 2), ...['A', 'B', 'C', 'D'].map(x => fmt((D.territorio.clases[x][k] || {}).usada, 2))]), { num: [1, 2, 3, 4, 5], caption: 'Tierra disponible y usada por clase' }));
+  main.append(tabla(['Clase de tierra del modelo', 'Disponible (ha)', ...IMPLS.map(x => 'Usada ' + x)], Object.entries(D.territorio.clases.C).map(([k, v]) => [D.territorio.clase_n[k] || k, fmt(v.disponible, 2), ...IMPLS.map(x => fmt((D.territorio.clases[x][k] || {}).usada, 2))]), { num: [1, 2, 3, 4], caption: 'Tierra disponible y usada por clase' }));
   main.append(nota(D.territorio.nota_bosque, 'cond'));
   // relieve, agua y cobertura
   main.append(seccion('Relieve, agua y cobertura', null, h('div', { class: 'grid g3' },

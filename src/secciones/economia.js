@@ -34,8 +34,8 @@ export function render(main, { D }) {
   const EA = Object.entries(d.econ_act).map(([a, e]) => ({ n: (D.actividades.find(x => x.a === a) || {}).n || a, ...e.reg })).filter(x => x.facturacion + x.ahorro + x.costo_directo > 1).sort((a, b) => b.facturacion - a.facturacion);
   main.append(seccion('Resultado por actividad', 'Valores de régimen. El margen monetario es la facturación menos el costo directo de la actividad. La mano de obra contratada, la estructura, la coordinación, las inversiones y las reposiciones son comunes y se restan una sola vez en la cascada de arriba. La conciliación completa está en Actividades.',
     tabla(['Actividad', 'Facturación', 'Costo directo', 'Margen monetario', 'Consumo propio valuado', 'Jornales'], EA.map(f => [f.n, usd(f.facturacion), usd(f.costo_directo), usd(f.margen), usd(f.ahorro), fmt(f.jornales)]), { num: [1, 2, 3, 4, 5], ordenable: true })));
-  // comparación de las cuatro
-  main.append(seccion('Las cuatro implementaciones', null, tabla(['Indicador', ...IMPLS.map(x => `${x} · ${D.impl[x].corto}`)], [
+  // comparación de las implementaciones
+  main.append(seccion('Las tres implementaciones', null, tabla(['Indicador', ...IMPLS.map(x => `${x} · ${D.impl[x].corto}`)], [
     ['Facturación', ...IMPLS.map(x => usd(D.impl[x].resumen.ventas))], ['Flujo monetario', ...IMPLS.map(x => usd(D.impl[x].resumen.caja))], ['Ahorro alimentario', ...IMPLS.map(x => usd(D.impl[x].resumen.evitado))],
     ['Aporte', ...IMPLS.map(x => usd(D.impl[x].resumen.aporte))], ['Resultado económico', ...IMPLS.map(x => usd(D.impl[x].resumen.econ))], ['Valor actual del aporte', ...IMPLS.map(x => usd(D.impl[x].resumen.van))],
     ['Tasa interna', ...IMPLS.map(x => D.impl[x].resumen.tir ? pct(D.impl[x].resumen.tir) : 'no tiene')], ['Aporte acumulado a 10 años', ...IMPLS.map(x => usd(D.impl[x].resumen.ac10))], ['Efectivo externo', ...IMPLS.map(x => usd(D.impl[x].resumen.ext))]], { num: [1, 2, 3, 4] })));

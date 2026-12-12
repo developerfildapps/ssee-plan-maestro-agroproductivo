@@ -97,20 +97,19 @@ lineas = [
     'Hojas',
     'Supuestos: gasto anual del seminario en régimen, tasa de descuento y presupuestos de construcción avícola.',
     'Demografía: seminaristas, padres, ingresos, egresos, población y gasto de cada año, con fórmulas a partir de los datos de la Orden.',
-    'Corrección demográfica: indicadores antes de la corrección, con el cálculo A y con el cálculo B para las cuatro implementaciones.',
+    'Corrección demográfica: indicadores antes de la corrección, con el cálculo A y con el cálculo B para las implementaciones.',
     'Destino de la producción: matriz física y conciliación económica por producto de cada implementación, parámetros de destino y ventas condicionadas.',
     'Huerta y frutales: matriz por especie de cada implementación con facturación, consumo valuado, margen y aporte por fórmula; parámetros comerciales por especie y sectores de la huerta.',
     'Suero: suero generado, usado y enviado a la compostera por año con fórmulas, ahorro neto en la ración porcina y comparación de raciones por categoría.',
-    'Resumen: las cuatro implementaciones con efectivo externo máximo, aporte, cobertura y VAN.',
+    'Resumen: las tres implementaciones con efectivo externo máximo, aporte, cobertura y VAN.',
     'Cascada: del total de ventas al aporte económico en régimen (promedio de 2042 a 2051).',
     'Caja anual: caja monetaria por año de 2027 a 2046 para cada implementación.',
     'Flujo 25 años: aporte y caja de 2027 a 2051 con el VAN calculado.',
     'Caja mensual: 240 meses por componente, con el acumulado, el efectivo externo máximo y el mes del pico.',
     'Inversiones: partidas de inversión y capital de trabajo por año e implementación.',
-    'Avícola: unidad de la versión 13 frente a la de 3.240 m² con presupuesto convencional y con guadua.',
+    'Avícola: unidad de 3.240 m² con presupuesto convencional y con guadua.',
     'Variantes, Estrés, Incremental y Causal: corridas de control y análisis de diferencias.',
     'Caña guadua: cosecha, uso en obra y venta de la caña propia por implementación.',
-    'Histórico: valores de control de versiones anteriores.',
     'Plan 2027: tareas por trimestre de cada implementación y desembolsos de 2027.',
     'Fuentes y usos: caja inicial, cobros, aportes, gastos, inversión, capital de trabajo, reposiciones, retiros y caja final de cada año.',
     'Economía por actividad: facturación, costo directo, margen y consumo propio de régimen, conciliados con el aporte del modelo.',
@@ -343,7 +342,7 @@ ws.freeze_panes = 'C9'
 anchos(ws, [34, 12] + [13] * (ancho_bloque * len(IMPL)))
 
 # ---------------------------------------------------------------- Resumen
-ws = hoja('Resumen', 'Las cuatro implementaciones', 'Efectivo externo, aporte, cobertura y VAN vinculados con las hojas de cálculo.')
+ws = hoja('Resumen', 'Las tres implementaciones', 'Efectivo externo, aporte, cobertura y VAN vinculados con las hojas de cálculo.')
 cabecera(ws, 4, ['Indicador'] + [f'Implementación {i}' for i in IMPL] + ['Origen'])
 indic = [
     ('Nombre', lambda i, c: D['impl'][i]['nombre'], None, 'texto'),
@@ -411,9 +410,9 @@ ws.freeze_panes = 'G5'
 anchos(ws, [6, 8, 44, 12, 18, 18] + [10] * NA + [12])
 
 # ---------------------------------------------------------------- Avícola
-ws = hoja('Avícola', 'Unidad avícola: versión 13 frente a la versión 13.2', 'Mismos pollitos y misma producción; cambia el techo y el presupuesto de obra.')
+ws = hoja('Avícola', 'Unidad avícola de 3.240 m²', 'Mismos pollitos y misma producción con construcción convencional y con caña guadua.')
 comp = D['avicola']['comparacion']
-cols = [('v13', 'Versión 13'), ('conv', '3.240 m², presupuesto vigente'), ('guad', '3.240 m², guadua y mano de obra propia')]
+cols = [('conv', '3.240 m², presupuesto vigente'), ('guad', '3.240 m², guadua y mano de obra propia')]
 cabecera(ws, 4, ['Concepto'] + [n for _, n in cols] + ['Unidad'])
 items = [('galpones', 'Galpones', ''), ('m2', 'Superficie de crianza', 'm²'), ('cubierta', 'Cubierta', 'm²'), ('plataforma', 'Plataforma', 'm²'),
          ('sim_media', 'Aves simultáneas, media', 'aves'), ('sim_max', 'Aves simultáneas, máximo', 'aves'), ('ciclos', 'Ciclos por año', ''),
@@ -432,18 +431,18 @@ for k, (key, n, u) in enumerate(items):
             ws.cell(r, 2 + j, v).font = NEGRO
         else:
             val(ws, r, 2 + j, v, ENT if abs(v) >= 100 else NUM)
-    ws.cell(r, 5, u).font = NEGRO
+    ws.cell(r, 2 + len(cols), u).font = NEGRO
 rt = 5 + len(items)
 ws.cell(rt, 1, 'Galpones, plataforma, equipo y capital de trabajo').font = NEGRITA
 idx = {key: 5 + k for k, (key, _, _) in enumerate(items)}
-for j in range(3):
+for j in range(len(cols)):
     c = COL(2 + j)
     frm(ws, rt, 2 + j, f"={c}{idx['obra']}+{c}{idx['plataforma_usd']}+{c}{idx['equipo']}+{c}{idx['ct']}", font=NEGRITA).border = LINEA
 ws.cell(rt + 1, 1, 'Control: inversión total según el diseño').font = SUB
 for j, (cid, _) in enumerate(cols):
     val(ws, rt + 1, 2 + j, comp[cid]['inv_total'])
-ws.cell(rt + 3, 1, 'El presupuesto de guadua es una hipótesis: solo el cemento tiene precio publicado. Las implementaciones A, C y D usan el presupuesto vigente.').font = NEGRO
-anchos(ws, [40, 22, 30, 36, 14])
+ws.cell(rt + 3, 1, 'El presupuesto de guadua es una hipótesis: solo el cemento tiene precio publicado. Las implementaciones A y C usan el presupuesto vigente.').font = NEGRO
+anchos(ws, [40, 30, 36, 14])
 
 
 # ---------------------------------------------------------------- tablas simples
@@ -526,22 +525,13 @@ for i in IMPL:
 ws.freeze_panes = 'C5'
 anchos(ws, [16, 30] + [10] * NA)
 
-ws = hoja('Histórico', 'Valores de control de versiones anteriores', 'Se conservan para comparar. No son las cifras vigentes.')
-cabecera(ws, 4, ['Corrida', 'Efectivo externo máximo', 'Aporte', 'Caja', 'VAN', 'Año 60 %', 'Plena producción'])
-for k, f_ in enumerate(D['historico']):
-    ws.cell(5 + k, 1, f_['id']).font = NEGRO
-    for j, key in enumerate(['ext', 'aporte', 'caja', 'van']):
-        val(ws, 5 + k, 2 + j, f_[key])
-    val(ws, 5 + k, 6, f_['anio60'], '0')
-    val(ws, 5 + k, 7, f_['madura'], '0')
-anchos(ws, [22, 22, 16, 16, 16, 12, 16])
 
 ws = hoja('Plan 2027', 'Plan de ejecución 2027', 'Tareas por trimestre y desembolsos del modelo por implementación.')
-cabecera(ws, 4, ['Trimestre', 'Tipo', 'Tarea en C', 'Responsable', 'Estado', 'Condicionada por', 'Tarea en A', 'Tarea en B', 'Tarea en D'])
+cabecera(ws, 4, ['Trimestre', 'Tipo', 'Tarea en C', 'Responsable', 'Estado', 'Condicionada por', 'Tarea en A', 'Tarea en B'])
 for k, t in enumerate(D['ejecucion']):
     for j, key in enumerate(['t', 'tipo', 'n', 'resp', 'estado', 'cond']):
         ws.cell(5 + k, 1 + j, t.get(key, '')).font = NEGRO
-    for j, i_ in enumerate(('A', 'B', 'D')):
+    for j, i_ in enumerate(('A', 'B')):
         ws.cell(5 + k, 7 + j, (t['por_impl'][i_] or 'no corresponde') if t.get('por_impl') else t['n']).font = NEGRO
 r = 7 + len(D['ejecucion'])
 ws.cell(r, 1, 'Desembolsos de 2027 según el modelo').font = NEGRITA

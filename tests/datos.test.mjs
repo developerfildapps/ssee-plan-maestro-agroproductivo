@@ -4,8 +4,9 @@ const D = JSON.parse(readFileSync(new URL('../public/data/proyecto.json', import
 let ok = true;
 const control = (bien, txt) => { console.log(bien ? 'OK  ' : 'FALLA', txt); ok = ok && bien; };
 
-control(['A', 'B', 'C', 'D'].every(i => D.impl[i]), 'existen las cuatro implementaciones');
-for (const i of ['A', 'B', 'C', 'D']) {
+// la opción sin límite de efectivo externo quedó retirada el 11/12/2026: se publican A, B y C
+control(['A', 'B', 'C'].every(i => D.impl[i]) && !D.impl.D && JSON.stringify(D.orden) === JSON.stringify(['A', 'B', 'C']), 'existen las tres implementaciones publicadas y la opción sin tope no se publica');
+for (const i of ['A', 'B', 'C']) {
   const im = D.impl[i], r = im.resumen, m = im.mensual;
   // la caja mensual sumada reproduce el efectivo externo máximo
   let acc = 0, min = 0, mesMin = -1;
@@ -29,7 +30,7 @@ for (const i of ['A', 'B', 'C', 'D']) {
   control(Array.isArray(D.gantt[i]) && D.gantt[i].length > 10, `${i}: el cronograma tiene ${D.gantt[i]?.length} filas`);
 }
 // caña guadua: la caña que va a la obra no se vende (versión 13.2)
-for (const i of ['A', 'B', 'C', 'D']) {
+for (const i of ['A', 'B', 'C']) {
   const c = D.impl[i].canas, guadua = D.impl[i].metodo !== 'conv';
   const exceso = c.cosecha.map((x, y) => c.vendidas_rollizas[y] + c.vendidas_preservadas[y] + c.obra[y] - c.compradas[y] - x);
   control(Math.max(...exceso) <= 2, `${i}: ninguna caña se usa en obra y se vende a la vez (exceso máximo ${Math.max(...exceso)})`);
@@ -42,7 +43,7 @@ const enC = D.actividades.filter(a => a.en_recomendada).length, planC = Object.v
 control(enC === planC, `actividades de la recomendada: ${enC} = actividades con escala en el plan de C (${planC})`);
 control(D.actividades.every(a => a.a && a.n && a.por_impl), 'cada actividad tiene código, nombre y datos por implementación');
 // ------------------------------------------------------------------ auditoría de cierre
-const IM = ['A', 'B', 'C', 'D'], s = a => a.reduce((x, y) => x + y, 0);
+const IM = ['A', 'B', 'C'], s = a => a.reduce((x, y) => x + y, 0);
 // actividades descartadas por la Orden y alternativas sin escala en ninguna implementación
 const DESC = ['CEE', 'CEB', 'GUF', 'VAF', 'VAFr', 'POB'];
 for (const i of IM) {
@@ -258,9 +259,9 @@ for (const i of IM) {
   control(!Object.keys(Ly).some(a => ['POX', 'CEX', 'POB', 'CEE', 'CEB'].includes(a) && Math.max(...Ly[a]) > 1e-6), `${i}: ni compra y reventa ni engorde con producto comprado`);
 }
 function uni_(a) { return (D.actividades.find(x => x.a === a) || {}).unidad || { out: {} }; }
-// las cuatro implementaciones usan la misma población, las mismas necesidades y los mismos parámetros de destino
-control(IM.every(i => JSON.stringify(D.impl[i].matriz.pe) === JSON.stringify(D.impl.A.matriz.pe)), 'las cuatro implementaciones usan la misma población presente');
-control(IM.every(i => Object.entries(D.impl[i].matriz.dem).every(([p, v]) => D.impl.A.matriz.dem[p] === undefined || D.impl.A.matriz.dem[p] === v)), 'las cuatro implementaciones usan las mismas necesidades por persona');
+// las implementaciones usan la misma población, las mismas necesidades y los mismos parámetros de destino
+control(IM.every(i => JSON.stringify(D.impl[i].matriz.pe) === JSON.stringify(D.impl.A.matriz.pe)), 'las implementaciones usan la misma población presente');
+control(IM.every(i => Object.entries(D.impl[i].matriz.dem).every(([p, v]) => D.impl.A.matriz.dem[p] === undefined || D.impl.A.matriz.dem[p] === v)), 'las implementaciones usan las mismas necesidades por persona');
 control(IM.every(i => Math.abs(D.impl[i].matriz.pe[19] - 76 * 11 / 12) < 1e-3), 'el autoconsumo de régimen corresponde a 76 residentes 11 meses por año, no a 100');
 // las ventas condicionadas se informan por separado
 control(IM.every(i => ['pollo_mayorista', 'legumbres', 'mani_cascara'].every(k => Array.isArray(D.impl[i].condicionado.anual[k]))), 'el potencial condicionado se informa por implementación');
@@ -269,7 +270,7 @@ control(IM.every(i => ['pollo_mayorista', 'legumbres', 'mani_cascara'].every(k =
   const AGd = D.agro, H = AGd.huerta, F = AGd.frutales, E = AGd.especies, SU = D.suero;
   const huertaE = Object.keys(E).filter(e => E[e].g === 'huerta'), frutaE = Object.keys(E).filter(e => E[e].g === 'fruta');
   // superficies: los sectores suman la superficie aprobada de la huerta y las especies frutales suman el 100 % del área de frutales
-  control(Math.abs(s(H.sectores.map(x => x.m2)) - H.m2) < 1e-6 && IM.every(i => Math.abs(Math.max(...D.impl[i].Ly.HUE) * 10000 - H.m2) < 1e-6), `los sectores de la huerta suman ${H.m2} m², la superficie aprobada de las cuatro implementaciones`);
+  control(Math.abs(s(H.sectores.map(x => x.m2)) - H.m2) < 1e-6 && IM.every(i => Math.abs(Math.max(...D.impl[i].Ly.HUE) * 10000 - H.m2) < 1e-6), `los sectores de la huerta suman ${H.m2} m², la superficie aprobada de las tres implementaciones`);
   control(Math.abs(s(F.especies.map(x => x.share)) - 1) < 1e-9 && IM.every(i => D.impl[i].agro.fru_ha.every((v, y) => Math.abs(v - D.impl[i].Ly.FRU[y]) < 1e-3)), 'las especies frutales ocupan exactamente el área de frutales aprobada de cada año');
   const semb = s(H.sectores.flatMap(x => x.ciclos.map(() => x.m2)));
   control(Math.abs(semb - H.sembrada_m2) < 1 && H.sembrada_m2 > H.m2, `superficie física de ${H.m2} m² y superficie sembrada acumulada de ${H.sembrada_m2} m² (con el caupí de abono verde) informadas por separado`);
@@ -355,6 +356,18 @@ control(IM.every(i => ['pollo_mayorista', 'legumbres', 'mani_cascara'].every(k =
     control(Object.keys(E).every(e => !ag.especies[e] || Math.abs(ag.especies[e].prod - s(M.fis[e].produccion.slice(15, 20)) / 5) < 0.2), `${i}: las fichas de especie muestran la producción del modelo`);
   }
   control(Math.abs(s(Object.values(E).filter(v => v.kg_diseno).map(v => v.kg_diseno)) - H.kg) < 2, 'la producción de diseño de la huerta suma lo de cada especie');
+}
+// la opción retirada y las comparaciones con la versión 13 no aparecen en los datos publicados (11/12/2026)
+{
+  const malos = [];
+  const recorre = (o, p) => {
+    if (typeof o === 'string') { if (/[Ss]in tope|[Ss]in límite de efectivo|implementación D\b|\bconv_A\b|[Vv]ersión 13(?![.,]\d)|[Vv]ersiones 13|\bv13\b(?!\.)|(?<![\d.])13\.1(?![.\d])|cuatro implementaciones/.test(o)) malos.push(p); return; }
+    if (Array.isArray(o)) o.forEach((v, k) => recorre(v, `${p}[${k}]`)); else if (o && typeof o === 'object') Object.entries(o).forEach(([k, v]) => { if (k === 'D' && p !== '') malos.push(p + '.D'); recorre(v, `${p}.${k}`); });
+  };
+  const { cambios, fuentes, ...resto } = D;          // el registro de versiones y los nombres de archivo del código quedan como historia
+  recorre(resto, '');
+  control(malos.length === 0, `sin referencias a la opción sin tope ni a la versión 13 en los datos publicados ${malos.slice(0, 4).join(', ')}`);
+  control(D.incremental.every(x => x.de !== 'D' && x.a !== 'D') && !D.causal.swaps.CD && !D.causal.contable.CD && D.variantes.every(v => v.tope !== null), 'el comparador no incluye la opción sin tope');
 }
 // privacidad: sin correos, teléfonos ni claves en los datos publicados
 const txt = readFileSync(new URL('../public/data/proyecto.json', import.meta.url), 'utf8') + readFileSync(new URL('../public/data/fotos.json', import.meta.url), 'utf8');

@@ -97,7 +97,7 @@ export function render(main, { D }) {
     const pj = s.usado.findIndex(v => v > 0.5);
     return [`<span class="impl-tag i${j.toLowerCase()}" aria-hidden="true">${j}</span>${D.impl[j].corto}`, fmt(rg('generado')), fmt(rg('usado')), fmt(rg('dmaiz')), usd(rg('dresto')), usd(rg('ahorro')), usd(rg('costo') + rg('jornales') * p.jornal), usd(n), pj >= 0 ? String(2027 + pj) : 'no se usa'];
   });
-  main.append(seccion('Suero en las cuatro implementaciones', 'Promedio de 2042 a 2046. Antes de esta versión el suero figuraba como destino sin efecto en la ración. El efecto en el aporte, la caja y el efectivo externo está en «Qué cambió» de Huerta y frutales.',
+  main.append(seccion('Suero en las tres implementaciones', 'Promedio de 2042 a 2046. Antes de esta versión el suero figuraba como destino sin efecto en la ración. El efecto en el aporte, la caja y el efectivo externo está en «Qué cambió» de Huerta y frutales.',
     tabla(['Implementación', 'Suero generado, L', 'En la ración, L', 'Maíz sustituido, kg', 'Soya y otros', 'Ahorro bruto', 'Manejo y jornales', 'Ahorro neto', 'Desde'], ab, { num: [1, 2, 3, 4, 5, 6, 7] })));
   main.append(seccion('Fuentes', null, h('ul', {}, ...SU.fuentes.map(f => h('li', { html: `<a href="${f.u}" target="_blank" rel="noopener">${f.n}</a>` })))));
 }

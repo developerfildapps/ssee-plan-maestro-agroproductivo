@@ -9,7 +9,9 @@ SECC = ['inicio', 'proposito', 'comparador', 'territorio', 'mapa', 'mapa/compara
 ANIO = {'sistema', 'destino', 'huerta', 'suero', 'actividades', 'actividades/POC', 'actividades/CEK', 'avicola', 'comercializacion', 'trabajo', 'inversiones', 'mapa'}
 PROHIBIDO = [r'\bNaN\b', r'\bundefined\b', r'\bnull\b', r'\bInfinity\b', '—', r'sin escala', r'no disponible', 'Chicharrón', r'\bmanic\b', r'\[object',
              r'(?<![A-Za-zÁÉÍÓÚáéíóúñ])(POC|POB|CEK|CEC|CEE|CEB|VAKr|VASr|VABr|GUL|GUR|GUB|PRE|CHP|CHL|CHC|QUE|MZP|MZB|PD2|SIT2|SALA|LAC|PRES)(?![A-Za-záéíóúñ])',
-             r'presupuesto vigente', r'(?<!no se compran )lechones para engorde']
+             r'presupuesto vigente', r'(?<!no se compran )lechones para engorde',
+             # retiradas el 11/12/2026: la opción sin tope y las comparaciones con la versión 13
+             r'[Ss]in tope', r'[Ss]in límite de efectivo', r'implementación D\b', r'\bD · ', r'[Vv]ersión 13(?![.,]\d)', r'[Vv]ersiones 13', r'\bv13\b(?!\.)', r'(?<![\d.])13\.1(?![.\d])', r'cuatro implementaciones', r'[Cc]uatro maneras']
 async def main():
     rapido = 'rapido' in sys.argv
     async with async_playwright() as p:
@@ -20,7 +22,7 @@ async def main():
         pg.on('pageerror', lambda e: errs.append(str(e)))
         malos = []; n = 0
         for s in SECC:
-            for i in ('A', 'B', 'C', 'D') if not rapido else ('C',):
+            for i in ('A', 'B', 'C') if not rapido else ('C',):
                 for y in ((2027, 2031, 2046) if s in ANIO else (2030,)):
                     errs.clear(); n += 1
                     await pg.goto(f'{BASE}#/{s}?i={i}&y={y}', wait_until='networkidle')

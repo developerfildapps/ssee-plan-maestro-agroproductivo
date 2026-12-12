@@ -30,7 +30,9 @@ export function h(tag, attrs = {}, ...kids) {
 export const div = (cls, html) => h('div', { class: cls, html });
 
 // ---------------------------------------------------------------- estado global
-export const state = { impl: 'C', anio: 2030, comp: ['A', 'B', 'C', 'D'], ref: 'C' };
+export const state = { impl: 'C', anio: 2030, comp: ['A', 'B', 'C'], ref: 'C' };
+// implementaciones publicadas: la opción sin límite de efectivo externo quedó retirada el 11/12/2026
+export const PUBLICADAS = 'ABC';
 const subs = new Set();
 export const onState = f => (subs.add(f), () => subs.delete(f));
 export function setState(p, silencioso = false) {
@@ -41,10 +43,10 @@ export function setState(p, silencioso = false) {
 export function leerURL() {
   const [ruta, qs] = (location.hash.replace(/^#\/?/, '') || 'inicio').split('?');
   const q = new URLSearchParams(qs || '');
-  if (q.get('i') && 'ABCD'.includes(q.get('i'))) state.impl = q.get('i');
+  if (q.get('i') && PUBLICADAS.includes(q.get('i'))) state.impl = q.get('i');
   if (q.get('y') && +q.get('y') >= 2027 && +q.get('y') <= 2046) state.anio = +q.get('y');
-  if (q.get('c')) state.comp = q.get('c').split('').filter(c => 'ABCD'.includes(c));
-  if (q.get('r') && 'ABCD'.includes(q.get('r'))) state.ref = q.get('r');
+  if (q.get('c')) state.comp = q.get('c').split('').filter(c => PUBLICADAS.includes(c)); if (state.comp.length < 2) state.comp = PUBLICADAS.split('');
+  if (q.get('r') && PUBLICADAS.includes(q.get('r'))) state.ref = q.get('r');
   const partes = ruta.split('/');
   return { seccion: partes[0] || 'inicio', sub: partes.slice(1).join('/'), q };
 }
