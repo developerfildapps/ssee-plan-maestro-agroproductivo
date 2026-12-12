@@ -13,8 +13,11 @@ Auditoría de cierre del 11 de diciembre de 2026. Cuando dos instrucciones de la
 | Trabajo humano digno. No se automatiza para reemplazar trabajadores | Versión 10 | El trabajo es un objetivo del modelo y no un costo a eliminar |
 | Bosque y áreas protegidas preservados | Versión 5.1, reiterada | Las actividades dentro del bosque quedan con tope cero. El sitio avícola ocupa 0,68 ha de bosque y queda condicionado a la autorización de desmonte |
 | Galpones lejos de Lepanto y del seminario por el olor | Revisión 7.1 | Sitio sur-sudeste, a 583 m del seminario |
-| Piso de 60 % del gasto anual | Versión 5.1 y versión 13 | Indicador de cada implementación |
-| Gasto anual de referencia de USD 495.000 | 9/12/2026 | 100 personas, USD 450 por persona y por mes, 11 meses |
+| Piso de 60 % del gasto anual | Versión 5.1 y versión 13 | Indicador de cada implementación. Desde el 11/12/2026 se compara con el gasto de cada año |
+| Población actual de 20 personas: 16 seminaristas y 4 padres | 11/12/2026 | Gasto actual de USD 99.000 por año |
+| Ingreso de 8 seminaristas por año, formación de 9 años, 4 padres residentes y capacidad máxima de 100 residentes | 11/12/2026 | Régimen de 76 residentes desde 2034 y gasto de USD 376.200 por año. Reemplaza el gasto fijo de USD 495.000 del 9/12/2026, que queda como el gasto con la casa llena |
+| USD 450 por persona y por mes durante 11 meses, con un mes de vacaciones | 9 y 11/12/2026 | USD 4.950 por persona y por año. Las vacaciones no son egresos |
+| Los egresados no se quedan como padres residentes | 11/12/2026 | Cuatro padres durante todo el horizonte |
 | 25 personas de la Orden como trabajo sin costo | 8 y 9/12/2026 | 6.250 jornales por año sin costo monetario |
 | Retiros, visitas y las 500 ha quedan fuera del plan | 8 y 9/12/2026 | No están en el modelo |
 | Máxima ganancia sostenible y mínimo efectivo externo razonable, sin achicar el proyecto | Versión 13 | Las cuatro implementaciones llegan a la misma escala final |

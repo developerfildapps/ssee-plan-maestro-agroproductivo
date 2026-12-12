@@ -35,24 +35,39 @@ comp = D['avicola']['comparacion']
 t = []
 t.append('# Plan Maestro Agroproductivo · versión 13.2, documento consolidado')
 t.append(f"Seminario de Pedro Pablo Gómez, Orden de San Elías. Sitio San Plácido, Jipijapa, Manabí. {D['meta']['fecha'][8:10]} de diciembre de 2026.")
-t.append('Las cifras son proyecciones del modelo del proyecto. No son resultados obtenidos. El ahorro alimentario es comida que la casa deja de comprar y nunca se cuenta como efectivo disponible. Este documento reemplaza las cifras de las cuatro implementaciones de las versiones 13 y 13.1 y las de la versión 13.2 publicada antes de la auditoría de cierre del 11 de diciembre de 2026. Las versiones anteriores se conservan.')
+t.append('Las cifras son proyecciones del modelo del proyecto. No son resultados obtenidos. El ahorro alimentario es comida que la casa deja de comprar y nunca se cuenta como efectivo disponible. Este documento reemplaza las cifras de las cuatro implementaciones de las versiones 13 y 13.1 las de la versión 13.2 publicada antes de la auditoría de cierre del 11 de diciembre de 2026 y las publicadas antes de la corrección demográfica del mismo día. Las versiones anteriores se conservan.')
 
-t.append('## Resultado de la versión 13.2 después de la auditoría de cierre')
+t.append('## Resultado de la versión 13.2 con la auditoría de cierre y la corrección demográfica')
 c, g, v = comp['conv'], comp['guad'], comp['v13']
 t.append(f"La unidad avícola queda en tres galpones de 12 × 90 m divididos en nueve secciones, con {miles(c['m2'])} m² de crianza. El techo sale de la densidad por mes, el ciclo de 60 días y la mortalidad para {miles(c['pollitos'])} pollitos ingresados y {miles(c['faenados'])} pollos faenados por año. El modelo de la versión 13 usaba {miles(v['m2'])} m². Los 3.710 m² que admite el sitio quedan como capacidad disponible.")
 t.append(f"El presupuesto de galpones de caña guadua con mano de obra de la Orden es una hipótesis: solo el cemento tiene precio publicado. La versión 13.1 aplicó ese ahorro a las cuatro implementaciones. La versión 13.2 lo corrige. Las implementaciones A, C y D usan el presupuesto de referencia de USD 70 por m² de obra relevado por la Orden y USD 30 por m² de equipo, sin cotización. La implementación B usa la guadua y queda condicionada a cotizaciones, cálculo estructural e inventario de caña.")
 filas = []
 for i in D['orden']:
     r = R[i]
-    filas.append([f"{i} · {I[i]['nombre']}", D['metodos'][I[i]['metodo']]['n'], usd(r['ext']), r['mes_ext_txt'], usd(r['aporte']), usd(r['caja']), pct(r['cobertura']), r['anio60'], r['madura'], miles(r['emp'], 1)])
-t.append(tabla(['Implementación', 'Construcción avícola', 'Efectivo externo máximo', 'Mes del pico', 'Aporte en régimen', 'Flujo monetario', 'Cobertura del gasto', 'Año del 60 %', 'Plena producción', 'Puestos'], filas))
-t.append(f"Régimen: {D['meta']['regimen']}. Gasto anual de referencia: {usd(D['meta']['gasto'])}. El efectivo externo máximo es el mayor déficit de la caja mensual acumulada, con capital de trabajo. En 2027 la inversión sigue el plan trimestral y la primera venta es en agosto. Desde 2028 el modelo carga la inversión de cada año en el primer trimestre, por eso los picos caen en marzo. La obra avícola se paga por secciones enteras de 360 m².")
+    filas.append([f"{i} · {I[i]['nombre']}", D['metodos'][I[i]['metodo']]['n'], usd(r['ext']), r['mes_ext_txt'], usd(r['aporte']), usd(r['caja']), pct(r['cobertura']), r['anio60'], r['anio100'] or 'no llega', r['madura'], miles(r['emp'], 1)])
+t.append(tabla(['Implementación', 'Construcción avícola', 'Efectivo externo máximo', 'Mes del pico', 'Aporte en régimen', 'Flujo monetario', 'Cobertura del gasto', 'Año del 60 %', 'Año del 100 %', 'Plena producción', 'Puestos'], filas))
+t.append(f"Régimen: {D['meta']['regimen']}. Gasto anual del seminario en régimen: {usd(D['meta']['gasto'])}, con {miles(D['demografia']['central']['anual']['residentes'][20])} residentes. La cobertura de régimen usa ese gasto. Los años del 60 % y del 100 % comparan el aporte de cada año con el gasto de ese año. El efectivo externo máximo es el mayor déficit de la caja mensual acumulada, con capital de trabajo. En 2027 la inversión sigue el plan trimestral y la primera venta es en agosto. Desde 2028 el modelo carga la inversión de cada año en el primer trimestre, por eso los picos caen en marzo. La obra avícola se paga por secciones enteras de 360 m².")
 t.append('Los topes nominales de las versiones anteriores ya no se usan como nombre. Cada implementación se nombra por el efectivo externo que el modelo mide.')
+
+DM = D['demografia']; DP = DM['param']; AN = DM['central']['anual']
+t.append('## Evolución del seminario y corrección demográfica')
+t.append(f"Hoy viven en el seminario {DP['seminaristas0'] + DP['padres']} personas: {DP['seminaristas0']} seminaristas y {DP['padres']} padres. El gasto actual es {usd(DP['gasto_actual'])} por año, a {usd(DP['gasto_mes'])} por persona y por mes durante {DP['meses']} meses. Entran {DP['ingreso']} seminaristas por año y cada uno se forma durante {DP['duracion']} años. Los egresados no se quedan como padres residentes. Desde 2034 egresa por año la misma cantidad que entra y la casa queda en {miles(AN['residentes'][20])} residentes, con un gasto de {usd(DP['gasto_reg'])} por año. Los {DP['tope']} residentes son la capacidad máxima de la casa y no una meta: con 100 personas el gasto sería {usd(DP['gasto_max'])}.")
+t.append(f"En diciembre la casa queda vacía por vacaciones. Ese mes no tiene gasto ni consumo y no cuenta como egreso. La población de cada año es el promedio de los {DP['meses']} meses con la casa ocupada.")
+t.append(tabla(['Año', 'Seminaristas', 'Padres', 'Ingresos', 'Egresos', 'Población', 'Gasto'],
+               [[str(2027 + y), miles(AN['seminaristas'][y], 1), miles(AN['padres'][y]), miles(AN['ingresos'][y]), miles(AN['egresos'][y]), miles(AN['residentes'][y], 1), usd(AN['gasto'][y])] for y in range(10)]))
+t.append('Antes de la corrección el modelo comparaba el aporte con un gasto fijo de USD 495.000. El cálculo A deja los flujos productivos como estaban y cambia solo el gasto. El cálculo B suma los efectos directos de la nueva población: desde 2034 la casa consume menos, se vende más producto en el mercado local y baja el ahorro alimentario. Las decisiones productivas, las escalas, las superficies, las obras y el calendario de las cuatro implementaciones no cambian.')
+t.append(tabla(['Implementación', 'Cobertura antes', 'Cálculo A', 'Cálculo B', 'Monetaria B', 'Año del 60 % antes y B', 'Año del 100 % antes y B', 'Efectivo externo antes y B'],
+               [[f"{i} · {I[i]['nombre']}", pct(I[i]['antes_demo']['cobertura']), pct(I[i]['calculo_a']['cobertura']), pct(R[i]['cobertura']), pct(R[i]['cobertura_caja']),
+                 f"{I[i]['antes_demo']['anio60']} y {R[i]['anio60']}", f"{I[i]['antes_demo']['anio100'] or 'no llega'} y {R[i]['anio100'] or 'no llega'}", f"{usd(I[i]['antes_demo']['ext'])} y {usd(R[i]['ext'])}"] for i in D['orden']]))
+t.append("El efectivo externo sube un poco porque entre 2027 y 2033 la serie nueva tiene unas dos personas más que la anterior. El menor gasto institucional no se convierte en efectivo disponible para invertir. El empleo remunerado no cambia: el trabajo de la Orden no depende de la cantidad de seminaristas.")
+t.append('Supuestos de la evolución demográfica:')
+t.append('\n'.join('- ' + s for s in DM['supuestos']))
 
 t.append('## Auditoría de cierre')
 t.append('La auditoría revisó el proyecto, el modelo, los archivos, el proceso de datos, el código y la plataforma. Las cuatro implementaciones se volvieron a optimizar con los cerdos en ciclo completo y la unidad avícola de 3.240 m², y se volvieron a valuar con el calendario trimestral de 2027 y la obra avícola por secciones enteras.')
 t.append(tabla(['Implementación', 'Efectivo externo antes', 'Después', 'Aporte antes', 'Después', '60 % antes', 'Después'],
-               [[f"{i} · {I[i]['nombre']}", usd(I[i]['antes']['ext']), usd(R[i]['ext']), usd(I[i]['antes']['aporte']), usd(R[i]['aporte']), I[i]['antes']['a60'], R[i]['anio60']] for i in D['orden']]))
+               [[f"{i} · {I[i]['nombre']}", usd(I[i]['antes']['ext']), usd(I[i]['antes_demo']['ext']), usd(I[i]['antes']['aporte']), usd(I[i]['antes_demo']['aporte']), I[i]['antes']['a60'], I[i]['antes_demo']['anio60']] for i in D['orden']]))
+t.append('Los valores de después son los del cierre de la auditoría, con el gasto fijo de USD 495.000. Los vigentes son los de la corrección demográfica.')
 t.append(tabla(['Hallazgo', 'Gravedad', 'Problema', 'Corrección', 'Estado'], [[x['id'], x['sev'], x['prob'], x['corr'], x['estado']] for x in D['auditoria']['hallazgos']]))
 t.append('## Cuánto aporta la Orden y cuándo')
 t.append('Los aportes entran justo cuando la caja se quedaría sin fondos, así la caja nunca es negativa. El retiro al seminario es lo que puede salir al cierre de cada año sin que después haga falta otro aporte.')

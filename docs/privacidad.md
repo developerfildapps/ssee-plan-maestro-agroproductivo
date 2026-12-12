@@ -15,7 +15,7 @@ El repositorio es público. Todo lo que contiene, incluido su historial, se pued
 
 El sitio muestra tres datos que la Orden aportó para el plan:
 
-- El gasto anual de referencia del seminario, USD 495.000, del que salen todos los porcentajes de cobertura.
+- La población del seminario y su gasto: 20 personas y USD 99.000 por año hoy, 76 residentes y USD 376.200 por año en régimen, USD 495.000 con la casa llena. De ahí salen todos los porcentajes de cobertura.
 - El lindero del predio y el uso del suelo relevado.
 - La ubicación del seminario y del punto de referencia de Lepanto, usadas para la distancia de olor de los galpones.
 

@@ -83,7 +83,7 @@ ws.sheet_view.showGridLines = False
 ws['A1'] = 'SSEE modelo financiero v13_2'
 ws['A1'].font = TIT
 lineas = [
-    'Plan Maestro Agroproductivo del Seminario de Pedro Pablo Gómez, Orden de San Elías. Versión 13.2 del 11 de diciembre de 2026, con la auditoría de cierre.',
+    'Plan Maestro Agroproductivo del Seminario de Pedro Pablo Gómez, Orden de San Elías. Versión 13.2 del 11 de diciembre de 2026, con la auditoría de cierre y la corrección demográfica.',
     'Las cifras son proyecciones del modelo del proyecto. No son resultados obtenidos.',
     'El ahorro alimentario es comida que la casa deja de comprar. Figura aparte y nunca se suma a la caja.',
     'Fuente de los valores: modelo Python v13.2 (modelo/v13.py, modelo/fijo132.py y modelo/flujos132.py), exportado a public/data/proyecto.json.',
@@ -95,7 +95,9 @@ lineas = [
     'Fondo amarillo: supuesto que la Orden puede cambiar en la hoja Supuestos.',
     '',
     'Hojas',
-    'Supuestos: gasto anual del seminario, tasa de descuento y presupuestos de construcción avícola.',
+    'Supuestos: gasto anual del seminario en régimen, tasa de descuento y presupuestos de construcción avícola.',
+    'Demografía: seminaristas, padres, ingresos, egresos, población y gasto de cada año, con fórmulas a partir de los datos de la Orden.',
+    'Corrección demográfica: indicadores antes de la corrección, con el cálculo A y con el cálculo B para las cuatro implementaciones.',
     'Resumen: las cuatro implementaciones con efectivo externo máximo, aporte, cobertura y VAN.',
     'Cascada: del total de ventas al aporte económico en régimen (promedio de 2042 a 2051).',
     'Caja anual: caja monetaria por año de 2027 a 2046 para cada implementación.',
@@ -112,7 +114,7 @@ lineas = [
     'Auditoría: indicadores antes y después de la auditoría de cierre y matriz de hallazgos.',
     'Validaciones, Inconsistencias y Cambios: registro.',
     '',
-    'Cambiar el gasto o la tasa de descuento en Supuestos recalcula coberturas y VAN.',
+    'Cambiar los datos del seminario en Demografía o la tasa de descuento en Supuestos recalcula gastos, coberturas y VAN. Los años del 60 % y del 100 % del Resumen vienen del modelo.',
     'Cambiar una cifra de producción, precio o inversión requiere correr de nuevo el modelo Python. Esta planilla no reoptimiza el plan.',
 ]
 for k, t in enumerate(lineas):
@@ -126,14 +128,23 @@ ws.column_dimensions['A'].width = 130
 # ---------------------------------------------------------------- Supuestos
 ws = hoja('Supuestos', 'Supuestos', 'Valores que entran en las fórmulas de las demás hojas.')
 cabecera(ws, 4, ['Supuesto', 'Valor', 'Unidad', 'Fuente'])
+DM = D['demografia']; DP = DM['param']
+DEM_R0 = 20                     # primera fila de la tabla anual de Demografía (año 2018)
+DEM_A0 = DEM_R0 + 9             # fila de 2027
+DEM_REG = (DEM_A0 + 15, DEM_A0 + 24)  # 2042 a 2051
+DEMO = "'Demografía'"
 filas = [
-    ('Gasto anual de referencia del seminario', D['meta']['gasto'], 'USD por año', 'Dato de la Orden', USD),
+    ('Gasto anual del seminario en régimen', f'={DEMO}!B16', 'USD por año', 'Hoja Demografía: promedio de 2042 a 2051', USD),
     ('Tasa de descuento del VAN', D['meta']['descuento'], 'por año', 'Supuesto del proyecto desde la versión 10', PCT),
+    ('Gasto anual con la capacidad máxima de 100 residentes', f'={DEMO}!B15', 'USD por año', 'Hoja Demografía. No es una meta', USD),
 ]
 for k, (n, v, u, fu, fm) in enumerate(filas):
     ws.cell(5 + k, 1, n).font = NEGRO
-    c = val(ws, 5 + k, 2, v, fm)
-    c.fill = FAMA
+    if isinstance(v, str):
+        frm(ws, 5 + k, 2, v, fm, font=VERDE)
+    else:
+        c = val(ws, 5 + k, 2, v, fm)
+        c.fill = FAMA
     ws.cell(5 + k, 3, u).font = NEGRO
     ws.cell(5 + k, 4, fu).font = NEGRO
 GASTO = 'Supuestos!$B$5'
@@ -148,6 +159,59 @@ for k, (m, x) in enumerate(D['metodos'].items()):
     ws.cell(11 + k, 5, D['certidumbre'].get(x['cert'], x['cert'])).font = NEGRO
     ws.cell(11 + k, 6, x['nota']).font = NEGRO
 anchos(ws, [52, 16, 16, 16, 30, 110])
+
+# ---------------------------------------------------------------- Demografía
+ws = hoja('Demografía', 'Evolución del seminario', 'Población y gasto de cada año con fórmulas. Los datos en azul con fondo amarillo se pueden cambiar.')
+cabecera(ws, 4, ['Dato', 'Valor', 'Unidad', 'Fuente'])
+_dat = [('Padres residentes', DP['padres'], 'personas', 'Hipótesis central del pedido de la Orden del 11/12/2026', ENT),
+        ('Ingresos de seminaristas por año', DP['ingreso'], 'personas por año', 'Dato de la Orden del 11/12/2026', ENT),
+        ('Años de formación', DP['duracion'], 'años', 'Dato de la Orden del 11/12/2026', ENT),
+        ('Gasto por persona y por mes', DP['gasto_mes'], 'USD', 'Dato de la Orden', USD),
+        ('Meses con gasto por año', DP['meses'], 'meses', 'Dato de la Orden: un mes de vacaciones con la casa vacía', ENT),
+        ('Capacidad máxima de residentes', DP['tope'], 'personas', 'Dato de la Orden. Es un límite, no una meta', ENT),
+        ('Mes de ingreso y egreso de las cohortes (1 = enero)', DP['mes_ingreso'], 'mes', 'Supuesto provisional: la Orden no informó la fecha', ENT),
+        ('Mes de vacaciones (12 = diciembre)', DP['mes_vacaciones'], 'mes', 'Definición de la Orden del 8/12/2026. Las fórmulas lo suponen posterior al mes de ingreso', ENT)]
+for k, (n, v, u, fu, fm) in enumerate(_dat):
+    ws.cell(5 + k, 1, n).font = NEGRO
+    val(ws, 5 + k, 2, v, fm).fill = FAMA
+    ws.cell(5 + k, 3, u).font = NEGRO
+    ws.cell(5 + k, 4, fu).font = NEGRO
+_r1, _r2 = DEM_REG
+_calc = [('Gasto por persona y por año', '=B8*B9', 'USD por año'),
+         ('Gasto actual con la población de hoy', f'=(SUM(B{DEM_R0}:B{DEM_A0 - 1})+B5)*B13', 'USD por año'),
+         ('Gasto con la capacidad máxima', '=B10*B13', 'USD por año'),
+         ('Gasto de régimen, promedio de 2042 a 2051', f'=AVERAGE(I{_r1}:I{_r2})', 'USD por año'),
+         ('Residentes en régimen', f'=AVERAGE(H{_r1}:H{_r2})', 'personas')]
+for k, (n, f_, u) in enumerate(_calc):
+    ws.cell(13 + k, 1, n).font = NEGRITA if k == 3 else NEGRO
+    frm(ws, 13 + k, 2, f_, NUM if 'personas' in u else USD, font=NEGRITA if k == 3 else NEGRO)
+    ws.cell(13 + k, 3, u).font = NEGRO
+cabecera(ws, DEM_R0 - 1, ['Año', 'Ingresos', 'Egresos', 'Seminaristas al 1 de enero', 'Seminaristas después del ingreso', 'Seminaristas, promedio de los meses con gasto', 'Padres', 'Población', 'Gasto anual', 'Origen'])
+_c0 = {c['ingreso']: c['personas'] for c in DM['central']['cohortes'] if c['ingreso'] < 2027}
+for k in range(9):
+    r = DEM_R0 + k; y = 2018 + k
+    ws.cell(r, 1, str(y)).font = NEGRO
+    val(ws, r, 2, _c0.get(y, 0), ENT).fill = FAMA
+    ws.cell(r, 10, 'Seminaristas actuales: antigüedad supuesta, la Orden no la informó. Los 16 deben sumar la población de hoy').font = SUB
+_n = len(DM['central']['anual']['gasto'])
+for k in range(_n):
+    r = DEM_A0 + k
+    ws.cell(r, 1, str(2027 + k)).font = NEGRO
+    frm(ws, r, 3, f'=IF(ROW()-{DEM_R0}+1-$B$7<1,0,INDEX($B${DEM_R0}:B{r - 1},ROW()-{DEM_R0}+1-$B$7))', ENT)
+    frm(ws, r, 4, f'=SUM(B{DEM_R0}:B{DEM_A0 - 1})' if k == 0 else f'=E{r - 1}', NUM)
+    frm(ws, r, 2, f'=MAX(0,MIN($B$6,$B$10-$B$5-(D{r}-C{r})))', ENT)
+    frm(ws, r, 5, f'=D{r}-C{r}+B{r}', NUM)
+    frm(ws, r, 6, f'=(($B$11-1)*D{r}+($B$9-($B$11-1))*E{r})/$B$9', NUM)
+    frm(ws, r, 7, '=$B$5', ENT)
+    frm(ws, r, 8, f'=F{r}+G{r}', NUM)
+    frm(ws, r, 9, f'=H{r}*$B$8*$B$9', USD)
+    ws.cell(r, 10, 'Régimen' if _r1 <= r <= _r2 else '').font = SUB
+_rn = DEM_A0 + _n + 1
+for k, s in enumerate(['Supuestos de la evolución'] + DM['supuestos']):
+    ws.cell(_rn + k, 1, s).font = NEGRITA if k == 0 else NEGRO
+anchos(ws, [52, 14, 12, 18, 20, 22, 10, 12, 14, 60])
+ws.freeze_panes = ws.cell(DEM_R0, 2)
+GASTO_Y = lambda t: f"{DEMO}!$I${DEM_A0 + t}"
 
 # ---------------------------------------------------------------- Cascada
 ws = hoja('Cascada', 'Cascada del régimen', 'Promedio de 2042 a 2051. Valores del modelo en azul; caja, aporte y cobertura con fórmulas.')
@@ -200,14 +264,16 @@ for i in IMPL:
     ws.cell(rc + 1, 1, 'Ahorro alimentario (no es efectivo)').font = NEGRO
     ws.cell(rc + 2, 1, 'Aporte económico').font = NEGRITA
     ws.cell(rc + 3, 1, 'Caja acumulada').font = NEGRO
-    ws.cell(rc + 4, 1, 'Cobertura del gasto').font = NEGRO
+    ws.cell(rc + 4, 1, 'Cobertura del gasto de cada año').font = NEGRO
+    ws.cell(rc + 5, 1, 'Gasto restante por cubrir').font = NEGRO
     for t in range(NA):
         c = COL(2 + t)
         frm(ws, rc, 2 + t, f'={c}{r0}-SUM({c}{r0 + 1}:{c}{r0 + 6})', font=NEGRITA).border = LINEA
         val(ws, rc + 1, 2 + t, a['evitado'][t])
         frm(ws, rc + 2, 2 + t, f'={c}{rc}+{c}{rc + 1}', font=NEGRITA)
         frm(ws, rc + 3, 2 + t, f'={c}{rc}' if t == 0 else f'={COL(1 + t)}{rc + 3}+{c}{rc}')
-        frm(ws, rc + 4, 2 + t, f'=IF({GASTO}=0,0,{c}{rc + 2}/{GASTO})', PCT)
+        frm(ws, rc + 4, 2 + t, f'=IF({GASTO_Y(t)}=0,0,{c}{rc + 2}/{GASTO_Y(t)})', PCT)
+        frm(ws, rc + 5, 2 + t, f'=MAX(0,{GASTO_Y(t)}-{c}{rc + 2})', USD)
     FILAS_ANUAL[i] = rc
     fila = rc + 7
 ws.freeze_panes = 'B4'
@@ -288,7 +354,8 @@ indic = [
     ('Cobertura total del gasto', lambda i, c: f'=Cascada!{c}{FCOB}', PCT, 'Cascada'),
     ('Cobertura monetaria del gasto', lambda i, c: f'=Cascada!{c}{FCOBM}', PCT, 'Cascada'),
     ('VAN del aporte, 25 años', lambda i, c: f"='Flujo 25 años'!AA{VANF[i]}", USD, 'Flujo 25 años'),
-    ('Año en que se alcanza el 60 % del gasto', lambda i, c: D['impl'][i]['resumen']['anio60'], '0', 'modelo'),
+    ('Año en que se alcanza el 60 % del gasto de ese año', lambda i, c: D['impl'][i]['resumen']['anio60'], '0', 'modelo'),
+    ('Año en que se alcanza el 100 % del gasto de ese año', lambda i, c: D['impl'][i]['resumen']['anio100'] or 'no llega', '0', 'modelo'),
     ('Año de plena producción', lambda i, c: D['impl'][i]['resumen']['madura'], '0', 'modelo'),
     ('Puestos de trabajo remunerados equivalentes', lambda i, c: D['impl'][i]['resumen']['emp'], NUM, 'modelo'),
     ('Inversión acumulada a 10 años', lambda i, c: D['impl'][i]['resumen']['inv10'], USD, 'modelo'),
@@ -541,10 +608,10 @@ for i in IMPL:
 anchos(ws, [52, 30, 16, 16, 16, 18, 20, 12])
 
 # ---------------------------------------------------------------- auditoría de cierre: hallazgos y antes y después
-ws = hoja('Auditoría', 'Auditoría de cierre del 11/12/2026', 'Indicadores antes y después y matriz de hallazgos.')
+ws = hoja('Auditoría', 'Auditoría de cierre del 11/12/2026', 'Indicadores antes y después de la auditoría, con el gasto fijo de USD 495.000, y matriz de hallazgos. Los valores vigentes están en Resumen y en Corrección demográfica.')
 cabecera(ws, 4, ['Implementación', 'Efectivo externo antes', 'Después', 'Aporte antes', 'Después', 'Año del 60 % antes', 'Después', 'Valor actual antes', 'Después'])
 for k, i in enumerate(IMPL):
-    a_, r_ = D['impl'][i]['antes'], D['impl'][i]['resumen']
+    a_, r_ = D['impl'][i]['antes'], D['impl'][i]['antes_demo']
     ws.cell(5 + k, 1, f"{i} · {D['impl'][i]['nombre']}").font = NEGRO
     for j, v_ in enumerate([a_['ext'], r_['ext'], a_['aporte'], r_['aporte']]): val(ws, 5 + k, 2 + j, round(v_))
     val(ws, 5 + k, 6, a_['a60'], '0'); val(ws, 5 + k, 7, r_['anio60'], '0'); val(ws, 5 + k, 8, round(a_['van'])); val(ws, 5 + k, 9, round(r_['van']))
@@ -554,6 +621,26 @@ for k, x in enumerate(D['auditoria']['hallazgos']):
     for j, key in enumerate(['id', 'sev', 'sec', 'prob', 'causa', 'evid', 'imp', 'corr', 'prueba', 'estado']):
         c_ = ws.cell(r + 1 + k, 1 + j, x[key]); c_.font = NEGRO; c_.alignment = Alignment(wrap_text=True, vertical='top')
 anchos(ws, [34, 18, 22, 50, 40, 36, 36, 50, 30, 22])
+
+ws = hoja('Corrección demográfica', 'Corrección demográfica del 11/12/2026', 'Antes: gasto fijo de USD 495.000. Cálculo A: mismos flujos productivos con el gasto nuevo. Cálculo B: suma los efectos directos de la nueva población. Valores de régimen, promedio de 2042 a 2051.')
+_ind = [('Gasto de comparación', 'gasto', USD), ('Facturación', 'ventas', USD), ('Flujo monetario', 'caja', USD), ('Ahorro alimentario (no es efectivo)', 'evitado', USD),
+        ('Aporte económico', 'aporte', USD), ('Cobertura económica', 'cobertura', PCT), ('Cobertura monetaria', 'cobertura_caja', PCT), ('Efectivo transferible 2027 a 2046', 'retiros_20', USD),
+        ('Primer año con efectivo transferible', 'primer_retiro', '0'), ('Efectivo externo necesario', 'ext', USD), ('Puestos remunerados equivalentes', 'emp', NUM), ('Valor actual neto', 'van', USD),
+        ('Año del primer aporte positivo', 'primer_aporte', '0'), ('Año del 60 % del gasto', 'anio60', '0'), ('Año del 100 % del gasto', 'anio100', '0')]
+fila = 4
+for i in IMPL:
+    ws.cell(fila, 1, f"Implementación {i} · {D['impl'][i]['nombre']}").font = NEGRITA
+    cabecera(ws, fila + 1, ['Indicador', 'Antes', 'Cálculo A', 'Cálculo B', 'Diferencia B − antes'])
+    for k, (n, key, fm) in enumerate(_ind):
+        r = fila + 2 + k
+        ws.cell(r, 1, n).font = NEGRO
+        for j, src in enumerate([D['impl'][i]['antes_demo'], D['impl'][i]['calculo_a'], D['impl'][i]['resumen']]):
+            v_ = src.get(key)
+            if v_ is None: ws.cell(r, 2 + j, 'no llega').font = NEGRO
+            else: val(ws, r, 2 + j, v_, fm)
+        if fm != '0': frm(ws, r, 5, f'=IF(AND(ISNUMBER(D{r}),ISNUMBER(B{r})),D{r}-B{r},"")', fm)
+    fila += len(_ind) + 4
+anchos(ws, [42, 16, 16, 16, 20])
 
 tabla('Validaciones', 'Validaciones pendientes', 'Cada validación condiciona una parte del plan.',
       [('Código', lambda f, r: f['id'], None), ('Validación', lambda f, r: f['n'], None), ('Qué se mide', lambda f, r: f['que'], None),

@@ -18,7 +18,7 @@ export function render(main, { D, q }) {
     ['Densidad avícola por mes', 'No estaba modelada', 'Regla con bandas de Ross y clima ERA5', 'Superficie de 3.240 m²', 'Manual Ross 2025', 'A validar con registradores']])));
   // estrés
   const est = D.estres, el = h('div', { class: 'chart alto' });
-  main.append(seccion('Estrés sobre la recomendada', 'Corridas del modelo con el plan C fijo y un cambio por vez. La línea marca el 60 % del gasto.', el,
+  main.append(seccion('Estrés sobre la recomendada', 'Corridas del modelo con el plan C fijo y un cambio por vez. La línea marca el 60 % del gasto de régimen. El año del 60 % usa el gasto de cada año.', el,
     tabla(['Cambio', 'Aporte', 'Cobertura', 'Efectivo externo', 'Año del 60 %'], [['Sin cambios', usd(D.impl.C.resumen.aporte), pct(D.impl.C.resumen.cobertura), usd(D.impl.C.resumen.ext), D.impl.C.resumen.anio60], ...est.map(e => [e.cambio, usd(e.aporte), pct(e.aporte / D.meta.gasto), usd(e.ext), e.anio60 || 'no llega'])], { num: [1, 2, 3] })));
   grafico(el, { aria: 'Aporte bajo estrés', legend: { show: false }, grid: { left: 320 }, xAxis: ejeUSD(), yAxis: { type: 'category', data: ['Sin cambios', ...est.map(e => e.cambio)].reverse() },
     series: [{ type: 'bar', data: [D.impl.C.resumen.aporte, ...est.map(e => e.aporte)].reverse().map(v => ({ value: v, itemStyle: { color: v >= .6 * D.meta.gasto ? '#3f7a5a' : '#9b3b2f' } })), markLine: { symbol: 'none', data: [{ xAxis: .6 * D.meta.gasto }], lineStyle: { color: '#9b3b2f', type: 'dashed' } } }] });

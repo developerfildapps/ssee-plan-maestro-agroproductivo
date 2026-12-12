@@ -12,7 +12,7 @@ const NAV = [
   ['El proyecto', [['inicio', 'Inicio'], ['proposito', 'Propósito'], ['comparador', 'Comparador de implementaciones']]],
   ['El lugar', [['territorio', 'Territorio'], ['mapa', 'Mapa interactivo']]],
   ['La producción', [['sistema', 'Sistema productivo'], ['actividades', 'Actividades'], ['avicola', 'Diseño avícola'], ['infraestructura', 'Agroindustria e infraestructura'], ['agua', 'Agua y sustentabilidad'], ['comercializacion', 'Comercialización'], ['trabajo', 'Trabajo humano']]],
-  ['Los números', [['economia', 'Economía y rentabilidad'], ['inversiones', 'Inversiones y financiación']]],
+  ['Los números', [['seminario', 'Evolución del seminario'], ['economia', 'Economía y rentabilidad'], ['inversiones', 'Inversiones y financiación']]],
   ['La ejecución', [['cronograma', 'Cronograma'], ['riesgos', 'Riesgos y validaciones'], ['ejecucion', 'Plan de ejecución 2027']]],
   ['Para mostrar y consultar', [['presentacion', 'Presentación ejecutiva'], ['documentacion', 'Documentación y fuentes']]]
 ];
@@ -21,7 +21,7 @@ const MODS = {
   territorio: () => import('./secciones/territorio.js'), mapa: () => import('./secciones/mapa.js'), sistema: () => import('./secciones/sistema.js'),
   actividades: () => import('./secciones/actividades.js'), avicola: () => import('./secciones/avicola.js'), infraestructura: () => import('./secciones/infraestructura.js'),
   agua: () => import('./secciones/agua.js'), comercializacion: () => import('./secciones/comercial.js'), trabajo: () => import('./secciones/trabajo.js'),
-  economia: () => import('./secciones/economia.js'), inversiones: () => import('./secciones/inversiones.js'), cronograma: () => import('./secciones/cronograma.js'),
+  seminario: () => import('./secciones/seminario.js'), economia: () => import('./secciones/economia.js'), inversiones: () => import('./secciones/inversiones.js'), cronograma: () => import('./secciones/cronograma.js'),
   riesgos: () => import('./secciones/riesgos.js'), ejecucion: () => import('./secciones/ejecucion.js'), presentacion: () => import('./secciones/presentacion.js'),
   documentacion: () => import('./secciones/documentacion.js')
 };
@@ -90,7 +90,7 @@ function armarBuscador() {
   D.validaciones.forEach(v => idx.push({ t: v.n, d: 'Validación · ' + v.cuando, ir: () => ir('riesgos', '', { v: v.id }) }));
   D.fuentes.forEach(f => idx.push({ t: f.t, d: 'Fuente · ' + f.tipo, ir: () => ir('documentacion') }));
   [['Efectivo externo', 'comparador'], ['Densidad de pollos', 'avicola'], ['Agrocalidad', 'avicola'], ['Resolución 0286', 'avicola'], ['Resolución 0287', 'avicola'], ['Tilapia y estanques', 'agua'], ['Balance de agua', 'agua'],
-   ['Consumidor equivalente', 'comercializacion'], ['Puestos de trabajo', 'trabajo'], ['Caja mensual', 'economia'], ['Gantt', 'cronograma'], ['Estrés de precios', 'riesgos'], ['Vista 3D del relieve', 'mapa'], ['Fotos de campo', 'territorio'], ['Guadua', 'avicola'], ['Inconsistencias corregidas', 'documentacion']]
+   ['Consumidor equivalente', 'comercializacion'], ['Gasto del seminario', 'seminario'], ['Seminaristas, ingresos y egresos', 'seminario'], ['Cálculo A y cálculo B', 'seminario'], ['Puestos de trabajo', 'trabajo'], ['Caja mensual', 'economia'], ['Gantt', 'cronograma'], ['Estrés de precios', 'riesgos'], ['Vista 3D del relieve', 'mapa'], ['Fotos de campo', 'territorio'], ['Guadua', 'avicola'], ['Inconsistencias corregidas', 'documentacion']]
     .forEach(([t, s]) => idx.push({ t, d: 'Tema', ir: () => ir(s) }));
   const inp = $('#buscar'), res = $('#buscar-res'); let sel = -1, lista = [];
   const pintar = () => {

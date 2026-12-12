@@ -43,11 +43,13 @@ WAT['POZO2']['desde'] = 0; WAT['POZO3']['desde'] = 1; WAT['ALB']['desde'] = 1
 G0.update(GAP=3, POB=150, CEE=40, CEB=40, GAB=15, LEC=20, CEK=60, PD2=1.5, CHP=2, CHL=2, CHC=2, MNI=2.0, TIL=1.0)   # las copias heredaban un arranque de una sola unidad
 BLOQUE13 = [a for a in v12.BLOQUE if a != 'CHA'] + ['CEK', 'PD2', 'CHP', 'CHL', 'CHC']
 
-def escenario13(tec='cen', precio='loc', mercado=None, cerdo_com=True, til=None, f_precio=1.0, f_costo=1.0, til_agua=None, cana=True, canal_f=1.0, rampa_f=1.0, galpon=None, f_dem=1.0, f_agua=1.0, techo_extra=0.0, avi=None, **kw):
+def escenario13(tec='cen', precio='loc', mercado=None, cerdo_com=True, til=None, f_precio=1.0, f_costo=1.0, til_agua=None, cana=True, canal_f=1.0, rampa_f=1.0, galpon=None, f_dem=1.0, f_agua=1.0, techo_extra=0.0, avi=None, demo='central', **kw):
     for a in REVENTA: A[a] = copy.deepcopy(_stub)
     A['MAN']['cost'] = P13['mani_base']                      # el molde vuelve a su valor de origen antes de recalcular el capital de trabajo
     escenario12(tec, precio, 'mixto', ped_f=canal_f, **kw)
     for a in REVENTA: A.pop(a, None); UB.pop(a, None)
+    # demografía del seminario: 'central' (cohortes, corrección del 11/12/2026), 'uniforme' (hipótesis alternativa) o 'lineal' (serie anterior)
+    G['demo'] = dict(central=S.DEMO_CENTRAL, uniforme=S.DEMO_UNIFORME).get(demo) if isinstance(demo, str) else demo
     S6.CANALES[:] = ['PV', 'PD', 'PD2']; LBK = v9.LBK
     P13['_mercado'] = P13['mercado'] if mercado is None else mercado; P13['_cerdo_com'] = cerdo_com; P13['_rampa_f'] = rampa_f
     # ---- canales por niveles: A (Pedro Pablo Gómez, Paján y Jipijapa) y B (Puerto López y resto de los tres cantones)
@@ -189,7 +191,10 @@ def ajustar13(pl):
 
 def agua13(L, wat):
     """Balance mensual del año de régimen con almacenamiento. L: niveles finales; wat: año de cada obra (None si no se hace)."""
-    riego = ('CAC', 'HUE', 'FRU', 'TIL', 'PLA'); pers = 100
+    riego = ('CAC', 'HUE', 'FRU', 'TIL', 'PLA')
+    if G.get('demo'):                                   # residentes de régimen; en el mes de vacaciones no hay nadie en la casa
+        pers = float(np.mean(S.personas()[15:25])) * np.array([0.0 if m == G['demo']['mes_vacaciones'] - 1 else 1.0 for m in range(12)])
+    else: pers = 100
     dem = np.zeros(12); det = {}
     for a, lv in L.items():
         if a not in A or not A[a].get('agua'): continue
@@ -222,7 +227,7 @@ def agua13(L, wat):
                 serie[m] = h
         hmin = float(serie.min())
     return dict(demanda=[round(float(x)) for x in dem], oferta=[round(float(x + t)) for x, t in zip(of, techo)], nivel=[round(float(x)) for x in nivel], falta=[round(float(x)) for x in falta],
-                capacidad=round(cap), faltante_anual=round(float(falta.sum())), por_actividad={a: [round(float(x)) for x in v] for a, v in det.items()}, comunidad=round(float(com[0])),
+                capacidad=round(cap), faltante_anual=round(float(falta.sum())), por_actividad={a: [round(float(x)) for x in v] for a, v in det.items()}, comunidad=round(float(com.max())),
                 estanque_nivel=[round(float(x), 2) for x in serie], estanque_min=round(hmin, 2))
 
 def cerrar_agua(pl):

@@ -56,7 +56,7 @@ t += [fila([x['arch'], x['ver'], x['estado'], x['vig'], x['desact'], x['dep']]) 
 escribe('docs/inventario.md', '\n'.join(t))
 
 # Resumen de las cuatro implementaciones
-t = ['# Las cuatro implementaciones', '', f"Gasto anual de referencia del seminario: {usd(D['meta']['gasto'])}. Régimen: {D['meta']['regimen']}. {D['meta']['nota']}", '',
+t = ['# Las cuatro implementaciones', '', f"Gasto anual del seminario en régimen: {usd(D['meta']['gasto'])}, con 76 residentes. El año del 60 % compara el aporte con el gasto de cada año. Régimen: {D['meta']['regimen']}. {D['meta']['nota']}", '',
      fila(['Implementación', 'Construcción', 'Efectivo externo máximo', 'Mes del pico', 'Aporte en régimen', 'Flujo monetario', 'Cobertura', 'Año del 60 %', 'Plena producción']), fila(['---'] * 9)]
 for i in D['orden']:
     im = D['impl'][i]
@@ -66,10 +66,10 @@ for i in D['orden']:
 escribe('docs/implementaciones.md', '\n'.join(t))
 # Auditoría de cierre: matriz de hallazgos e indicadores antes y después
 AU = D['auditoria']
-t = ['# Auditoría de cierre', '', f"Fecha: {AU['fecha'][8:10]}/{AU['fecha'][5:7]}/{AU['fecha'][:4]}. {len(AU['hallazgos'])} hallazgos. Los indicadores de antes son los publicados en el commit ad271ed, etiquetado como publicada-antes-auditoria.", '',
+t = ['# Auditoría de cierre', '', f"Fecha: {AU['fecha'][8:10]}/{AU['fecha'][5:7]}/{AU['fecha'][:4]}. {len(AU['hallazgos'])} hallazgos. Los indicadores de antes son los publicados en el commit ad271ed, que se conserva en la rama version-antes-auditoria. Los de después son los del cierre de la auditoría, con el gasto fijo de USD 495.000, y se conservan en la rama version-antes-demografia. Los vigentes, con la corrección demográfica, están en docs/implementaciones.md.", '',
      '## Indicadores antes y después', '', fila(['Implementación', 'Efectivo externo antes', 'Después', 'Aporte antes', 'Después', '60 % antes', 'Después', 'Valor actual antes', 'Después']), fila(['---'] * 9)]
 for i in D['orden']:
-    im = D['impl'][i]; a_ = im['antes']; r = im['resumen']
+    im = D['impl'][i]; a_ = im['antes']; r = im['antes_demo']
     t.append(fila([f"{i} · {im['nombre']}", usd(a_['ext']), usd(r['ext']), usd(a_['aporte']), usd(r['aporte']), a_['a60'], r['anio60'], usd(a_['van']), usd(r['van'])]))
 t += ['', '## Matriz de hallazgos', '', fila(['Hallazgo', 'Gravedad', 'Sección', 'Problema', 'Causa raíz', 'Evidencia', 'Impacto', 'Corrección', 'Prueba', 'Estado']), fila(['---'] * 10)]
 for x in AU['hallazgos']:

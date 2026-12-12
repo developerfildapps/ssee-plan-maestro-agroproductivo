@@ -3,22 +3,22 @@
   "archivo": "SSEE modelo financiero v13_2.xlsx",
   "titulo": "Modelo financiero v13.2",
   "desc": "Cuatro implementaciones con cascada del régimen, caja anual y mensual, fuentes y usos del dinero, economía por actividad, flujo a 25 años, inversiones, unidad avícola, caña guadua, variantes, estrés, análisis causal, plan 2027 y matriz de la auditoría de cierre. Coberturas, caja, acumulados, efectivo externo y VAN con fórmulas.",
-  "formato": "Excel · 156 KB",
-  "tamano": 159532
+  "formato": "Excel · 166 KB",
+  "tamano": 170080
  },
  {
   "archivo": "SSEE plan maestro v13_2 consolidado.docx",
   "titulo": "Documento consolidado v13.2",
   "desc": "Resultado de la versión 13.2 después de la auditoría de cierre: indicadores antes y después, hallazgos, cuánto aporta la Orden y cuándo, diferencias entre implementaciones, unidad avícola, normativa, estrés, plan 2027, validaciones y limitaciones.",
-  "formato": "Word · 27 KB",
-  "tamano": 27535
+  "formato": "Word · 29 KB",
+  "tamano": 29570
  },
  {
   "archivo": "SSEE plan maestro v13_2 consolidado.md",
   "titulo": "Documento consolidado v13.2, texto",
   "desc": "El mismo documento en Markdown.",
-  "formato": "Markdown · 38 KB",
-  "tamano": 39201
+  "formato": "Markdown · 43 KB",
+  "tamano": 44054
  },
  {
   "archivo": "SSEE unidad avicola v13_1 con nota v13_2.docx",
@@ -45,7 +45,7 @@
   "archivo": "SSEE modelo python v13_2.zip",
   "titulo": "Código del modelo",
   "desc": "Scripts Python del modelo de optimización y simulación, la exportación de datos y la planilla, con las listas de corridas de la versión 13.2, con los flujos físicos, la economía por actividad, las fuentes y usos y el control independiente de la auditoría de cierre.",
-  "formato": "ZIP · 359 KB",
-  "tamano": 367971
+  "formato": "ZIP · 367 KB",
+  "tamano": 375430
  }
 ]

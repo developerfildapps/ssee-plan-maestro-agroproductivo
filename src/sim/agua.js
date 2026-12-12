@@ -10,7 +10,9 @@ export function balanceAgua(L, wat, P, o = {}) {
     const nivel = a === 'TIL' && f.til !== null ? f.til : lv;
     const v = SECO.map(s => nivel * ag * (P.riego.includes(a) ? s : 1)); v.forEach((x, m) => dem[m] += x); det[a] = v;
   }
-  const com = P.agua_pp * 100 * 30; for (let m = 0; m < 12; m++) dem[m] += com;
+  // consumo de la casa con los residentes de régimen; en el mes de vacaciones la casa está vacía
+  const res = P.residentes ?? 100, mv = (P.mes_vacaciones ?? 0) - 1, com = P.agua_pp * res * 30;
+  for (let m = 0; m < 12; m++) dem[m] += m === mv ? 0 : com;
   let of = SECO.map(s => P.pozo_m3h * P.pozo_horas * 30 * (s > 0 ? P.f_seco_pozo : 1) * f.pozos);
   for (const k of ['POZO2', 'POZO3']) if (wat[k]) of = of.map((x, m) => x + P.wat_m3mes[k] * (SECO[m] > 0 ? P.f_seco_pozo2 : 1) * f.pozos);
   if (wat.ALB) of = of.map((x, m) => x + P.wat_m3mes.ALB * (SECO[m] > 0 ? P.f_seco_alb : 1));

@@ -18,11 +18,11 @@ export async function render(main, { D }) {
   // auditoría de cierre
   const AU = D.auditoria, sevs = ['Crítico', 'Alto', 'Medio', 'Bajo'];
   const IMPL4 = ['A', 'B', 'C', 'D'];
-  const ad = IMPL4.map(i => { const a = D.impl[i].antes, r = D.impl[i].resumen; return [`${i} · ${D.impl[i].nombre}`, usd(a.ext), usd(r.ext), usd(a.aporte), usd(r.aporte), String(a.a60), String(r.anio60 || 'no llega'), usd(a.van), usd(r.van)]; });
+  const ad = IMPL4.map(i => { const a = D.impl[i].antes, r = D.impl[i].antes_demo; return [`${i} · ${D.impl[i].nombre}`, usd(a.ext), usd(r.ext), usd(a.aporte), usd(r.aporte), String(a.a60), String(r.anio60 || 'no llega'), usd(a.van), usd(r.van)]; });
   main.append(seccion(`Auditoría de cierre del ${AU.fecha.split('-').reverse().join('/')}`, `${AU.hallazgos.length} hallazgos: ${sevs.map(s => `${AU.hallazgos.filter(x => x.sev === s).length} ${s.toLowerCase()}${AU.hallazgos.filter(x => x.sev === s).length === 1 ? '' : 's'}`).join(', ')}. Cada fila tiene causa, evidencia, corrección, prueba y estado.`,
     tabla(['Implementación', 'Efectivo externo antes', 'Después', 'Aporte antes', 'Después', '60 % antes', 'Después', 'Valor actual antes', 'Después'], ad, { num: [1, 2, 3, 4, 7, 8], caption: 'Indicadores antes y después de la auditoría' }),
     tabla(['Hallazgo', 'Gravedad', 'Sección', 'Problema', 'Causa raíz', 'Evidencia', 'Impacto', 'Corrección', 'Prueba', 'Estado'], AU.hallazgos.map(x => [x.id, x.sev, x.sec, x.prob, x.causa, x.evid, x.imp, x.corr, x.prueba, x.estado]), { cls: 'compacta' }),
-    nota('Los indicadores de antes son los publicados en el commit ad271ed, etiquetado como publicada-antes-auditoria en el repositorio.')));
+    nota('Los indicadores de antes son los publicados en el commit ad271ed, que se conserva en la rama version-antes-auditoria del repositorio. Los de después son los del cierre de la auditoría, con el gasto fijo de USD 495.000. Esa versión se conserva en la rama version-antes-demografia, commit d57f9e1. Los valores vigentes, con la corrección demográfica, están en <a href="#/seminario">Evolución del seminario</a>.')));
   main.append(seccion('Inconsistencias encontradas', null, tabla(['Inconsistencia', 'Dónde', 'Tratamiento', 'Estado'], D.inconsistencias.map(x => [x.n, x.donde, x.corr, x.estado]))));
   main.append(seccion('Registro de cambios', null, tabla(['Versión', 'Fecha', 'Tema', 'Cambios'], D.cambios.map(c => [c.v, c.fecha, c.t, c.d]))));
   main.append(nota('Archivo histórico: las versiones 1 a 13.1 se conservan fuera de esta plataforma pública. Sus cifras no son vigentes. Los controles históricos de la versión 13 figuran en el comparador.'));

@@ -8,7 +8,8 @@ WEB = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/web/ssee'
 V132 = '/home/claude/v132/'; V13 = '/home/claude/v13/'
 OUT = WEB + '/public/data/proyecto.json'
 jl = lambda p: json.load(open(p))
-FECHA = '2026-12-11'; GASTO = 495000.0
+FECHA = '2026-12-11'; GASTO_MAX = 495000.0   # gasto anual con 100 residentes, la capacidad máxima
+GASTO = 376200.0                                # gasto anual de régimen con 76 residentes (72 seminaristas y 4 padres)
 AV = jl(V13 + 'avicola13.json')
 
 # ------------------------------------------------------------------ implementaciones
@@ -29,7 +30,9 @@ RES_KEYS = ('aporte', 'caja', 'evitado', 'econ', 'ext', 'mes_ext', 'meses_neg', 
             'primer_transferible', 'emp', 'jor', 'jorc', 'inv1', 'inv10', 'ac3', 'ac5', 'ac10', 'cj5', 'cj10', 'ventas', 'bruto', 'propia')
 def resumen(r):
     o = {k: r.get(k) for k in RES_KEYS}
-    o['cobertura'] = r['aporte']/GASTO; o['cobertura_caja'] = r['caja']/GASTO; o['agua_faltante'] = r['agua13']['faltante_anual']; o['pruebas'] = r.get('pruebas', [])
+    g = r.get('gasto') or GASTO; o['gasto'] = g
+    o['cobertura'] = r['aporte']/g; o['cobertura_caja'] = r['caja']/g; o['agua_faltante'] = r['agua13']['faltante_anual']; o['pruebas'] = r.get('pruebas', [])
+    ap = r.get('ap') or []; o['primer_aporte'] = next((2027 + k for k, v in enumerate(ap) if v > 0), None)
     o['mes_ext_txt'] = mes_txt(r['mes_ext']); return o
 MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 def mes_txt(m): m = int(m) - 1; return f'{MESES[m % 12]} de {2027 + m // 12}'
@@ -440,7 +443,57 @@ NORMA = dict(
     efecto_territorial='Las exenciones resuelven la convivencia de pollos, cerdos y procesamiento del mismo propietario dentro del predio. No acortan la distancia a centros poblados ni a granjas de terceros. Mientras Agrocalidad no responda, ningún camino, plataforma ni inversión cambia: el diseño queda igual y condicionado.')
 
 # ------------------------------------------------------------------ agua
-AGUA = dict(param=base['agua_param'], por_impl={i: D[i]['agua'] for i in 'ABCD'}, estanque=dict(ha=2.0, prof=1.8, volumen=36000, cuenca_ha=6.3, escorrentia=0.25, infiltracion_mm=2.0, reposicion_m3_ha_mes=base['agua_param']['til_reposicion']),
+# ------------------------------------------------------------------ demografía del seminario (corrección del 11/12/2026)
+def _demo_bloque(demo):
+    pm = S6.poblacion_mensual(demo, ny=25); mv = demo['mes_vacaciones'] - 1
+    meses = [m for m in range(12) if m != mv]
+    anual = dict(seminaristas=[], padres=[], ingresos=[], egresos=[], residentes=[], gasto=[])
+    for y in range(25):
+        sl = slice(12*y, 12*y + 12); res = pm['residentes'][sl]; sem = pm['seminaristas'][sl]
+        anual['seminaristas'].append(round(float(sem[meses].mean()), 4)); anual['padres'].append(float(demo['padres']))
+        anual['ingresos'].append(float(pm['ingresos'][sl].sum())); anual['egresos'].append(float(pm['egresos'][sl].sum()))
+        anual['residentes'].append(round(float(res[meses].mean()), 4))
+        anual['gasto'].append(round(float(sum(res[m]*S6.G['gpp'] for m in meses)), 2))
+    gm = [round(float(pm['presentes'][k]*S6.G['gpp']), 2) for k in range(12*25)]
+    coh = [dict(ingreso=int(k), personas=float(v), egreso=int(k + demo['duracion'])) for k, v in sorted(pm['cohortes'].items()) if v > 0]
+    return dict(anual=anual, mensual=dict(residentes=[float(x) for x in pm['residentes']], presentes=[float(x) for x in pm['presentes']], gasto=gm,
+                                          seminaristas=[float(x) for x in pm['seminaristas']], ingresos=[float(x) for x in pm['ingresos']], egresos=[float(x) for x in pm['egresos']]),
+                cohortes=coh, hipotesis=demo['hipotesis'])
+DEMOG = dict(param=dict(seminaristas0=16, padres=4, ingreso=8, duracion=9, gasto_mes=S6.G['gpp'], meses=11, gasto_persona=S6.G['gpp']*11, tope=100,
+                        mes_ingreso=S6.DEMO_CENTRAL['mes_ingreso'], mes_vacaciones=S6.DEMO_CENTRAL['mes_vacaciones'], gasto_actual=20*S6.G['gpp']*11, gasto_max=GASTO_MAX, gasto_reg=GASTO),
+             central=_demo_bloque(S6.DEMO_CENTRAL), alternativa=_demo_bloque(S6.DEMO_UNIFORME),
+             supuestos=['Población actual de 20 personas: 16 seminaristas y 4 padres. Dato de la Orden.',
+                        'Ingreso de 8 seminaristas por año y formación de 9 años. Dato de la Orden.',
+                        'Gasto de USD 450 por persona y por mes durante 11 meses: USD 4.950 por año. Dato de la Orden.',
+                        'Un mes de vacaciones con la casa vacía: diciembre, según la definición de la Orden del 8/12/2026. No es un egreso.',
+                        'Cuatro padres residentes durante todo el horizonte. Hipótesis central del pedido de la Orden.',
+                        'Ingresos y egresos en mayo de cada año: supuesto provisional, sin fecha informada por la Orden.',
+                        'Los 16 seminaristas actuales son dos cohortes de 8 que ingresaron en 2025 y 2026: supuesto provisional, sin antigüedad informada por la Orden. La alternativa los reparte en los nueve años.',
+                        'Los egresados no se quedan como padres residentes.'])
+# cálculo A: flujos publicados antes de la corrección con el gasto nuevo; antes: indicadores publicados
+_ANT = jl('/home/claude/demo/proyecto_antes_demografia.json')
+_gser = DEMOG['central']['anual']['gasto']
+for im in IMPL:
+    i = im['id']; ro = jl(V132 + 'r_antes_demografia/%s.json' % im['run']); r = runs[im['run']]
+    apo, cjo = ro['ap'], ro['cj']; ra = _ANT['impl'][i]['resumen']; fa = _ANT['impl'][i]['fuentes']['anual']
+    D[i]['antes_demo'] = dict(aporte=ra['aporte'], caja=ra['caja'], evitado=ra['evitado'], ventas=ra['ventas'], ext=ra['ext'], mes_ext=ra['mes_ext'], van=ra['van'], emp=ra['emp'],
+                              anio60=ra['anio60'], anio100=ra.get('anio100'), cobertura=ra['aporte']/GASTO_MAX, cobertura_caja=ra['caja']/GASTO_MAX, gasto=GASTO_MAX,
+                              primer_transferible=ra['primer_transferible'], primer_aporte=next((2027 + k for k, v in enumerate(apo) if v > 0), None),
+                              retiros_10=float(sum(fa['retiro'][:10])), retiros_20=float(sum(fa['retiro'][:20])), ap=apo[:25], cj=cjo[:25])
+    D[i]['calculo_a'] = dict(aporte=ra['aporte'], caja=ra['caja'], evitado=ra['evitado'], ventas=ra['ventas'], ext=ra['ext'], van=ra['van'], emp=ra['emp'], gasto=GASTO,
+                             cobertura=ra['aporte']/GASTO, cobertura_caja=ra['caja']/GASTO, primer_transferible=ra['primer_transferible'],
+                             primer_aporte=next((2027 + k for k, v in enumerate(apo) if v > 0), None),
+                             anio60=next((2027 + k for k in range(25) if apo[k] >= 0.6*_gser[k]), None), anio100=next((2027 + k for k in range(25) if apo[k] >= _gser[k]), None),
+                             retiros_10=float(sum(fa['retiro'][:10])), retiros_20=float(sum(fa['retiro'][:20])))
+    fb = D[i]['fuentes']['anual']; apn, cjn = r['ap'], r['cj']
+    D[i]['cobertura_anual'] = dict(gasto=_gser[:20], economica=[apn[k]/_gser[k] for k in range(20)], monetaria=[cjn[k]/_gser[k] for k in range(20)],
+                                   restante=[max(0.0, _gser[k] - apn[k]) for k in range(20)], retiro=fb['retiro'][:20], evitado=[round(float(x), 2) for x in r['evitado_serie'][:20]])
+    D[i]['resumen']['retiros_10'] = float(sum(fb['retiro'][:10])); D[i]['resumen']['retiros_20'] = float(sum(fb['retiro'][:20]))
+    D[i]['resumen']['primer_retiro'] = next((2027 + k for k, v in enumerate(fb['retiro']) if v > 0.5), None)
+    D[i]['antes_demo']['primer_retiro'] = next((2027 + k for k, v in enumerate(fa['retiro']) if v > 0.5), None)
+    D[i]['calculo_a']['primer_retiro'] = D[i]['antes_demo']['primer_retiro']
+
+AGUA = dict(param=dict(base['agua_param'], residentes=round(float(np.mean(DEMOG['central']['anual']['residentes'][15:25])), 4), mes_vacaciones=S6.DEMO_CENTRAL['mes_vacaciones']), por_impl={i: D[i]['agua'] for i in 'ABCD'}, estanque=dict(ha=2.0, prof=1.8, volumen=36000, cuenca_ha=6.3, escorrentia=0.25, infiltracion_mm=2.0, reposicion_m3_ha_mes=base['agua_param']['til_reposicion']),
             tabla_infiltracion=[[1, 1.2, 0], [2, 0.98, 100], [3, 0.54, 800], [4, None, 1700], [5, None, 2700]])
 
 # ------------------------------------------------------------------ mercado
@@ -473,7 +526,7 @@ IND = dict(
     aporte=dict(v=D['C']['resumen']['aporte'], u='USD por año', cert='proyectado', src='F_MOD', det='Flujo monetario más ahorro alimentario', hoja='Implementaciones'),
     ext=dict(v=D['C']['resumen']['ext'], u='USD', cert='proyectado', src='F_MOD', det='Máximo déficit de la caja mensual acumulada, con capital de trabajo, en ' + mes_txt(D['C']['resumen']['mes_ext']), hoja='Mensual'),
     emp=dict(v=D['C']['resumen']['emp'], u='puestos', cert='proyectado', src='F_MOD', det='Jornales contratados del régimen divididos por 250 jornales por puesto', hoja='Trabajo'),
-    gasto=dict(v=GASTO, u='USD por año', cert='relevado', src='F_OSE', det='100 personas a USD 450 por mes durante 11 meses, definición de la Orden del 9/12/2026', hoja='Leeme'))
+    gasto=dict(v=GASTO, u='USD por año', cert='relevado', src='F_OSE', det='Gasto de régimen: 76 residentes (72 seminaristas y 4 padres) a USD 450 por mes durante 11 meses. Con 100 residentes, la capacidad máxima, serían USD 495.000', hoja='Demografía'))
 INVENTARIO = [
     dict(arch='Plan maestro agroproductivo · versión 13, de cierre (documento)', ver='13', fecha='2026-12-11', estado='histórico en parte', vig='Proyecto, restricciones, protocolos y estrés', desact='3.710 m² de techo avícola, costo de galpón y cifras de las cuatro implementaciones', dep='Modelo v13'),
     dict(arch='Unidad avícola optimizada · versión 13.1 (documento)', ver='13.1', fecha='2026-12-11', estado='vigente con corrección', vig='Densidad, presupuesto, servicios, encaje y consulta a Agrocalidad', desact='Aplicaba el ahorro de la guadua a las cuatro implementaciones', dep='avicola13.json'),
@@ -503,6 +556,7 @@ INCONS = [
     dict(n='Inversión de cada año cargada en el primer trimestre', donde='Caja mensual del modelo', corr='Se informa en la plataforma; el efectivo externo real puede ser algo menor si la obra se escalona dentro del año', estado='documentada'),
     dict(n='Implementación mínima por encima de su tope', donde='Tope nominal de USD 100.000', corr=f"El plan mide USD {D['A']['resumen']['ext']:,.0f}".replace(',', '.') + ' con la unidad avícola de 3.240 m², el sitio de USD 12.000, la bodega con silos y el segundo reservorio adelantado por el agua de faena', estado='documentada')]
 CAMBIOS = [
+    dict(v='13.2', fecha=FECHA, t='Corrección demográfica del seminario', d='El gasto deja de ser un valor fijo de USD 495.000. La población crece desde 20 personas con 8 ingresos por año y 9 años de formación hasta 76 residentes en 2034, con un gasto de USD 376.200 por año. La cobertura y el año del 60 % usan el gasto de cada año. Cambian el consumo de la casa, los excedentes vendidos y el agua doméstica. Las decisiones productivas de las cuatro implementaciones no cambian.'),
     dict(v='13.2', fecha=FECHA, t='Auditoría de cierre', d='Cerdos en ciclo completo sin lechones comprados; rezago biológico de cerdos y tilapia; caja de 2027 por trimestre; galpón pagado por secciones enteras; redondeo acotado al diseño; queso de medio año en 2027; fuentes y usos del dinero; economía por actividad conciliada; flujos físicos por producto; actividades vigentes separadas de alternativas y descartadas; textos calculados con los datos. Las cuatro implementaciones se volvieron a optimizar y valuar.'),
     dict(v='13.2', fecha=FECHA, t='Corrección de la caña de obra', d='La caña propia que va a la obra de los galpones de guadua deja de contarse como venta. Cambian la implementación B, sus variantes y el aislamiento del efecto de la guadua; A, C y D no cambian.'),
     dict(v='13.2', fecha=FECHA, t='Consolidación', d='Unidad avícola de 3.240 m² con presupuesto convencional de referencia; guadua como implementación B condicionada; corridas de las cuatro implementaciones, variantes, estrés y análisis causal; base única de datos y plataforma web.'),
@@ -526,9 +580,9 @@ SIS = dict(maiz=dict(propio=float(np.mean(D['C']['anual']['maiz_prod'][15:20])),
            procesos=[dict(de='cerdo', a='chacinados', act=['CHP', 'CHL', 'CHC']), dict(de='leche', a='queso', act=['QUE']), dict(de='cana', a='canap', act=['PRE'])],
            no_modelado=['Gallinaza y cama de los galpones a compost (previsto en el diseño avícola, sin valor en el modelo)', 'Efluentes de faena a biodigestor y humedal (previsto, sin valor en el modelo)'])
 
-DATA = dict(meta=dict(version='13.2', fecha=FECHA, titulo='Plan Maestro Agroproductivo', lugar='Seminario de Pedro Pablo Gómez · Orden de San Elías · Manabí, Ecuador', gasto=GASTO, regimen='promedio de 2042 a 2051',
+DATA = dict(meta=dict(version='13.2', fecha=FECHA, titulo='Plan Maestro Agroproductivo', lugar='Seminario de Pedro Pablo Gómez · Orden de San Elías · Manabí, Ecuador', gasto=GASTO, gasto_max=GASTO_MAX, gasto_actual=DEMOG['param']['gasto_actual'], gasto_serie=_gser[:20], regimen='promedio de 2042 a 2051',
                       anios=list(range(2027, 2047)), descuento=0.10, nota='Las cifras son proyecciones del modelo del proyecto, no resultados obtenidos.'),
-            auditoria=dict(fecha=FECHA, hallazgos=HALL.H), impl={i: D[i] for i in 'ABCD'}, orden=['A', 'B', 'C', 'D'], variantes=VAR, historico=HIST, metiso=METISO, causal=CAUSAL, incremental=INC, estres=EST, grid=GRID, sens=SENS,
+            auditoria=dict(fecha=FECHA, hallazgos=HALL.H), demografia=DEMOG, impl={i: D[i] for i in 'ABCD'}, orden=['A', 'B', 'C', 'D'], variantes=VAR, historico=HIST, metiso=METISO, causal=CAUSAL, incremental=INC, estres=EST, grid=GRID, sens=SENS,
             productos=PRODUCTOS, catalogo=CATALOGO, actividades=sorted(acts.values(), key=lambda e: -(e['por_impl'].get('C', {}).get('facturacion', 0) or 0)), instalaciones=INST, gantt=GANTT, validaciones=VALIDACIONES, ejecucion=EJEC27, desembolsos27=DES27,
             territorio=TERR, avicola=AVI, norma=NORMA, agua=AGUA, mercado=MERC, sistema=SIS, textos=TXT, fuentes=FUENTES, certidumbre=CERT, indicadores=IND, inventario=INVENTARIO, inconsistencias=INCONS, cambios=CAMBIOS,
             grupos_n=GRN, categorias_n=CATN, metodos=METODO)

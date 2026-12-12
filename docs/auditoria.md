@@ -1,6 +1,6 @@
 # Auditoría de cierre
 
-Fecha: 11/12/2026. 23 hallazgos. Los indicadores de antes son los publicados en el commit ad271ed, etiquetado como publicada-antes-auditoria.
+Fecha: 11/12/2026. 23 hallazgos. Los indicadores de antes son los publicados en el commit ad271ed, que se conserva en la rama version-antes-auditoria. Los de después son los del cierre de la auditoría, con el gasto fijo de USD 495.000, y se conservan en la rama version-antes-demografia. Los vigentes, con la corrección demográfica, están en docs/implementaciones.md.
 
 ## Indicadores antes y después
 

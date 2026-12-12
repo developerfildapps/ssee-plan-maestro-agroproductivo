@@ -5,7 +5,7 @@ Cada validación condiciona una parte del plan. Las fechas salen del plan de eje
 ## V1 · Ventas reales con los primeros lotes propios
 
 - Qué se mide: Precio cobrado, recompra y volumen por consumidor en Pedro Pablo Gómez, Jipijapa y Paján.
-- Motivo: En la implementación recomendada el 60 % se sostiene con el pollo en USD 1,54 la libra o más, con los demás precios sin cambios. Cada punto de precio de todas las carnes, el queso, la tilapia y el huevo mueve unos USD 18.000 por año.
+- Motivo: En la implementación recomendada el 60 % se sostiene con el pollo en USD 1,44 la libra o más, con los demás precios sin cambios. Cada punto de precio de todas las carnes, el queso, la tilapia y el huevo mueve unos USD 18.000 por año.
 - Método: Registro de cada pedido de los primeros lotes, con precio, cliente y repetición.
 - Responsable: Responsable de ventas designado por la Orden.
 - Plazo: agosto de 2027 a enero de 2028.

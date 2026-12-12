@@ -2,24 +2,65 @@
 
 Seminario de Pedro Pablo Gómez, Orden de San Elías. Sitio San Plácido, Jipijapa, Manabí. 11 de diciembre de 2026.
 
-Las cifras son proyecciones del modelo del proyecto. No son resultados obtenidos. El ahorro alimentario es comida que la casa deja de comprar y nunca se cuenta como efectivo disponible. Este documento reemplaza las cifras de las cuatro implementaciones de las versiones 13 y 13.1 y las de la versión 13.2 publicada antes de la auditoría de cierre del 11 de diciembre de 2026. Las versiones anteriores se conservan.
+Las cifras son proyecciones del modelo del proyecto. No son resultados obtenidos. El ahorro alimentario es comida que la casa deja de comprar y nunca se cuenta como efectivo disponible. Este documento reemplaza las cifras de las cuatro implementaciones de las versiones 13 y 13.1 las de la versión 13.2 publicada antes de la auditoría de cierre del 11 de diciembre de 2026 y las publicadas antes de la corrección demográfica del mismo día. Las versiones anteriores se conservan.
 
-## Resultado de la versión 13.2 después de la auditoría de cierre
+## Resultado de la versión 13.2 con la auditoría de cierre y la corrección demográfica
 
 La unidad avícola queda en tres galpones de 12 × 90 m divididos en nueve secciones, con 3.240 m² de crianza. El techo sale de la densidad por mes, el ciclo de 60 días y la mortalidad para 181.550 pollitos ingresados y 172.473 pollos faenados por año. El modelo de la versión 13 usaba 3.631 m². Los 3.710 m² que admite el sitio quedan como capacidad disponible.
 
 El presupuesto de galpones de caña guadua con mano de obra de la Orden es una hipótesis: solo el cemento tiene precio publicado. La versión 13.1 aplicó ese ahorro a las cuatro implementaciones. La versión 13.2 lo corrige. Las implementaciones A, C y D usan el presupuesto de referencia de USD 70 por m² de obra relevado por la Orden y USD 30 por m² de equipo, sin cotización. La implementación B usa la guadua y queda condicionada a cotizaciones, cálculo estructural e inventario de caña.
 
-| Implementación | Construcción avícola | Efectivo externo máximo | Mes del pico | Aporte en régimen | Flujo monetario | Cobertura del gasto | Año del 60 % | Plena producción | Puestos |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| A · Mínimo efectivo externo razonable | Construcción convencional contratada | USD 186.922 | marzo de 2034 | USD 396.794 | USD 362.439 | 80,2 % | 2036 | 2036 | 35,0 |
-| B · Guadua y mano de obra propia | Estructura de caña guadua con mano de obra de la Orden | USD 217.755 | marzo de 2031 | USD 413.680 | USD 372.269 | 83,6 % | 2032 | 2035 | 35,1 |
-| C · Implementación recomendada | Construcción convencional contratada | USD 343.072 | marzo de 2031 | USD 405.189 | USD 361.757 | 81,9 % | 2032 | 2034 | 35,2 |
-| D · Sin límite de efectivo externo | Construcción convencional contratada | USD 687.366 | marzo de 2030 | USD 408.243 | USD 369.360 | 82,5 % | 2032 | 2034 | 35,6 |
+| Implementación | Construcción avícola | Efectivo externo máximo | Mes del pico | Aporte en régimen | Flujo monetario | Cobertura del gasto | Año del 60 % | Año del 100 % | Plena producción | Puestos |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A · Mínimo efectivo externo razonable | Construcción convencional contratada | USD 189.207 | marzo de 2034 | USD 395.983 | USD 368.194 | 105,3 % | 2035 | 2036 | 2036 | 35,0 |
+| B · Guadua y mano de obra propia | Estructura de caña guadua con mano de obra de la Orden | USD 219.424 | marzo de 2031 | USD 411.412 | USD 379.167 | 109,4 % | 2032 | 2034 | 2035 | 35,1 |
+| C · Implementación recomendada | Construcción convencional contratada | USD 344.493 | marzo de 2031 | USD 402.920 | USD 368.655 | 107,1 % | 2032 | 2034 | 2034 | 35,2 |
+| D · Sin límite de efectivo externo | Construcción convencional contratada | USD 688.427 | marzo de 2030 | USD 406.376 | USD 375.480 | 108,0 % | 2031 | 2032 | 2034 | 35,6 |
 
-Régimen: promedio de 2042 a 2051. Gasto anual de referencia: USD 495.000. El efectivo externo máximo es el mayor déficit de la caja mensual acumulada, con capital de trabajo. En 2027 la inversión sigue el plan trimestral y la primera venta es en agosto. Desde 2028 el modelo carga la inversión de cada año en el primer trimestre, por eso los picos caen en marzo. La obra avícola se paga por secciones enteras de 360 m².
+Régimen: promedio de 2042 a 2051. Gasto anual del seminario en régimen: USD 376.200, con 76 residentes. La cobertura de régimen usa ese gasto. Los años del 60 % y del 100 % comparan el aporte de cada año con el gasto de ese año. El efectivo externo máximo es el mayor déficit de la caja mensual acumulada, con capital de trabajo. En 2027 la inversión sigue el plan trimestral y la primera venta es en agosto. Desde 2028 el modelo carga la inversión de cada año en el primer trimestre, por eso los picos caen en marzo. La obra avícola se paga por secciones enteras de 360 m².
 
 Los topes nominales de las versiones anteriores ya no se usan como nombre. Cada implementación se nombra por el efectivo externo que el modelo mide.
+
+## Evolución del seminario y corrección demográfica
+
+Hoy viven en el seminario 20 personas: 16 seminaristas y 4 padres. El gasto actual es USD 99.000 por año, a USD 450 por persona y por mes durante 11 meses. Entran 8 seminaristas por año y cada uno se forma durante 9 años. Los egresados no se quedan como padres residentes. Desde 2034 egresa por año la misma cantidad que entra y la casa queda en 76 residentes, con un gasto de USD 376.200 por año. Los 100 residentes son la capacidad máxima de la casa y no una meta: con 100 personas el gasto sería USD 495.000.
+
+En diciembre la casa queda vacía por vacaciones. Ese mes no tiene gasto ni consumo y no cuenta como egreso. La población de cada año es el promedio de los 11 meses con la casa ocupada.
+
+| Año | Seminaristas | Padres | Ingresos | Egresos | Población | Gasto |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2027 | 21,1 | 4 | 8 | 0 | 25,1 | USD 124.200 |
+| 2028 | 29,1 | 4 | 8 | 0 | 33,1 | USD 163.800 |
+| 2029 | 37,1 | 4 | 8 | 0 | 41,1 | USD 203.400 |
+| 2030 | 45,1 | 4 | 8 | 0 | 49,1 | USD 243.000 |
+| 2031 | 53,1 | 4 | 8 | 0 | 57,1 | USD 282.600 |
+| 2032 | 61,1 | 4 | 8 | 0 | 65,1 | USD 322.200 |
+| 2033 | 69,1 | 4 | 8 | 0 | 73,1 | USD 361.800 |
+| 2034 | 72,0 | 4 | 8 | 8 | 76,0 | USD 376.200 |
+| 2035 | 72,0 | 4 | 8 | 8 | 76,0 | USD 376.200 |
+| 2036 | 72,0 | 4 | 8 | 8 | 76,0 | USD 376.200 |
+
+Antes de la corrección el modelo comparaba el aporte con un gasto fijo de USD 495.000. El cálculo A deja los flujos productivos como estaban y cambia solo el gasto. El cálculo B suma los efectos directos de la nueva población: desde 2034 la casa consume menos, se vende más producto en el mercado local y baja el ahorro alimentario. Las decisiones productivas, las escalas, las superficies, las obras y el calendario de las cuatro implementaciones no cambian.
+
+| Implementación | Cobertura antes | Cálculo A | Cálculo B | Monetaria B | Año del 60 % antes y B | Año del 100 % antes y B | Efectivo externo antes y B |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| A · Mínimo efectivo externo razonable | 80,2 % | 105,5 % | 105,3 % | 97,9 % | 2036 y 2035 | no llega y 2036 | USD 186.922 y USD 189.207 |
+| B · Guadua y mano de obra propia | 83,6 % | 110,0 % | 109,4 % | 100,8 % | 2032 y 2032 | no llega y 2034 | USD 217.755 y USD 219.424 |
+| C · Implementación recomendada | 81,9 % | 107,7 % | 107,1 % | 98,0 % | 2032 y 2032 | no llega y 2034 | USD 343.072 y USD 344.493 |
+| D · Sin límite de efectivo externo | 82,5 % | 108,5 % | 108,0 % | 99,8 % | 2032 y 2031 | no llega y 2032 | USD 687.366 y USD 688.427 |
+
+El efectivo externo sube un poco porque entre 2027 y 2033 la serie nueva tiene unas dos personas más que la anterior. El menor gasto institucional no se convierte en efectivo disponible para invertir. El empleo remunerado no cambia: el trabajo de la Orden no depende de la cantidad de seminaristas.
+
+Supuestos de la evolución demográfica:
+
+- Población actual de 20 personas: 16 seminaristas y 4 padres. Dato de la Orden.
+- Ingreso de 8 seminaristas por año y formación de 9 años. Dato de la Orden.
+- Gasto de USD 450 por persona y por mes durante 11 meses: USD 4.950 por año. Dato de la Orden.
+- Un mes de vacaciones con la casa vacía: diciembre, según la definición de la Orden del 8/12/2026. No es un egreso.
+- Cuatro padres residentes durante todo el horizonte. Hipótesis central del pedido de la Orden.
+- Ingresos y egresos en mayo de cada año: supuesto provisional, sin fecha informada por la Orden.
+- Los 16 seminaristas actuales son dos cohortes de 8 que ingresaron en 2025 y 2026: supuesto provisional, sin antigüedad informada por la Orden. La alternativa los reparte en los nueve años.
+- Los egresados no se quedan como padres residentes.
 
 ## Auditoría de cierre
 
@@ -31,6 +72,8 @@ La auditoría revisó el proyecto, el modelo, los archivos, el proceso de datos,
 | B · Guadua y mano de obra propia | USD 167.631 | USD 217.755 | USD 410.777 | USD 413.680 | 2034 | 2032 |
 | C · Implementación recomendada | USD 276.424 | USD 343.072 | USD 405.187 | USD 405.189 | 2032 | 2032 |
 | D · Sin límite de efectivo externo | USD 542.219 | USD 687.366 | USD 410.179 | USD 408.243 | 2032 | 2032 |
+
+Los valores de después son los del cierre de la auditoría, con el gasto fijo de USD 495.000. Los vigentes son los de la corrección demográfica.
 
 | Hallazgo | Gravedad | Problema | Corrección | Estado |
 | --- | --- | --- | --- | --- |
@@ -64,80 +107,80 @@ Los aportes entran justo cuando la caja se quedaría sin fondos, así la caja nu
 
 | Año | Aporte A | Aporte B | Aporte C | Aporte D | Retiro A | Retiro B | Retiro C | Retiro D |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2027 | USD 118.060 | USD 140.594 | USD 190.637 | USD 190.815 | USD 0 | USD 0 | USD 0 | USD 0 |
-| 2028 | USD 45.388 | USD 48.093 | USD 106.430 | USD 123.026 | USD 0 | USD 0 | USD 0 | USD 0 |
-| 2029 | USD 0 | USD 8.962 | USD 19.030 | USD 206.205 | USD 0 | USD 0 | USD 0 | USD 0 |
-| 2030 | USD 0 | USD 12.579 | USD 0 | USD 167.320 | USD 0 | USD 0 | USD 0 | USD 74.864 |
-| 2031 | USD 0 | USD 7.529 | USD 26.977 | USD 0 | USD 0 | USD 113.697 | USD 103.420 | USD 225.124 |
-| 2032 | USD 0 | USD 0 | USD 0 | USD 0 | USD 0 | USD 221.339 | USD 184.054 | USD 340.519 |
-| 2033 | USD 17.513 | USD 0 | USD 0 | USD 0 | USD 0 | USD 181.463 | USD 161.783 | USD 251.417 |
-| 2034 | USD 5.966 | USD 0 | USD 0 | USD 0 | USD 105.759 | USD 345.809 | USD 345.823 | USD 369.754 |
-| 2035 | USD 0 | USD 0 | USD 0 | USD 0 | USD 237.772 | USD 388.895 | USD 250.065 | USD 398.228 |
-| 2036 | USD 0 | USD 0 | USD 0 | USD 0 | USD 356.417 | USD 408.561 | USD 380.866 | USD 409.969 |
-| 2037 | USD 0 | USD 0 | USD 0 | USD 0 | USD 380.547 | USD 403.113 | USD 389.576 | USD 403.339 |
-| 2038 | USD 0 | USD 0 | USD 0 | USD 0 | USD 395.985 | USD 354.944 | USD 398.246 | USD 393.576 |
+| 2027 | USD 118.060 | USD 140.594 | USD 190.724 | USD 190.903 | USD 0 | USD 0 | USD 0 | USD 0 |
+| 2028 | USD 45.627 | USD 48.429 | USD 106.661 | USD 123.254 | USD 0 | USD 0 | USD 0 | USD 0 |
+| 2029 | USD 0 | USD 9.374 | USD 19.405 | USD 206.582 | USD 0 | USD 0 | USD 0 | USD 0 |
+| 2030 | USD 0 | USD 12.935 | USD 0 | USD 167.686 | USD 0 | USD 0 | USD 0 | USD 74.427 |
+| 2031 | USD 0 | USD 8.095 | USD 27.701 | USD 0 | USD 0 | USD 113.324 | USD 103.105 | USD 224.728 |
+| 2032 | USD 0 | USD 0 | USD 0 | USD 0 | USD 0 | USD 220.766 | USD 183.430 | USD 339.892 |
+| 2033 | USD 19.424 | USD 0 | USD 0 | USD 0 | USD 0 | USD 181.121 | USD 161.489 | USD 250.825 |
+| 2034 | USD 6.097 | USD 0 | USD 0 | USD 0 | USD 106.484 | USD 346.642 | USD 347.001 | USD 370.604 |
+| 2035 | USD 0 | USD 0 | USD 0 | USD 0 | USD 239.059 | USD 392.001 | USD 251.865 | USD 401.274 |
+| 2036 | USD 0 | USD 0 | USD 0 | USD 0 | USD 360.292 | USD 413.924 | USD 385.578 | USD 415.118 |
+| 2037 | USD 0 | USD 0 | USD 0 | USD 0 | USD 386.031 | USD 409.893 | USD 396.075 | USD 409.804 |
+| 2038 | USD 0 | USD 0 | USD 0 | USD 0 | USD 401.511 | USD 361.841 | USD 404.921 | USD 400.164 |
 
 Fuentes y usos de la implementación recomendada. Cada fila cumple: caja inicial + cobros + aportes − gastos − inversión fija − capital de trabajo − reposiciones − retiro = caja final.
 
 | Año | Caja inicial | Cobros | Aportes | Gastos | Inversión fija | Capital de trabajo | Reposiciones | Retiro | Caja final |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2027 | USD 0 | USD 78.624 | USD 190.637 | USD 86.762 | USD 163.056 | USD 12.450 | USD 0 | USD 0 | USD 6.993 |
-| 2028 | USD 6.993 | USD 303.900 | USD 106.430 | USD 216.810 | USD 117.945 | USD 15.570 | USD 0 | USD 0 | USD 66.998 |
-| 2029 | USD 66.998 | USD 545.760 | USD 19.030 | USD 394.797 | USD 103.791 | USD 16.980 | USD 0 | USD 0 | USD 116.220 |
-| 2030 | USD 116.220 | USD 818.184 | USD 0 | USD 650.654 | USD 122.454 | USD 23.070 | USD 0 | USD 0 | USD 138.226 |
-| 2031 | USD 138.226 | USD 1.049.140 | USD 26.977 | USD 916.022 | USD 149.673 | USD 45.228 | USD 0 | USD 103.420 | USD 0 |
-| 2032 | USD 0 | USD 1.187.344 | USD 0 | USD 885.013 | USD 22.644 | USD 1.911 | USD 0 | USD 184.054 | USD 93.722 |
-| 2033 | USD 93.722 | USD 1.409.196 | USD 0 | USD 1.198.509 | USD 95.766 | USD 46.860 | USD 0 | USD 161.783 | USD 0 |
-| 2034 | USD 0 | USD 1.572.040 | USD 0 | USD 1.210.779 | USD 588 | USD 3.240 | USD 720 | USD 345.823 | USD 10.890 |
-| 2035 | USD 10.890 | USD 1.713.740 | USD 0 | USD 1.385.306 | USD 57.741 | USD 20.388 | USD 11.130 | USD 250.065 | USD 0 |
-| 2036 | USD 0 | USD 1.801.896 | USD 0 | USD 1.410.845 | USD 4.164 | USD 5.865 | USD 156 | USD 380.866 | USD 0 |
-| 2037 | USD 0 | USD 1.840.192 | USD 0 | USD 1.438.997 | USD 2.763 | USD 3.477 | USD 5.379 | USD 389.576 | USD 0 |
-| 2038 | USD 0 | USD 1.845.408 | USD 0 | USD 1.439.329 | USD 399 | USD 9 | USD 7.425 | USD 398.246 | USD 0 |
+| 2027 | USD 0 | USD 78.395 | USD 190.724 | USD 86.761 | USD 163.056 | USD 12.450 | USD 0 | USD 0 | USD 6.852 |
+| 2028 | USD 6.852 | USD 303.520 | USD 106.661 | USD 216.809 | USD 117.945 | USD 15.570 | USD 0 | USD 0 | USD 66.709 |
+| 2029 | USD 66.709 | USD 545.412 | USD 19.405 | USD 394.797 | USD 103.791 | USD 16.980 | USD 0 | USD 0 | USD 115.958 |
+| 2030 | USD 115.958 | USD 817.828 | USD 0 | USD 650.658 | USD 122.454 | USD 23.070 | USD 0 | USD 0 | USD 137.604 |
+| 2031 | USD 137.604 | USD 1.048.724 | USD 27.701 | USD 916.023 | USD 149.673 | USD 45.228 | USD 0 | USD 103.105 | USD 0 |
+| 2032 | USD 0 | USD 1.186.808 | USD 0 | USD 885.013 | USD 22.644 | USD 1.911 | USD 0 | USD 183.430 | USD 93.810 |
+| 2033 | USD 93.810 | USD 1.408.808 | USD 0 | USD 1.198.503 | USD 95.766 | USD 46.860 | USD 0 | USD 161.489 | USD 0 |
+| 2034 | USD 0 | USD 1.572.668 | USD 0 | USD 1.210.781 | USD 588 | USD 3.240 | USD 720 | USD 347.001 | USD 10.338 |
+| 2035 | USD 10.338 | USD 1.716.092 | USD 0 | USD 1.385.306 | USD 57.741 | USD 20.388 | USD 11.130 | USD 251.865 | USD 0 |
+| 2036 | USD 0 | USD 1.806.608 | USD 0 | USD 1.410.845 | USD 4.164 | USD 5.865 | USD 156 | USD 385.578 | USD 0 |
+| 2037 | USD 0 | USD 1.846.696 | USD 0 | USD 1.439.002 | USD 2.763 | USD 3.477 | USD 5.379 | USD 396.075 | USD 0 |
+| 2038 | USD 0 | USD 1.852.084 | USD 0 | USD 1.439.330 | USD 399 | USD 9 | USD 7.425 | USD 404.921 | USD 0 |
 
 ## Diferencias entre implementaciones
 
-A y C usan el mismo método de construcción. C pone USD 156.151 más de efectivo externo, adelanta 4 años el 60 % del gasto y suma USD 263.488 de VAN. El capital adicional se recupera en agosto de 2032.
+A y C usan el mismo método de construcción. C pone USD 155.286 más de efectivo externo, adelanta 3 años el 60 % del gasto y suma USD 260.584 de VAN. El capital adicional se recupera en agosto de 2032.
 
-D pone USD 344.294 más que C y suma USD 57.319 de VAN. Alcanza el 60 % el mismo año que C.
+D pone USD 343.934 más que C y suma USD 59.963 de VAN. Alcanza el 60 % en 2031 y C en 2032.
 
-B cambia el método de construcción. Frente a A pone USD 30.834 más y suma USD 485.658 de VAN. Frente a B, la recomendada pone USD 125.317 más y tiene USD 222.170 menos de VAN. Ese capital adicional no se recupera en 20 años.
+B cambia el método de construcción. Frente a A pone USD 30.218 más y suma USD 483.374 de VAN. Frente a B, la recomendada pone USD 125.069 más y tiene USD 222.790 menos de VAN. Ese capital adicional no se recupera en 20 años.
 
 El efecto de la guadua se aisló con el mismo tope de efectivo, cambiando un componente por vez.
 
 | Tope | Paso | Efectivo externo máximo | Aporte | VAN | Año del 60 % |
 | --- | --- | --- | --- | --- | --- |
-| USD 100.000 | Construcción convencional (presupuesto de referencia) | USD 186.922 | USD 396.794 | USD 1.461.752 | 2036 |
-| USD 100.000 | Misma obra con caña guadua y el equipo de referencia | USD 132.091 | USD 403.921 | USD 1.583.203 | 2036 |
-| USD 100.000 | Equipo según el presupuesto desagregado | USD 115.696 | USD 407.855 | USD 1.636.194 | 2036 |
-| USD 100.000 | Calendario reoptimizado para galpón barato | USD 146.802 | USD 410.057 | USD 1.852.147 | 2034 |
-| USD 150.000 | Construcción convencional (presupuesto de referencia) | USD 228.102 | USD 399.084 | USD 1.620.748 | 2035 |
-| USD 150.000 | Misma obra con caña guadua y el equipo de referencia | USD 176.430 | USD 405.319 | USD 1.745.696 | 2035 |
-| USD 150.000 | Equipo según el presupuesto desagregado | USD 161.691 | USD 408.762 | USD 1.800.096 | 2035 |
-| USD 150.000 | Calendario reoptimizado para galpón barato | USD 217.755 | USD 413.680 | USD 1.947.409 | 2032 |
+| USD 100.000 | Construcción convencional (presupuesto de referencia) | USD 189.207 | USD 395.983 | USD 1.457.426 | 2035 |
+| USD 100.000 | Misma obra con caña guadua y el equipo de referencia | USD 132.333 | USD 403.109 | USD 1.578.877 | 2035 |
+| USD 100.000 | Equipo según el presupuesto desagregado | USD 115.938 | USD 407.044 | USD 1.631.868 | 2035 |
+| USD 100.000 | Calendario reoptimizado para galpón barato | USD 147.971 | USD 408.657 | USD 1.847.487 | 2032 |
+| USD 150.000 | Construcción convencional (presupuesto de referencia) | USD 229.294 | USD 394.941 | USD 1.607.622 | 2032 |
+| USD 150.000 | Misma obra con caña guadua y el equipo de referencia | USD 177.213 | USD 401.177 | USD 1.732.570 | 2032 |
+| USD 150.000 | Equipo según el presupuesto desagregado | USD 162.026 | USD 404.619 | USD 1.786.970 | 2032 |
+| USD 150.000 | Calendario reoptimizado para galpón barato | USD 219.424 | USD 411.412 | USD 1.940.800 | 2032 |
 
-Paso de C a A por grupo de decisiones, con el resto del plan fijo. La diferencia total es −USD 156.151. La suma de los efectos individuales da −USD 106.822 y el resto, −USD 49.328, es la interacción entre grupos.
+Paso de C a A por grupo de decisiones, con el resto del plan fijo. La diferencia total es −USD 155.286. La suma de los efectos individuales da −USD 107.266 y el resto, −USD 48.020, es la interacción entre grupos.
 
 | Grupo de decisiones | Cambio de efectivo externo | Cambio de aporte | Cambio de VAN |
 | --- | --- | --- | --- |
-| Pollos y venta por pedidos | −USD 36.023 | −USD 5.277 | −USD 149.912 |
-| Cerdos y chacinados | −USD 59.827 | USD 0 | −USD 81.029 |
-| Lechería y queso | −USD 15.266 | −USD 1.659 | −USD 48.201 |
+| Pollos y venta por pedidos | −USD 35.613 | −USD 5.277 | −USD 150.382 |
+| Cerdos y chacinados | −USD 60.360 | USD 0 | −USD 81.005 |
+| Lechería y queso | −USD 15.560 | −USD 1.049 | −USD 47.760 |
 | Guadua y preservado | USD 41.666 | USD 0 | USD 1.999 |
-| Tilapia | USD 3.597 | USD 0 | −USD 45.916 |
+| Tilapia | USD 3.493 | USD 0 | −USD 45.916 |
 | Obras de agua | −USD 33.400 | USD 670 | USD 6.114 |
-| Cultivos, café, cacao, miel y huerta | −USD 7.569 | −USD 2.128 | −USD 5.835 |
+| Cultivos, café, cacao, miel y huerta | −USD 7.493 | −USD 1.281 | −USD 2.972 |
 
-Paso de C a D por grupo de decisiones, con el resto del plan fijo. La diferencia total es USD 344.294. La suma de los efectos individuales da USD 389.470 y el resto, −USD 45.176, es la interacción entre grupos.
+Paso de C a D por grupo de decisiones, con el resto del plan fijo. La diferencia total es USD 343.934. La suma de los efectos individuales da USD 388.507 y el resto, −USD 44.573, es la interacción entre grupos.
 
 | Grupo de decisiones | Cambio de efectivo externo | Cambio de aporte | Cambio de VAN |
 | --- | --- | --- | --- |
-| Pollos y venta por pedidos | USD 77.959 | USD 267 | −USD 5.089 |
-| Cerdos y chacinados | USD 264.925 | USD 4.163 | −USD 21.068 |
-| Lechería y queso | USD 2.544 | −USD 2.829 | −USD 12.565 |
+| Pollos y venta por pedidos | USD 78.026 | USD 267 | −USD 4.637 |
+| Cerdos y chacinados | USD 264.543 | USD 3.695 | −USD 21.957 |
+| Lechería y queso | USD 2.544 | −USD 2.220 | −USD 10.525 |
 | Guadua y preservado | USD 41.045 | USD 2.051 | USD 8.290 |
-| Tilapia | USD 2.286 | USD 0 | USD 15.792 |
+| Tilapia | USD 1.560 | USD 0 | USD 15.792 |
 | Obras de agua | USD 0 | USD 0 | −USD 1.809 |
-| Cultivos, café, cacao, miel y huerta | USD 711 | −USD 596 | USD 260 |
+| Cultivos, café, cacao, miel y huerta | USD 790 | −USD 337 | USD 1.142 |
 
 ## Unidad avícola
 
@@ -183,16 +226,16 @@ El numeral 13.1.3 de la Resolución 0286 pide 3 km entre una granja avícola y u
 
 | Cambio | Efectivo externo máximo | Aporte | Cobertura | Año del 60 % |
 | --- | --- | --- | --- | --- |
-| Precios de carnes, queso, tilapia y huevo 5 % más altos | USD 291.619 | USD 495.753 | 100,2 % | 2032 |
-| Precios 5 % más bajos | USD 439.779 | USD 314.624 | 63,6 % | 2034 |
-| Precios 10 % más bajos | USD 536.486 | USD 224.060 | 45,3 % | no llega |
-| Precios 15 % más bajos | USD 682.992 | USD 133.496 | 27,0 % | no llega |
-| Costos de granja, alimento y maíz 10 % más altos | USD 465.160 | USD 294.355 | 59,5 % | 2034 |
-| Compra por consumidor 25 % más baja | USD 925.461 | USD 55.008 | 11,1 % | no llega |
-| Sin comprador de caña curada | USD 343.072 | USD 350.881 | 70,9 % | 2034 |
-| Todo el trabajo de la Orden pagado a USD 25 | USD 903.801 | USD 248.939 | 50,3 % | no llega |
-| Pozos y albarrada al 60 % y estanques con más reposición | USD 347.066 | USD 405.189 | 81,9 % | 2032 |
-| Precios de referencia de carnicería de ciudad | USD 1.795.594 | USD 1.600 | 0,3 % | no llega |
+| Precios de carnes, queso, tilapia y huevo 5 % más altos | USD 292.334 | USD 493.694 | 131,2 % | 2032 |
+| Precios 5 % más bajos | USD 441.157 | USD 312.147 | 83,0 % | 2032 |
+| Precios 10 % más bajos | USD 537.821 | USD 221.373 | 58,8 % | 2034 |
+| Precios 15 % más bajos | USD 685.270 | USD 130.600 | 34,7 % | no llega |
+| Costos de granja, alimento y maíz 10 % más altos | USD 466.581 | USD 292.087 | 77,6 % | 2032 |
+| Compra por consumidor 25 % más baja | USD 926.820 | USD 50.437 | 13,4 % | no llega |
+| Sin comprador de caña curada | USD 344.493 | USD 348.613 | 92,7 % | 2032 |
+| Todo el trabajo de la Orden pagado a USD 25 | USD 906.162 | USD 246.670 | 65,6 % | 2034 |
+| Pozos y albarrada al 60 % y estanques con más reposición | USD 347.384 | USD 402.920 | 107,1 % | 2032 |
+| Precios de referencia de carnicería de ciudad | USD 1.740.244 | −USD 1.592 | -0,4 % | no llega |
 
 ## Plan de ejecución 2027
 
@@ -253,7 +296,7 @@ El numeral 13.1.3 de la Resolución 0286 pide 3 km entre una granja avícola y u
 | Título de la planilla en línea | «Inversión por etapas · Versión 7» contiene hojas de las versiones 12, 13 y 13.2 | Se documenta; el título no se cambió para no romper enlaces | documentada |
 | Caña propia contada como material de obra y como venta | Corridas con galpones de guadua (implementación B y variantes) de la versión 13.2 inicial | Desde 2031 la caña de cada sección nueva y de cada reposición sale de la cosecha propia y se descuenta de la venta, primero la rolliza y después la preservada; el faltante se compra a USD 3,50. Se volvieron a correr las 16 corridas con guadua | corregida |
 | Inversión de cada año cargada en el primer trimestre | Caja mensual del modelo | Se informa en la plataforma; el efectivo externo real puede ser algo menor si la obra se escalona dentro del año | documentada |
-| Implementación mínima por encima de su tope | Tope nominal de USD 100.000 | El plan mide USD 186.922 con la unidad avícola de 3.240 m², el sitio de USD 12.000, la bodega con silos y el segundo reservorio adelantado por el agua de faena | documentada |
+| Implementación mínima por encima de su tope | Tope nominal de USD 100.000 | El plan mide USD 189.207 con la unidad avícola de 3.240 m², el sitio de USD 12.000, la bodega con silos y el segundo reservorio adelantado por el agua de faena | documentada |
 
 ## Limitaciones
 
@@ -269,6 +312,9 @@ El numeral 13.1.3 de la Resolución 0286 pide 3 km entre una granja avícola y u
 - La caña propia que va a la obra de los galpones de guadua se descuenta de la venta desde 2031. Cuando sale de la caña ya preservada, el preservado queda pagado dos veces: en la planta y en el presupuesto del galpón. Son unos USD 1.300 en 20 años en la implementación B, a favor de la prudencia.
 - Las cañas de obra de 2027 a 2030 salen del guadual existente, que no está inventariado. El modelo no carga su compra.
 - Los precios de venta y la demanda son supuestos del plan hasta la validación V1 con los primeros lotes.
+- La Orden no informó la antigüedad de los 16 seminaristas actuales. El modelo los toma como dos cohortes de 8 que ingresaron en 2025 y 2026. La sección Evolución del seminario muestra la alternativa con los 16 repartidos en los nueve años de formación.
+- La Orden no informó en qué mes ingresa y egresa cada cohorte. El modelo usa mayo.
+- Con 76 residentes la casa consume menos leche y legumbres que lo producido en la recomendada. Unos 610 litros de leche y 194 kg de legumbres por año no tienen mercado cargado y quedan sin destino. Está registrado como oportunidad y no se implementó sin autorización de la Orden.
 
 ### De la plataforma
 

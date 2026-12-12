@@ -126,6 +126,57 @@ control(D.auditoria.hallazgos.length >= 20 && D.auditoria.hallazgos.every(x => x
 // selector de año: cada serie anual tiene 20 años y el régimen es 2042-2051
 control(IM.every(i => Object.values(D.impl[i].econ_act).every(e => e.anual.facturacion.length === 20)), 'las series por actividad cubren de 2027 a 2046');
 control(/2042/.test(D.meta.regimen) && /2051/.test(D.meta.regimen), `régimen definido como ${D.meta.regimen}`);
+// ------------------------------------------------------------------ corrección demográfica del 11/12/2026
+const DM = D.demografia, PA = DM.param, CEN = DM.central, MV = PA.mes_vacaciones - 1;
+const gastoAnual = n => n * PA.gasto_mes * PA.meses;
+control(gastoAnual(20) === 99000 && PA.gasto_actual === 99000, `gasto actual anualizado: 20 personas = USD ${gastoAnual(20)}`);
+control(gastoAnual(76) === 376200 && D.meta.gasto === 376200, `gasto de régimen: 76 personas = USD ${gastoAnual(76)}`);
+control(gastoAnual(100) === 495000 && D.meta.gasto_max === 495000, `gasto máximo: 100 personas = USD ${gastoAnual(100)}`);
+const previas = CEN.cohortes.filter(c => c.ingreso < 2027);
+control(s(previas.map(c => c.personas)) === 16 && PA.padres === 4 && CEN.mensual.residentes[0] === 20, `población inicial: ${s(previas.map(c => c.personas))} seminaristas y ${PA.padres} padres, ${CEN.mensual.residentes[0]} residentes en enero de 2027`);
+control(CEN.cohortes.every(c => c.egreso - c.ingreso === 9), 'cada cohorte egresa al completar nueve años');
+// la cohorte que ingresa en el mes m de un año egresa en el mismo mes nueve años después: 108 meses
+const M = CEN.mensual, mi = PA.mes_ingreso - 1;
+let ok9 = true; for (let y = 0; y + 9 < 25; y++) if (Math.abs(M.ingresos[12 * y + mi] - M.egresos[12 * (y + 9) + mi]) > 1e-9) ok9 = false;
+control(ok9, 'los egresos repiten los ingresos 108 meses después');
+control(M.egresos.every((v, k) => v === 0 || k % 12 === mi) && M.ingresos.every((v, k) => v === 0 || k % 12 === mi), 'ingresos y egresos solo en el mes de ingreso supuesto');
+control(M.residentes.every((v, k) => k % 12 !== MV || v === M.residentes[k - 1]) && M.presentes.every((v, k) => k % 12 !== MV || v === 0), 'las vacaciones vacían la casa sin contarse como egresos');
+control(Math.max(...M.residentes) <= 100 && Math.max(...DM.alternativa.mensual.residentes) <= 100, `la población nunca supera 100 residentes (máximo ${Math.max(...M.residentes)})`);
+control(CEN.anual.ingresos.every(v => v <= PA.ingreso) && Math.abs(CEN.anual.residentes[20] - 76) < 1e-9, `no se fuerza la llegada a 100: régimen de ${CEN.anual.residentes[20]} residentes con 8 ingresos por año`);
+control(CEN.anual.gasto.every((g, y) => Math.abs(g - s(M.presentes.slice(12 * y, 12 * y + 12)) * PA.gasto_mes) < 0.01), 'el gasto de cada año suma sus meses con la casa ocupada');
+control(CEN.anual.gasto.every((g, y) => Math.abs(g - CEN.anual.residentes[y] * PA.gasto_persona) < 0.05), 'la reducción por vacaciones se aplica una sola vez');
+for (const i of IM) {
+  const CA = D.impl[i].cobertura_anual, r = D.impl[i].resumen, ap = D.impl[i].anual.aporte;
+  control(CA.gasto.every((g, y) => g === CEN.anual.gasto[y]), `${i}: usa la misma evolución demográfica`);
+  control(CA.economica.every((c, y) => Math.abs(c - ap[y] / CA.gasto[y]) < 0.01) && Math.abs(r.cobertura - r.aporte / 376200) < 1e-3, `${i}: las coberturas usan el gasto de cada año`);
+  const a60 = ap.findIndex((v, y) => v >= 0.6 * CA.gasto[y]);
+  control(r.anio60 === (a60 < 0 ? null : 2027 + a60), `${i}: año del 60 % con el gasto de cada año (${r.anio60})`);
+  const c = D.impl[i].cascada;
+  control(Math.abs(c.caja + c.evitado - c.aporte) < 5 && Math.abs(s(Object.values(D.impl[i].econ_act).map(e => e.reg.ahorro)) - c.evitado) < 5, `${i}: el ahorro alimentario se cuenta una sola vez`);
+}
+// el autoconsumo no se factura: la facturación de cada año es venta local más venta a otros destinos, maíz vendido y teca
+for (const i of IM) {
+  const F = D.impl[i].flujos, C = D.impl[i].conciliacion, V = D.impl[i].anual.ventas; let peor = 0;
+  for (let y = 0; y < 20; y++) {
+    const fac = s(Object.entries(F).filter(([p]) => D.productos[p]).map(([p, f]) => f.v1[y] * D.productos[p].precio_local + f.v2[y] * (D.productos[p].precio_otro || 0)));
+    peor = Math.max(peor, Math.abs(fac + C.maiz_vendido[y] + C.teca[y] - V[y]) / Math.max(V[y], 1));
+  }
+  control(peor < 1e-4, `${i}: la facturación sale solo de lo vendido, sin el consumo de la casa (diferencia relativa máxima ${peor.toExponential(1)})`);
+}
+// decisiones productivas y parámetros: iguales a los publicados antes de la corrección
+const SN = JSON.parse(readFileSync(new URL('./decisiones_aprobadas.json', import.meta.url)));
+for (const i of IM) {
+  const im = D.impl[i], sn = SN.impl[i];
+  control(JSON.stringify(im.Ly) === JSON.stringify(sn.Ly), `${i}: escalas productivas de cada año sin cambios`);
+  control(JSON.stringify(im.fix) === JSON.stringify(sn.fix) && JSON.stringify(im.wat) === JSON.stringify(sn.wat), `${i}: obras, instalaciones y calendario sin cambios`);
+  control(JSON.stringify(Object.keys(im.econ_act).sort()) === JSON.stringify(sn.actividades), `${i}: ni actividades eliminadas ni actividades nuevas`);
+  control(JSON.stringify(im.tierra) === JSON.stringify(sn.tierra), `${i}: superficies sin cambios`);
+  control(JSON.stringify(im.anual.inversion) === JSON.stringify(sn.inversion) && JSON.stringify(im.anual.jornales) === JSON.stringify(sn.jornales), `${i}: inversión y jornales de cada año sin cambios`);
+  control(im.run === sn.run && im.metodo === sn.metodo && im.nombre === sn.nombre, `${i}: la implementación ${sn.nombre} se conserva`);
+}
+control(JSON.stringify(D.productos) === JSON.stringify(SN.productos), 'precios y unidades de los productos sin cambios');
+control(D.actividades.length === Object.keys(SN.unidades).length && D.actividades.every(a => JSON.stringify(a.unidad) === JSON.stringify(SN.unidades[a.a])), 'parámetros técnicos de las actividades sin cambios');
+control(JSON.stringify(D.avicola.base) === JSON.stringify(SN.avicola_base), 'diseño avícola sin cambios');
 // privacidad: sin correos, teléfonos ni claves en los datos publicados
 const txt = readFileSync(new URL('../public/data/proyecto.json', import.meta.url), 'utf8') + readFileSync(new URL('../public/data/fotos.json', import.meta.url), 'utf8');
 control(!/[\w.+-]+@[\w-]+\.(com|ec|org|net)\b/.test(txt), 'sin direcciones de correo en los datos');

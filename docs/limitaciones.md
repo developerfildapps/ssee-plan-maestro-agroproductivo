@@ -12,6 +12,9 @@
 - La caña propia que va a la obra de los galpones de guadua se descuenta de la venta desde 2031. Cuando sale de la caña ya preservada, el preservado queda pagado dos veces: en la planta y en el presupuesto del galpón. Son unos USD 1.300 en 20 años en la implementación B, a favor de la prudencia.
 - Las cañas de obra de 2027 a 2030 salen del guadual existente, que no está inventariado. El modelo no carga su compra.
 - Los precios de venta y la demanda son supuestos del plan hasta la validación V1 con los primeros lotes.
+- La Orden no informó la antigüedad de los 16 seminaristas actuales. El modelo los toma como dos cohortes de 8 que ingresaron en 2025 y 2026. La sección Evolución del seminario muestra la alternativa con los 16 repartidos en los nueve años de formación.
+- La Orden no informó en qué mes ingresa y egresa cada cohorte. El modelo usa mayo.
+- Con 76 residentes la casa consume menos leche y legumbres que lo producido en la recomendada. Unos 610 litros de leche y 194 kg de legumbres por año no tienen mercado cargado y quedan sin destino. Está registrado como oportunidad y no se implementó sin autorización de la Orden.
 
 ## De la plataforma
 

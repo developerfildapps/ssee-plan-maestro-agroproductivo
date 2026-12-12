@@ -123,7 +123,43 @@ WK = list(WAT)
 TECA = dict(arb=[0, 300, 300, 200] + [0]*6, dens=1111, ima=5.0, r1=.3, r2=.3, p10=55, p15=120, p20=250,
             plantin=0.45, jest=25, jm1=12, jm2=3, perm=100)
 
+# Demografía del seminario por cohortes (corrección del 11/12/2026). Si G['demo'] es None se usa la serie lineal anterior.
+DEMO_CENTRAL = dict(padres=4, cohortes0={2025: 8, 2026: 8}, ingreso=8, duracion=9, mes_ingreso=5, mes_vacaciones=12, tope=100, anio0=2027,
+                    hipotesis='Los 16 seminaristas actuales son dos cohortes de 8 que ingresaron en 2025 y 2026. Supuesto provisional: la Orden no informó su antigüedad.')
+DEMO_UNIFORME = dict(DEMO_CENTRAL, cohortes0={2018: 1, 2019: 1, 2020: 2, 2021: 2, 2022: 2, 2023: 2, 2024: 2, 2025: 2, 2026: 2},
+                     hipotesis='Alternativa: los 16 seminaristas actuales repartidos en los nueve años de formación.')
+
+def poblacion_mensual(demo, ny=None):
+    """Residentes por mes desde enero del año inicial. Cada cohorte ingresa en mes_ingreso y egresa al completar
+    duracion años (108 meses con nueve años). Las vacaciones no son egresos: en mes_vacaciones no hay nadie en la casa
+    y ese mes no tiene gasto. Las cohortes nuevas se recortan si superarían el tope de residentes."""
+    ny = NY if ny is None else ny; a0 = demo['anio0']; nm = 12*ny; mi = demo['mes_ingreso'] - 1
+    coh = dict(demo['cohortes0'])                                   # año de ingreso -> personas
+    sem = np.zeros(nm); ing = np.zeros(nm); egr = np.zeros(nm)
+    for y in range(ny):
+        anio = a0 + y
+        # egresa la cohorte que completa la formación este año; ingresa la nueva en el mismo mes
+        out = coh.get(anio - demo['duracion'], 0.0)
+        activos = sum(v for k, v in coh.items() if anio - demo['duracion'] < k < anio)
+        nuevo = min(demo['ingreso'], max(0.0, demo['tope'] - demo['padres'] - activos))
+        coh[anio] = nuevo
+        for m in range(12):
+            k = 12*y + m
+            if m < mi: sem[k] = sum(v for kk, v in coh.items() if anio - demo['duracion'] <= kk < anio)
+            else: sem[k] = sum(v for kk, v in coh.items() if anio - demo['duracion'] < kk <= anio)
+        ing[12*y + mi] = nuevo; egr[12*y + mi] = out
+    res = sem + demo['padres']
+    pres = np.array([0.0 if (k % 12) == demo['mes_vacaciones'] - 1 else 1.0 for k in range(nm)])
+    return dict(seminaristas=sem, padres=np.full(nm, float(demo['padres'])), residentes=res, presentes=res*pres, ingresos=ing, egresos=egr, cohortes=coh)
+
 def personas(g=1.0, tope=None):
+    """Residentes equivalentes de cada año: promedio de los meses con la casa ocupada. El gasto anual es
+    personas × gasto mensual × 12 × pres, con pres = 11/12: la reducción por vacaciones se aplica una sola vez."""
+    demo = G.get('demo')
+    if demo:
+        pm = poblacion_mensual(demo)
+        meses = [m for m in range(12) if m != demo['mes_vacaciones'] - 1]
+        return np.array([pm['residentes'][12*y + np.array(meses)].mean() for y in range(NY)])
     tope = G['ptope'] if tope is None else tope
     return np.array([min(G['pers0'] + G['pcrec']*g*(y+1), tope) for y in range(NY)])
 

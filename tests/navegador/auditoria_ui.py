@@ -5,7 +5,7 @@ import asyncio, sys, re, json
 from playwright.async_api import async_playwright
 BASE = 'http://localhost:8765/ssee-plan-maestro-agroproductivo/index.html'
 SECC = ['inicio', 'proposito', 'comparador', 'territorio', 'mapa', 'mapa/comparar', 'sistema', 'actividades', 'actividades/POC', 'actividades/CEK', 'avicola', 'infraestructura', 'agua',
-        'comercializacion', 'trabajo', 'economia', 'inversiones', 'cronograma', 'riesgos', 'ejecucion', 'presentacion', 'documentacion']
+        'comercializacion', 'trabajo', 'seminario', 'economia', 'inversiones', 'cronograma', 'riesgos', 'ejecucion', 'presentacion', 'documentacion']
 ANIO = {'sistema', 'actividades', 'actividades/POC', 'actividades/CEK', 'avicola', 'comercializacion', 'trabajo', 'inversiones', 'mapa'}
 PROHIBIDO = [r'\bNaN\b', r'\bundefined\b', r'\bnull\b', r'\bInfinity\b', '—', r'sin escala', r'no disponible', 'Chicharrón', r'\bmanic\b', r'\[object',
              r'(?<![A-Za-zÁÉÍÓÚáéíóúñ])(POC|POB|CEK|CEC|CEE|CEB|VAKr|VASr|VABr|GUL|GUR|GUB|PRE|CHP|CHL|CHC|QUE|MZP|MZB|PD2|SIT2|SALA|LAC|PRES)(?![A-Za-záéíóúñ])',

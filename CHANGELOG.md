@@ -4,6 +4,10 @@ Versiones del Plan Maestro Agroproductivo. Ninguna versión anterior se borró: 
 
 ## Versión 13.2 · 2026-12-11
 
+Corrección demográfica del seminario. El gasto deja de ser un valor fijo de USD 495.000. La población crece desde 20 personas con 8 ingresos por año y 9 años de formación hasta 76 residentes en 2034, con un gasto de USD 376.200 por año. La cobertura y el año del 60 % usan el gasto de cada año. Cambian el consumo de la casa, los excedentes vendidos y el agua doméstica. Las decisiones productivas de las cuatro implementaciones no cambian.
+
+## Versión 13.2 · 2026-12-11
+
 Auditoría de cierre. Cerdos en ciclo completo sin lechones comprados; rezago biológico de cerdos y tilapia; caja de 2027 por trimestre; galpón pagado por secciones enteras; redondeo acotado al diseño; queso de medio año en 2027; fuentes y usos del dinero; economía por actividad conciliada; flujos físicos por producto; actividades vigentes separadas de alternativas y descartadas; textos calculados con los datos. Las cuatro implementaciones se volvieron a optimizar y valuar.
 
 ## Versión 13.2 · 2026-12-11

@@ -160,7 +160,8 @@ def medir12(pl):
              van=float((ap*df).sum()), van_caja=float((cj*df).sum()), ac3=float(ap[:3].sum()), ac5=float(ap[:5].sum()), ac10=float(ap[:10].sum()), cj5=float(cj[:5].sum()), cj10=float(cj[:10].sum()),
              primer_ingreso=int(2027 + next((i for i in range(S6.NY) if R['ventas'][i] > 1000), 24)), primer_flujo=int(2027 + next((i for i in range(S6.NY) if cj[i] > 0), 24)),
              primer_transferible=int(2027 + (neg.max()+1)//12) if len(neg) else 2027,
-             anio60=next((int(2027+i) for i in range(S6.NY) if ap[i] >= 297000), None), anio75=next((int(2027+i) for i in range(S6.NY) if ap[i] >= 371250), None), anio100=next((int(2027+i) for i in range(S6.NY) if ap[i] >= 495000), None),
+             anio60=next((int(2027+i) for i in range(S6.NY) if ap[i] >= 0.60*R['gasto_com'][i]), None), anio75=next((int(2027+i) for i in range(S6.NY) if ap[i] >= 0.75*R['gasto_com'][i]), None), anio100=next((int(2027+i) for i in range(S6.NY) if ap[i] >= R['gasto_com'][i]), None),
+             gasto=float(np.mean(R['gasto_com'][reg])), gasto_serie=[round(float(x), 2) for x in R['gasto_com']], pers_serie=[round(float(x), 4) for x in S6.personas()], evitado_serie=[round(float(x), 2) for x in R['evitado']],
              madura=next((int(2027+i) for i in range(S6.NY) if ap[i] >= 0.95*ap[reg].mean()), None),
              L={a: float(L[a][-1]) for a in L if L[a][-1] > 1e-6}, fix={k: (None if v is None else int(2027+v)) for k, v in pl['fix'].items()}, wat={k: (None if v is None else int(2027+v)) for k, v in pl['wat'].items()},
              ap=[round(float(x)) for x in ap], cj=[round(float(x)) for x in cj], mensual=[round(float(x)) for x in un], emp=float(np.mean(R['jor_contratados'][reg]))/250.0 + float(max(0.0, adm_j[reg].mean() - G['adm_orden']))/250.0)
