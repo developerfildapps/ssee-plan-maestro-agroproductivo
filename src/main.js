@@ -29,7 +29,7 @@ const TITULOS = Object.fromEntries(NAV.flatMap(g => g[1]));
 let D = null, limpiar = null, modActual = null, ctxActual = null;
 
 async function iniciar() {
-  D = await (await fetch('./data/proyecto.json')).json();
+  D = await (await fetch('./data/proyecto.json', { cache: 'no-cache' })).json();   // revalida con el servidor: el código y los datos de una publicación llegan juntos
   window.__D = D;
   $('#ver').textContent = D.meta.version; $('#fecha').textContent = D.meta.fecha.split('-').reverse().join('/');
   // navegación lateral
