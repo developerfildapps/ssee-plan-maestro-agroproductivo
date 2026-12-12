@@ -1,7 +1,7 @@
 import asyncio, sys, json
 from playwright.async_api import async_playwright
 BASE = 'http://localhost:8765/ssee-plan-maestro-agroproductivo/index.html'
-SECC = ['inicio', 'proposito', 'comparador', 'territorio', 'mapa', 'mapa/comparar', 'mapa/3d', 'sistema', 'actividades', 'actividades/POC', 'avicola', 'infraestructura', 'agua', 'comercializacion', 'trabajo', 'seminario', 'economia', 'inversiones', 'cronograma', 'riesgos', 'ejecucion', 'presentacion', 'documentacion']
+SECC = ['inicio', 'proposito', 'comparador', 'territorio', 'mapa', 'mapa/comparar', 'mapa/3d', 'sistema', 'destino', 'actividades', 'actividades/POC', 'avicola', 'infraestructura', 'agua', 'comercializacion', 'trabajo', 'seminario', 'economia', 'inversiones', 'cronograma', 'riesgos', 'ejecucion', 'presentacion', 'documentacion']
 FOTOS = set(sys.argv[1].split(',')) if len(sys.argv) > 1 else {'inicio', 'comparador', 'avicola', 'mapa', 'cronograma'}
 async def main():
     async with async_playwright() as p:

@@ -27,7 +27,7 @@ export function render(main, ctx) {
   const destino = (p, extra = []) => {
     const f = fl(p); if (!f) return null;
     const venta = f.v1 + f.v2;
-    return [['Venta', venta, COL.venta], ['Consumo de la casa', f.auto, COL.propio], ...extra, ['Sin destino', f.desp, COL.sin]];
+    return [['Venta por pedidos', f.v1, COL.venta], ['Venta a otros compradores', f.v2, '#3f7a5a'], ['Consumo de la casa', f.auto, COL.propio], ...extra, ['Merma', f.merma || 0, '#a7a08a'], ['Sin destino', f.desp, COL.sin]];
   };
   const cadenas = [];
   const card = (titulo, pasos, partes, total, valor, notaTxt) => h('div', { class: 'card cadena' }, h('h3', {}, titulo),
@@ -62,7 +62,7 @@ export function render(main, ctx) {
     const vacas = ['VAK', 'VAS', 'VAB', 'VAKr', 'VASr', 'VABr'].reduce((s, a) => s + escala(a), 0), fq = fl('queso');
     cadenas.push(card('Leche y queso', [`${fmt(vacas)} vacas dan ${fmt(fle.bruto)} litros de leche, ${fmt(fle.bruto / Math.max(vacas, 1))} litros por vaca y por año en el promedio del rodeo. El modelo no separa vacas en ordeño y secas.`,
       fq ? `${fmt(fle.proceso)} litros van a la quesería y dan ${fmt(fq.bruto)} lb de queso fresco: se venden ${fmt(fq.v1 + fq.v2)} lb y la casa consume ${fmt(fq.auto)} lb.` : null, 'Destino de la leche, en litros:'],
-      destino('leche', [['A queso', fle.proceso, COL.proceso]]), fle.bruto, `${fq ? valor('queso') : ''} La leche no se vende cruda: lo que no consume la casa va a queso.`));
+      destino('leche', [['A queso', fle.proceso, COL.proceso], ['Cría de terneros', fle.uso || 0, COL.obra]]), fle.bruto, `${fq ? valor('queso') : ''} La leche no se vende cruda. Lo que no consume la casa va a queso, hasta 10 % sobre el volumen nominal de la planta; la que la planta no puede recibir queda para los terneros.`));
   }
   // caña guadua
   const fca = fl('cana');
@@ -87,8 +87,8 @@ export function render(main, ctx) {
   // productos sin transformación
   const simples = ['tilapia', 'huevo', 'miel', 'cafe', 'cacao', 'hort', 'fruta', 'plat', 'arroz', 'legum'].filter(p => F[p] && fl(p).bruto > 0.5);
   main.append(seccion('Cadenas productivas', `Valores del ${periodo}. Las barras muestran el destino de cada producto en su unidad.`, h('div', { class: 'grid g2' }, ...cadenas)));
-  main.append(seccion('Productos que se venden o se consumen tal como salen', null, tabla(['Producto', 'Unidad', 'Producido', 'Venta', 'Consumo de la casa', 'Sin destino', 'Facturación', 'Consumo valuado'],
-    simples.map(p => { const f = fl(p), pr = P[p] || {}; return [n(p), u(p), fmt(f.bruto), fmt(f.v1 + f.v2), fmt(f.auto), fmt(f.desp), usd(f.v1 * (pr.precio_local || 0) + f.v2 * (pr.precio_otro || 0)), usd(f.auto * (pr.precio_compra || 0))]; }), { num: [2, 3, 4, 5, 6, 7] })));
+  main.append(seccion('Productos que se venden o se consumen tal como salen', null, tabla(['Producto', 'Unidad', 'Producido', 'Venta', 'Consumo de la casa', 'Merma', 'Facturación', 'Consumo valuado'],
+    simples.map(p => { const f = fl(p), pr = P[p] || {}; return [n(p), u(p), fmt(f.bruto), fmt(f.v1 + f.v2), fmt(f.auto), fmt(f.merma || 0), usd(f.v1 * (pr.precio_local || 0) + f.v2 * (pr.precio_otro || 0)), usd(f.auto * (pr.precio_compra || 0))]; }), { num: [2, 3, 4, 5, 6, 7] })));
 
   // flujo económico
   const prods = Object.keys(F).filter(p => fl(p) && fl(p).bruto > 0.5);
@@ -102,7 +102,9 @@ export function render(main, ctx) {
     h('p', { class: 'nota' }, `Facturación total del modelo en el mismo período: ${usd(ventasModelo)}. La diferencia, ${usd(ventasModelo - facTot)}, es el maíz vendido y la teca de lindero.`)));
   grafico(ee, { aria: 'Facturación externa por producto', grid: { left: 190 }, xAxis: ejeUSD(), yAxis: { type: 'category', data: filas.map(r => r[0]).reverse(), axisLabel: { width: 180, overflow: 'truncate' } },
     series: [{ name: 'Facturación externa', type: 'bar', data: filas.map(r => Math.round(r[1])).reverse(), color: COL.venta }, { name: 'Consumo de la casa valuado', type: 'bar', data: filas.map(r => Math.round(r[2])).reverse(), color: COL.propio }], legend: {} });
-  main.append(seccion('Flujos previstos que el modelo no valúa', null, h('ul', {}, ...D.sistema.no_modelado.map(t => h('li', {}, t)))));
-  main.append(nota(`Fuente: flujos físicos de la simulación del modelo para la implementación ${i}. Cada cifra se concilia con la producción del modelo: producido = transformado + obra + venta + consumo de la casa + sin destino. Ver la economía por actividad en <a href="${enlace('actividades')}">Actividades</a>.`));
+  const SB = D.sistema.subproductos || {};
+  main.append(seccion('Subproductos', 'Implementación C, promedio de 2042 a 2046. Cantidades estimadas con coeficientes técnicos. Ninguno se factura.', tabla(['Subproducto', 'Cantidad por año', 'Destino', 'Nota'],
+    Object.values(SB).map(s => [s.n, `${fmt(s.reg)} ${s.u}`, s.destino, s.nota]), { num: [1] }), h('ul', {}, ...D.sistema.no_modelado.map(t => h('li', {}, t)))));
+  main.append(nota(`Fuente: flujos físicos de la simulación del modelo para la implementación ${i}. Cada cifra se concilia con la producción del modelo: producido = transformado + obra y uso interno + venta + consumo de la casa + merma. La matriz completa está en <a href="#/destino">Destino de la producción</a>. Ver la economía por actividad en <a href="${enlace('actividades')}">Actividades</a>.`));
 }
 export function actualiza(st, p, ctx) { ctx.main.innerHTML = ''; render(ctx.main, ctx); }

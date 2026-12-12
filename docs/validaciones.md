@@ -81,3 +81,13 @@ Cada validación condiciona una parte del plan. Las fechas salen del plan de eje
 - Plazo: enero de 2027.
 - Condiciona: Galpones de caña antes de 2031.
 - Si el resultado es desfavorable: Compra de caña o construcción convencional.
+
+## V9 · Compradores de los excedentes
+
+- Qué se mide: Tiendas y mayoristas para el pollo que exceda los pedidos, demanda de legumbres secas en los pedidos y capacidad de la planta láctea sobre su volumen nominal.
+- Motivo: Esas ventas y el queso adicional son proyecciones condicionadas.
+- Método: Tres compradores con precio por escrito y una semana de prueba de la planta con 10 % más de leche.
+- Responsable: Responsable de ventas con el encargado de la planta láctea.
+- Plazo: agosto de 2027 a junio de 2028.
+- Condiciona: Ventas condicionadas del pollo, las legumbres y el maní en cáscara.
+- Si el resultado es desfavorable: El pollo se ajusta con menos lotes en esos años; legumbres al consumo de la casa y la leche que sobre a los terneros.

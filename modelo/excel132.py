@@ -98,6 +98,7 @@ lineas = [
     'Supuestos: gasto anual del seminario en régimen, tasa de descuento y presupuestos de construcción avícola.',
     'Demografía: seminaristas, padres, ingresos, egresos, población y gasto de cada año, con fórmulas a partir de los datos de la Orden.',
     'Corrección demográfica: indicadores antes de la corrección, con el cálculo A y con el cálculo B para las cuatro implementaciones.',
+    'Destino de la producción: matriz física y conciliación económica por producto de cada implementación, parámetros de destino y ventas condicionadas.',
     'Resumen: las cuatro implementaciones con efectivo externo máximo, aporte, cobertura y VAN.',
     'Cascada: del total de ventas al aporte económico en régimen (promedio de 2042 a 2051).',
     'Caja anual: caja monetaria por año de 2027 a 2046 para cada implementación.',
@@ -641,6 +642,61 @@ for i in IMPL:
         if fm != '0': frm(ws, r, 5, f'=IF(AND(ISNUMBER(D{r}),ISNUMBER(B{r})),D{r}-B{r},"")', fm)
     fila += len(_ind) + 4
 anchos(ws, [42, 16, 16, 16, 20])
+
+ws = hoja('Destino de la producción', 'Destino de toda la producción', 'Promedio de 2042 a 2046. Sin destino = producción + entradas − (casa + transformación + uso interno + venta + merma + existencias), con fórmula. Aporte = facturación + consumo valuado − costos, con fórmula.')
+NOMP = lambda p: 'Maíz' if p == 'maiz' else D['productos'].get(p, {}).get('n', p)
+UNIP = lambda p: 'kg' if p == 'maiz' else D['productos'].get(p, {}).get('u_txt', '')
+reg5 = lambda v: sum(v[15:20]) / 5.0
+fila = 4
+for i in IMPL:
+    MX = D['impl'][i]['matriz']; prods = [p for p in MX['fis'] if max(MX['fis'][p]['produccion']) > 0.5]
+    prods.sort(key=lambda p: -reg5(MX['eco'][p]['aporte']))
+    ws.cell(fila, 1, f"Implementación {i} · {D['impl'][i]['nombre']}").font = NEGRITA
+    cabecera(ws, fila + 1, ['Producto', 'Unidad', 'Producción', 'Entradas', 'Casa', 'Transformación', 'Uso interno', 'Venta', 'Merma', 'Existencias', 'Sin destino'])
+    for k_, p in enumerate(prods):
+        r = fila + 2 + k_; f = MX['fis'][p]
+        ws.cell(r, 1, NOMP(p)).font = NEGRO; ws.cell(r, 2, UNIP(p)).font = NEGRO
+        for j, key in enumerate(['produccion', 'entradas', 'autoconsumo', 'transformacion', 'uso_interno', 'venta', 'merma', 'existencias']):
+            val(ws, r, 3 + j, round(reg5(f[key]), 1), NUM)
+        frm(ws, r, 11, f'=C{r}+D{r}-SUM(E{r}:J{r})', NUM)
+    fila = fila + 3 + len(prods)
+    cabecera(ws, fila, ['Producto', '', 'Facturación', 'Consumo valuado', 'Costos directos', 'Margen monetario', 'Aporte económico'])
+    r0e = fila + 1
+    for k_, p in enumerate(prods):
+        r = r0e + k_; e = MX['eco'][p]
+        ws.cell(r, 1, NOMP(p)).font = NEGRO
+        val(ws, r, 3, round(reg5(e['facturacion'])), USD); val(ws, r, 4, round(reg5(e['ahorro'])), USD); val(ws, r, 5, round(reg5(e['costos'])), USD)
+        frm(ws, r, 6, f'=C{r}-E{r}', USD); frm(ws, r, 7, f'=C{r}+D{r}-E{r}', USD)
+    r = r0e + len(prods); C_ = MX['comunes']
+    comunes = [('Teca de lindero', reg5(C_['teca']), 0), ('Canales comerciales', 0, reg5(C_['canales']) + reg5(C_['otras_actividades'])), ('Nitrógeno del estiércol', 0, reg5(C_['credito_N'])),
+               ('Mano de obra contratada', 0, reg5(C_['mano_obra'])), ('Estructura y coordinación', 0, reg5(C_['estructura'])), ('Inversión y reposición', 0, reg5(C_['inversion']))]
+    for k_, (n_, fac_, cos_) in enumerate(comunes):
+        rr = r + k_; ws.cell(rr, 1, n_).font = SUB
+        val(ws, rr, 3, round(fac_), USD); val(ws, rr, 4, 0, USD); val(ws, rr, 5, round(cos_), USD)
+        frm(ws, rr, 6, f'=C{rr}-E{rr}', USD); frm(ws, rr, 7, f'=C{rr}+D{rr}-E{rr}', USD)
+    rt = r + len(comunes)
+    ws.cell(rt, 1, 'Aporte del período').font = NEGRITA
+    frm(ws, rt, 7, f'=SUM(G{r0e}:G{rt - 1})', USD, font=NEGRITA).border = LINEA
+    ws.cell(rt + 1, 1, 'Aporte del modelo, promedio de 2042 a 2046').font = SUB
+    val(ws, rt + 1, 7, round(reg5(D['impl'][i]['anual']['aporte'])), USD)
+    ws.cell(rt + 2, 1, 'Diferencia por redondeo').font = SUB
+    frm(ws, rt + 2, 7, f'=G{rt}-G{rt + 1}', USD)
+    fila = rt + 5
+ws.cell(fila, 1, 'Parámetros de destino').font = NEGRITA
+cabecera(ws, fila + 1, ['Parámetro', 'Valor', 'Unidad', 'Clase', 'Origen'])
+for k_, x in enumerate(D['destinos']['param']):
+    r = fila + 2 + k_; ws.cell(r, 1, x['n']).font = NEGRO
+    if x['v'] is None: ws.cell(r, 2, 'ver origen').font = NEGRO
+    else: val(ws, r, 2, x['v'], '0.00').fill = FAMA
+    for j, key in enumerate(['u', 'clase', 'f']): ws.cell(r, 3 + j, x[key]).font = NEGRO
+fila = fila + 3 + len(D['destinos']['param'])
+ws.cell(fila, 1, 'Ventas condicionadas a conseguir compradores, suma de 2027 a 2046').font = NEGRITA
+cabecera(ws, fila + 1, ['Implementación', '', 'Pollo mayorista', 'Legumbres', 'Maní en cáscara', 'Total'])
+for k_, i in enumerate(IMPL):
+    r = fila + 2 + k_; c_ = D['impl'][i]['condicionado']['total']; ws.cell(r, 1, f"{i} · {D['impl'][i]['nombre']}").font = NEGRO
+    for j, key in enumerate(['pollo_mayorista', 'legumbres', 'mani_cascara']): val(ws, r, 3 + j, c_[key], USD)
+    frm(ws, r, 6, f'=SUM(C{r}:E{r})', USD)
+anchos(ws, [44, 14, 14, 14, 14, 16, 14, 14, 12, 12, 12])
 
 tabla('Validaciones', 'Validaciones pendientes', 'Cada validación condiciona una parte del plan.',
       [('Código', lambda f, r: f['id'], None), ('Validación', lambda f, r: f['n'], None), ('Qué se mide', lambda f, r: f['que'], None),

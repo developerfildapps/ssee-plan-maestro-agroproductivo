@@ -1,0 +1,27 @@
+"""Coincidencia entre el modelo publicado (public/data/proyecto.json) y la planilla Excel descargable.
+Uso: python3 tests/planillas.py  (la planilla debe estar recalculada)."""
+import json, sys, pathlib
+from openpyxl import load_workbook
+R = pathlib.Path(__file__).resolve().parents[1]
+D = json.load(open(R / 'public' / 'data' / 'proyecto.json', encoding='utf-8'))
+wb = load_workbook(R / 'public' / 'descargas' / 'SSEE modelo financiero v13_2.xlsx', data_only=True)
+ok = True
+def control(c, t):
+    global ok; print('OK  ' if c else 'FALLA', t); ok = ok and c
+ws = wb['Resumen']
+fil = {ws.cell(r, 1).value: r for r in range(5, 30) if ws.cell(r, 1).value}
+for j, i in enumerate(D['orden']):
+    r = D['impl'][i]['resumen']
+    control(abs(ws.cell(fil['Aporte económico en régimen'], 2 + j).value - r['aporte']) < 5, f"Excel {i}: aporte en régimen igual al publicado ({round(r['aporte'])})")
+    control(abs(ws.cell(fil['Efectivo externo máximo'], 2 + j).value - r['ext']) < 1, f"Excel {i}: efectivo externo igual al publicado ({round(r['ext'])})")
+    control(ws.cell(fil['Año en que se alcanza el 60 % del gasto de ese año'], 2 + j).value == r['anio60'], f"Excel {i}: año del 60 % igual al publicado")
+control(abs(wb['Demografía']['B16'].value - D['meta']['gasto']) < 0.5, 'Excel: gasto de régimen de la hoja Demografía igual al publicado')
+ws = wb['Destino de la producción']
+sin, dif = [], []
+for r in range(1, ws.max_row + 1):
+    if ws.cell(r, 11).value is not None and isinstance(ws.cell(r, 11).value, (int, float)) and ws.cell(r, 3).data_type == 'n':
+        sin.append(abs(ws.cell(r, 11).value))
+    if ws.cell(r, 1).value == 'Diferencia por redondeo': dif.append(abs(ws.cell(r, 7).value))
+control(len(sin) > 40 and max(sin) < 1, f'Excel: ningún producto sin destino en la hoja de destinos ({len(sin)} filas, máximo {max(sin):.2f})')
+control(len(dif) == 4 and max(dif) < 20, f'Excel: la conciliación por producto reproduce el aporte de cada implementación (diferencia máxima USD {max(dif):.0f} por redondeo a dólares)')
+print('RESULTADO', 'OK' if ok else 'FALLA'); sys.exit(0 if ok else 1)

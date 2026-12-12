@@ -32,6 +32,8 @@ npm run build
 
 `npm run dev` levanta el sitio en `http://localhost:5173`. `npm run build` deja el sitio compilado en `dist/`.
 
+`npm run test:planillas` compara la planilla Excel descargable con los datos publicados: aporte, efectivo externo y año del 60 % de cada implementación, gasto de régimen, productos sin destino y conciliación por producto. Necesita Python con openpyxl y la planilla recalculada.
+
 ## Publicación
 
 Cada envío a la rama `main` corre los controles de `tests/`, compila el sitio y lo publica en GitHub Pages. Si un control falla, la publicación se detiene y el sitio publicado queda como estaba.

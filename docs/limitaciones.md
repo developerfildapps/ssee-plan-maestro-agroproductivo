@@ -14,7 +14,11 @@
 - Los precios de venta y la demanda son supuestos del plan hasta la validación V1 con los primeros lotes.
 - La Orden no informó la antigüedad de los 16 seminaristas actuales. El modelo los toma como dos cohortes de 8 que ingresaron en 2025 y 2026. La sección Evolución del seminario muestra la alternativa con los 16 repartidos en los nueve años de formación.
 - La Orden no informó en qué mes ingresa y egresa cada cohorte. El modelo usa mayo.
-- Con 76 residentes la casa consume menos leche y legumbres que lo producido en la recomendada. Unos 610 litros de leche y 194 kg de legumbres por año no tienen mercado cargado y quedan sin destino. Está registrado como oportunidad y no se implementó sin autorización de la Orden.
+- La leche que sobra va a queso adicional hasta 10 % sobre el volumen nominal de la planta láctea. Esa holgura es una hipótesis técnica a probar con una semana de operación.
+- La venta del pollo que excede los pedidos en los años de crecimiento, las legumbres por pedidos y el maní en cáscara son proyecciones condicionadas a conseguir compradores (validación V9).
+- Las mermas comerciales y el costo de acondicionamiento de hortalizas, fruta, plátano y legumbres son hipótesis con referencia, sin medición propia.
+- Hortalizas, fruta y plátano tienen un precio por grupo porque la Orden no definió la composición de la huerta ni de los frutales.
+- El suero de la quesería va a los cerdos, pero la dieta aprobada no lo descuenta: su ahorro de alimento no está en el modelo.
 
 ## De la plataforma
 

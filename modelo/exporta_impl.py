@@ -116,6 +116,16 @@ canas = dict(cosecha=[round(float(R['cana_cosecha'][y])) for y in range(NYr)],
               canas_lote=G.get('canas_lote', 0.0), desde=2027 + G.get('cana_desde', 4))
 import flujos132 as FL
 FX = FL.calcular(pl, d)
+import matriz14 as M14
+MX = M14.matriz(pl, d, FX)
+r20 = lambda v: [round(float(x), 2) for x in np.array(v)[:NYr]]
+matriz = dict(fis={p: {k: r20(v) for k, v in f.items()} for p, f in MX['fis'].items()},
+              eco={p: {k: r20(v) for k, v in e.items()} for p, e in MX['eco'].items()},
+              comunes={k: r20(v) for k, v in MX['comunes'].items()}, control={k: r20(v) for k, v in MX['control'].items()},
+              sub={k: dict(v, cantidad=r20(v['cantidad'])) for k, v in MX['sub'].items()},
+              dem={p: (PROD[p]['dem'] if p in PROD else 0.0) for p in MX['fis']}, pe=[float(x) for x in (d['pers'] * G['pres'])[:NYr]],
+              d14=dict(que_L=r20(d['d14']['que_L']), que_queso=r20(d['d14']['que_queso']), acond={p: r20(v) for p, v in d['d14']['acond'].items() if np.max(v) > 0},
+                       red={p: r20(v) for p, v in d['d14']['red'].items() if np.max(v) > 0}, dev={p: r20(v) for p, v in d['d14']['dev'].items() if np.max(v) > 0}) if d.get('d14') else None)
 r25 = lambda v: [round(float(x), 2) for x in np.array(v)[:25]]
 flujos = {p: {k: r25(v) for k, v in ds.items()} for p, ds in FX['dest'].items()}
 econ_act = {a: {k: ({pp: r25(vv) for pp, vv in v.items()} if isinstance(v, dict) else r25(v) if hasattr(v, '__len__') and not isinstance(v, str) else v) for k, v in e.items()} for a, e in FX['econ'].items()}
@@ -127,7 +137,7 @@ aguap = dict(LLU=[float(x) for x in LLU], ET0=[float(x) for x in ET0], SECO=[flo
              escorrentia=P13['escorrentia'], til_reposicion=A['TIL']['agua'], res_m3=P13['res_m3'], techo_util=P13['techo_util'], agua_pp=G['agua_pp'], pozo_m3h=G['pozo_m3h'], pozo_horas=G['pozo_horas'],
              f_seco_pozo=G['f_seco_pozo'], f_seco_pozo2=G['f_seco_pozo2'], f_seco_alb=G['f_seco_alb'], wat_m3mes={k: WAT[k]['m3mes'] for k in WAT}, grj_m2=LAND['GRJ']*1e4,
              agua_act={a: A[a].get('agua', 0.0) for a in S.AK if A.get(a) and A[a].get('agua')}, riego=['CAC', 'HUE', 'FRU', 'TIL', 'PLA'])
-out = dict(nombre=nombre, avi=avik, canas=canas, flujos=flujos, econ_act=econ_act, conciliacion=conc, fuentes=fuentes, avi_mod=AVI[avik], mensual={k: [round(float(x)) for x in v] for k, v in C.items()}, mes_max=mes+1, acum_min=float(ac.min()), dif_control=dif,
+out = dict(nombre=nombre, avi=avik, canas=canas, flujos=flujos, matriz=matriz, econ_act=econ_act, conciliacion=conc, fuentes=fuentes, avi_mod=AVI[avik], mensual={k: [round(float(x)) for x in v] for k, v in C.items()}, mes_max=mes+1, acum_min=float(ac.min()), dif_control=dif,
            partidas=[dict(e, n=(A[e['k']]['n'] if e['k'] in A else FIX[e['k']]['n'] if e['k'] in FIX else WAT[e['k']]['n'] if e['k'] in WAT else 'Otros movimientos de inversión'),
                           v=[round(x) for x in e['v']], ct=[round(x) for x in e['ct']]) for e in part.values()],
            ventas_producto={p: [round(x) for x in v] for p, v in ventas_p.items()}, ventas_grupo={g: [round(x) for x in v] for g, v in vg.items()}, costos_grupo={g: [round(x) for x in v] for g, v in cg.items()},

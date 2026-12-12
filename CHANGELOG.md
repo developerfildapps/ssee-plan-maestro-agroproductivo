@@ -4,6 +4,10 @@ Versiones del Plan Maestro Agroproductivo. Ninguna versión anterior se borró: 
 
 ## Versión 13.2 · 2026-12-11
 
+Destino de toda la producción. Ningún producto queda sin destino. La leche que sobra va a queso adicional en la planta láctea o a la cría de los terneros; las legumbres se venden por pedidos; el pollo que excede los pedidos en los años de crecimiento va a tiendas y mayoristas; chacinados y maní se elaboran según su destino; hortalizas, fruta y plátano llevan merma y acondicionamiento. Matriz física y económica por producto, año e implementación. Las escalas, superficies, obras y calendarios no cambian.
+
+## Versión 13.2 · 2026-12-11
+
 Corrección demográfica del seminario. El gasto deja de ser un valor fijo de USD 495.000. La población crece desde 20 personas con 8 ingresos por año y 9 años de formación hasta 76 residentes en 2034, con un gasto de USD 376.200 por año. La cobertura y el año del 60 % usan el gasto de cada año. Cambian el consumo de la casa, los excedentes vendidos y el agua doméstica. Las decisiones productivas de las cuatro implementaciones no cambian.
 
 ## Versión 13.2 · 2026-12-11

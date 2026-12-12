@@ -13,11 +13,12 @@ export async function render(main, { D }) {
     const v = arr => !arr ? 0 : reg ? arr.slice(15, 25).reduce((s, x) => s + x, 0) / 10 : (arr[k] || 0);
     const filas = Object.keys(F).map(p => { const f = Object.fromEntries(Object.entries(F[p]).map(([kk, a]) => [kk, v(a)])), pr = P[p] || {};
       return { p, f, pr, fac: f.v1 * (pr.precio_local || 0) + f.v2 * (pr.precio_otro || 0) }; }).filter(x => x.f.bruto > 0.5).sort((a, b) => b.fac - a.fac);
-    return tabla(['Producto', 'Unidad', 'Producido', 'A transformación u obra propia', 'Consumo del seminario', 'Venta local', 'Venta en otros destinos', 'Sin destino', 'Precio local', 'Facturación'],
-      filas.map(({ p, f, pr, fac }) => [pr.n || p, pr.u_txt || '', fmt(f.bruto), fmt(f.proceso + f.obra), fmt(f.auto), fmt(f.v1), fmt(f.v2), fmt(f.desp), pr.precio_local ? usd(pr.precio_local, 2) : 'no se vende', usd(fac)]),
-      { num: [2, 3, 4, 5, 6, 7, 8, 9], ordenable: true, caption: reg ? 'Promedio anual de 2042 a 2051' : `Año ${y}` });
+    return tabla(['Producto', 'Unidad', 'Producido', 'A transformación u obra propia', 'Uso interno', 'Consumo del seminario', 'Venta por pedidos', 'Venta a otros compradores', 'Merma', 'Precio por pedidos', 'Facturación'],
+      filas.map(({ p, f, pr, fac }) => [pr.n || p, pr.u_txt || '', fmt(f.bruto), fmt(f.proceso + f.obra), fmt(f.uso || 0), fmt(f.auto), fmt(f.v1), fmt(f.v2), fmt(f.merma || 0), pr.precio_local ? usd(pr.precio_local, 2) : 'no se vende', usd(fac)]),
+      { num: [2, 3, 4, 5, 6, 7, 8, 9, 10], ordenable: true, caption: reg ? 'Promedio anual de 2042 a 2051' : `Año ${y}` });
   };
-  main.append(seccion('Productos y volúmenes', `Implementación ${i} · ${d.nombre}. Cada producto en su unidad. Lo que va a transformación propia, como la leche a queso o el cerdo a chacinados, no se vende como materia prima.`, tablaProd(true), tablaProd(false)));
+  main.append(seccion('Productos y volúmenes', `Implementación ${i} · ${d.nombre}. Cada producto en su unidad. Lo que va a transformación propia, como la leche a queso o el cerdo a chacinados, no se vende como materia prima. La venta a otros compradores del pollo, las legumbres y el maní en cáscara es una proyección condicionada a conseguirlos.`, tablaProd(true), tablaProd(false),
+    nota(`El transporte de los pedidos está en el costo del canal, que se paga por consumidor equivalente. Las hortalizas, la fruta, el plátano y las legumbres suman además un costo de acondicionamiento por kilo y una merma. El detalle está en <a href="#/destino">Destino de la producción</a>.`)));
   const el = h('div', { class: 'chart' });
   main.append(seccion('Consumidores equivalentes por año', 'La escala comercial crece con la producción. Son clientes a conseguir.', el));
   grafico(el, { aria: 'Consumidores equivalentes por implementación', xAxis: { type: 'category', data: D.meta.anios }, yAxis: { type: 'value', name: 'consumidores' }, series: IMPLS.map(x => ({ name: `${x} · ${D.impl[x].corto}`, type: 'line', step: 'end', symbol: 'none', color: IMPLCOL[x], data: D.mercado.consumidores[x] })) });

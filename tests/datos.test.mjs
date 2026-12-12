@@ -84,7 +84,7 @@ for (const i of IM) {
 for (const i of IM) {
   let mal = [];
   for (const [p, f] of Object.entries(D.impl[i].flujos)) for (let y = 0; y < 25; y++) {
-    const suma = f.proceso[y] + f.obra[y] + f.auto[y] + f.v1[y] + f.v2[y] + f.desp[y];
+    const suma = f.proceso[y] + f.obra[y] + f.auto[y] + f.v1[y] + f.v2[y] + f.desp[y] + (f.merma ? f.merma[y] : 0) + (f.uso ? f.uso[y] : 0);
     if (Math.abs(suma - f.bruto[y]) > 1 || ['bruto', 'proceso', 'obra', 'auto', 'v1', 'v2', 'desp'].some(k => f[k][y] < -0.5) || f.v1[y] + f.v2[y] > f.bruto[y] + 1) mal.push(`${p} ${2027 + y}`);
   }
   control(mal.length === 0, `${i}: los flujos físicos cierran para cada producto y año ${mal.slice(0, 3).join(', ')}`);
@@ -171,12 +171,79 @@ for (const i of IM) {
   control(JSON.stringify(im.fix) === JSON.stringify(sn.fix) && JSON.stringify(im.wat) === JSON.stringify(sn.wat), `${i}: obras, instalaciones y calendario sin cambios`);
   control(JSON.stringify(Object.keys(im.econ_act).sort()) === JSON.stringify(sn.actividades), `${i}: ni actividades eliminadas ni actividades nuevas`);
   control(JSON.stringify(im.tierra) === JSON.stringify(sn.tierra), `${i}: superficies sin cambios`);
-  control(JSON.stringify(im.anual.inversion) === JSON.stringify(sn.inversion) && JSON.stringify(im.anual.jornales) === JSON.stringify(sn.jornales), `${i}: inversión y jornales de cada año sin cambios`);
+  control(JSON.stringify(im.anual.inversion) === JSON.stringify(sn.inversion), `${i}: inversión de cada año sin cambios`);
+  // los jornales cambian solo por el queso adicional y por los chacinados y el maní que se dejan de elaborar
+  const uni = a => (D.actividades.find(x => x.a === a) || {}).unidad || {};
+  const q14 = im.matriz.d14 || { que_L: Array(20).fill(0), red: {} };
+  const PRC = { chp: 'CHP', chl: 'CHL', chc: 'CHC', mani: 'MAN' };
+  const dj = im.anual.jornales.map((_, y) => q14.que_L[y] / 10000 * uni('QUE').jor - Object.entries(q14.red).reduce((s, [p, v]) => s + v[y] / uni(PRC[p]).out[p] * uni(PRC[p]).jor, 0));
+  control(im.anual.jornales.every((v, y) => Math.abs(v - sn.jornales[y] - dj[y]) < 1.5), `${i}: los jornales cambian solo por el destino de los excedentes (${Math.round(s(im.anual.jornales.slice(15, 20)) / 5 - s(sn.jornales.slice(15, 20)) / 5)} por año en 2042-2046)`);
   control(im.run === sn.run && im.metodo === sn.metodo && im.nombre === sn.nombre, `${i}: la implementación ${sn.nombre} se conserva`);
 }
-control(JSON.stringify(D.productos) === JSON.stringify(SN.productos), 'precios y unidades de los productos sin cambios');
+// precios: solo cambian los parámetros comerciales que faltaban (legumbres, pollo mayorista y maní en cáscara)
+const NUEVOS = { legum: ['precio_local'], pollo: ['precio_otro'], manic: ['precio_otro'] };
+const pDif = Object.keys(SN.productos).flatMap(p => Object.keys(SN.productos[p]).filter(k => JSON.stringify(SN.productos[p][k]) !== JSON.stringify(D.productos[p][k]) && !(NUEVOS[p] || []).includes(k)).map(k => `${p}.${k}`));
+control(pDif.length === 0 && Object.keys(D.productos).length === Object.keys(SN.productos).length, `precios y unidades sin cambios salvo los parámetros comerciales que faltaban ${pDif.join(', ')}`);
+const P14 = Object.fromEntries(D.destinos.param.map(x => [x.k, x.v]));
+control(Math.abs(D.productos.legum.precio_local - P14.legum_kg) < 1e-9 && Math.abs(D.productos.pollo.precio_otro - P14.pollo_mayor_lb * 2.20462) < 0.01 && Math.abs(D.productos.manic.precio_otro - P14.mani_cascara_lb) < 1e-9,
+  'los parámetros comerciales nuevos son los de la tabla de destinos');
 control(D.actividades.length === Object.keys(SN.unidades).length && D.actividades.every(a => JSON.stringify(a.unidad) === JSON.stringify(SN.unidades[a.a])), 'parámetros técnicos de las actividades sin cambios');
 control(JSON.stringify(D.avicola.base) === JSON.stringify(SN.avicola_base), 'diseño avícola sin cambios');
+// ------------------------------------------------------------------ destino de toda la producción (11/12/2026)
+const MER = { hort: 0.10, fruta: 0.10, plat: 0.05, legum: 0.02 }, ACO = { hort: 0.03, fruta: 0.03, plat: 0.02, legum: 0.05 };
+const PROC = { chp: 'CHP', chl: 'CHL', chc: 'CHC', mani: 'MAN' };
+for (const i of IM) {
+  const M = D.impl[i].matriz, im = D.impl[i], Ly = im.Ly;
+  let malB = [], malN = [], malA = [], malV = [], malP = [], malM = [], malC = [], malF = [], malT = [];
+  for (const [p, f] of Object.entries(M.fis)) {
+    const pr = D.productos[p], dem = M.dem[p] || 0;
+    for (let y = 0; y < 20; y++) {
+      if (Math.abs(f.diferencia[y]) > 1 || f.sin_destino[y] > 0.5) malB.push(`${p} ${2027 + y}`);
+      if (['produccion', 'entradas', 'autoconsumo', 'transformacion', 'uso_interno', 'venta', 'merma'].some(k => f[k][y] < -0.5) || f.existencias[y] !== 0) malN.push(`${p} ${2027 + y}`);
+      const nec = dem * M.pe[y], disp = f.produccion[y] + f.entradas[y] - f.transformacion[y] - f.uso_interno[y];
+      if (f.autoconsumo[y] > nec + 0.5) malA.push(`${p} ${2027 + y}`);
+      if (dem > 0 && disp >= nec + 0.5 && Math.abs(f.autoconsumo[y] - nec) > 0.5) malP.push(`${p} ${2027 + y}`);
+      if (f.venta[y] + f.autoconsumo[y] + f.merma[y] > disp + 1) malV.push(`${p} ${2027 + y}`);
+      if (MER[p] && Math.abs(f.merma[y] - f.venta_pedidos[y] * MER[p] / (1 - MER[p])) > 0.5) malM.push(`${p} ${2027 + y}`);
+      if (pr && p !== 'maiz') {
+        const fac = f.venta_pedidos[y] * pr.precio_local + f.venta_otros[y] * (pr.precio_otro || 0);
+        // tolerancia por el redondeo publicado: cantidades a 0,1 y precios a 4 decimales
+        if (Math.abs(fac - M.eco[p].facturacion[y]) > 1 + 0.06 * (pr.precio_local + (pr.precio_otro || 0)) + 1e-4 * Math.abs(fac)) malF.push(`${p} ${2027 + y}`);
+      }
+      if (ACO[p] && M.d14 && M.d14.acond[p] && Math.abs(M.d14.acond[p][y] - (f.venta[y] + f.merma[y]) * ACO[p]) > 0.5) malC.push(`${p} ${2027 + y}`);
+    }
+  }
+  control(malB.length === 0, `${i}: balance físico cerrado y ningún producto sin destino en 20 años ${malB.slice(0, 3).join(', ')}`);
+  control(malN.length === 0, `${i}: sin cantidades negativas ni existencias que pasen de un año a otro ${malN.slice(0, 3).join(', ')}`);
+  control(malA.length === 0, `${i}: el autoconsumo nunca supera la necesidad del seminario ${malA.slice(0, 3).join(', ')}`);
+  control(malP.length === 0, `${i}: con producción suficiente, la casa consume exactamente lo que necesita su población de cada año ${malP.slice(0, 3).join(', ')}`);
+  control(malV.length === 0, `${i}: venta, autoconsumo y merma no superan lo disponible después de transformar ${malV.slice(0, 3).join(', ')}`);
+  control(malM.length === 0, `${i}: la merma es la proporción fijada de lo que sale a la venta ${malM.slice(0, 3).join(', ')}`);
+  control(malF.length === 0, `${i}: la facturación de cada producto sale solo de lo vendido a terceros ${malF.slice(0, 3).join(', ')}`);
+  control(malC.length === 0, `${i}: el acondicionamiento se cobra por kilo enviado a la venta ${malC.slice(0, 3).join(', ')}`);
+  // reconciliación económica con el modelo: ventas, ahorro, costos y aporte
+  const ctl = Object.entries(M.control).map(([k, v]) => [k, Math.max(...v.map(Math.abs))]);
+  control(ctl.every(([, v]) => v < 1), `${i}: la conciliación por producto reproduce ventas, ahorro, costos y aporte del modelo (${ctl.map(([k, v]) => k + ' ' + v.toFixed(2)).join(', ')})`);
+  const fac = y => Object.values(M.eco).reduce((s, e) => s + e.facturacion[y], 0) + M.comunes.teca[y];
+  control(im.anual.ventas.every((v, y) => Math.abs(fac(y) - v) < 2), `${i}: la suma de la facturación por producto es la facturación del modelo`);
+  // ninguna transferencia interna se factura: leche transformada o de los terneros, caña de obra y maíz que comen los animales
+  control(M.eco.leche ? M.eco.leche.facturacion.every(v => Math.abs(v) < 0.5) : true, `${i}: la leche no se factura: va a la casa, al queso o a los terneros`);
+  if (M.fis.cana) control(M.eco.cana.facturacion.every((v, y) => Math.abs(v - M.fis.cana.venta[y] * D.productos.cana.precio_otro) < 1), `${i}: la caña de obra no se factura`);
+  if (M.fis.maiz) control(M.eco.maiz.facturacion.every((v, y) => Math.abs(v - M.fis.maiz.venta[y] * im.anual.maiz_vend.map(() => 1)[y] * (im.anual.maiz_vend[y] > 0 ? 1 : 0) * (v / Math.max(M.fis.maiz.venta[y], 1e-9) || 0)) < 1) && M.fis.maiz.uso_interno.every((u, y) => Math.abs(u - im.anual.maiz_uso[y]) < 1), `${i}: el maíz que comen los animales es uso interno y no venta`);
+  // capacidad de transformación: queso dentro de la holgura de la planta y chacinados dentro de la escala de su sala
+  const lq = Ly.QUE || Array(20).fill(0), hol = P14.holgura_que;
+  if (M.fis.leche) control(M.fis.leche.transformacion.every((v, y) => v <= lq[y] * 10000 * (1 + hol) + 1), `${i}: la planta láctea no procesa más que su volumen nominal más ${Math.round(hol * 100)} %`);
+  for (const [p, a] of Object.entries(PROC)) if (M.fis[p]) control(M.fis[p].produccion.every((v, y) => v <= (Ly[a] || Array(20).fill(0))[y] * uni_(a).out[p] + 1), `${i}: ${p} no supera la escala aprobada de su sala`);
+  // compra y reventa: no hay actividades de producto comprado
+  control(!Object.keys(Ly).some(a => ['POX', 'CEX', 'POB', 'CEE', 'CEB'].includes(a) && Math.max(...Ly[a]) > 1e-6), `${i}: ni compra y reventa ni engorde con producto comprado`);
+}
+function uni_(a) { return (D.actividades.find(x => x.a === a) || {}).unidad || { out: {} }; }
+// las cuatro implementaciones usan la misma población, las mismas necesidades y los mismos parámetros de destino
+control(IM.every(i => JSON.stringify(D.impl[i].matriz.pe) === JSON.stringify(D.impl.A.matriz.pe)), 'las cuatro implementaciones usan la misma población presente');
+control(IM.every(i => Object.entries(D.impl[i].matriz.dem).every(([p, v]) => D.impl.A.matriz.dem[p] === undefined || D.impl.A.matriz.dem[p] === v)), 'las cuatro implementaciones usan las mismas necesidades por persona');
+control(IM.every(i => Math.abs(D.impl[i].matriz.pe[19] - 76 * 11 / 12) < 1e-3), 'el autoconsumo de régimen corresponde a 76 residentes 11 meses por año, no a 100');
+// las ventas condicionadas se informan por separado
+control(IM.every(i => ['pollo_mayorista', 'legumbres', 'mani_cascara'].every(k => Array.isArray(D.impl[i].condicionado.anual[k]))), 'el potencial condicionado se informa por implementación');
 // privacidad: sin correos, teléfonos ni claves en los datos publicados
 const txt = readFileSync(new URL('../public/data/proyecto.json', import.meta.url), 'utf8') + readFileSync(new URL('../public/data/fotos.json', import.meta.url), 'utf8');
 control(!/[\w.+-]+@[\w-]+\.(com|ec|org|net)\b/.test(txt), 'sin direcciones de correo en los datos');

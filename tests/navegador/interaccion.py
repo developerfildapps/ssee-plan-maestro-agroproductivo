@@ -9,7 +9,7 @@ async def main():
         ok = True
         def chk(c, t):
             nonlocal ok; print('OK  ' if c else 'FALLA', t); ok = ok and c
-        for sec in ['inicio', 'comparador', 'seminario', 'economia', 'inversiones', 'avicola', 'agua', 'trabajo', 'cronograma', 'mapa', 'actividades', 'riesgos', 'ejecucion', 'sistema', 'comercializacion', 'infraestructura']:
+        for sec in ['inicio', 'comparador', 'seminario', 'economia', 'inversiones', 'avicola', 'agua', 'trabajo', 'cronograma', 'mapa', 'actividades', 'riesgos', 'ejecucion', 'sistema', 'destino', 'comercializacion', 'infraestructura']:
             await pg.goto(f'{BASE}#/{sec}?i=C&y=2030', wait_until='networkidle'); await pg.wait_for_timeout(600)
             t0 = await pg.inner_text('main')
             await pg.click('#sel-impl button[data-i="A"]'); await pg.wait_for_timeout(900)
@@ -36,6 +36,17 @@ async def main():
             kv = await pg.locator('.kpi').all_inner_texts()
             gtxt = 'USD ' + f"{round(_G[_y - 2027]):,}".replace(',', '.'); ctxt = f"{_cob[_y - 2027] * 100:.1f}".replace('.', ',') + ' %'
             chk(any(gtxt in x and f'Gasto institucional de {_y}' in x for x in kv) and any(ctxt in x for x in kv), f'seminario {_y}: gasto {gtxt} y cobertura {ctxt} de los datos')
+        # destino de la producción: el producto elegido, la implementación y el año cambian los valores, y nada queda sin destino
+        _mil = lambda v: f"{round(v):,}".replace(',', '.')
+        for _i, _y, _p in (('C', 2030, 'leche'), ('C', 2030, 'pollo'), ('A', 2036, 'legum'), ('B', 2027, 'leche')):
+            await pg.goto(f'{BASE}#/destino?i={_i}&y={_y}', wait_until='networkidle'); await pg.wait_for_timeout(700)
+            await pg.select_option('main select[aria-label="Producto"]', _p); await pg.wait_for_timeout(700)
+            _f = _D['impl'][_i]['matriz']['fis'][_p]; _k = _y - 2027
+            kv = await pg.locator('main .kpi').all_inner_texts()
+            chk(any(_mil(_f['produccion'][_k]) in x and f'Producción de {_y}' in x for x in kv) and any(_mil(_f['venta'][_k]) in x and 'Venta' in x for x in kv),
+                f'destino {_i} {_y} {_p}: producción {_mil(_f["produccion"][_k])} y venta {_mil(_f["venta"][_k])} de los datos')
+            ult = await pg.locator('main table >> nth=0').locator('tbody tr td:last-child').all_inner_texts()
+            chk(len(ult) > 5 and all(x.strip() in ('0', '0,0', '-0', '-0,0') for x in ult), f'destino {_i} {_y}: la columna sin destino de la matriz física vale cero en {len(ult)} productos')
         # presentación con teclado
         await pg.goto(f'{BASE}#/presentacion?i=C&y=2030', wait_until='networkidle'); await pg.wait_for_timeout(600)
         a = await pg.inner_text('main'); await pg.keyboard.press('ArrowRight'); await pg.wait_for_timeout(500); bb = await pg.inner_text('main')

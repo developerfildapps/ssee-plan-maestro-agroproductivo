@@ -36,6 +36,16 @@ def calcular(pl, d, esc='esperado'):
         for p, k in A[a]['out'].items():
             if k > 0: prod_a.setdefault(p, {})[a] = q * k
             elif k < 0: ins_a.setdefault(p, {})[a] = q * (-k)
+    # ---- ajustes de destino (11/12/2026): queso adicional con la leche que sobra, chacinados y maní procesados según su destino
+    q14 = d.get('d14'); D14 = G.get('destino14')
+    if q14 is not None and D14:
+        if q14['que_L'].max() > 0:
+            prod_a.setdefault('queso', {}).setdefault('QUE', np.zeros(NY)); prod_a['queso']['QUE'] = prod_a['queso']['QUE'] + q14['que_queso']
+            ins_a.setdefault('leche', {}).setdefault('QUE', np.zeros(NY)); ins_a['leche']['QUE'] = ins_a['leche']['QUE'] + q14['que_L']
+        for p_, a_, src in D14['procesos']:
+            if a_ in A and q14['red'][p_].max() > 0:
+                prod_a[p_][a_] = prod_a[p_][a_] - q14['red'][p_]
+                ins_a[src][a_] = ins_a[src][a_] - q14['red'][p_] / A[a_]['out'][p_] * (-A[a_]['out'][src])
     # ---- destino de cada producto por año
     dest = {}
     for p in set(prod_a) | set(ins_a):
@@ -48,6 +58,7 @@ def calcular(pl, d, esc='esperado'):
             raw = sum(prod_a.get('cana', {}).values()) - sum(ins_a.get('cana', {}).values())
             obra = np.minimum(np.array(R['cana_obra']) - np.minimum(np.array(R['cana_obra']), np.maximum(raw, 0.0)) - np.array(R['cana_comprada']), np.maximum(bruto, 0.0))
         dest[p] = dict(bruto=bruto, proceso=proc, obra=obra, auto=np.array(d['auto'][p]), v1=np.array(d['v1'][p]), v2=np.array(d['v2'][p]), desp=np.array(d['desp'][p]),
+                       merma=np.array(d['mer'][p]) if 'mer' in d else np.zeros(NY), uso=np.array(d['uso'][p]) if 'uso' in d else np.zeros(NY),
                        control=bruto - proc - obra - neto)
     # ---- economía por actividad y año
     imp = 1 + G['imprev']; pmc = G['p_maiz_c']
@@ -77,14 +88,22 @@ def calcular(pl, d, esc='esperado'):
         mz = maiz_uso.get(a, np.zeros(NY))
         f_mz = np.divide(mz, uso_tot, out=np.zeros(NY), where=uso_tot > 1e-9)
         costo = L[a] * A[a]['cost'] * imp + f_mz * comp * pmc * imp            # insumos con imprevistos y maíz comprado asignado por uso
+        aj_jor = np.zeros(NY); aj_agua = np.zeros(NY)
+        if q14 is not None and D14:
+            if a == 'QUE': costo = costo + q14['que_cost'] * imp; aj_jor = aj_jor + q14['que_jor']; aj_agua = aj_agua + q14['que_agua']
+            if a in q14['red_cost']: costo = costo + q14['red_cost'][a] * imp; aj_jor = aj_jor + q14['red_jor'][a]
+            for p, k in A[a]['out'].items():                                 # acondicionamiento de la venta, por parte de producción
+                if k > 0 and p in q14['acond'] and q14['acond'][p].max() > 0 and p in prod_a and a in prod_a[p]:
+                    tot_p = sum(prod_a[p].values()); fa_ = np.divide(prod_a[p][a], tot_p, out=np.zeros(NY), where=tot_p > 1e-9)
+                    costo = costo + fa_ * q14['acond'][p] * imp
         maiz_propio = f_mz * propio_usado                                       # kg de maíz propio que recibe (transferencia interna)
         fa = FISICA.get(a, (1, A[a].get('u', '')))
         produccion = {p: prod_a[p][a] for p, k in A[a]['out'].items() if k > 0 and p in prod_a and a in prod_a[p]}
         econ[a] = dict(produccion=produccion, escala=L[a], fisico=L[a] * fa[0], unidad_fisica=fa[1], facturacion=fac, ahorro=aho, costo_directo=costo, margen=fac - costo, aporte=fac + aho - costo,
                        transf_salida=tout, transf_entrada=tin + maiz_propio * pmc, maiz_kg=mz, maiz_propio_kg=maiz_propio,
-                       jornales=L[a] * A[a]['jor'] + b[a] * A[a].get('invj', 0.0) + ((bsec - b[a]) * ps['m2_lote'] * ps['jor_m2'] if (a == 'POC' and bsec is not None) else 0.0),
+                       jornales=L[a] * A[a]['jor'] + aj_jor + b[a] * A[a].get('invj', 0.0) + ((bsec - b[a]) * ps['m2_lote'] * ps['jor_m2'] if (a == 'POC' and bsec is not None) else 0.0),
                        superficie=L[a] * (A[a]['land'][1] if A[a]['land'][0] else 0.0),
-                       inversion=b[a] * A[a]['inv'] + ((bsec - b[a]) * ps['m2_lote'] * ps['cg'] if (a == 'POC' and bsec is not None) else 0.0), agua_mes_seco=L[a] * A[a].get('agua', 0.0))
+                       inversion=b[a] * A[a]['inv'] + ((bsec - b[a]) * ps['m2_lote'] * ps['cg'] if (a == 'POC' and bsec is not None) else 0.0), agua_mes_seco=L[a] * A[a].get('agua', 0.0) + aj_agua)
     # ---- conciliación con los totales del modelo
     fac_tot = sum(e['facturacion'] for e in econ.values())
     maiz_v = np.array(R['maiz_vend']) * G['p_maiz_v']; teca = np.maximum(np.array(R['teca']), 0)

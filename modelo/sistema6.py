@@ -219,6 +219,12 @@ def simular(plan, esc='esperado', pers=None, pm=None, ym=None, tipos=None, costo
                                    'agua_dem', 'agua_disp', 'credito_N', 'teca', 'patrimonio', 'madera', 'jor_obra', 'cana_obra', 'cana_comprada', 'cana_cosecha']}
     prod = {p: np.zeros(NY) for p in PK}; auto = {p: np.zeros(NY) for p in PK}; v1 = {p: np.zeros(NY) for p in PK}; v2 = {p: np.zeros(NY) for p in PK}
     desp = {p: np.zeros(NY) for p in PK}
+    # v13.2 con destinos (11/12/2026): merma comercial, uso interno y ajustes de transformación por producto
+    D14 = G.get('destino14')
+    mer = {p: np.zeros(NY) for p in PK}; usoi = {p: np.zeros(NY) for p in PK}
+    d14 = dict(que_L=np.zeros(NY), que_queso=np.zeros(NY), que_cost=np.zeros(NY), que_jor=np.zeros(NY), que_agua=np.zeros(NY),
+               red={p: np.zeros(NY) for p in PK}, dev={p: np.zeros(NY) for p in PK}, red_cost={}, red_jor={},
+               acond={p: np.zeros(NY) for p in PK})
     jm = np.zeros((NY, 12))
     med27 = medio27(plan)
     ps_ = G.get('poc_sec'); bsec = secciones_poc(b['POC']) if (ps_ and 'POC' in b) else None
@@ -284,14 +290,45 @@ def simular(plan, esc='esperado', pers=None, pm=None, ym=None, tipos=None, costo
             t_ = min(uso, max(prod['cana'][y], 0.0)); prod['cana'][y] -= t_; falta = uso - t_
             t_ = min(falta, max(prod['canap'][y], 0.0)); prod['canap'][y] -= t_; falta -= t_
             R['cana_comprada'][y] = falta; cost += falta * G.get('p_cana_compra', 3.5)
+        chan = sum(sum(b[ch][c] * ramp(ch, y-c) for c in range(y+1)) for ch in CANALES if ch in b)
+        if D14:
+            # (1) chacinados y maní procesado: la planta transforma solo lo que tiene destino (consumo de la casa y pedidos).
+            # La materia prima que no se transforma vuelve a su producto (cerdo en canal, maní en cáscara) con su propio destino.
+            for p_, a_, src in D14['procesos']:
+                if a_ not in A or prod[p_][y] <= 1e-9 or PROD[p_]['s2'] is not None: continue
+                pr = PROD[p_]; capx = pr['dem'] * pe[y] + pr['s1'][0] + pr.get('q', 0.0) * chan
+                ex = prod[p_][y] - capx
+                if ex > 1e-9:
+                    u = ex / A[a_]['out'][p_]; dv = u * (-A[a_]['out'][src])
+                    prod[p_][y] -= ex; prod[src][y] += dv; d14['red'][p_][y] += ex; d14['dev'][src][y] += dv
+                    cost -= u * A[a_]['cost'] * costo_m; jm[y] -= u * A[a_]['jor'] * A[a_]['mes']
+                    d14['red_cost'].setdefault(a_, np.zeros(NY))[y] -= u * A[a_]['cost'] * costo_m
+                    d14['red_jor'].setdefault(a_, np.zeros(NY))[y] -= u * A[a_]['jor']
+            # (2) leche que sobra después del consumo de la casa: queso adicional en la planta láctea, hasta la holgura operativa
+            # de su volumen nominal del año. En 2027 la planta trabaja solo el segundo semestre y no recibe leche del primero.
+            if 'QUE' in A and L['QUE'][y] > 0 and not (y == 0 and 'QUE' in med27):
+                sob = prod['leche'][y] - PROD['leche']['dem'] * pe[y]
+                if sob > 1e-9:
+                    kq = -A['QUE']['out']['leche']; ex = min(sob, D14['holgura_que'] * L['QUE'][y] * kq); u = ex / kq
+                    prod['leche'][y] -= ex; prod['queso'][y] += u * A['QUE']['out']['queso']
+                    cost += u * A['QUE']['cost'] * costo_m; jm[y] += u * A['QUE']['jor'] * A['QUE']['mes']; R['agua_dem'][y] += u * A['QUE'].get('agua', 0.0)
+                    d14['que_L'][y] = ex; d14['que_queso'][y] = u * A['QUE']['out']['queso']; d14['que_cost'][y] = u * A['QUE']['cost'] * costo_m
+                    d14['que_jor'][y] = u * A['QUE']['jor']; d14['que_agua'][y] = u * A['QUE'].get('agua', 0.0)
         # destino de la producción
         for p in PK:
             pr = PROD[p]; dmd = pr['dem'] * pe[y]
             auto[p][y] = min(prod[p][y], dmd); rest = prod[p][y] - auto[p][y]
-            capd = pr['s1'][0] + pr.get('q', 0.0) * sum(sum(b[ch][c] * ramp(ch, y-c) for c in range(y+1)) for ch in CANALES if ch in b)
-            v1[p][y] = min(rest, capd); rest -= v1[p][y]
+            capd = pr['s1'][0] + pr.get('q', 0.0) * chan
+            m_ = D14['merma'].get(p, 0.0) if D14 else 0.0
+            if m_ > 0:                                    # merma comercial: se pierde una parte de lo que sale a la venta
+                env = min(rest, capd / (1.0 - m_)); v1[p][y] = env * (1.0 - m_); mer[p][y] = env * m_; rest -= env
+            else:
+                v1[p][y] = min(rest, capd); rest -= v1[p][y]
             if pr['s2'] is not None: v2[p][y] = rest
+            elif D14 and p in D14['uso_interno']: usoi[p][y] = rest
             else: desp[p][y] = rest
+            if D14 and D14['acond'].get(p):                # acondicionamiento de lo que sale a la venta (bolsa, lavado y clasificación)
+                ca = (v1[p][y] + v2[p][y] + mer[p][y]) * D14['acond'][p] * costo_m; cost += ca; d14['acond'][p][y] = ca
             R['evitado'][y] += auto[p][y] * pr['pa'] * mp(p)
             R['ventas'][y] += v1[p][y] * pr['s1'][1] * mp(p) + v2[p][y] * (pr['s2'] or 0) * mp(p)
         # maíz
@@ -367,7 +404,7 @@ def simular(plan, esc='esperado', pers=None, pm=None, ym=None, tipos=None, costo
         n_act=int(len(set(FAM[a] for a in AK if L[a][-1] > 1e-6))),
     )
     if detalle:
-        return dict(R=R, K=K, L=L, prod=prod, auto=auto, v1=v1, v2=v2, desp=desp, jm=jm, pers=pers)
+        return dict(R=R, K=K, L=L, prod=prod, auto=auto, v1=v1, v2=v2, desp=desp, jm=jm, pers=pers, mer=mer, uso=usoi, d14=d14)
     return K
 
 # ---------------------------------------------------------------- optimizador

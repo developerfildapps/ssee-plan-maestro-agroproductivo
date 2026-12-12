@@ -18,6 +18,8 @@ Auditoría de cierre del 11 de diciembre de 2026. Cuando dos instrucciones de la
 | Ingreso de 8 seminaristas por año, formación de 9 años, 4 padres residentes y capacidad máxima de 100 residentes | 11/12/2026 | Régimen de 76 residentes desde 2034 y gasto de USD 376.200 por año. Reemplaza el gasto fijo de USD 495.000 del 9/12/2026, que queda como el gasto con la casa llena |
 | USD 450 por persona y por mes durante 11 meses, con un mes de vacaciones | 9 y 11/12/2026 | USD 4.950 por persona y por año. Las vacaciones no son egresos |
 | Los egresados no se quedan como padres residentes | 11/12/2026 | Cuatro padres durante todo el horizonte |
+| Ningún producto queda sin destino | 11/12/2026 | Queso adicional, cría de terneros, venta por pedidos, venta mayorista condicionada, mermas y transformación ajustada al destino. Sin cambios de escala, superficie, obra ni calendario |
+| La leche no se vende cruda | 11/12/2026 | La norma ecuatoriana no permite su consumo directo |
 | 25 personas de la Orden como trabajo sin costo | 8 y 9/12/2026 | 6.250 jornales por año sin costo monetario |
 | Retiros, visitas y las 500 ha quedan fuera del plan | 8 y 9/12/2026 | No están en el modelo |
 | Máxima ganancia sostenible y mínimo efectivo externo razonable, sin achicar el proyecto | Versión 13 | Las cuatro implementaciones llegan a la misma escala final |

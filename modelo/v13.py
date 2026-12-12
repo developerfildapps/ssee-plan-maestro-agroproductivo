@@ -17,6 +17,16 @@ for _a in REVENTA:
     for _d in (FAM, G0, UB, S.PASO6): _d.pop(_a, None)
     _stub = copy.deepcopy(A.pop(_a))                          # queda sólo como molde para que escenario12 no falle; nunca es variable
 
+# Destino de toda la producción (11/12/2026). Parámetros que faltaban para cerrar los balances físicos. Cada uno es modificable.
+P14 = dict(
+    holgura_que=0.10,        # la planta láctea procesa hasta 10 % sobre el volumen nominal del año con el mismo equipo (más lotes de cuajada). Hipótesis técnica
+    pollo_mayor_lb=1.15,     # venta del pollo faenado que excede los pedidos, a tiendas y mayoristas: USD 1,15 la libra (P12 pollo_mayor, clase G). Proyección condicionada
+    mani_cascara_lb=0.70,    # maní en cáscara a acopiadores de Manabí: USD 70 el quintal (El Diario, 28/5/2025). Proyección condicionada
+    legum_kg=1.20,           # fréjol de palo seco por pedidos: USD 1,20 el kg, piso del fréjol panamito mayorista del MAG (1,21 a 1,76; Expreso, 10/2/2026). Hipótesis
+    legum_q=500.0,           # kg por 1.000 consumidores equivalentes y por año en pedidos. Hipótesis sin demanda validada
+    merma=dict(hort=0.10, fruta=0.10, plat=0.05, legum=0.02),     # merma comercial de lo que sale a la venta. Referencia FAO: 11,6 % de pérdida promedio de la poscosecha al comercio en América Latina
+    acond=dict(hort=0.03, fruta=0.03, plat=0.02, legum=0.05),     # USD por kg enviado: bolsa, lavado y clasificación. Estimación sin cotización
+)
 P13 = dict(mercado=12.5, mercado_A=7.65, mercado_B=4.85, local_max=2.0, ped2_f=1.30,
            rampa_A=[1.5, 3.5, 5.5, 7.65], rampa_B=[0.0, 0.0, 1.5, 3.0, 4.85],
            chp=(5.00, 700.0, 750.0, 30.0), chl=(2.50, 900.0, 600.0, 25.0), chc=(2.25, 400.0, 600.0, 25.0),   # precio USD/lb, kg por 1.000 consumidores, insumos por t, jornales por t
@@ -43,7 +53,7 @@ WAT['POZO2']['desde'] = 0; WAT['POZO3']['desde'] = 1; WAT['ALB']['desde'] = 1
 G0.update(GAP=3, POB=150, CEE=40, CEB=40, GAB=15, LEC=20, CEK=60, PD2=1.5, CHP=2, CHL=2, CHC=2, MNI=2.0, TIL=1.0)   # las copias heredaban un arranque de una sola unidad
 BLOQUE13 = [a for a in v12.BLOQUE if a != 'CHA'] + ['CEK', 'PD2', 'CHP', 'CHL', 'CHC']
 
-def escenario13(tec='cen', precio='loc', mercado=None, cerdo_com=True, til=None, f_precio=1.0, f_costo=1.0, til_agua=None, cana=True, canal_f=1.0, rampa_f=1.0, galpon=None, f_dem=1.0, f_agua=1.0, techo_extra=0.0, avi=None, demo='central', **kw):
+def escenario13(tec='cen', precio='loc', mercado=None, cerdo_com=True, til=None, f_precio=1.0, f_costo=1.0, til_agua=None, cana=True, canal_f=1.0, rampa_f=1.0, galpon=None, f_dem=1.0, f_agua=1.0, techo_extra=0.0, avi=None, demo='central', destino=True, mayorista=True, **kw):
     for a in REVENTA: A[a] = copy.deepcopy(_stub)
     A['MAN']['cost'] = P13['mani_base']                      # el molde vuelve a su valor de origen antes de recalcular el capital de trabajo
     escenario12(tec, precio, 'mixto', ped_f=canal_f, **kw)
@@ -101,6 +111,15 @@ def escenario13(tec='cen', precio='loc', mercado=None, cerdo_com=True, til=None,
     # ---- tilapia: estanques de 1,8 m en el bajo, cargados con lluvia y escorrentía; el pozo sólo repone
     UB['TIL'] = P13['til_ha'] if til is None else til
     A['TIL']['agua'] = P13['til_reposicion'] if til_agua is None else til_agua; A['TIL']['inv'] += P13['til_obra_ha']*f_costo
+    # ---- destino de toda la producción (11/12/2026): ningún producto queda sin destino identificado
+    if destino:
+        G['destino14'] = dict(holgura_que=P14['holgura_que'], merma=dict(P14['merma']), acond=dict(P14['acond']), uso_interno={'leche'},
+                              procesos=[('chp', 'CHP', 'cerdo'), ('chl', 'CHL', 'cerdo'), ('chc', 'CHC', 'cerdo'), ('mani', 'MAN', 'manic')])
+        PROD['pollo']['s2'] = P14['pollo_mayor_lb'] * LBK if mayorista else None
+        PROD['manic']['s2'] = P14['mani_cascara_lb']
+        PROD['legum']['s1'] = (0, P14['legum_kg']); PROD['legum']['q'] = P14['legum_q']
+    else:
+        G['destino14'] = None; PROD['pollo']['s2'] = None; PROD['legum']['s1'] = (0, 0); PROD['legum'].pop('q', None)
     # ---- factores de estrés sobre precios de carnes, queso y tilapia, y sobre costos de granja
     if f_precio != 1.0:
         for p in ('pollo', 'cerdo', 'queso', 'tilapia', 'huevo'):

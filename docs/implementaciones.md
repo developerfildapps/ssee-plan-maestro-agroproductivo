@@ -4,7 +4,7 @@ Gasto anual del seminario en régimen: USD 376.200, con 76 residentes. El año d
 
 | Implementación | Construcción | Efectivo externo máximo | Mes del pico | Aporte en régimen | Flujo monetario | Cobertura | Año del 60 % | Plena producción |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| A · Mínimo efectivo externo razonable | Construcción convencional contratada | USD 189.207 | marzo de 2034 | USD 395.983 | USD 368.194 | 105,3 % | 2035 | 2036 |
-| B · Guadua y mano de obra propia | Estructura de caña guadua con mano de obra de la Orden | USD 219.424 | marzo de 2031 | USD 411.412 | USD 379.167 | 109,4 % | 2032 | 2035 |
-| C · Implementación recomendada | Construcción convencional contratada | USD 344.493 | marzo de 2031 | USD 402.920 | USD 368.655 | 107,1 % | 2032 | 2034 |
-| D · Sin límite de efectivo externo | Construcción convencional contratada | USD 688.427 | marzo de 2030 | USD 406.376 | USD 375.480 | 108,0 % | 2031 | 2034 |
+| A · Mínimo efectivo externo razonable | Construcción convencional contratada | USD 188.034 | marzo de 2034 | USD 396.061 | USD 368.272 | 105,3 % | 2035 | 2036 |
+| B · Guadua y mano de obra propia | Estructura de caña guadua con mano de obra de la Orden | USD 218.355 | marzo de 2031 | USD 411.658 | USD 379.413 | 109,4 % | 2032 | 2035 |
+| C · Implementación recomendada | Construcción convencional contratada | USD 342.111 | marzo de 2031 | USD 403.183 | USD 368.917 | 107,2 % | 2032 | 2034 |
+| D · Sin límite de efectivo externo | Construcción convencional contratada | USD 687.758 | marzo de 2030 | USD 406.874 | USD 375.978 | 108,1 % | 2031 | 2034 |

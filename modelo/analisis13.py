@@ -10,11 +10,14 @@ escenario13(**esc)
 src = json.load(open(plan)); pl = src['plan']; d = simular(pl, detalle=True); R = d['R']; L = d['L']; Y = 19; pm = G['p_maiz_c']
 # ---------- destino de cada producto en régimen
 prod = {}
+import flujos132 as _FL
+_DS = _FL.calcular(pl, d)['dest']                      # mismo destino que la matriz de trazabilidad (incluye queso adicional, mermas y uso interno)
 for p in S.PK:
-    pr = PROD[p]; v1 = float(d['v1'][p][Y]); v2 = float(d['v2'][p][Y]); au = float(d['auto'][p][Y]); bruto = sum(float(L[a][Y])*A[a]['out'].get(p, 0) for a in L if A[a]['out'].get(p, 0) > 0)
+    if p not in _DS: continue
+    pr = PROD[p]; ds = _DS[p]; v1 = float(ds['v1'][Y]); v2 = float(ds['v2'][Y]); au = float(ds['auto'][Y]); bruto = float(ds['bruto'][Y])
     if bruto <= 0: continue
-    prod[p] = dict(n=pr.get('n', p), u=pr['u'], producido=bruto, proceso=bruto - float(d['prod'][p][Y]) if p in ('leche', 'cana', 'cerdo', 'manic') else 0.0, auto=au, venta1=v1, venta2=v2, sin_destino=float(d['desp'][p][Y]),
-                   precio1=pr['s1'][1], precio2=pr.get('s2') or 0.0, precio_auto=pr['pa'], fact=v1*pr['s1'][1] + v2*(pr.get('s2') or 0.0), ahorro=au*pr['pa'])
+    prod[p] = dict(n=pr.get('n', p), u=pr['u'], producido=bruto, proceso=float(ds['proceso'][Y]), uso_interno=float(ds['obra'][Y] + ds['uso'][Y]), merma=float(ds['merma'][Y]), auto=au, venta1=v1, venta2=v2,
+                   sin_destino=float(ds['desp'][Y]), precio1=pr['s1'][1], precio2=pr.get('s2') or 0.0, precio_auto=pr['pa'], fact=v1*pr['s1'][1] + v2*(pr.get('s2') or 0.0), ahorro=au*pr['pa'])
 # ---------- ficha por actividad
 UBI = dict(GRJ='Sitio de granjas sur-sudeste (UTM 550745 E, 9816715 N)', GR2='Segundo sitio de granjas en el bloque sur, a ubicar con GPS a 700 m o más del sitio avícola', BJD='Bajo junto a Lepanto (centro UTM 550126 E, 9817202 N)',
            RIP='Riberas y fondos de valle', REC='Laderas fuertes del bloque norte', SEC='Vegetación secundaria (unidad SAF)', PL='Tierra plana abierta junto al núcleo', LAD='Ladera abierta del bloque norte', BAJ='Borde del bajo')

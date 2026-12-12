@@ -63,6 +63,27 @@ t.append("El efectivo externo sube un poco porque entre 2027 y 2033 la serie nue
 t.append('Supuestos de la evolución demográfica:')
 t.append('\n'.join('- ' + s for s in DM['supuestos']))
 
+DS = D['destinos']; reg5 = lambda v: sum(v[15:20]) / 5.0
+NOMP = lambda p: 'Maíz' if p == 'maiz' else D['productos'].get(p, {}).get('n', p)
+t.append('## Destino de toda la producción')
+t.append('Ningún producto queda sin destino. La casa consume primero, según la población de cada año, y el resto va a una planta propia, a un uso interno, a la venta o a una merma. Las escalas, las superficies, las obras y los calendarios de las cuatro implementaciones no cambian.')
+t.append(tabla(['Producto', 'Implementaciones', 'Máximo sin destino en un año', 'Destino asignado'],
+               [[c['n'], ', '.join(x['impl'] for x in c['por_impl']), f"{miles(max(x['maximo'] for x in c['por_impl']))} {c['u']}", c['destino']] for c in DS['incons']]))
+t.append(tabla(['Implementación', 'Facturación', 'Flujo monetario', 'Aporte', 'Efectivo externo', 'Cobertura', 'Año del 100 %'],
+               [[f"{i} · {I[i]['nombre']}", f"{usd(I[i]['antes_destino']['ventas'])} → {usd(R[i]['ventas'])}", f"{usd(I[i]['antes_destino']['caja'])} → {usd(R[i]['caja'])}",
+                 f"{usd(I[i]['antes_destino']['aporte'])} → {usd(R[i]['aporte'])}", f"{usd(I[i]['antes_destino']['ext'])} → {usd(R[i]['ext'])}", pct(R[i]['cobertura']),
+                 f"{I[i]['antes_destino']['anio100'] or 'no llega'} → {R[i]['anio100'] or 'no llega'}"] for i in D['orden']]))
+_dx = [I[i]['antes_destino']['ext'] - R[i]['ext'] for i in D['orden']]
+t.append(f"Las diferencias son chicas porque las cantidades sin destino eran chicas frente a la producción. El efectivo externo baja entre {usd(min(_dx))} y {usd(max(_dx))} porque el pollo y la leche que sobraban en los años de crecimiento ahora se venden o se transforman.")
+t.append(tabla(['Parámetro', 'Valor', 'Clase', 'Origen'], [[x['n'], ('ver origen' if x['v'] is None else str(x['v']).replace('.', ',')) + (' ' + x['u'] if x['v'] is not None else ''), x['clase'], x['f']] for x in DS['param']]))
+t.append('Ventas condicionadas a conseguir compradores, suma de 2027 a 2046: ' + '; '.join(f"{i} pollo {usd(I[i]['condicionado']['total']['pollo_mayorista'])}, legumbres {usd(I[i]['condicionado']['total']['legumbres'])}, maní en cáscara {usd(I[i]['condicionado']['total']['mani_cascara'])}" for i in D['orden']) + '.')
+MXC = I['C']['matriz']; prods = sorted([p for p in MXC['fis'] if reg5(MXC['fis'][p]['produccion']) > 0.5], key=lambda p: -reg5(MXC['eco'][p]['aporte']))
+t.append('Matriz de la implementación recomendada, promedio de 2042 a 2046, cada producto en su unidad:')
+t.append(tabla(['Producto', 'Producción', 'Casa', 'Transformación', 'Uso interno', 'Venta', 'Merma', 'Sin destino', 'Facturación', 'Aporte'],
+               [[NOMP(p)] + [miles(reg5(MXC['fis'][p][k])) for k in ('produccion', 'autoconsumo', 'transformacion', 'uso_interno', 'venta', 'merma', 'diferencia')] + [usd(reg5(MXC['eco'][p]['facturacion'])), usd(reg5(MXC['eco'][p]['aporte']))] for p in prods]))
+t.append('Pendiente de validar:')
+t.append('\n'.join('- ' + s for s in DS['pendientes']))
+
 t.append('## Auditoría de cierre')
 t.append('La auditoría revisó el proyecto, el modelo, los archivos, el proceso de datos, el código y la plataforma. Las cuatro implementaciones se volvieron a optimizar con los cerdos en ciclo completo y la unidad avícola de 3.240 m², y se volvieron a valuar con el calendario trimestral de 2027 y la obra avícola por secciones enteras.')
 t.append(tabla(['Implementación', 'Efectivo externo antes', 'Después', 'Aporte antes', 'Después', '60 % antes', 'Después'],
