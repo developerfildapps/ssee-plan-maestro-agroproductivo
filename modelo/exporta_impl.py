@@ -2,7 +2,7 @@
 """Extrae de una corrida de la versión 13.2 todo lo que la plataforma necesita: componentes mensuales de caja que
 reproducen exactamente la caja del modelo, inversión por partida y año, capital de trabajo, ventas y costos por grupo,
 estado físico por año, precios y parámetros del balance de agua. Uso: python3 exporta_impl.py <corrida> <avi>"""
-import sys, json, math
+import sys, json, math, os
 nombre, avik = sys.argv[1], sys.argv[2]; sys.argv = ['x']
 import numpy as np
 import v13
@@ -11,12 +11,12 @@ J0 = json.load(open('/home/claude/v13/avicola13.json')); J = J0['mod']
 KC = 3*J0['pres']['canas']/J['ub_poc']                      # cañas propias por lote de galpón de guadua (1.530 cañas para 1.815,5 lotes)
 AVI = dict(guad=dict(J, canas_lote=KC), conv=dict(J, obra_m2=70.0, equipo_m2=30.0, jor_m2=1.5), guad_eq30=dict(J, equipo_m2=30.0, canas_lote=KC))
 escenario13(avi=AVI[avik])
-r = json.load(open('/home/claude/v132/r/%s.json' % nombre)); pl = r['plan']
+r = json.load(open(os.environ.get('SSEE_RUNS', '/home/claude/v132/r') + '/%s.json' % nombre)); pl = r['plan']
 d = simular(pl, detalle=True); R = d['R']; L = d['L']; NYr = 20
 GRUPO = dict(POC='pollos', POB='pollos', CEC='cerdos', CEK='cerdos', CEE='cerdos', CEB='cerdos', LEC='cerdos', CHP='chacinados', CHL='chacinados', CHC='chacinados',
              VAB='lecheria', VAK='lecheria', VAS='lecheria', VAKr='lecheria', VASr='lecheria', QUE='lecheria', GUR='guadua', GUL='guadua', GUB='guadua', PRE='guadua', TIL='tilapia',
              PD='comercial', PD2='comercial', PV='comercial')
-GFIX = dict(SIT='granjas', CAM='granjas', BOD='granjas', MOL2='granjas', SALm='pollos', PIL='comercial', SIT2='cerdos', SALA='chacinados', LAC='lecheria', PRES='guadua', FRIO='comercial')
+GFIX = dict(SIT='granjas', CAM='granjas', BOD='granjas', MOL2='granjas', SALm='pollos', PIL='comercial', SIT2='cerdos', SALA='chacinados', LAC='lecheria', PRES='guadua', FRIO='comercial', SUE='cerdos')
 def grupo(a): return GRUPO.get(a, GFIX.get(a, 'agua' if a in WAT else 'cultivos'))
 # ---- inversión por partida y año (la suma reproduce R['inversion'])
 part = {}
@@ -35,6 +35,8 @@ for k, y0 in pl['fix'].items():
     if y0 is not None and k in FIX: add(k, int(y0), FIX[k]['c'], 'instalacion')
 for k, y0 in pl['wat'].items():
     if y0 is not None and k in WAT: add(k, int(y0), WAT[k]['c'], 'agua')
+for y in range(NYr):                                         # equipo de manejo del suero (tanques, canoas y accesorios)
+    if d.get('s16') is not None and d['s16']['inversion'][y] > 0: add('SUE', y, float(d['s16']['inversion'][y]), 'instalacion')
 res = [R['inversion'][y] - sum(e['v'][y] for e in part.values()) for y in range(NYr)]
 if max(abs(x) for x in res) > 1: part['OTR'] = dict(k='OTR', tipo='otros', grupo='otros', v=res, ct=[0.0]*NYr)
 # ---- ventas por producto y año; costos por actividad (asignación proporcional dentro del año al total del modelo)
@@ -122,7 +124,7 @@ r20 = lambda v: [round(float(x), 2) for x in np.array(v)[:NYr]]
 matriz = dict(fis={p: {k: r20(v) for k, v in f.items()} for p, f in MX['fis'].items()},
               eco={p: {k: r20(v) for k, v in e.items()} for p, e in MX['eco'].items()},
               comunes={k: r20(v) for k, v in MX['comunes'].items()}, control={k: r20(v) for k, v in MX['control'].items()},
-              sub={k: dict(v, cantidad=r20(v['cantidad'])) for k, v in MX['sub'].items()},
+              sub={k: {kk: (r20(vv) if hasattr(vv, '__len__') and not isinstance(vv, str) else vv) for kk, vv in v.items()} for k, v in MX['sub'].items()},
               dem={p: (PROD[p]['dem'] if p in PROD else 0.0) for p in MX['fis']}, pe=[float(x) for x in (d['pers'] * G['pres'])[:NYr]],
               d14=dict(que_L=r20(d['d14']['que_L']), que_queso=r20(d['d14']['que_queso']), acond={p: r20(v) for p, v in d['d14']['acond'].items() if np.max(v) > 0},
                        red={p: r20(v) for p, v in d['d14']['red'].items() if np.max(v) > 0}, dev={p: r20(v) for p, v in d['d14']['dev'].items() if np.max(v) > 0}) if d.get('d14') else None)
@@ -146,5 +148,40 @@ out = dict(nombre=nombre, avi=avik, canas=canas, flujos=flujos, matriz=matriz, e
            fix={k: dict(n=FIX[k]['n'], c=FIX[k]['c'], vida=FIX[k].get('vida'), req=FIX[k]['req']) for k in FIX}, wat={k: dict(n=WAT[k]['n'], c=WAT[k]['c'], m3mes=WAT[k].get('m3mes'), vida=WAT[k].get('vida')) for k in WAT},
            R25={k: [round(float(x)) for x in np.array(R[k])] for k in ('ventas', 'evitado', 'costos', 'mo_contratada', 'estructura', 'coord', 'inversion', 'reposicion', 'jornales', 'jor_contratados', 'caja_unidad', 'aporte', 'maiz_prod', 'maiz_uso', 'maiz_comp', 'maiz_vend')},
            G=dict(jornal=G['jornal'], imprev=G['imprev'], p_maiz_c=G['p_maiz_c'], p_maiz_v=G['p_maiz_v'], adm_fijo=G.get('adm_fijo', 0.0), adm_frac=G.get('adm_frac', 0.0), adm_orden=G.get('adm_orden', 0.0)))
+# ---- huerta y frutales por especie y suero en las dietas porcinas (11/12/2026)
+import agro16 as AG, suero16 as SU
+Yr = slice(15, 20)
+ag = d.get('ag16') or {}
+agro = dict(especies={p: dict(casa_mes=[round(float(x), 1) for x in np.array(v['casa'])[Yr].mean(0)], venta_mes=[round(float(x), 1) for x in np.array(v['venta'])[Yr].mean(0)],
+                              perdida_mes=[round(float(x), 2) for x in np.array(v['perdida'])[Yr].mean(0)], dem_mes=[round(float(x), 1) for x in np.array(v['dem'])[Yr].mean(0)],
+                              perdida_anual=[round(float(x), 2) for x in np.array(v['perdida']).sum(1)[:NYr]], casa_anual=[round(float(x), 2) for x in np.array(v['casa']).sum(1)[:NYr]],
+                              casa_dic=[round(float(x), 2) for x in np.array(v['casa'])[:NYr, 11]], dem_anual=[round(float(x), 2) for x in np.array(v['dem']).sum(1)[:NYr]],
+                              casa_max_exceso=round(float(np.max(np.array(v['casa']) - np.array(v['dem']))), 4))
+                      for p, v in ag.items()},
+            fru_ha=[round(float(x), 3) for x in L['FRU'][:NYr]], fru_nuevas=[round(float(x), 3) for x in (list(pl['b'].get('FRU', [])) + [0.0] * NYr)[:NYr]],
+            hue_ha=[round(float(x), 3) for x in L['HUE'][:NYr]])
+s16 = d.get('s16')
+suero = None
+if s16 is not None:
+    suero = {k: r20(s16[k]) for k in ('leche', 'queso_kg', 'generado', 'perdida', 'disponible', 'usado', 'no_usado', 'dmaiz', 'dresto', 'ahorro', 'costo', 'jornales', 'inversion', 'cerdos', 'dias')}
+    suero['uso_cat'] = {c: r20(np.array(v).sum(1)) for c, v in s16['uso'].items()}
+    suero['mes_disp'] = [round(float(x)) for x in np.array(s16['disp_mes'])[Yr].mean(0)]; suero['mes_uso'] = [round(float(x)) for x in np.array(s16['mes'])[Yr].mean(0)]
+    suero['mes_uso_anios'] = {str(2027 + y): [round(float(x)) for x in s16['mes'][y]] for y in range(NYr)}
+    suero['mes_disp_anios'] = {str(2027 + y): [round(float(x)) for x in s16['disp_mes'][y]] for y in range(NYr)}
+    # comparación de raciones por categoría con el suero medio por animal y día de cada año
+    cur = G['suero16']['curvas']; f_ = G['suero16']['f']; comp = {}
+    for c in cur:
+        dias = np.array(s16['cerdos']) * SU.CAT[c]['dias'] * f_
+        w = np.divide(np.array(s16['uso'].get(c, np.zeros((NY, 12)))).sum(1), dias, out=np.zeros(NY), where=dias > 1e-9)
+        filas = []
+        for y in range(NYr):
+            b0 = cur[c]['base']; r1 = SU.racion(c, float(w[y]), G['suero16']['tec'], G['p_maiz_c']) if w[y] > 1e-6 else b0
+            filas.append(dict(W=round(float(w[y]), 3), dias=round(float(dias[y])), base={k: round(float(v), 4) for k, v in b0['kg'].items()}, suero={k: round(float(v), 4) for k, v in r1['kg'].items()},
+                              costo0=round(b0['costo'], 4), costo1=round(r1['costo'], 4), ms0=round(b0['ms'], 4), ms1=round(r1['ms'], 4), em0=round(b0['em']), em1=round(r1['em']),
+                              pb0=round(b0['pb'], 2), pb1=round(r1['pb'], 2), lys0=round(b0['lys'], 4), lys1=round(r1['lys'], 4)))
+        comp[c] = dict(wmax=cur[c]['wmax'], tramos=[{k: round(float(v), 4) for k, v in tr.items()} for tr in cur[c]['tramos']], anios=filas)
+    suero['comparacion'] = comp
+    suero['param'] = dict(imp=G['imprev'], pmc=G['p_maiz_c'], jornal=G['jornal'], km_dia=SU.LOG['km_dia'], usd_dia=SU.LOG['usd_dia'], usd_km=G['suero16']['usd_km'], f=G['suero16']['f'])
+out['agro16'] = agro; out['suero16'] = suero
 json.dump(out, open('/home/claude/v132/web/%s.json' % nombre, 'w'), default=float)
 print(nombre, 'control', round(dif, 3), 'mes', mes+1, 'min', round(ac.min()), 'ext', round(r['ext']), 'partidas', len(part), 'grupos ventas', list(vg.keys()))

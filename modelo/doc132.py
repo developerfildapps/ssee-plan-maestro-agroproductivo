@@ -63,6 +63,31 @@ t.append("El efectivo externo sube un poco porque entre 2027 y 2033 la serie nue
 t.append('Supuestos de la evolución demográfica:')
 t.append('\n'.join('- ' + s for s in DM['supuestos']))
 
+# ---- huerta, frutales y suero (11/12/2026)
+AG = D['agro']; E = AG['especies']; reg5 = lambda v: sum(v[15:20]) / 5.0
+t.append('## Huerta y frutales por especie y suero en la ración porcina')
+t.append(f"La huerta de {miles(AG['huerta']['m2'])} m² rota once hortalizas en sectores con siembras escalonadas: {', '.join(E[e]['n'].lower() for e in E if E[e]['g'] == 'huerta')}. Los frutales llevan siete especies: {', '.join(E[e]['n'].lower() for e in E if E[e]['g'] == 'fruta')}. Cada especie tiene marco, rendimiento, calendario, precio, merma, acondicionamiento y consumo de la casa mes a mes. El suero de la quesería entra líquido en la ración de los cerdos que lo admiten por formulación de mínimo costo. Las superficies, las escalas, las obras y los calendarios aprobados no cambian.")
+t.append(tabla(['Implementación', 'Aporte', 'Flujo monetario', 'Efectivo externo', 'VAN', 'Cobertura'],
+               [[f"{i} · {I[i]['nombre']}", f"{usd(I[i]['antes_agro']['aporte'])} → {usd(R[i]['aporte'])}", f"{usd(I[i]['antes_agro']['caja'])} → {usd(R[i]['caja'])}",
+                 f"{usd(I[i]['antes_agro']['ext'])} → {usd(R[i]['ext'])}", f"{usd(I[i]['antes_agro']['van'])} → {usd(R[i]['van'])}", f"{pct(I[i]['antes_agro']['cobertura'])} → {pct(R[i]['cobertura'])}"] for i in D['orden']]))
+SC = I['C']['agro']['especies']; fruC = I['C']['agro']['fru_ha'][15]
+t.append(f"Matriz por especie de la implementación recomendada, régimen (promedio de 2042 a 2046), en kg por año. Frutales en régimen: {miles(fruC, 2)} ha.")
+t.append(tabla(['Especie', 'Superficie', 'Producción', 'Casa', 'Venta', 'Merma', 'Precio por pedidos', 'Clase', 'Margen'],
+               [[E[e]['n'], (f"{miles(sum(c['m2'] for c in E[e]['ciclos']))} m² sembrados" if E[e]['g'] == 'huerta' else f"{miles(next(f['share'] for f in AG['frutales']['especies'] if f['e'] == e) * fruC, 2)} ha"),
+                 miles(SC[e]['prod']), miles(SC[e]['casa']), miles(SC[e]['venta']), miles(SC[e]['merma']), 'USD ' + miles(E[e]['pv'], 2), E[e]['clase'], usd(SC[e]['margen'])] for e in E if e in SC]))
+t.append('Las especies evaluadas que no entran son ' + '; '.join(f"{x['n'].lower()}: {x['por'][0].lower() + x['por'][1:]}" for x in AG['huerta']['no_elegidas'] + AG['frutales']['no_elegidas']))
+t.append(AG['frutales']['inventario']['nota'])
+SUC = I['C']['suero']
+desde_ = lambda u: next((str(2027 + y) for y, v in enumerate(u) if v > 0.5), 'no se usa')
+t.append(f"Suero de la implementación recomendada en régimen: {miles(reg5(SUC['generado']))} litros generados, {miles(reg5(SUC['usado']))} en la ración de los cerdos de 25 a 60 kg, {miles(reg5(SUC['dmaiz']))} kg de maíz y {usd(reg5(SUC['dresto']))} de soya y otros insumos sustituidos por año. El ahorro bruto es de {usd(reg5(SUC['ahorro']))} y el manejo con jornales cuesta {usd(reg5(SUC['costo']) + reg5(SUC['jornales']) * SUC['param']['jornal'])}. Es transferencia interna: la quesería no lo factura.")
+t.append(tabla(['Implementación', 'Suero generado, L', 'En la ración, L', 'Ahorro bruto', 'Manejo y jornales', 'Ahorro neto', 'Desde'],
+               [[f"{i} · {I[i]['nombre']}", miles(reg5(I[i]['suero']['generado'])), miles(reg5(I[i]['suero']['usado'])), usd(reg5(I[i]['suero']['ahorro'])),
+                 usd(reg5(I[i]['suero']['costo']) + reg5(I[i]['suero']['jornales']) * I[i]['suero']['param']['jornal']),
+                 usd(reg5(I[i]['suero']['ahorro']) - reg5(I[i]['suero']['costo']) - reg5(I[i]['suero']['jornales']) * I[i]['suero']['param']['jornal']),
+                 desde_(I[i]['suero']['usado'])] for i in D['orden']]))
+t.append('Manejo y bioseguridad del suero:')
+t.append('\n'.join('- ' + s for s in D['suero']['manejo']))
+
 DS = D['destinos']; reg5 = lambda v: sum(v[15:20]) / 5.0
 NOMP = lambda p: 'Maíz' if p == 'maiz' else D['productos'].get(p, {}).get('n', p)
 t.append('## Destino de toda la producción')

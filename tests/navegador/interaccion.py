@@ -9,7 +9,7 @@ async def main():
         ok = True
         def chk(c, t):
             nonlocal ok; print('OK  ' if c else 'FALLA', t); ok = ok and c
-        for sec in ['inicio', 'comparador', 'seminario', 'economia', 'inversiones', 'avicola', 'agua', 'trabajo', 'cronograma', 'mapa', 'actividades', 'riesgos', 'ejecucion', 'sistema', 'destino', 'comercializacion', 'infraestructura']:
+        for sec in ['inicio', 'comparador', 'seminario', 'economia', 'inversiones', 'avicola', 'agua', 'trabajo', 'cronograma', 'mapa', 'actividades', 'riesgos', 'ejecucion', 'sistema', 'destino', 'huerta', 'suero', 'comercializacion', 'infraestructura']:
             await pg.goto(f'{BASE}#/{sec}?i=C&y=2030', wait_until='networkidle'); await pg.wait_for_timeout(600)
             t0 = await pg.inner_text('main')
             await pg.click('#sel-impl button[data-i="A"]'); await pg.wait_for_timeout(900)
@@ -47,6 +47,24 @@ async def main():
                 f'destino {_i} {_y} {_p}: producción {_mil(_f["produccion"][_k])} y venta {_mil(_f["venta"][_k])} de los datos')
             ult = await pg.locator('main table >> nth=0').locator('tbody tr td:last-child').all_inner_texts()
             chk(len(ult) > 5 and all(x.strip() in ('0', '0,0', '-0', '-0,0') for x in ult), f'destino {_i} {_y}: la columna sin destino de la matriz física vale cero en {len(ult)} productos')
+        # huerta y frutales: la especie elegida muestra la producción, el consumo y la venta del modelo para la implementación y el año
+        for _i, _y, _e in (('C', 2040, 'naranja'), ('A', 2030, 'tomate'), ('B', 2045, 'maracuya')):
+            await pg.goto(f'{BASE}#/huerta?i={_i}&y={_y}', wait_until='networkidle'); await pg.wait_for_timeout(700)
+            await pg.select_option('main select[aria-label="Especie"]', _e); await pg.wait_for_timeout(800)
+            _f = _D['impl'][_i]['matriz']['fis'][_e]; _k = _y - 2027
+            kv = await pg.locator('main .kpi').all_inner_texts()
+            chk(any(_mil(_f['produccion'][_k]) in x and f'Producción de {_y}' in x for x in kv) and any(_mil(_f['autoconsumo'][_k]) in x and 'Consumo de la casa' in x for x in kv),
+                f'huerta {_i} {_y} {_e}: producción {_mil(_f["produccion"][_k])} y casa {_mil(_f["autoconsumo"][_k])} de los datos')
+        # suero: los litros del año y la categoría elegida salen de los datos
+        for _i, _y in (('C', 2040), ('A', 2030), ('D', 2034)):
+            await pg.goto(f'{BASE}#/suero?i={_i}&y={_y}', wait_until='networkidle'); await pg.wait_for_timeout(800)
+            _s = _D['impl'][_i]['suero']; _k = _y - 2027
+            kv = await pg.locator('main .kpi').all_inner_texts()
+            chk(any(_mil(_s['usado'][_k]) + ' L' in x and 'Suero en la ración' in x for x in kv) and any(_mil(_s['generado'][_k]) + ' L' in x and 'Suero generado' in x for x in kv),
+                f'suero {_i} {_y}: {_mil(_s["generado"][_k])} L generados y {_mil(_s["usado"][_k])} L en la ración, de los datos')
+        await pg.select_option('main select[aria-label="Categoría"]', 'terminacion'); await pg.wait_for_timeout(700)
+        _r = _D['impl']['D']['suero']['comparacion']['terminacion']['anios'][2034 - 2027]
+        tx = await pg.inner_text('main'); chk(f"{_r['em0']:,}".replace(',', '.') in tx, f"suero: la categoría terminación muestra su energía de {_r['em0']} kcal")
         # presentación con teclado
         await pg.goto(f'{BASE}#/presentacion?i=C&y=2030', wait_until='networkidle'); await pg.wait_for_timeout(600)
         a = await pg.inner_text('main'); await pg.keyboard.press('ArrowRight'); await pg.wait_for_timeout(500); bb = await pg.inner_text('main')

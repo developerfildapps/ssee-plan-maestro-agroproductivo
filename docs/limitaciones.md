@@ -16,9 +16,15 @@
 - La Orden no informó en qué mes ingresa y egresa cada cohorte. El modelo usa mayo.
 - La leche que sobra va a queso adicional hasta 10 % sobre el volumen nominal de la planta láctea. Esa holgura es una hipótesis técnica a probar con una semana de operación.
 - La venta del pollo que excede los pedidos en los años de crecimiento, las legumbres por pedidos y el maní en cáscara son proyecciones condicionadas a conseguir compradores (validación V9).
-- Las mermas comerciales y el costo de acondicionamiento de hortalizas, fruta, plátano y legumbres son hipótesis con referencia, sin medición propia.
-- Hortalizas, fruta y plátano tienen un precio por grupo porque la Orden no definió la composición de la huerta ni de los frutales.
-- El suero de la quesería va a los cerdos, pero la dieta aprobada no lo descuenta: su ahorro de alimento no está en el modelo.
+- Las mermas comerciales y el costo de acondicionamiento de cada especie de la huerta y de los frutales, del plátano y de las legumbres son hipótesis con referencia, sin medición propia.
+- Rendimientos, marcos de plantación, coeficientes de trabajo y calendarios de la huerta y de los frutales son hipótesis de referencia para ladera con riego. Se ajustan con los registros de los dos primeros años.
+- Pimiento, pepino, zapallo, berenjena, acelga, lechuga, cilantro, hierbas aromáticas y guanábana no tienen precio relevado y su precio por pedidos es una hipótesis. Las demás especies parten de precios publicados del SIPA, de la prensa de Manabí o de la planilla de precios de la Orden.
+- La demanda de la casa por especie y la capacidad de los pedidos por especie son supuestos del plan. Lo que excede los pedidos va a la compostera sin valor.
+- Con las 0,23 ha aprobadas, la huerta de la implementación C cubre en régimen unos 57 % de los kilos de hortalizas que necesita la casa y los frutales unos 77 % de la fruta. La estación de lluvias limita el tomate de enero a marzo y la cebolla y el camote se guardan poco tiempo.
+- Los archivos del proyecto no registran conteo ni ubicación de aguacates, naranjos ni limoneros existentes. El plan compra todas las plantas. El inventario de la validación V11 reduce la compra y adelanta la cosecha.
+- La composición del suero propio no está medida. El modelo usa la del suero dulce líquido de referencia de Iowa State y un tope del 25 % de la materia seca de la ración. La validación V10 analiza el suero y el consumo de los cerdos antes del primer año de uso.
+- El reparto mensual de la leche, de 85 % a 120 % del promedio, es una hipótesis.
+- El suero entra en la ración desde el año en que su ahorro cubre el manejo y los jornales: 2032 en B, C y D y 2038 en A. Antes va a la compostera.
 
 ## De la plataforma
 

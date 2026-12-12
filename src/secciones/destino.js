@@ -5,6 +5,7 @@ import { IMPLS, tag } from './comun.js';
 const PARTES = [['autoconsumo', 'Consumo del seminario', '#b8913a'], ['transformacion', 'Transformación propia', '#2f6f9f'], ['uso_interno', 'Uso interno', '#8b5e3c'],
   ['venta_pedidos', 'Venta por pedidos', '#1f3d2b'], ['venta_otros', 'Venta a otros compradores', '#3f7a5a'], ['merma', 'Merma', '#a7a08a']];
 const USO_TXT = { leche: 'cría de los terneros', cana: 'obra de galpones', canap: 'obra de galpones', maiz: 'alimento de los animales' };
+const USO_ESP = 'compostera: lo que excede los pedidos del año';
 const TRANS_TXT = { leche: 'queso', cerdo: 'chacinados', cana: 'caña preservada', manic: 'maní procesado' };
 let prodSel = 'leche';
 
@@ -24,7 +25,7 @@ export function render(main, { D }) {
   sel.addEventListener('change', () => { prodSel = sel.value; main.innerHTML = ''; render(main, { D }); });
   const f = M.fis[prodSel], e = M.eco[prodSel], nec = (M.dem[prodSel] || 0) * M.pe[k];
   const kp = [[`${fmt(f.produccion[k])}`, `Producción de ${y}, ${uni(prodSel)}`], [fmt(nec), `Necesidad del seminario en ${y}`], [fmt(f.autoconsumo[k]), 'Consumo del seminario'],
-    [fmt(f.transformacion[k]), TRANS_TXT[prodSel] ? `A ${TRANS_TXT[prodSel]}` : 'Transformación propia'], [fmt(f.uso_interno[k]), USO_TXT[prodSel] ? `Uso interno: ${USO_TXT[prodSel]}` : 'Uso interno'],
+    [fmt(f.transformacion[k]), TRANS_TXT[prodSel] ? `A ${TRANS_TXT[prodSel]}` : 'Transformación propia'], [fmt(f.uso_interno[k]), USO_TXT[prodSel] ? `Uso interno: ${USO_TXT[prodSel]}` : D.agro.especies[prodSel] ? `Uso interno: ${USO_ESP}` : 'Uso interno'],
     [fmt(f.venta[k]), 'Venta'], [fmt(f.merma[k]), 'Merma'], [fmt(f.diferencia[k]), 'Sin destino'],
     [usd(e.facturacion[k]), 'Facturación'], [usd(e.ahorro[k]), 'Consumo valuado: ahorro de compras'], [usd(e.aporte[k]), 'Aporte económico del producto']];
   const el = h('div', { class: 'chart' });

@@ -227,18 +227,30 @@ def simular(plan, esc='esperado', pers=None, pm=None, ym=None, tipos=None, costo
                acond={p: np.zeros(NY) for p in PK})
     jm = np.zeros((NY, 12))
     med27 = medio27(plan)
+    AG16 = G.get('agro16'); S16 = G.get('suero16'); s16_desde = [None]
+    ag16 = {p: dict(casa=np.zeros((NY, 12)), venta=np.zeros((NY, 12)), perdida=np.zeros((NY, 12)), dem=np.zeros((NY, 12))) for p in PK if PROD[p].get('cosecha') is not None}
+    s16 = dict(leche=np.zeros(NY), queso_kg=np.zeros(NY), generado=np.zeros(NY), perdida=np.zeros(NY), disponible=np.zeros(NY), usado=np.zeros(NY),
+               no_usado=np.zeros(NY), mes=np.zeros((NY, 12)), disp_mes=np.zeros((NY, 12)), uso={}, dmaiz=np.zeros(NY), dresto=np.zeros(NY), ahorro=np.zeros(NY), costo=np.zeros(NY),
+               jornales=np.zeros(NY), inversion=np.zeros(NY), cerdos=np.zeros(NY), dias=np.zeros(NY))
     ps_ = G.get('poc_sec'); bsec = secciones_poc(b['POC']) if (ps_ and 'POC' in b) else None
     for y in range(NY):
         t = esc if tipos is None else tipos[y]
         mp = (lambda p: 1.0) if pm is None else (lambda p: pm[p][y])
-        maizp = 0.0; maizu = 0.0; Nsup = 0.0; Nneed = 0.0; cost = 0.0; agua = 0.0
+        maizp = 0.0; maizu = 0.0; Nsup = 0.0; Nneed = 0.0; cost = 0.0; agua = 0.0; qact = {}
         for a in AK:
             d = A[a]; lv = L[a][y]
             if lv <= 0 and b[a][y] <= 0: continue
             mu = emult(a, t) * (1.0 if ym is None else ym[a][y])
             # producción por cohortes
             q = sum(b[a][c] * ramp(a, y-c) * (0.5 if (y == 0 and c == 0 and a in med27) else 1.0) for c in range(y+1)) * mu
-            for p, k in d['out'].items(): prod[p][y] += q * k
+            qact[a] = q
+            if 'ramp_out' in d:                          # 11/12/2026: frutales con curva de producción propia de cada especie
+                for p, k in d['out'].items():
+                    rp = d['ramp_out'].get(p)
+                    qp = q if rp is None else sum(b[a][c] * rp[min(y-c, len(rp)-1)] for c in range(y+1)) * mu
+                    prod[p][y] += qp * k
+            else:
+                for p, k in d['out'].items(): prod[p][y] += q * k
             if d['maiz'] < 0: maizp += q * (-d['maiz'])
             else: maizu += lv * d['maiz']
             cost += lv * d['cost'] * costo_m
@@ -314,21 +326,58 @@ def simular(plan, esc='esperado', pers=None, pm=None, ym=None, tipos=None, costo
                     cost += u * A['QUE']['cost'] * costo_m; jm[y] += u * A['QUE']['jor'] * A['QUE']['mes']; R['agua_dem'][y] += u * A['QUE'].get('agua', 0.0)
                     d14['que_L'][y] = ex; d14['que_queso'][y] = u * A['QUE']['out']['queso']; d14['que_cost'][y] = u * A['QUE']['cost'] * costo_m
                     d14['que_jor'][y] = u * A['QUE']['jor']; d14['que_agua'][y] = u * A['QUE'].get('agua', 0.0)
+        if S16 and 'QUE' in qact:
+            # 11/12/2026: suero de la quesería propia en las dietas porcinas. Se calcula sobre la leche que entra a la quesería
+            # (no sobre toda la leche) y se asigna mes a mes a las categorías donde ahorra más, sin superar el suero de ese mes.
+            import suero16 as _s16
+            lp_ = qact['QUE'] * (-A['QUE']['out']['leche']) + d14['que_L'][y]
+            qk_ = (qact['QUE'] * A['QUE']['out']['queso'] + d14['que_queso'][y]) / 2.20462
+            gen_ = max(lp_ - qk_, 0.0); per_ = gen_ * _s16.LOG['perdida']; disp_ = gen_ - per_
+            vac_ = (G['demo']['mes_vacaciones'] if G.get('demo') else 12)
+            casa_ = PROD['leche']['dem'] * pe[y] / 11.0 * np.array([0.0 if m == vac_ - 1 else 1.0 for m in range(12)])
+            meses_ = np.ones(12) if not (y == 0 and 'QUE' in med27) else np.array([0.0] * 6 + [1.0] * 6)
+            bruta_ = prod['leche'][y] + lp_                     # leche ordeñada: la que queda más la que entró a la quesería
+            base_ = np.maximum(_s16.LECHE_MES * bruta_ / 12.0 - casa_, 0.0) * meses_
+            sm_ = disp_ * base_ / base_.sum() if base_.sum() > 0 else np.zeros(12)
+            cerdos_ = sum(L[a_][y] for a_ in ('CEC', 'CEK') if a_ in L) * 10.0
+            s16['disp_mes'][y] = sm_; s16['leche'][y] = lp_; s16['queso_kg'][y] = qk_; s16['generado'][y] = gen_; s16['perdida'][y] = per_; s16['disponible'][y] = disp_; s16['cerdos'][y] = cerdos_
+            if disp_ > 1e-6 and cerdos_ > 0:
+                asg_ = _s16.asignar(sm_, cerdos_, S16['curvas'], S16['f'])
+                dias_ = float((asg_['usado'] > 1e-9).sum()) * 30.4
+                fijo_ = dias_ * (_s16.LOG['usd_dia'] + _s16.LOG['km_dia'] * S16['usd_km']); jor_ = dias_ * _s16.LOG['jor_dia']
+                if asg_['ahorro'].sum() * costo_m - fijo_ * costo_m - jor_ * G['jornal'] > 0:    # se usa solo si el ahorro cubre el manejo con el trabajo pagado
+                    maizu -= asg_['dmaiz'].sum() * 1.0; cost -= asg_['dresto'].sum() * costo_m; cost += fijo_ * costo_m
+                    jm[y] += jor_ * (asg_['usado'] > 1e-9) / max((asg_['usado'] > 1e-9).sum(), 1)
+                    if s16_desde[0] is None: s16_desde[0] = y
+                    if (y - s16_desde[0]) % _s16.LOG['vida'] == 0:
+                        iv_ = sum(_s16.LOG['inv'].values()); R['inversion'][y] += iv_; s16['inversion'][y] = iv_
+                    s16['usado'][y] = asg_['usado'].sum(); s16['no_usado'][y] = asg_['no_usado'].sum(); s16['mes'][y] = asg_['usado']
+                    for c_, v_ in asg_['uso'].items(): s16['uso'].setdefault(c_, np.zeros((NY, 12)))[y] = v_
+                    s16['dmaiz'][y] = asg_['dmaiz'].sum(); s16['dresto'][y] = asg_['dresto'].sum(); s16['ahorro'][y] = asg_['ahorro'].sum() * costo_m
+                    s16['costo'][y] = fijo_ * costo_m; s16['jornales'][y] = jor_; s16['dias'][y] = dias_
+                else: s16['no_usado'][y] = disp_
+            else: s16['no_usado'][y] = disp_
         # destino de la producción
         for p in PK:
             pr = PROD[p]; dmd = pr['dem'] * pe[y]
-            auto[p][y] = min(prod[p][y], dmd); rest = prod[p][y] - auto[p][y]
+            if AG16 and pr.get('cosecha') is not None:   # 11/12/2026: hortalizas y frutas por especie, con consumo de la casa mes a mes
+                import agro16 as _a16
+                am_, pm_, vm_, dm_ = _a16.mensual(prod[p][y], pr, pe[y], AG16['vac'], AG16['perdida_alm'])
+                auto[p][y] = am_.sum(); mer[p][y] += pm_.sum(); rest = vm_.sum()
+                ag16[p]['casa'][y] = am_; ag16[p]['venta'][y] = vm_; ag16[p]['perdida'][y] = pm_; ag16[p]['dem'][y] = dm_
+            else:
+                auto[p][y] = min(prod[p][y], dmd); rest = prod[p][y] - auto[p][y]
             capd = pr['s1'][0] + pr.get('q', 0.0) * chan
             m_ = D14['merma'].get(p, 0.0) if D14 else 0.0
             if m_ > 0:                                    # merma comercial: se pierde una parte de lo que sale a la venta
-                env = min(rest, capd / (1.0 - m_)); v1[p][y] = env * (1.0 - m_); mer[p][y] = env * m_; rest -= env
+                env = min(rest, capd / (1.0 - m_)); v1[p][y] = env * (1.0 - m_); mer[p][y] += env * m_; rest -= env
             else:
                 v1[p][y] = min(rest, capd); rest -= v1[p][y]
             if pr['s2'] is not None: v2[p][y] = rest
             elif D14 and p in D14['uso_interno']: usoi[p][y] = rest
             else: desp[p][y] = rest
             if D14 and D14['acond'].get(p):                # acondicionamiento de lo que sale a la venta (bolsa, lavado y clasificación)
-                ca = (v1[p][y] + v2[p][y] + mer[p][y]) * D14['acond'][p] * costo_m; cost += ca; d14['acond'][p][y] = ca
+                ca = (v1[p][y] + v2[p][y] + (env * m_ if m_ > 0 else 0.0)) * D14['acond'][p] * costo_m; cost += ca; d14['acond'][p][y] = ca
             R['evitado'][y] += auto[p][y] * pr['pa'] * mp(p)
             R['ventas'][y] += v1[p][y] * pr['s1'][1] * mp(p) + v2[p][y] * (pr['s2'] or 0) * mp(p)
         # maíz
@@ -404,7 +453,7 @@ def simular(plan, esc='esperado', pers=None, pm=None, ym=None, tipos=None, costo
         n_act=int(len(set(FAM[a] for a in AK if L[a][-1] > 1e-6))),
     )
     if detalle:
-        return dict(R=R, K=K, L=L, prod=prod, auto=auto, v1=v1, v2=v2, desp=desp, jm=jm, pers=pers, mer=mer, uso=usoi, d14=d14)
+        return dict(R=R, K=K, L=L, prod=prod, auto=auto, v1=v1, v2=v2, desp=desp, jm=jm, pers=pers, mer=mer, uso=usoi, d14=d14, ag16=ag16, s16=s16)
     return K
 
 # ---------------------------------------------------------------- optimizador

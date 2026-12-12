@@ -64,6 +64,15 @@ def matriz(pl, d, FX):
         outs = {p: q for p, q in e['produccion'].items() if np.max(q) > 1e-9}
         if not outs:
             comun['canales' if a in COMUNES_CANAL else 'otras'] += c; continue
+        PC = (G.get('agro16') or {}).get('peso_costo', {}).get(a)
+        if PC:                                                                 # huerta y frutales: costo por especie según su diseño
+            q14 = d.get('d14'); imp = 1 + G['imprev']
+            ac = {p: (np.array(q14['acond'][p]) * imp if (q14 is not None and p in q14['acond']) else _z()) for p in outs}
+            base = c - sum(ac.values(), _z()); tw = sum(PC.get(p, 0.0) for p in outs)
+            for p in outs:
+                pool.setdefault(p, _z()); pool[p] = pool[p] + base * (PC.get(p, 0.0) / tw if tw > 0 else 1.0 / len(outs)) + ac[p]
+                act_prod.setdefault(p, []).append(a)
+            continue
         val = {p: q * precio_ref(p) for p, q in outs.items()}; tv = sum(val.values(), _z())
         for p in outs:
             sh = np.divide(val[p], tv, out=np.full(NY, 1.0 / len(outs)), where=tv > 1e-9)
@@ -112,9 +121,17 @@ def matriz(pl, d, FX):
     sub = {}
     if 'queso' in fis and 'leche' in fis:
         qkg = fis['queso']['produccion'] / 2.20462
-        sub['suero'] = dict(n='Suero de quesería', u='L', cantidad=np.maximum(fis['leche']['transformacion'] - qkg, 0.0),
-                            destino='Uso interno: bebida y alimento de los cerdos de la granja', valor=0.0,
-                            nota='Leche que entra a la quesería menos el queso que sale: unos 7 litros por kg de queso. La dieta aprobada no lo descuenta: su ahorro de alimento no se carga.')
+        s16 = d.get('s16')
+        if s16 is not None and G.get('suero16'):
+            sub['suero'] = dict(n='Suero de quesería', u='L', cantidad=np.array(s16['generado']), usado=np.array(s16['usado']), no_usado=np.array(s16['no_usado']),
+                                perdida=np.array(s16['perdida']),
+                                destino='Ración de los cerdos de 25 a 60 kg, en el día; lo que no se usa va a la compostera del sitio de granjas',
+                                valor=np.array(s16['ahorro']) - np.array(s16['costo']),
+                                nota='Transferencia interna: no se factura. Su valor es el maíz, la soya y los otros insumos que la granja deja de comprar, menos el manejo.')
+        else:
+            sub['suero'] = dict(n='Suero de quesería', u='L', cantidad=np.maximum(fis['leche']['transformacion'] - qkg, 0.0),
+                                destino='Uso interno: bebida y alimento de los cerdos de la granja', valor=0.0,
+                                nota='Leche que entra a la quesería menos el queso que sale: unos 7 litros por kg de queso. La dieta aprobada no lo descuenta: su ahorro de alimento no se carga.')
     if 'pollo' in fis:
         sub['faena_pollo'] = dict(n='Vísceras, plumas y sangre de la faena de pollos', u='kg', cantidad=fis['pollo']['produccion'] * (1 / 0.75 - 1),
                                   destino='Compostaje en el sitio de granjas y efluentes al biodigestor y humedal previstos en el diseño avícola', valor=0.0,

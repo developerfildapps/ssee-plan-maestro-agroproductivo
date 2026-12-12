@@ -334,7 +334,15 @@ VALIDACIONES = [
     dict(id='V9', n='Compradores de los excedentes', que='Tiendas y mayoristas para el pollo que exceda los pedidos, demanda de legumbres secas en los pedidos y capacidad de la planta láctea sobre su volumen nominal',
          porque='Esas ventas y el queso adicional son proyecciones condicionadas', como='Tres compradores con precio por escrito y una semana de prueba de la planta con 10 % más de leche',
          quien='Responsable de ventas con el encargado de la planta láctea', cuando='agosto de 2027 a junio de 2028', t0=2027.58, t1=2028.5,
-         condiciona='Ventas condicionadas del pollo, las legumbres y el maní en cáscara', desfavorable='El pollo se ajusta con menos lotes en esos años; legumbres al consumo de la casa y la leche que sobre a los terneros')]
+         condiciona='Ventas condicionadas del pollo, las legumbres y el maní en cáscara', desfavorable='El pollo se ajusta con menos lotes en esos años; legumbres al consumo de la casa y la leche que sobre a los terneros'),
+    dict(id='V10', n='Análisis del suero y prueba de consumo', que='Materia seca, proteína, lactosa, sodio y acidez del suero de la quesería propia, y consumo voluntario de los cerdos de 25 a 60 kg',
+         porque='La composición del suero es la de referencia y la ración con suero supone hasta 25 % de su materia seca', como='Dos muestras de suero en laboratorio y dos semanas de registro de consumo, peso y diarrea en un corral',
+         quien='Encargado de la planta láctea con el veterinario', cuando='primer trimestre de 2032, antes del primer año con suero', t0=2031.75, t1=2032.25,
+         condiciona='Uso del suero en la ración', desfavorable='Se baja la inclusión o el suero va a la compostera; el modelo vuelve a la dieta aprobada'),
+    dict(id='V11', n='Inventario de frutales existentes', que='Aguacates, naranjos y limoneros del predio: cantidad, edad, estado y ubicación',
+         porque='Los archivos del proyecto no registran ese inventario; el plan los toma como plantas nuevas', como='Recorrida con GPS árbol por árbol y foto de cada uno',
+         quien='Encargado de granja', cuando='enero de 2027', t0=2027.0, t1=2027.08,
+         condiciona='Cantidad de plantas nuevas de cada especie y fecha de la primera cosecha', desfavorable='Sin efecto: el plan ya compra todas las plantas')]
 for i in 'ABCD':
     for v in VALIDACIONES: GANTT[i].append(dict(id=v['id'], tipo='validacion', fila='Validaciones y permisos', n=v['n'], inicio=v['t0'], fin=v['t1'], trimestral=True, condiciona=v['condiciona']))
 
@@ -572,7 +580,8 @@ DESTINOS = dict(
                 'Capacidad real de la planta láctea para procesar hasta 10 % sobre su volumen nominal.', 'Acopiadores de maní en cáscara (solo implementación A).',
                 'Composición de la huerta y de los frutales: sin ella las hortalizas, la fruta y el plátano tienen un precio por grupo y no por cultivo.'])
 
-AGUA = dict(param=dict(base['agua_param'], residentes=round(float(np.mean(DEMOG['central']['anual']['residentes'][15:25])), 4), mes_vacaciones=S6.DEMO_CENTRAL['mes_vacaciones']), por_impl={i: D[i]['agua'] for i in 'ABCD'}, estanque=dict(ha=2.0, prof=1.8, volumen=36000, cuenca_ha=6.3, escorrentia=0.25, infiltracion_mm=2.0, reposicion_m3_ha_mes=base['agua_param']['til_reposicion']),
+import agro16 as _AG0
+AGUA = dict(param=dict(base['agua_param'], agua_mes=dict(HUE=[round(float(x), 4) for x in _AG0.huerta()['agua_mes']], FRU=[round(float(x), 4) for x in _AG0.frutales()['agua_mes']]), residentes=round(float(np.mean(DEMOG['central']['anual']['residentes'][15:25])), 4), mes_vacaciones=S6.DEMO_CENTRAL['mes_vacaciones']), por_impl={i: D[i]['agua'] for i in 'ABCD'}, estanque=dict(ha=2.0, prof=1.8, volumen=36000, cuenca_ha=6.3, escorrentia=0.25, infiltracion_mm=2.0, reposicion_m3_ha_mes=base['agua_param']['til_reposicion']),
             tabla_infiltracion=[[1, 1.2, 0], [2, 0.98, 100], [3, 0.54, 800], [4, None, 1700], [5, None, 2700]])
 
 # ------------------------------------------------------------------ mercado
@@ -622,7 +631,74 @@ INVENTARIO = [
     dict(arch='SSEE.kml', ver='', fecha='2026-12-06', estado='vigente', vig='Lindero', desact='', dep=''),
     dict(arch='Planilla OSE Precios', ver='', fecha='2026-12-10', estado='vigente', vig='Precios locales relevados', desact='', dep=''),
     dict(arch='Hoja topográfica del IGM (imagen)', ver='', fecha='', estado='no se publica', vig='Contexto', desact='Material de terceros sin derechos de publicación', dep='')]
+# ------------------------------------------------------------------ huerta, frutales y suero (11/12/2026)
+import agro16 as _AG, suero16 as _SU
+_ANT3 = jl('/home/claude/dest/proyecto_antes_agro.json')
+_h = _AG.huerta(); _fr = _AG.frutales()
+_cal = {}
+for s_ in _AG.SECT:
+    for c_ in s_['ciclos']:
+        if c_['e'] == 'caupi': continue
+        _cal.setdefault(c_['e'], []).append(dict(sector=s_['id'], m2=s_['m2'], campo=c_['campo'], cosecha=sorted(int(k) for k in c_['cos']), siembra=c_.get('siembra'), trasplante=c_.get('trasplante'),
+                                                 kg=round(c_['rend'] * s_['m2']), riego=c_.get('riego', True), tareas=_AG.tareas(c_), marco=_AG.DENS[c_['e']][0], dens=_AG.DENS[c_['e']][1]))
+AGRO = dict(
+    fecha=FECHA,
+    huerta=dict(m2=_h['m2'], sembrada_m2=_h['sembrada_m2'], kg=round(sum(_h['kg'].values())), jornales=round(_h['jornales']), insumos=round(_h['insumos']), agua_mes=[round(float(x)) for x in _h['agua_m3']],
+                jor_ha=round(_h['jor'], 4), costo_ha=round(_h['cost'], 4), kg_ha=round(sum(_h['out'].values()), 2), agua_ha=round(_h['agua'], 2),
+                jor_mes=[round(float(x), 1) for x in _h['mes'] * _h['jornales']],
+                sectores=[dict(id=s['id'], n=s['n'], m2=s['m2'], ciclos=[dict(e=c['e'], n=('Caupí como abono verde' if c['e'] == 'caupi' else _AG.ESP[c['e']]['n']), campo=c['campo'], cosecha=sorted(int(k) for k in c['cos']),
+                                                                         rend=c['rend'], kg=round(c['rend'] * s['m2']), riego=c.get('riego', True), siembra=c.get('siembra'), trasplante=c.get('trasplante'),
+                                                                         tareas=_AG.tareas(c), marco=_AG.DENS[c['e']][0], dens=_AG.DENS[c['e']][1]) for c in s['ciclos']],
+                               fijo=s.get('jor_fijo')) for s in _AG.SECT],
+                no_elegidas=[dict(n=n, por=w) for n, w in _AG.NO_ELEGIDAS]),
+    frutales=dict(especies=[dict(e=f['especie'], n=_AG.ESP[f['especie']]['n'], share=f['share'], marco=f['marco'], dens=f['dens'], plantas_ha=round(f['plantas_ha'], 1), kg_ha=round(f['kg_ha']), kg_ha_mezcla=round(f['kg_ha_mezcla']),
+                                  curva=[round(x, 3) for x in f['curva']], costo=f['costo'], jor=f['jor'], agua=f['agua'], edad_prod=f['edad_prod'], vida=f['vida'], kg_arbol=f['kg_arbol'], pico=f['pico'], sub=f['sub'],
+                                  planta=_AG.FRU[f['especie']]['planta'], cosecha=sorted(int(k) for k in _AG.FRU[f['especie']]['cos']), tareas=_AG.tareas_fru(f['especie'])) for f in _fr['filas']],
+                  inv_ha=round(_fr['inv']), invj_ha=round(_fr['invj'], 1), costo_ha=round(_fr['cost']), jor_ha=round(_fr['jor'], 1), agua_ha=round(_fr['agua']), kg_ha=round(sum(_fr['out'].values())),
+                  no_elegidas=[dict(n=n, por=w) for n, w in _AG.NO_ELEGIDAS_F],
+                  inventario=dict(especies=_AG.INVENTARIO, nota='Los archivos del proyecto no registran conteo ni ubicación de aguacates, naranjos ni limoneros existentes. El único registro es el punto P13 de la recorrida del 7/12/2026: plantones perennes de especie sin identificar dentro del bajo H1b. El plan compra todas las plantas; cada árbol que se confirme reemplaza una planta nueva de la misma especie y adelanta su cosecha.')),
+    especies={e: dict(n=v['n'], g=v['g'], dem=v['dem'], pa=v['pa'], pv=v['pv'], pprod=v['pprod'], merma=v['merma'], acond=v['acond'], q=v['q'], alm=v['alm'], f=v['f'], clase=v['clase'], estac=v['estac'],
+                      kg_diseno=round(_h['kg'][e]) if e in _h['kg'] else None, cosecha_mes=[round(float(x), 4) for x in (_h['cosecha'][e] if v['g'] == 'huerta' else _fr['cosecha'][e])],
+                      ciclos=_cal.get(e, [])) for e, v in _AG.ESP.items()},
+    antes=dict(hort=dict(kg_ha=30000, precio=0.60, pa=0.90, dem=70, jor_ha=1000, costo_ha=4000, agua=1000), fruta=dict(kg_ha=8000, precio=0.50, pa=0.80, dem=70, jor_ha=30, costo_ha=250, agua=100, inv_ha=1400, ramp=[0, .15, .4, .7, 1])))
+for im in IMPL:
+    i = im['id']; w = jl(V132 + 'web/%s.json' % im['run']); fl = D[i]['matriz']['fis']; ec = D[i]['matriz']['eco']; a0 = _ANT3['impl'][i]
+    rg = lambda v: round(float(np.mean(np.array(v, float)[15:20])), 1)
+    esp = {}
+    for e in _AG.ESP:
+        if e not in fl: continue
+        esp[e] = dict(prod=rg(fl[e]['produccion']), casa=rg(fl[e]['autoconsumo']), venta=rg(fl[e]['venta']), merma=rg(fl[e]['merma']), fact=rg(ec[e]['facturacion']), ahorro=rg(ec[e]['ahorro']),
+                      costos=rg(ec[e]['costos']), margen=rg(ec[e]['margen']), aporte=rg(ec[e]['aporte']), **w['agro16']['especies'].get(e, {}))
+    ant = {}
+    for g in ('hort', 'fruta'):
+        f0 = a0['matriz']['fis'].get(g); e0 = a0['matriz']['eco'].get(g)
+        if f0: ant[g] = dict(prod=rg(f0['produccion']), casa=rg(f0['autoconsumo']), venta=rg(f0['venta']), merma=rg(f0['merma']), fact=rg(e0['facturacion']), ahorro=rg(e0['ahorro']), costos=rg(e0['costos']), margen=rg(e0['margen']), aporte=rg(e0['aporte']))
+    D[i]['agro'] = dict(especies=esp, fru_ha=w['agro16']['fru_ha'], fru_nuevas=w['agro16']['fru_nuevas'], hue_ha=w['agro16']['hue_ha'], antes=ant)
+    ra = a0['resumen']
+    D[i]['antes_agro'] = dict(aporte=ra['aporte'], caja=ra['caja'], evitado=ra['evitado'], ventas=ra['ventas'], ext=ra['ext'], van=ra['van'], anio60=ra['anio60'], anio100=ra.get('anio100'),
+                              cobertura=ra['cobertura'], cobertura_caja=ra['cobertura_caja'], jornales=ra.get('jornales_reg'), costos=ra.get('costos_reg'), mo=ra.get('mo_reg'), emp=ra['emp'])
+    D[i]['suero'] = w['suero16']
+SUERO = dict(fecha=FECHA, comp=[dict(n=a, v=b, f=c) for a, b, c in _SU.COMP_FUENTE], comp_valores=_SU.COMP,
+             cat=[dict(k=k, n=c['n'], apto=c['apto'], motivo=c['motivo'], lmax=c['lmax'], smax=c['smax'], dias=round(c['dias'], 4), dia=round(c['dia'], 4), kg=round(c['kg'], 1),
+                       req=(dict(zip(('em', 'pb', 'lys', 'ca'), [round(x * c['dia'], 4) for x in _V13.v12.REQ[c['dieta']][1:5]])) if c['dieta'] else None)) for k, c in _SU.CAT.items()],
+             log=dict(_SU.LOG, inv_total=sum(_SU.LOG['inv'].values())), leche_mes=[float(x) for x in _SU.LECHE_MES], dm_ing=_SU.DM_ING,
+             fuentes=[dict(n='Iowa State University, Pork Information Gateway PIG 07-06-01: By-product Feed Ingredients for Use in Swine Diets', u='https://www.porkgateway.iastate.edu/resource/product-feed-ingredients-use-swine-diets'),
+                      dict(n='Feedipedia (INRAE, CIRAD, AFZ y FAO): Whey', u='https://feedipedia.review.fao.org/node/730'),
+                      dict(n='Bauza y otros (2011): Aporte nutritivo del suero de queso en la alimentación de cerdos en engorde. Revista Computadorizada de Producción Porcina 18(4)', u='https://agris.fao.org/search/es/records/6473693e08fd68d54606208a'),
+                      dict(n='Agrocalidad, Acuerdo 0033 de 2019: regulación de la movilización del suero de leche líquido', u='https://faolex.fao.org/docs/pdf/ecu196145.pdf')],
+             manejo=['El suero sale de la quesería del núcleo y se lleva en el día al sitio de granjas en tanques plásticos de grado alimentario con tapa.',
+                     'Se da dentro de las 24 horas. Lo que sobra al final del día va a la compostera del sitio de granjas y no se guarda.',
+                     'Tanques, mangueras y canoas se lavan todos los días. El suero ácido corroe el hormigón: canoas plásticas sobre piso con pendiente al drenaje.',
+                     'El suero se tiñe con colorante de identificación, como pide el Acuerdo 0033 de Agrocalidad para el suero líquido destinado a animales.',
+                     'Adaptación de dos semanas: el suero entra de a poco hasta la cantidad de la ración.',
+                     'Más líquido en la dieta sube el volumen de purines: va al sistema de efluentes previsto en el sitio de granjas. El agua de bebida baja en la misma medida.',
+                     'Sin sal en la tina: la sal se agrega a la cuajada después de desuerar. Si la quesería sala en la tina, el sodio limita el suero y hay que volver a formular.'],
+             no_aptas='Cerdas lactantes, lechones destetados y recría por debajo de unos 23 kg no reciben suero líquido.')
 INCONS = [
+    dict(n='Huerta y frutales con un rinde y un precio promedio', donde='Modelo v13.2: «hortalizas» a 30 t/ha y USD 0,60 y «fruta» a 8 t/ha y USD 0,50 sin composición', corr='Once hortalizas en sectores rotados dentro de las 0,23 ha y siete frutales con marco, curva y cosecha por especie, cada una con precio, merma y destino propios', estado='corregida con hipótesis'),
+    dict(n='Consumo de la casa sin estacionalidad', donde='Modelo v13.2: la casa consumía en el año lo que se cosechaba en cualquier mes', corr='Consumo mes a mes con la casa vacía en diciembre y conservación limitada por especie; lo que no se consume en el mes se vende', estado='corregida'),
+    dict(n='Suero de la quesería sin efecto en la dieta porcina', donde='Modelo v13.2: el suero iba a los cerdos y la dieta no lo descontaba', corr='Ración de mínimo costo con suero en las categorías aptas, asignación mensual limitada por el suero producido y costos de manejo', estado='corregida con hipótesis'),
+    dict(n='Inventario de frutales existentes', donde='Pedido de la Orden: aguacates, naranjos y limoneros identificados', corr='No hay conteo ni ubicación en los archivos del proyecto; el plan los toma como plantas nuevas hasta el inventario de la validación V11', estado='pendiente de la Orden'),
     dict(n='Producción sin destino', donde='Modelo v13.2: leche, legumbres, pollo, chacinados y maní quedaban como sobrante sin valor en algunos años de las cuatro implementaciones', corr='Cada producto tiene destino: queso adicional, cría de terneros, venta por pedidos, venta mayorista condicionada o transformación ajustada al destino', estado='corregida'),
     dict(n='Legumbres y maní en cáscara sin parámetros comerciales', donde='Modelo v13.2: sin precio ni capacidad de venta', corr='Precio de referencia publicado o comparable, capacidad por consumidor y venta condicionada', estado='corregida con hipótesis'),
     dict(n='Hortalizas, fruta y plátano sin merma ni acondicionamiento', donde='Modelo v13.2: toda la producción vendida llegaba al cliente sin costo de preparación', corr='Merma comercial y costo de acondicionamiento por kilo', estado='corregida con hipótesis'),
@@ -638,6 +714,7 @@ INCONS = [
     dict(n='Inversión de cada año cargada en el primer trimestre', donde='Caja mensual del modelo', corr='Se informa en la plataforma; el efectivo externo real puede ser algo menor si la obra se escalona dentro del año', estado='documentada'),
     dict(n='Implementación mínima por encima de su tope', donde='Tope nominal de USD 100.000', corr=f"El plan mide USD {D['A']['resumen']['ext']:,.0f}".replace(',', '.') + ' con la unidad avícola de 3.240 m², el sitio de USD 12.000, la bodega con silos y el segundo reservorio adelantado por el agua de faena', estado='documentada')]
 CAMBIOS = [
+    dict(v='13.2', fecha=FECHA, t='Huerta, frutales y suero', d='La huerta de 0,23 ha pasa a once especies en sectores rotados con siembras escalonadas y los frutales a siete especies con marco, curva de producción y cosecha propias. Cada especie tiene precio, merma, acondicionamiento y consumo de la casa mes a mes. El suero de la quesería entra en la ración de los cerdos de 25 a 60 kg por formulación de mínimo costo, limitado por el suero de cada mes. Las superficies, escalas, obras y calendarios no cambian.'),
     dict(v='13.2', fecha=FECHA, t='Destino de toda la producción', d='Ningún producto queda sin destino. La leche que sobra va a queso adicional en la planta láctea o a la cría de los terneros; las legumbres se venden por pedidos; el pollo que excede los pedidos en los años de crecimiento va a tiendas y mayoristas; chacinados y maní se elaboran según su destino; hortalizas, fruta y plátano llevan merma y acondicionamiento. Matriz física y económica por producto, año e implementación. Las escalas, superficies, obras y calendarios no cambian.'),
     dict(v='13.2', fecha=FECHA, t='Corrección demográfica del seminario', d='El gasto deja de ser un valor fijo de USD 495.000. La población crece desde 20 personas con 8 ingresos por año y 9 años de formación hasta 76 residentes en 2034, con un gasto de USD 376.200 por año. La cobertura y el año del 60 % usan el gasto de cada año. Cambian el consumo de la casa, los excedentes vendidos y el agua doméstica. Las decisiones productivas de las cuatro implementaciones no cambian.'),
     dict(v='13.2', fecha=FECHA, t='Auditoría de cierre', d='Cerdos en ciclo completo sin lechones comprados; rezago biológico de cerdos y tilapia; caja de 2027 por trimestre; galpón pagado por secciones enteras; redondeo acotado al diseño; queso de medio año en 2027; fuentes y usos del dinero; economía por actividad conciliada; flujos físicos por producto; actividades vigentes separadas de alternativas y descartadas; textos calculados con los datos. Las cuatro implementaciones se volvieron a optimizar y valuar.'),
@@ -666,7 +743,7 @@ SIS = dict(maiz=dict(propio=float(np.mean(D['C']['anual']['maiz_prod'][15:20])),
 
 DATA = dict(meta=dict(version='13.2', fecha=FECHA, titulo='Plan Maestro Agroproductivo', lugar='Seminario de Pedro Pablo Gómez · Orden de San Elías · Manabí, Ecuador', gasto=GASTO, gasto_max=GASTO_MAX, gasto_actual=DEMOG['param']['gasto_actual'], gasto_serie=_gser[:20], regimen='promedio de 2042 a 2051',
                       anios=list(range(2027, 2047)), descuento=0.10, nota='Las cifras son proyecciones del modelo del proyecto, no resultados obtenidos.'),
-            auditoria=dict(fecha=FECHA, hallazgos=HALL.H), demografia=DEMOG, destinos=DESTINOS, impl={i: D[i] for i in 'ABCD'}, orden=['A', 'B', 'C', 'D'], variantes=VAR, historico=HIST, metiso=METISO, causal=CAUSAL, incremental=INC, estres=EST, grid=GRID, sens=SENS,
+            auditoria=dict(fecha=FECHA, hallazgos=HALL.H), demografia=DEMOG, destinos=DESTINOS, agro=AGRO, suero=SUERO, impl={i: D[i] for i in 'ABCD'}, orden=['A', 'B', 'C', 'D'], variantes=VAR, historico=HIST, metiso=METISO, causal=CAUSAL, incremental=INC, estres=EST, grid=GRID, sens=SENS,
             productos=PRODUCTOS, catalogo=CATALOGO, actividades=sorted(acts.values(), key=lambda e: -(e['por_impl'].get('C', {}).get('facturacion', 0) or 0)), instalaciones=INST, gantt=GANTT, validaciones=VALIDACIONES, ejecucion=EJEC27, desembolsos27=DES27,
             territorio=TERR, avicola=AVI, norma=NORMA, agua=AGUA, mercado=MERC, sistema=SIS, textos=TXT, fuentes=FUENTES, certidumbre=CERT, indicadores=IND, inventario=INVENTARIO, inconsistencias=INCONS, cambios=CAMBIOS,
             grupos_n=GRN, categorias_n=CATN, metodos=METODO)

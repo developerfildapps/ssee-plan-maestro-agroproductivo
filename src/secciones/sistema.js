@@ -33,7 +33,7 @@ export function render(main, ctx) {
   const card = (titulo, pasos, partes, total, valor, notaTxt) => h('div', { class: 'card cadena' }, h('h3', {}, titulo),
     h('ol', { class: 'pasos-cadena' }, ...pasos.filter(Boolean).map(t => h('li', { html: t }))), partes ? barra(partes, total) : null,
     partes ? h('p', { class: 'leyenda-cadena' }, ...partes.filter(p => p[1] > 0.5).map(([nom, val, col]) => h('span', {}, h('i', { style: `background:${col}` }), `${nom}: ${fmt(val)}`))) : null,
-    valor ? h('p', { class: 'nota' }, valor) : null, notaTxt ? h('p', { class: 'nota' }, notaTxt) : null);
+    valor ? h('p', { class: 'nota', html: valor }) : null, notaTxt ? h('p', { class: 'nota' }, notaTxt) : null);
   const ea = a => im.econ_act[a];
   const escala = a => ea(a) ? (reg ? ea(a).reg.fisico : (ea(a).anual.fisico[k] || 0)) : 0;
   const prodAct = (a, p) => ea(a) && ea(a).produccion[p] ? (reg ? ea(a).produccion_reg[p] : (ea(a).produccion[p][k] || 0)) : 0;
@@ -64,6 +64,15 @@ export function render(main, ctx) {
       fq ? `${fmt(fle.proceso)} litros van a la quesería y dan ${fmt(fq.bruto)} lb de queso fresco: se venden ${fmt(fq.v1 + fq.v2)} lb y la casa consume ${fmt(fq.auto)} lb.` : null, 'Destino de la leche, en litros:'],
       destino('leche', [['A queso', fle.proceso, COL.proceso], ['Cría de terneros', fle.uso || 0, COL.obra]]), fle.bruto, `${fq ? valor('queso') : ''} La leche no se vende cruda. Lo que no consume la casa va a queso, hasta 10 % sobre el volumen nominal de la planta; la que la planta no puede recibir queda para los terneros.`));
   }
+  // suero de la quesería a la ración porcina (11/12/2026)
+  const SQ = im.suero;
+  if (SQ && Math.max(...SQ.generado) > 0.5) {
+    const sv = key => reg ? sum(SQ[key].slice(15, 20)) / 5 : SQ[key][k];
+    cadenas.push(card('Suero de la quesería', [`La quesería deja ${fmt(sv('generado'))} litros de suero, unos 7 por kilo de queso.`,
+      sv('usado') > 0.5 ? `${fmt(sv('usado'))} litros entran líquidos en la ración de los cerdos en crecimiento y reemplazan ${fmt(sv('dmaiz'))} kg de maíz y ${usd(sv('dresto'))} de soya y otros insumos.` : 'En este período el ahorro no cubre el manejo y el suero va a la compostera.',
+      'Destino del suero, en litros:'], [['Ración de los cerdos', sv('usado'), COL.propio], ['Compostera', sv('no_usado'), COL.obra], ['Pérdida de manejo', sv('perdida'), '#a7a08a']], sv('generado'),
+      `Ahorro neto de la ración: ${usd(sv('ahorro') - sv('costo') - sv('jornales') * SQ.param.jornal)}. Es transferencia interna: no se factura. Detalle en <a href="#/suero">Suero en la ración porcina</a>.`));
+  }
   // caña guadua
   const fca = fl('cana');
   if (fca && fca.bruto > 0.5) {
@@ -85,7 +94,7 @@ export function render(main, ctx) {
   const fmc = fl('manic');
   if (fmc && fmc.bruto > 0.5) { const fm = fl('mani'); cadenas.push(card('Maní', [`El maní de invierno da ${fmt(fmc.bruto)} lb en cáscara.`, `${fmt(fmc.proceso)} lb van al procesado y dan ${fmt(fm ? fm.bruto : 0)} lb de maní tostado, pasta y sal prieta.`, 'Destino del maní en cáscara, en lb:'], destino('manic', [['A procesado', fmc.proceso, COL.proceso]]), fmc.bruto, fm ? valor('mani') : '')); }
   // productos sin transformación
-  const simples = ['tilapia', 'huevo', 'miel', 'cafe', 'cacao', 'hort', 'fruta', 'plat', 'arroz', 'legum'].filter(p => F[p] && fl(p).bruto > 0.5);
+  const simples = ['tilapia', 'huevo', 'miel', 'cafe', 'cacao', ...Object.keys(D.agro.especies), 'plat', 'arroz', 'legum'].filter(p => F[p] && fl(p).bruto > 0.5);
   main.append(seccion('Cadenas productivas', `Valores del ${periodo}. Las barras muestran el destino de cada producto en su unidad.`, h('div', { class: 'grid g2' }, ...cadenas)));
   main.append(seccion('Productos que se venden o se consumen tal como salen', null, tabla(['Producto', 'Unidad', 'Producido', 'Venta', 'Consumo de la casa', 'Merma', 'Facturación', 'Consumo valuado'],
     simples.map(p => { const f = fl(p), pr = P[p] || {}; return [n(p), u(p), fmt(f.bruto), fmt(f.v1 + f.v2), fmt(f.auto), fmt(f.merma || 0), usd(f.v1 * (pr.precio_local || 0) + f.v2 * (pr.precio_otro || 0)), usd(f.auto * (pr.precio_compra || 0))]; }), { num: [2, 3, 4, 5, 6, 7] })));

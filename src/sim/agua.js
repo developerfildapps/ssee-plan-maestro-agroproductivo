@@ -8,7 +8,8 @@ export function balanceAgua(L, wat, P, o = {}) {
     let ag = P.agua_act[a]; if (!ag) continue;
     if (a === 'TIL') ag = f.repo;
     const nivel = a === 'TIL' && f.til !== null ? f.til : lv;
-    const v = SECO.map(s => nivel * ag * (P.riego.includes(a) ? s : 1)); v.forEach((x, m) => dem[m] += x); det[a] = v;
+    // huerta y frutales: perfil mensual por especie (11/12/2026), igual que agua13() del modelo
+    const v = P.agua_mes && P.agua_mes[a] ? P.agua_mes[a].map(x => nivel * x) : SECO.map(s => nivel * ag * (P.riego.includes(a) ? s : 1)); v.forEach((x, m) => dem[m] += x); det[a] = v;
   }
   // consumo de la casa con los residentes de régimen; en el mes de vacaciones la casa está vacía
   const res = P.residentes ?? 100, mv = (P.mes_vacaciones ?? 0) - 1, com = P.agua_pp * res * 30;

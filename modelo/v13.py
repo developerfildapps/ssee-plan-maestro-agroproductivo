@@ -53,7 +53,7 @@ WAT['POZO2']['desde'] = 0; WAT['POZO3']['desde'] = 1; WAT['ALB']['desde'] = 1
 G0.update(GAP=3, POB=150, CEE=40, CEB=40, GAB=15, LEC=20, CEK=60, PD2=1.5, CHP=2, CHL=2, CHC=2, MNI=2.0, TIL=1.0)   # las copias heredaban un arranque de una sola unidad
 BLOQUE13 = [a for a in v12.BLOQUE if a != 'CHA'] + ['CEK', 'PD2', 'CHP', 'CHL', 'CHC']
 
-def escenario13(tec='cen', precio='loc', mercado=None, cerdo_com=True, til=None, f_precio=1.0, f_costo=1.0, til_agua=None, cana=True, canal_f=1.0, rampa_f=1.0, galpon=None, f_dem=1.0, f_agua=1.0, techo_extra=0.0, avi=None, demo='central', destino=True, mayorista=True, **kw):
+def escenario13(tec='cen', precio='loc', mercado=None, cerdo_com=True, til=None, f_precio=1.0, f_costo=1.0, til_agua=None, cana=True, canal_f=1.0, rampa_f=1.0, galpon=None, f_dem=1.0, f_agua=1.0, techo_extra=0.0, avi=None, demo='central', destino=True, mayorista=True, agro=True, suero=True, **kw):
     for a in REVENTA: A[a] = copy.deepcopy(_stub)
     A['MAN']['cost'] = P13['mani_base']                      # el molde vuelve a su valor de origen antes de recalcular el capital de trabajo
     escenario12(tec, precio, 'mixto', ped_f=canal_f, **kw)
@@ -111,10 +111,19 @@ def escenario13(tec='cen', precio='loc', mercado=None, cerdo_com=True, til=None,
     # ---- tilapia: estanques de 1,8 m en el bajo, cargados con lluvia y escorrentía; el pozo sólo repone
     UB['TIL'] = P13['til_ha'] if til is None else til
     A['TIL']['agua'] = P13['til_reposicion'] if til_agua is None else til_agua; A['TIL']['inv'] += P13['til_obra_ha']*f_costo
+    # ---- huerta y frutales por especie (11/12/2026): composición concreta dentro de las superficies aprobadas
+    if agro:
+        import agro16
+        agro16.aplicar(A, PROD, G, S)
+    else: G['agro16'] = None
     # ---- destino de toda la producción (11/12/2026): ningún producto queda sin destino identificado
     if destino:
         G['destino14'] = dict(holgura_que=P14['holgura_que'], merma=dict(P14['merma']), acond=dict(P14['acond']), uso_interno={'leche'},
                               procesos=[('chp', 'CHP', 'cerdo'), ('chl', 'CHL', 'cerdo'), ('chc', 'CHC', 'cerdo'), ('mani', 'MAN', 'manic')])
+        if agro:                                              # merma y acondicionamiento propios de cada especie
+            for e_, v_ in agro16.ESP.items(): G['destino14']['merma'][e_] = v_['merma']; G['destino14']['acond'][e_] = v_['acond']
+            for p_ in ('hort', 'fruta'): G['destino14']['merma'].pop(p_, None); G['destino14']['acond'].pop(p_, None)
+            G['destino14']['uso_interno'] |= set(agro16.ESP)    # lo que excede los pedidos del año va a la compostera del sitio de granjas, sin valor
         PROD['pollo']['s2'] = P14['pollo_mayor_lb'] * LBK if mayorista else None
         PROD['manic']['s2'] = P14['mani_cascara_lb']
         PROD['legum']['s1'] = (0, P14['legum_kg']); PROD['legum']['q'] = P14['legum_q']
@@ -150,6 +159,12 @@ def escenario13(tec='cen', precio='loc', mercado=None, cerdo_com=True, til=None,
     # Tilapia: engorde de unos 6 meses. Con estanques llenos por las lluvias de enero a abril, el primer año da dos cosechas escalonadas (0,5).
     A['TIL']['ramp'] = [0.5, 1.0]
     FIX['PIL'] = dict(n='Pruebas comercial y productiva con producción propia', c=P12['piloto'], req=[a for a in BLOQUE13 if a not in ('LEC', 'MAN', 'FLE')], vida=99)
+    # ---- suero de la quesería en las dietas porcinas (11/12/2026): raciones de mínimo costo con suero por categoría
+    if suero:
+        import suero16
+        fc_ = 1.10 if tec == 'con' else 1.0
+        G['suero16'] = dict(curvas=suero16.curvas(tec, G['p_maiz_c']), f=v12.PRES['mort_cerdo'] * fc_, usd_km=P12['ped']['usd_km'], tec=tec)
+    else: G['suero16'] = None
 
 def extra13(piso=True, lb_final=None, anio_lb=None):
     def f(lp, b, Lx, add):
@@ -217,7 +232,9 @@ def agua13(L, wat):
     dem = np.zeros(12); det = {}
     for a, lv in L.items():
         if a not in A or not A[a].get('agua'): continue
-        v = lv*A[a]['agua']*(SECO if a in riego else np.ones(12)); dem += v; det[a] = v
+        if A[a].get('agua_mes') is not None: v = lv*np.asarray(A[a]['agua_mes'])          # huerta y frutales: perfil mensual por especie (11/12/2026)
+        else: v = lv*A[a]['agua']*(SECO if a in riego else np.ones(12))
+        dem += v; det[a] = v
     com = G['agua_pp']*pers*30*np.ones(12); dem += com
     of = G['pozo_m3h']*G['pozo_horas']*30*np.where(SECO > 0, G['f_seco_pozo'], 1.0)
     for k in ('POZO2', 'POZO3'):

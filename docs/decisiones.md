@@ -19,6 +19,8 @@ Auditoría de cierre del 11 de diciembre de 2026. Cuando dos instrucciones de la
 | USD 450 por persona y por mes durante 11 meses, con un mes de vacaciones | 9 y 11/12/2026 | USD 4.950 por persona y por año. Las vacaciones no son egresos |
 | Los egresados no se quedan como padres residentes | 11/12/2026 | Cuatro padres durante todo el horizonte |
 | Ningún producto queda sin destino | 11/12/2026 | Queso adicional, cría de terneros, venta por pedidos, venta mayorista condicionada, mermas y transformación ajustada al destino. Sin cambios de escala, superficie, obra ni calendario |
+| Huerta y frutales por especie, dentro de las superficies aprobadas | 11/12/2026 | Once hortalizas en sectores rotados en 0,23 ha y siete frutales con marco y curva propios. Cambian la composición, los parámetros y la inversión en plantas de los frutales; no cambian superficies, escalas ni calendarios |
+| Suero de la quesería en la ración porcina | 11/12/2026 | Ración de mínimo costo con suero líquido en las categorías que lo admiten, limitada por el suero de cada mes. El ahorro es menor costo de la ración y no se factura |
 | La leche no se vende cruda | 11/12/2026 | La norma ecuatoriana no permite su consumo directo |
 | 25 personas de la Orden como trabajo sin costo | 8 y 9/12/2026 | 6.250 jornales por año sin costo monetario |
 | Retiros, visitas y las 500 ha quedan fuera del plan | 8 y 9/12/2026 | No están en el modelo |

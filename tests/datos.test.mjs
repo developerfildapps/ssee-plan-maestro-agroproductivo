@@ -165,32 +165,51 @@ for (const i of IM) {
 }
 // decisiones productivas y parámetros: iguales a los publicados antes de la corrección
 const SN = JSON.parse(readFileSync(new URL('./decisiones_aprobadas.json', import.meta.url)));
+const AG0 = JSON.parse(readFileSync(new URL('./antes_agro.json', import.meta.url)));
 for (const i of IM) {
   const im = D.impl[i], sn = SN.impl[i];
   control(JSON.stringify(im.Ly) === JSON.stringify(sn.Ly), `${i}: escalas productivas de cada año sin cambios`);
   control(JSON.stringify(im.fix) === JSON.stringify(sn.fix) && JSON.stringify(im.wat) === JSON.stringify(sn.wat), `${i}: obras, instalaciones y calendario sin cambios`);
   control(JSON.stringify(Object.keys(im.econ_act).sort()) === JSON.stringify(sn.actividades), `${i}: ni actividades eliminadas ni actividades nuevas`);
   control(JSON.stringify(im.tierra) === JSON.stringify(sn.tierra), `${i}: superficies sin cambios`);
-  control(JSON.stringify(im.anual.inversion) === JSON.stringify(sn.inversion), `${i}: inversión de cada año sin cambios`);
+  // inversión: cambian solo las plantas de los frutales por especie y el equipo de manejo del suero (11/12/2026)
+  const AA = AG0.impl[i], dInvF = y => im.econ_act.FRU.anual.inversion[y] - AA.act.FRU.inversion[y], dInvH = y => im.econ_act.HUE.anual.inversion[y] - AA.act.HUE.inversion[y];
+  control(im.anual.inversion.every((v, y) => Math.abs(v - sn.inversion[y] - dInvF(y) - im.suero.inversion[y]) < 2) && im.anual.inversion.every((_, y) => Math.abs(dInvH(y)) < 0.5),
+    `${i}: la inversión de cada año cambia solo por las plantas de los frutales y el equipo del suero (${Math.round(s(im.anual.inversion.slice(0, 20)) - s(sn.inversion.slice(0, 20)))} USD en 20 años)`);
   // los jornales cambian solo por el queso adicional y por los chacinados y el maní que se dejan de elaborar
   const uni = a => (D.actividades.find(x => x.a === a) || {}).unidad || {};
   const q14 = im.matriz.d14 || { que_L: Array(20).fill(0), red: {} };
   const PRC = { chp: 'CHP', chl: 'CHL', chc: 'CHC', mani: 'MAN' };
   const dj = im.anual.jornales.map((_, y) => q14.que_L[y] / 10000 * uni('QUE').jor - Object.entries(q14.red).reduce((s, [p, v]) => s + v[y] / uni(PRC[p]).out[p] * uni(PRC[p]).jor, 0));
-  control(im.anual.jornales.every((v, y) => Math.abs(v - sn.jornales[y] - dj[y]) < 1.5), `${i}: los jornales cambian solo por el destino de los excedentes (${Math.round(s(im.anual.jornales.slice(15, 20)) / 5 - s(sn.jornales.slice(15, 20)) / 5)} por año en 2042-2046)`);
+  // y, desde el 11/12/2026, por los coeficientes de la huerta y de los frutales por especie y por el manejo del suero
+  const dja = y => ['HUE', 'FRU'].reduce((z, a) => z + im.econ_act[a].anual.jornales[y] - AA.act[a].jornales[y], 0) + im.suero.jornales[y];
+  control(im.anual.jornales.every((v, y) => Math.abs(v - sn.jornales[y] - dj[y] - dja(y)) < 2.5), `${i}: los jornales cambian solo por el destino de los excedentes, la huerta y los frutales por especie y el suero (${Math.round(s(im.anual.jornales.slice(15, 20)) / 5 - s(sn.jornales.slice(15, 20)) / 5)} por año en 2042-2046)`);
   control(im.run === sn.run && im.metodo === sn.metodo && im.nombre === sn.nombre, `${i}: la implementación ${sn.nombre} se conserva`);
 }
 // precios: solo cambian los parámetros comerciales que faltaban (legumbres, pollo mayorista y maní en cáscara)
-const NUEVOS = { legum: ['precio_local'], pollo: ['precio_otro'], manic: ['precio_otro'] };
-const pDif = Object.keys(SN.productos).flatMap(p => Object.keys(SN.productos[p]).filter(k => JSON.stringify(SN.productos[p][k]) !== JSON.stringify(D.productos[p][k]) && !(NUEVOS[p] || []).includes(k)).map(k => `${p}.${k}`));
-control(pDif.length === 0 && Object.keys(D.productos).length === Object.keys(SN.productos).length, `precios y unidades sin cambios salvo los parámetros comerciales que faltaban ${pDif.join(', ')}`);
+// desde el 11/12/2026 «hortalizas» y «fruta» se reemplazan por las especies de la huerta y de los frutales
+const NUEVOS = { legum: ['precio_local'], pollo: ['precio_otro'], manic: ['precio_otro'] }, REEMPL = ['hort', 'fruta'], ESPK = Object.keys(D.agro.especies);
+const pDif = Object.keys(SN.productos).filter(p => !REEMPL.includes(p)).flatMap(p => Object.keys(SN.productos[p]).filter(k => JSON.stringify(SN.productos[p][k]) !== JSON.stringify(D.productos[p][k]) && !(NUEVOS[p] || []).includes(k)).map(k => `${p}.${k}`));
+control(pDif.length === 0 && Object.keys(D.productos).length === Object.keys(SN.productos).length - REEMPL.length + ESPK.length && REEMPL.every(p => !D.productos[p]),
+  `precios y unidades sin cambios salvo los parámetros comerciales que faltaban y las especies que reemplazan a hortalizas y fruta ${pDif.join(', ')}`);
 const P14 = Object.fromEntries(D.destinos.param.map(x => [x.k, x.v]));
 control(Math.abs(D.productos.legum.precio_local - P14.legum_kg) < 1e-9 && Math.abs(D.productos.pollo.precio_otro - P14.pollo_mayor_lb * 2.20462) < 0.01 && Math.abs(D.productos.manic.precio_otro - P14.mani_cascara_lb) < 1e-9,
   'los parámetros comerciales nuevos son los de la tabla de destinos');
-control(D.actividades.length === Object.keys(SN.unidades).length && D.actividades.every(a => JSON.stringify(a.unidad) === JSON.stringify(SN.unidades[a.a])), 'parámetros técnicos de las actividades sin cambios');
+control(D.actividades.length === Object.keys(SN.unidades).length && D.actividades.filter(a => !['HUE', 'FRU'].includes(a.a)).every(a => JSON.stringify(a.unidad) === JSON.stringify(SN.unidades[a.a])), 'parámetros técnicos de las actividades sin cambios salvo huerta y frutales');
+{ // huerta y frutales: mismas superficies de referencia, vida útil, inversión de la huerta y tierra; cambian solo producción, costos, jornales y agua por especie
+  const un = a => D.actividades.find(x => x.a === a).unidad, iguales = ['ub', 'u', 'wcu', 'vida', 'land', 'maiz'];
+  control(['HUE', 'FRU'].every(a => iguales.every(k => JSON.stringify(un(a)[k]) === JSON.stringify(SN.unidades[a][k]))) && un('HUE').inv === SN.unidades.HUE.inv && un('HUE').invj === SN.unidades.HUE.invj,
+    'huerta y frutales conservan su tierra, su vida útil y la inversión de la huerta');
+  const H = D.agro.huerta, F = D.agro.frutales;
+  control(Object.entries(un('HUE').out).every(([e, k]) => Math.abs(k - D.agro.especies[e].kg_diseno / (H.m2 / 10000)) < 2.5) && Math.abs(un('HUE').jor - H.jor_ha) < 1e-3 && Math.abs(un('HUE').cost - H.costo_ha) < 1e-3,
+    'la unidad de la huerta es el diseño por sectores llevado a una hectárea');
+  control(Object.entries(un('FRU').out).every(([e, k]) => Math.abs(k - F.especies.find(x => x.e === e).kg_ha_mezcla) < 1) && Math.abs(un('FRU').cost - F.costo_ha) < 1 && Math.abs(un('FRU').inv - F.inv_ha) < 1,
+    'la unidad de los frutales es la mezcla de especies en madurez');
+}
 control(JSON.stringify(D.avicola.base) === JSON.stringify(SN.avicola_base), 'diseño avícola sin cambios');
 // ------------------------------------------------------------------ destino de toda la producción (11/12/2026)
-const MER = { hort: 0.10, fruta: 0.10, plat: 0.05, legum: 0.02 }, ACO = { hort: 0.03, fruta: 0.03, plat: 0.02, legum: 0.05 };
+const MER = { plat: 0.05, legum: 0.02 }, ACO = { plat: 0.02, legum: 0.05 };
+for (const [e, v] of Object.entries(D.agro.especies)) { MER[e] = v.merma; ACO[e] = v.acond; }
 const PROC = { chp: 'CHP', chl: 'CHL', chc: 'CHC', mani: 'MAN' };
 for (const i of IM) {
   const M = D.impl[i].matriz, im = D.impl[i], Ly = im.Ly;
@@ -202,15 +221,16 @@ for (const i of IM) {
       if (['produccion', 'entradas', 'autoconsumo', 'transformacion', 'uso_interno', 'venta', 'merma'].some(k => f[k][y] < -0.5) || f.existencias[y] !== 0) malN.push(`${p} ${2027 + y}`);
       const nec = dem * M.pe[y], disp = f.produccion[y] + f.entradas[y] - f.transformacion[y] - f.uso_interno[y];
       if (f.autoconsumo[y] > nec + 0.5) malA.push(`${p} ${2027 + y}`);
-      if (dem > 0 && disp >= nec + 0.5 && Math.abs(f.autoconsumo[y] - nec) > 0.5) malP.push(`${p} ${2027 + y}`);
+      if (dem > 0 && disp >= nec + 0.5 && Math.abs(f.autoconsumo[y] - nec) > 0.5 && !D.agro.especies[p]) malP.push(`${p} ${2027 + y}`);
       if (f.venta[y] + f.autoconsumo[y] + f.merma[y] > disp + 1) malV.push(`${p} ${2027 + y}`);
-      if (MER[p] && Math.abs(f.merma[y] - f.venta_pedidos[y] * MER[p] / (1 - MER[p])) > 0.5) malM.push(`${p} ${2027 + y}`);
+      const alm = D.agro.especies[p] ? im.agro.especies[p].perdida_anual[y] : 0;   // pérdida de la fruta y hortaliza guardada para la casa
+      if (MER[p] && Math.abs(f.merma[y] - alm - f.venta_pedidos[y] * MER[p] / (1 - MER[p])) > 0.5) malM.push(`${p} ${2027 + y}`);
       if (pr && p !== 'maiz') {
         const fac = f.venta_pedidos[y] * pr.precio_local + f.venta_otros[y] * (pr.precio_otro || 0);
         // tolerancia por el redondeo publicado: cantidades a 0,1 y precios a 4 decimales
         if (Math.abs(fac - M.eco[p].facturacion[y]) > 1 + 0.06 * (pr.precio_local + (pr.precio_otro || 0)) + 1e-4 * Math.abs(fac)) malF.push(`${p} ${2027 + y}`);
       }
-      if (ACO[p] && M.d14 && M.d14.acond[p] && Math.abs(M.d14.acond[p][y] - (f.venta[y] + f.merma[y]) * ACO[p]) > 0.5) malC.push(`${p} ${2027 + y}`);
+      if (ACO[p] && M.d14 && M.d14.acond[p] && Math.abs(M.d14.acond[p][y] - (f.venta[y] + f.merma[y] - alm) * ACO[p]) > 0.5) malC.push(`${p} ${2027 + y}`);
     }
   }
   control(malB.length === 0, `${i}: balance físico cerrado y ningún producto sin destino en 20 años ${malB.slice(0, 3).join(', ')}`);
@@ -244,6 +264,98 @@ control(IM.every(i => Object.entries(D.impl[i].matriz.dem).every(([p, v]) => D.i
 control(IM.every(i => Math.abs(D.impl[i].matriz.pe[19] - 76 * 11 / 12) < 1e-3), 'el autoconsumo de régimen corresponde a 76 residentes 11 meses por año, no a 100');
 // las ventas condicionadas se informan por separado
 control(IM.every(i => ['pollo_mayorista', 'legumbres', 'mani_cascara'].every(k => Array.isArray(D.impl[i].condicionado.anual[k]))), 'el potencial condicionado se informa por implementación');
+// ------------------------------------------------------------------ huerta, frutales y suero (11/12/2026)
+{
+  const AGd = D.agro, H = AGd.huerta, F = AGd.frutales, E = AGd.especies, SU = D.suero;
+  const huertaE = Object.keys(E).filter(e => E[e].g === 'huerta'), frutaE = Object.keys(E).filter(e => E[e].g === 'fruta');
+  // superficies: los sectores suman la superficie aprobada de la huerta y las especies frutales suman el 100 % del área de frutales
+  control(Math.abs(s(H.sectores.map(x => x.m2)) - H.m2) < 1e-6 && IM.every(i => Math.abs(Math.max(...D.impl[i].Ly.HUE) * 10000 - H.m2) < 1e-6), `los sectores de la huerta suman ${H.m2} m², la superficie aprobada de las cuatro implementaciones`);
+  control(Math.abs(s(F.especies.map(x => x.share)) - 1) < 1e-9 && IM.every(i => D.impl[i].agro.fru_ha.every((v, y) => Math.abs(v - D.impl[i].Ly.FRU[y]) < 1e-3)), 'las especies frutales ocupan exactamente el área de frutales aprobada de cada año');
+  const semb = s(H.sectores.flatMap(x => x.ciclos.map(() => x.m2)));
+  control(Math.abs(semb - H.sembrada_m2) < 1 && H.sembrada_m2 > H.m2, `superficie física de ${H.m2} m² y superficie sembrada acumulada de ${H.sembrada_m2} m² (con el caupí de abono verde) informadas por separado`);
+  // sin cultivos duplicados: ninguna especie de la huerta o de los frutales repite un producto con superficie propia
+  const PROPIOS = ['plat', 'arroz', 'legum', 'cafe', 'cacao', 'mani', 'manic', 'maiz', 'cana'];
+  control(huertaE.every(e => !frutaE.includes(e)) && Object.keys(E).every(e => !PROPIOS.includes(e) && !SN.productos[e]), 'ninguna especie se cuenta en dos actividades ni repite un cultivo con superficie propia');
+  control(['yuca', 'fréjol'].every(n => H.no_elegidas.some(x => x.n.toLowerCase().includes(n))), 'yuca y fréjol quedan fuera de la huerta porque ya tienen superficie propia');
+  // calendarios: cada cosecha cae dentro del ciclo de campo y ningún sector tiene dos ciclos a la vez
+  const malCal = [];
+  for (const x of H.sectores) {
+    const usados = new Set();
+    for (const c of x.ciclos) {
+      if (c.cosecha.some(m => !c.campo.includes(m))) malCal.push(`${x.id} ${c.e} cosecha fuera del campo`);
+      const primera = c.campo.findIndex(m => c.cosecha.includes(m));                     // la primera cosecha, contada desde la siembra del ciclo
+      if (c.e !== 'caupi' && c.campo.length < 12 && primera < 1) malCal.push(`${x.id} ${c.e} cosecha en el mes de siembra`);
+      for (const m of c.campo) { if (usados.has(m)) malCal.push(`${x.id} mes ${m} con dos ciclos`); usados.add(m); }
+    }
+  }
+  control(malCal.length === 0, `calendarios biológicos de la huerta coherentes ${malCal.slice(0, 3).join(', ')}`);
+  const malF = F.especies.filter(f => f.curva[0] > 0 && !['papaya', 'maracuya'].includes(f.e) || f.cosecha.length === 0 || Math.max(...f.curva) !== 1);
+  control(malF.length === 0, `los frutales perennes no producen en su primer año y cada especie tiene su curva y sus meses de cosecha ${malF.map(f => f.e).join(', ')}`);
+  control(Object.values(E).every(v => Math.abs(s(v.cosecha_mes) - 1) < 1e-3), 'el perfil de cosecha de cada especie reparte el 100 % de su producción entre los meses del año');
+  // precios por especie: productor ≤ venta directa ≤ compra al por menor, con fuente y clase de certeza
+  control(Object.entries(E).every(([e, v]) => D.productos[e] && D.productos[e].precio_local === v.pv && D.productos[e].precio_compra === v.pa && v.pprod <= v.pv && v.pv <= v.pa && v.f.length > 10 && v.clase.length > 0),
+    'cada especie tiene precio de productor, de venta directa y de compra evitada ordenados, con fuente y clase de certeza');
+  for (const i of IM) {
+    const im = D.impl[i], M = im.matriz, ag = im.agro;
+    // la casa consume lo que necesita su población de cada mes; lo que se vende es lo que la casa no consumió en ese mes
+    const malA = [], malV = [], malQ = [];
+    for (const e of Object.keys(E)) {
+      const x = ag.especies[e]; if (!x) continue;
+      if (x.casa_max_exceso > 0.01) malA.push(e);
+      if (x.casa_dic.some(v => v > 0.01)) malA.push(e + ' en diciembre');
+      if (x.casa_anual.some((v, y) => v > E[e].dem * M.pe[y] + 0.5)) malA.push(e + ' sobre la necesidad anual');
+      x.venta_mes.forEach((v, m) => { if (v > 0.5 && x.casa_mes[m] < x.dem_mes[m] - 0.5) malV.push(`${e} mes ${m + 1}`); });
+      if (M.fis[e].venta_otros.some(v => v > 0.5)) malQ.push(e);
+    }
+    control(malA.length === 0, `${i}: el consumo de la casa por especie no supera la necesidad de su población, mes a mes y en diciembre ${malA.slice(0, 3).join(', ')}`);
+    control(malV.length === 0, `${i}: no se vende fruta ni hortaliza en un mes en que la casa no cubrió lo suyo ${malV.slice(0, 3).join(', ')}`);
+    control(malQ.length === 0, `${i}: huerta y frutales se venden solo por pedidos, sin mayoristas supuestos ${malQ.join(', ')}`);
+    control(Object.keys(E).every(e => !M.fis[e] || M.fis[e].sin_destino.every(v => v < 0.5) && M.fis[e].venta.every((v, y) => Math.abs(v - M.fis[e].venta_pedidos[y] - M.fis[e].venta_otros[y]) < 0.5)), `${i}: todo excedente de huerta y frutales tiene un destino explícito`);
+    // suero: sale de la leche procesada en la planta láctea
+    const S = im.suero, ms = SU.comp_valores.ms;
+    control(S.leche.every((v, y) => Math.abs(v - M.fis.leche.transformacion[y]) < 1), `${i}: el suero se calcula con la leche que procesa la planta láctea cada año`);
+    control(S.generado.every((v, y) => Math.abs(v - (S.leche[y] - S.queso_kg[y])) < 1) && S.queso_kg.every((v, y) => Math.abs(v - M.fis.queso.produccion[y] / 2.20462) < 1), `${i}: suero generado = leche procesada − queso elaborado`);
+    control(S.disponible.every((v, y) => Math.abs(v - S.generado[y] + S.perdida[y]) < 1 && S.usado[y] <= v + 1 && Math.abs(S.usado[y] + S.no_usado[y] - v) < 1), `${i}: el suero usado nunca supera el disponible y lo que no se usa tiene destino`);
+    control(Object.keys(S.mes_uso_anios).every(a => S.mes_uso_anios[a].every((u, m) => u <= S.mes_disp_anios[a][m] + 1)), `${i}: el uso de cada mes no supera el suero de ese mes: no se acumula de un mes a otro`);
+    control(Object.entries(S.uso_cat).every(([c, v]) => SU.cat.find(x => x.k === c).apto || v.every(z => z < 0.5)), `${i}: las lactantes, los destetados y la recría no reciben suero`);
+    // raciones: cumplen los requerimientos, no superan la materia seca de la ración aprobada y el suero se cuenta en materia seca
+    const malR = [], malD = [];
+    for (const [c, cc] of Object.entries(S.comparacion)) {
+      const cat = SU.cat.find(x => x.k === c), q = cat.req;
+      for (const r of cc.anios) {
+        if (r.em1 < q.em - 1 || r.pb1 < q.pb - 0.01 || r.lys1 < q.lys - 1e-3) malR.push(`${c} ${r.W}`);
+        if (r.ms1 > cat.dia * 0.88 + 1e-3 || r.W > cat.lmax + 1e-9 || r.W * ms > cat.smax * r.ms1 + 1e-3) malR.push(`${c} MS ${r.W}`);
+        const ahorroMS = Object.keys(r.base).reduce((z, k) => z + (r.base[k] - r.suero[k]) * SU.dm_ing[k], 0);
+        if (Math.abs(r.ms1 - r.ms0) < 1e-3 && Math.abs(ahorroMS - r.W * ms) > 0.005) malD.push(`${c} ${r.W}`);
+      }
+    }
+    control(malR.length === 0, `${i}: las raciones con suero cumplen energía, proteína y lisina de cada categoría dentro de la materia seca aprobada ${malR.slice(0, 3).join(', ')}`);
+    control(malD.length === 0, `${i}: el suero reemplaza alimento seco por su materia seca (${ms * 100} %), no litro por kilo ${malD.slice(0, 3).join(', ')}`);
+    // insumos sustituidos descontados y costos de manejo incluidos
+    const A0 = AG0.impl[i], P = S.param;
+    control(im.anual.maiz_uso.slice(0, 20).every((v, y) => Math.abs(v - A0.anual.maiz_uso[y] + S.dmaiz[y]) < 2), `${i}: el maíz que deja de comer el cerdo se descuenta del maíz usado`);
+    const dc = y => Object.keys(im.econ_act).filter(a => !['HUE', 'FRU'].includes(a)).reduce((z, a) => z + im.econ_act[a].anual.costo_directo[y] - (A0.act[a] ? A0.act[a].costo_directo[y] : 0), 0);
+    const pe = [];
+    for (let y = 0; y < 20; y++) { const esp = (1 + P.imp) * (S.costo[y] - S.dresto[y]) + (1 + P.imp) * P.pmc * (im.anual.maiz_comp[y] - A0.anual.maiz_comp[y]); if (Math.abs(dc(y) - esp) > 3) pe.push(2027 + y); }
+    control(pe.length === 0, `${i}: el costo de las demás actividades cambia solo por la soya y los insumos que reemplaza el suero, el maíz que se deja de comprar y el costo de manejo ${pe.slice(0, 3).join(', ')}`);
+    control(S.usado.every((u, y) => u < 0.5 ? S.costo[y] < 0.01 && S.jornales[y] < 0.01 : S.costo[y] > 0 && S.jornales[y] > 0 && S.ahorro[y] - S.costo[y] - S.jornales[y] * P.jornal > 0), `${i}: el suero se usa solo los años en que su ahorro cubre manejo y jornales, y esos costos se cargan`);
+    control(S.inversion.every((v, y) => v < 0.5 || S.usado.slice(y, y + 5).some(u => u > 0.5)), `${i}: el equipo del suero se compra solo cuando se usa`);
+    // sin doble conteo: el suero no se factura y la quesería factura lo mismo que antes; la leche y el queso no cambian
+    control(!M.fis.suero && !M.eco.suero && M.eco.queso.facturacion.every((v, y) => Math.abs(v - A0.eco.queso.facturacion[y]) < 1) && M.sub.suero.nota.toLowerCase().includes('transferencia interna'), `${i}: el suero es transferencia interna: ni la quesería lo factura ni el modelo lo cuenta como venta`);
+    // actividades no vinculadas: producción, consumo y venta de los demás productos sin cambios
+    const mal0 = [];
+    for (const [p, f0] of Object.entries(A0.fis)) {
+      if (['hort', 'fruta', 'maiz'].includes(p) || !M.fis[p]) continue;
+      for (const k of ['produccion', 'autoconsumo', 'venta', 'merma', 'transformacion']) if (f0[k].some((v, y) => Math.abs(v - M.fis[p][k][y]) > 0.5)) mal0.push(`${p}.${k}`);
+      if (A0.eco[p].facturacion.some((v, y) => Math.abs(v - M.eco[p].facturacion[y]) > 1)) mal0.push(`${p}.facturacion`);
+    }
+    control(mal0.length === 0 && Object.keys(A0.fis).filter(p => !['hort', 'fruta'].includes(p)).every(p => M.fis[p]), `${i}: los demás productos producen, consumen y venden lo mismo que antes ${mal0.slice(0, 4).join(', ')}`);
+    control(Object.keys(im.econ_act).filter(a => !['HUE', 'FRU'].includes(a)).every(a => !A0.act[a] || im.econ_act[a].anual.escala.every((v, y) => Math.abs(v - A0.act[a].escala[y]) < 1e-6)), `${i}: escalas de todas las actividades iguales a las aprobadas`);
+    // la plataforma usa las cifras del modelo
+    control(Object.keys(E).every(e => !ag.especies[e] || Math.abs(ag.especies[e].prod - s(M.fis[e].produccion.slice(15, 20)) / 5) < 0.2), `${i}: las fichas de especie muestran la producción del modelo`);
+  }
+  control(Math.abs(s(Object.values(E).filter(v => v.kg_diseno).map(v => v.kg_diseno)) - H.kg) < 2, 'la producción de diseño de la huerta suma lo de cada especie');
+}
 // privacidad: sin correos, teléfonos ni claves en los datos publicados
 const txt = readFileSync(new URL('../public/data/proyecto.json', import.meta.url), 'utf8') + readFileSync(new URL('../public/data/fotos.json', import.meta.url), 'utf8');
 control(!/[\w.+-]+@[\w-]+\.(com|ec|org|net)\b/.test(txt), 'sin direcciones de correo en los datos');

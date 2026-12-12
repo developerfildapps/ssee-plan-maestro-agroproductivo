@@ -91,3 +91,23 @@ Cada validación condiciona una parte del plan. Las fechas salen del plan de eje
 - Plazo: agosto de 2027 a junio de 2028.
 - Condiciona: Ventas condicionadas del pollo, las legumbres y el maní en cáscara.
 - Si el resultado es desfavorable: El pollo se ajusta con menos lotes en esos años; legumbres al consumo de la casa y la leche que sobre a los terneros.
+
+## V10 · Análisis del suero y prueba de consumo
+
+- Qué se mide: Materia seca, proteína, lactosa, sodio y acidez del suero de la quesería propia, y consumo voluntario de los cerdos de 25 a 60 kg.
+- Motivo: La composición del suero es la de referencia y la ración con suero supone hasta 25 % de su materia seca.
+- Método: Dos muestras de suero en laboratorio y dos semanas de registro de consumo, peso y diarrea en un corral.
+- Responsable: Encargado de la planta láctea con el veterinario.
+- Plazo: primer trimestre de 2032, antes del primer año con suero.
+- Condiciona: Uso del suero en la ración.
+- Si el resultado es desfavorable: Se baja la inclusión o el suero va a la compostera; el modelo vuelve a la dieta aprobada.
+
+## V11 · Inventario de frutales existentes
+
+- Qué se mide: Aguacates, naranjos y limoneros del predio: cantidad, edad, estado y ubicación.
+- Motivo: Los archivos del proyecto no registran ese inventario; el plan los toma como plantas nuevas.
+- Método: Recorrida con GPS árbol por árbol y foto de cada uno.
+- Responsable: Encargado de granja.
+- Plazo: enero de 2027.
+- Condiciona: Cantidad de plantas nuevas de cada especie y fecha de la primera cosecha.
+- Si el resultado es desfavorable: Sin efecto: el plan ya compra todas las plantas.

@@ -34,8 +34,10 @@ def calcular(pl, d, esc='esperado'):
         mu = emult(a, esc)
         q = np.array([sum(b[a][c] * ramp(a, y - c) * (0.5 if (y == 0 and c == 0 and a in med) else 1.0) for c in range(y + 1)) * mu for y in range(NY)])
         for p, k in A[a]['out'].items():
-            if k > 0: prod_a.setdefault(p, {})[a] = q * k
-            elif k < 0: ins_a.setdefault(p, {})[a] = q * (-k)
+            rp = (A[a].get('ramp_out') or {}).get(p)
+            qp = q if rp is None else np.array([sum(b[a][c] * rp[min(y - c, len(rp) - 1)] for c in range(y + 1)) * mu for y in range(NY)])
+            if k > 0: prod_a.setdefault(p, {})[a] = qp * k
+            elif k < 0: ins_a.setdefault(p, {})[a] = qp * (-k)
     # ---- ajustes de destino (11/12/2026): queso adicional con la leche que sobra, chacinados y maní procesados según su destino
     q14 = d.get('d14'); D14 = G.get('destino14')
     if q14 is not None and D14:
@@ -63,6 +65,13 @@ def calcular(pl, d, esc='esperado'):
     # ---- economía por actividad y año
     imp = 1 + G['imprev']; pmc = G['p_maiz_c']
     maiz_uso = {a: L[a] * max(A[a].get('maiz', 0.0), 0.0) for a in AK if L[a].max() > 1e-9 and A[a].get('maiz', 0.0) > 0}
+    # suero en las dietas porcinas (11/12/2026): menos maíz y menos soya en los cerdos, más el costo y los jornales de manejo
+    s16 = d.get('s16'); cerdos_ = [a for a in ('CEC', 'CEK') if a in L and L[a].max() > 1e-9]; sh16 = {}
+    if s16 is not None and np.max(s16['usado']) > 0 and cerdos_:
+        tl_ = sum(L[a] for a in cerdos_)
+        for a in cerdos_:
+            sh16[a] = np.divide(L[a], tl_, out=np.zeros(NY), where=tl_ > 1e-9)
+            maiz_uso[a] = maiz_uso[a] - sh16[a] * np.array(s16['dmaiz'])
     uso_tot = sum(maiz_uso.values()) if maiz_uso else np.zeros(NY)
     comp = np.array(R['maiz_comp']); propio_usado = np.minimum(np.array(R['maiz_prod']), uso_tot)
     econ = {}
@@ -96,6 +105,8 @@ def calcular(pl, d, esc='esperado'):
                 if k > 0 and p in q14['acond'] and q14['acond'][p].max() > 0 and p in prod_a and a in prod_a[p]:
                     tot_p = sum(prod_a[p].values()); fa_ = np.divide(prod_a[p][a], tot_p, out=np.zeros(NY), where=tot_p > 1e-9)
                     costo = costo + fa_ * q14['acond'][p] * imp
+        if a in sh16:                                                         # ración con suero: ahorro de soya y otros insumos y costo de manejo
+            costo = costo + sh16[a] * (np.array(s16['costo']) - np.array(s16['dresto'])) * imp; aj_jor = aj_jor + sh16[a] * np.array(s16['jornales'])
         maiz_propio = f_mz * propio_usado                                       # kg de maíz propio que recibe (transferencia interna)
         fa = FISICA.get(a, (1, A[a].get('u', '')))
         produccion = {p: prod_a[p][a] for p, k in A[a]['out'].items() if k > 0 and p in prod_a and a in prod_a[p]}

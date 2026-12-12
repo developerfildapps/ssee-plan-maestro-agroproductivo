@@ -4,6 +4,10 @@ Versiones del Plan Maestro Agroproductivo. Ninguna versión anterior se borró: 
 
 ## Versión 13.2 · 2026-12-11
 
+Huerta, frutales y suero. La huerta de 0,23 ha pasa a once especies en sectores rotados con siembras escalonadas y los frutales a siete especies con marco, curva de producción y cosecha propias. Cada especie tiene precio, merma, acondicionamiento y consumo de la casa mes a mes. El suero de la quesería entra en la ración de los cerdos de 25 a 60 kg por formulación de mínimo costo, limitado por el suero de cada mes. Las superficies, escalas, obras y calendarios no cambian.
+
+## Versión 13.2 · 2026-12-11
+
 Destino de toda la producción. Ningún producto queda sin destino. La leche que sobra va a queso adicional en la planta láctea o a la cría de los terneros; las legumbres se venden por pedidos; el pollo que excede los pedidos en los años de crecimiento va a tiendas y mayoristas; chacinados y maní se elaboran según su destino; hortalizas, fruta y plátano llevan merma y acondicionamiento. Matriz física y económica por producto, año e implementación. Las escalas, superficies, obras y calendarios no cambian.
 
 ## Versión 13.2 · 2026-12-11

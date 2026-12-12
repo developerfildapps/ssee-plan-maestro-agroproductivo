@@ -2,6 +2,10 @@
 
 | Inconsistencia | Dónde estaba | Corrección | Estado |
 | --- | --- | --- | --- |
+| Huerta y frutales con un rinde y un precio promedio | Modelo v13.2: «hortalizas» a 30 t/ha y USD 0,60 y «fruta» a 8 t/ha y USD 0,50 sin composición | Once hortalizas en sectores rotados dentro de las 0,23 ha y siete frutales con marco, curva y cosecha por especie, cada una con precio, merma y destino propios | corregida con hipótesis |
+| Consumo de la casa sin estacionalidad | Modelo v13.2: la casa consumía en el año lo que se cosechaba en cualquier mes | Consumo mes a mes con la casa vacía en diciembre y conservación limitada por especie; lo que no se consume en el mes se vende | corregida |
+| Suero de la quesería sin efecto en la dieta porcina | Modelo v13.2: el suero iba a los cerdos y la dieta no lo descontaba | Ración de mínimo costo con suero en las categorías aptas, asignación mensual limitada por el suero producido y costos de manejo | corregida con hipótesis |
+| Inventario de frutales existentes | Pedido de la Orden: aguacates, naranjos y limoneros identificados | No hay conteo ni ubicación en los archivos del proyecto; el plan los toma como plantas nuevas hasta el inventario de la validación V11 | pendiente de la Orden |
 | Producción sin destino | Modelo v13.2: leche, legumbres, pollo, chacinados y maní quedaban como sobrante sin valor en algunos años de las cuatro implementaciones | Cada producto tiene destino: queso adicional, cría de terneros, venta por pedidos, venta mayorista condicionada o transformación ajustada al destino | corregida |
 | Legumbres y maní en cáscara sin parámetros comerciales | Modelo v13.2: sin precio ni capacidad de venta | Precio de referencia publicado o comparable, capacidad por consumidor y venta condicionada | corregida con hipótesis |
 | Hortalizas, fruta y plátano sin merma ni acondicionamiento | Modelo v13.2: toda la producción vendida llegaba al cliente sin costo de preparación | Merma comercial y costo de acondicionamiento por kilo | corregida con hipótesis |
@@ -15,4 +19,4 @@
 | Título de la planilla en línea | «Inversión por etapas · Versión 7» contiene hojas de las versiones 12, 13 y 13.2 | Se documenta; el título no se cambió para no romper enlaces | documentada |
 | Caña propia contada como material de obra y como venta | Corridas con galpones de guadua (implementación B y variantes) de la versión 13.2 inicial | Desde 2031 la caña de cada sección nueva y de cada reposición sale de la cosecha propia y se descuenta de la venta, primero la rolliza y después la preservada; el faltante se compra a USD 3,50. Se volvieron a correr las 16 corridas con guadua | corregida |
 | Inversión de cada año cargada en el primer trimestre | Caja mensual del modelo | Se informa en la plataforma; el efectivo externo real puede ser algo menor si la obra se escalona dentro del año | documentada |
-| Implementación mínima por encima de su tope | Tope nominal de USD 100.000 | El plan mide USD 188.034 con la unidad avícola de 3.240 m², el sitio de USD 12.000, la bodega con silos y el segundo reservorio adelantado por el agua de faena | documentada |
+| Implementación mínima por encima de su tope | Tope nominal de USD 100.000 | El plan mide USD 176.979 con la unidad avícola de 3.240 m², el sitio de USD 12.000, la bodega con silos y el segundo reservorio adelantado por el agua de faena | documentada |

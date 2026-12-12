@@ -99,6 +99,8 @@ lineas = [
     'Demografía: seminaristas, padres, ingresos, egresos, población y gasto de cada año, con fórmulas a partir de los datos de la Orden.',
     'Corrección demográfica: indicadores antes de la corrección, con el cálculo A y con el cálculo B para las cuatro implementaciones.',
     'Destino de la producción: matriz física y conciliación económica por producto de cada implementación, parámetros de destino y ventas condicionadas.',
+    'Huerta y frutales: matriz por especie de cada implementación con facturación, consumo valuado, margen y aporte por fórmula; parámetros comerciales por especie y sectores de la huerta.',
+    'Suero: suero generado, usado y enviado a la compostera por año con fórmulas, ahorro neto en la ración porcina y comparación de raciones por categoría.',
     'Resumen: las cuatro implementaciones con efectivo externo máximo, aporte, cobertura y VAN.',
     'Cascada: del total de ventas al aporte económico en régimen (promedio de 2042 a 2051).',
     'Caja anual: caja monetaria por año de 2027 a 2046 para cada implementación.',
@@ -697,6 +699,91 @@ for k_, i in enumerate(IMPL):
     for j, key in enumerate(['pollo_mayorista', 'legumbres', 'mani_cascara']): val(ws, r, 3 + j, c_[key], USD)
     frm(ws, r, 6, f'=SUM(C{r}:E{r})', USD)
 anchos(ws, [44, 14, 14, 14, 14, 16, 14, 14, 12, 12, 12])
+
+# ---------------------------------------------------------------- huerta y frutales por especie (11/12/2026)
+AG = D['agro']; E = AG['especies']; MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
+ws = hoja('Huerta y frutales', 'Huerta y frutales por especie', 'Régimen, promedio de 2042 a 2046. Cantidades del modelo en azul; facturación, consumo valuado, margen y aporte con fórmulas a partir de los precios de la tabla de parámetros.')
+ws.cell(4, 1, 'Parámetros comerciales por especie').font = NEGRITA
+cabecera(ws, 5, ['Especie', 'Grupo', 'Demanda de la casa, kg por persona y año', 'Compra evitada, USD/kg', 'Venta por pedidos, USD/kg', 'Productor, USD/kg', 'Merma comercial', 'Acondicionamiento, USD/kg', 'Conservación, meses', 'Clase de certeza', 'Fuente'])
+FILA_P = {}
+for k_, (e, v) in enumerate(E.items()):
+    r = 6 + k_; FILA_P[e] = r
+    ws.cell(r, 1, v['n']).font = NEGRO; ws.cell(r, 2, 'huerta' if v['g'] == 'huerta' else 'frutales').font = NEGRO
+    val(ws, r, 3, v['dem'], '0.0').fill = FAMA
+    for j, key in enumerate(['pa', 'pv', 'pprod']): val(ws, r, 4 + j, v[key], '0.00').fill = FAMA
+    val(ws, r, 7, v['merma'], PCT); val(ws, r, 8, v['acond'], '0.00'); val(ws, r, 9, v['alm'], ENT)
+    ws.cell(r, 10, v['clase']).font = NEGRO; ws.cell(r, 11, v['f']).font = NEGRO
+fila = 7 + len(E)
+for i in IMPL:
+    s = D['impl'][i]['agro']['especies']; fru = D['impl'][i]['agro']['fru_ha'][15]
+    ws.cell(fila, 1, f"Implementación {i} · {D['impl'][i]['nombre']} · frutales {fru:.2f} ha en régimen".replace('.', ',')).font = NEGRITA
+    cabecera(ws, fila + 1, ['Especie', 'Producción, kg', 'Casa, kg', 'Venta, kg', 'Merma, kg', 'Compostera, kg', 'Costos', 'Facturación', 'Consumo valuado', 'Margen', 'Aporte', 'Control: facturación del modelo'])
+    r0 = fila + 2
+    for k_, e in enumerate(E):
+        r = r0 + k_; x = s.get(e, {}); f_ = D['impl'][i]['matriz']['fis'].get(e)
+        ws.cell(r, 1, E[e]['n']).font = NEGRO
+        for j, key in enumerate(['prod', 'casa', 'venta', 'merma']): val(ws, r, 2 + j, x.get(key, 0), ENT)
+        val(ws, r, 6, sum(f_['uso_interno'][15:20]) / 5 if f_ else 0, ENT); val(ws, r, 7, x.get('costos', 0), USD)
+        pr = FILA_P[e]
+        frm(ws, r, 8, f"=D{r}*'Huerta y frutales'!$E${pr}"); frm(ws, r, 9, f"=C{r}*'Huerta y frutales'!$D${pr}")
+        frm(ws, r, 10, f'=H{r}-G{r}'); frm(ws, r, 11, f'=J{r}+I{r}'); val(ws, r, 12, x.get('fact', 0), USD)
+    r = r0 + len(E); ws.cell(r, 1, 'Total').font = NEGRITA
+    for c in range(2, 13): frm(ws, r, c, f'=SUM({COL(c)}{r0}:{COL(c)}{r - 1})', ENT if c < 7 else USD, NEGRITA)
+    fila = r + 2
+ws.cell(fila, 1, 'Sectores de la huerta: cultivo de cada mes (los meses de cosecha van en mayúsculas)').font = NEGRITA
+cabecera(ws, fila + 1, ['Sector', 'm²'] + MESES)
+for k_, sct in enumerate(AG['huerta']['sectores']):
+    r = fila + 2 + k_; ws.cell(r, 1, f"{sct['id']} · {sct['n']}").font = NEGRO; val(ws, r, 2, sct['m2'], ENT)
+    for m in range(1, 13):
+        c_ = next((c for c in sct['ciclos'] if m in c['campo']), None)
+        if c_: ws.cell(r, 2 + m, (c_['n'].upper() if m in c_['cosecha'] else c_['n'].lower())[:14]).font = NEGRO
+r = fila + 2 + len(AG['huerta']['sectores']); ws.cell(r, 1, 'Superficie física').font = NEGRITA; frm(ws, r, 2, f'=SUM(B{fila + 2}:B{r - 1})', ENT, NEGRITA)
+ws.cell(r + 1, 1, f"Superficie sembrada acumulada en el año, con el abono verde: {AG['huerta']['sembrada_m2']:,.0f} m²".replace(',', '.')).font = NEGRO
+anchos(ws, [44, 14, 14, 14, 14, 14, 14, 14, 14, 14, 60, 16, 12, 12])
+
+# ---------------------------------------------------------------- suero en la ración porcina (11/12/2026)
+SU_ = D['suero']
+ws = hoja('Suero', 'Suero de la quesería en la ración porcina', 'Suero generado = leche procesada − queso; pérdida de manejo del 2 %. El ahorro es menor costo de la ración: transferencia interna, no facturación. Valores del modelo en azul; balances y ahorro neto con fórmulas.')
+ws.cell(4, 1, 'Jornal, USD').font = NEGRO; val(ws, 4, 2, D['impl']['C']['suero']['param']['jornal'], USD).fill = FAMA
+ws.cell(5, 1, 'Pérdida de manejo').font = NEGRO; val(ws, 5, 2, SU_['log']['perdida'], PCT).fill = FAMA
+fila = 7
+for i in IMPL:
+    S = D['impl'][i]['suero']
+    ws.cell(fila, 1, f"Implementación {i} · {D['impl'][i]['nombre']}").font = NEGRITA
+    cabecera(ws, fila + 1, ['Año', 'Leche procesada, L', 'Queso, kg', 'Suero generado, L', 'Pérdida, L', 'Disponible, L', 'En la ración, L', 'A la compostera, L', 'Maíz sustituido, kg', 'Soya y otros, USD',
+                            'Ahorro bruto', 'Manejo', 'Jornales', 'Jornales, USD', 'Equipo', 'Ahorro neto', 'Control: generado del modelo'])
+    r0 = fila + 2
+    for y in range(NA):
+        r = r0 + y; ws.cell(r, 1, str(ANIOS[y])).font = NEGRO
+        val(ws, r, 2, S['leche'][y], ENT); val(ws, r, 3, S['queso_kg'][y], ENT)
+        frm(ws, r, 4, f'=B{r}-C{r}', ENT); frm(ws, r, 5, f'=D{r}*$B$5', ENT); frm(ws, r, 6, f'=D{r}-E{r}', ENT)
+        val(ws, r, 7, S['usado'][y], ENT); frm(ws, r, 8, f'=F{r}-G{r}', ENT); val(ws, r, 9, S['dmaiz'][y], ENT); val(ws, r, 10, S['dresto'][y], USD)
+        val(ws, r, 11, S['ahorro'][y], USD); val(ws, r, 12, S['costo'][y], USD); val(ws, r, 13, S['jornales'][y], NUM); frm(ws, r, 14, f'=M{r}*$B$4', USD)
+        val(ws, r, 15, S['inversion'][y], USD); frm(ws, r, 16, f'=K{r}-L{r}-N{r}-O{r}', USD); val(ws, r, 17, S['generado'][y], ENT)
+    r = r0 + NA; ws.cell(r, 1, 'Total').font = NEGRITA
+    for c in range(2, 18): frm(ws, r, c, f'=SUM({COL(c)}{r0}:{COL(c)}{r - 1})', USD if c in (10, 11, 12, 14, 15, 16) else ENT, NEGRITA)
+    fila = r + 2
+ws.cell(fila, 1, 'Ración media por animal y día en 2040, implementación C').font = NEGRITA
+fila += 1
+for c, cc in D['impl']['C']['suero']['comparacion'].items():
+    rr = cc['anios'][13]; cat = next(x for x in SU_['cat'] if x['k'] == c)
+    ws.cell(fila, 1, cat['n']).font = NEGRITA
+    cabecera(ws, fila + 1, ['Indicador', 'Dieta actual', 'Dieta con suero', 'Diferencia'])
+    filas = [('Maíz, kg', rr['base']['maiz'], rr['suero']['maiz'], '0.000'), ('Soya, kg', rr['base']['soya'], rr['suero']['soya'], '0.000'),
+             ('Otros ingredientes, kg', sum(rr['base'][z] for z in ('polvillo', 'aceite', 'nucleo', 'carbonato')), sum(rr['suero'][z] for z in ('polvillo', 'aceite', 'nucleo', 'carbonato')), '0.000'),
+             ('Suero líquido, L', 0, rr['W'], '0.00'), ('Materia seca total, kg', rr['ms0'], rr['ms1'], '0.000'), ('Energía metabolizable, kcal', rr['em0'], rr['em1'], ENT),
+             ('Proteína bruta, g', rr['pb0'] * 10, rr['pb1'] * 10, ENT), ('Lisina digestible, g', rr['lys0'] * 10, rr['lys1'] * 10, '0.0'), ('Costo diario por animal, USD', rr['costo0'], rr['costo1'], '0.000')]
+    for k_, (n, a_, b_, f_) in enumerate(filas):
+        r = fila + 2 + k_; ws.cell(r, 1, n).font = NEGRO; val(ws, r, 2, a_, f_); val(ws, r, 3, b_, f_); frm(ws, r, 4, f'=C{r}-B{r}', f_)
+    r = fila + 2 + len(filas); ws.cell(r, 1, 'Animales-día en el año').font = NEGRO; val(ws, r, 2, rr['dias'], ENT)
+    ws.cell(r + 1, 1, 'Ahorro anual de la categoría, USD').font = NEGRO; frm(ws, r + 1, 4, f'=-D{r - 1}*B{r}', USD)
+    fila = r + 3
+ws.cell(fila, 1, 'Composición del suero líquido').font = NEGRITA
+cabecera(ws, fila + 1, ['Componente', 'Valor', 'Fuente'])
+for k_, x in enumerate(SU_['comp']):
+    r = fila + 2 + k_
+    for j, key in enumerate(['n', 'v', 'f']): ws.cell(r, 1 + j, x[key]).font = NEGRO
+anchos(ws, [44, 16, 14, 16, 12, 14, 14, 16, 16, 14, 14, 12, 12, 14, 12, 14, 18])
 
 tabla('Validaciones', 'Validaciones pendientes', 'Cada validación condiciona una parte del plan.',
       [('Código', lambda f, r: f['id'], None), ('Validación', lambda f, r: f['n'], None), ('Qué se mide', lambda f, r: f['que'], None),

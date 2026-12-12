@@ -1,7 +1,7 @@
 import asyncio, sys, json
 from playwright.async_api import async_playwright
 BASE = 'http://localhost:8765/ssee-plan-maestro-agroproductivo/index.html'
-SECC = ['inicio', 'proposito', 'comparador', 'territorio', 'mapa', 'mapa/comparar', 'mapa/3d', 'sistema', 'destino', 'actividades', 'actividades/POC', 'avicola', 'infraestructura', 'agua', 'comercializacion', 'trabajo', 'seminario', 'economia', 'inversiones', 'cronograma', 'riesgos', 'ejecucion', 'presentacion', 'documentacion']
+SECC = ['inicio', 'proposito', 'comparador', 'territorio', 'mapa', 'mapa/comparar', 'mapa/3d', 'sistema', 'destino', 'huerta', 'suero', 'actividades', 'actividades/POC', 'avicola', 'infraestructura', 'agua', 'comercializacion', 'trabajo', 'seminario', 'economia', 'inversiones', 'cronograma', 'riesgos', 'ejecucion', 'presentacion', 'documentacion']
 FOTOS = set(sys.argv[1].split(',')) if len(sys.argv) > 1 else {'inicio', 'comparador', 'avicola', 'mapa', 'cronograma'}
 async def main():
     async with async_playwright() as p:
@@ -12,7 +12,7 @@ async def main():
             pg = await ctx.new_page(); errs = []
             pg.on('console', lambda m: errs.append(('console', m.text)) if m.type == 'error' else None)
             pg.on('pageerror', lambda e: errs.append(('page', str(e))))
-            for s in (SECC if nom == 'pc' else ['inicio', 'comparador', 'mapa', 'avicola', 'cronograma', 'presentacion']):
+            for s in (SECC if nom == 'pc' else ['inicio', 'comparador', 'mapa', 'avicola', 'cronograma', 'presentacion', 'huerta', 'suero']):
                 errs.clear()
                 await pg.goto(f'{BASE}#/{s}?i=C&y=2030', wait_until='networkidle')
                 await pg.wait_for_timeout(1500 if '3d' in s or 'mapa' in s else 700)
