@@ -10,9 +10,16 @@ export function render(main, { D }) {
   const lluvia = h('div', { class: 'chart' });
   main.append(seccion('Lluvia y evaporación', 'Precipitación y evapotranspiración de referencia por mes del modelo. La estación seca va de junio a noviembre.', lluvia));
   grafico(lluvia, { aria: 'Lluvia y evapotranspiración mensual', xAxis: { type: 'category', data: m3 }, yAxis: { type: 'value', name: 'mm' }, series: [{ name: 'Lluvia', type: 'bar', data: P.LLU, color: '#2f6f9f' }, { name: 'Evapotranspiración', type: 'line', data: P.ET0, color: '#9b3b2f' }] });
+  // fuentes existentes
+  const p1 = P.pozo_m3h * P.pozo_horas * 30, fs = x => (x === 'ALB' ? P.f_seco_alb : P.f_seco_pozo2);
+  main.append(seccion('Fuentes existentes', 'La bomba de 2 HP del pozo actual llena los 10.000 litros de los dos tanques en unas 3 horas. El modelo la usa 8 horas por día y le asigna el 70 % de ese caudal en la seca. Se pueden hacer más perforaciones: el plan suma dos pozos nuevos. El arroyo casi permanente que cruza el predio no suma caudal en el modelo hasta medirlo.',
+    tabla(['Fuente', 'Caudal', 'Por mes (m³)', 'Por mes en la seca (m³)', 'Uso en el modelo'], [
+      ['Pozo actual con bomba de 2 HP', `${fmt(P.pozo_m3h, 1)} m³ por hora, 8 horas por día`, fmt(p1), fmt(p1 * P.f_seco_pozo), 'Abastece primero a la casa'],
+      ['Arroyo casi permanente', 'Sin aforo', '0', '0', 'Agua adicional cuando se mida'],
+      ['Cisterna junto al camino de Lepanto', 'Hasta 5 m de profundidad', 'No calculado', 'No calculado', 'No entra en el balance']], { num: [2, 3] })));
   // obras
-  main.append(seccion('Obras de agua', null, tabla(['Obra', 'Costo', 'Aporte de seca (m³ por mes)', ...IMPLS.map(x => 'Año ' + x), 'Estado'],
-    D.instalaciones.filter(x => x.tipo === 'agua').map(x => [x.n, usd(x.c), fmt(x.m3mes), ...IMPLS.map(k => x.anios[k] || 'no se construye'), x.estado]), { num: [1, 2] })));
+  main.append(seccion('Obras de agua', 'En la seca los pozos nuevos rinden el 80 % y la albarrada el 60 % de su aporte por mes.', tabla(['Obra', 'Costo', 'Aporte por mes (m³)', 'Aporte en la seca (m³ por mes)', ...IMPLS.map(x => 'Año ' + x), 'Estado'],
+    D.instalaciones.filter(x => x.tipo === 'agua').map(x => [x.n, usd(x.c), fmt(x.m3mes), /^(POZO|ALB)/.test(x.k) ? fmt(x.m3mes * fs(x.k)) : 'Almacenado en lluvias', ...IMPLS.map(k => x.anios[k] || 'no se construye'), x.estado]), { num: [1, 2, 3] })));
   // simulador
   const ctr = { lluvia: 1, pozos: 1, infil: P.til_infiltracion, repo: P.til_reposicion, til: L.TIL || 0, res: ['RES1', 'RES2'].filter(k => wat[k]).length };
   const ref = { ...ctr };

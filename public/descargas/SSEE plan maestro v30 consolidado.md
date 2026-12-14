@@ -385,14 +385,16 @@ Con todo el galpón convencional las tres propuestas pasan su presupuesto con el
 
 ## 11. Recursos hídricos
 
+La bomba de 2 HP del pozo actual llena los 10.000 litros de los dos tanques en unas 3 horas: 3,3 m³ por hora. Con 8 horas de bombeo por día da unos 800 m³ por mes. En la seca el modelo cuenta el 70 %, unos 560 m³ por mes. Ese caudal abastece primero a la casa. Se pueden hacer más perforaciones: el plan suma dos pozos nuevos de 600 m³ por mes con el 80 % en la seca. Un arroyo casi permanente cruza el predio. El modelo no le asigna caudal hasta medirlo.
+
 | Indicador | A | B | C |
 |---|---|---|---|
 | Demanda del mes más seco (m³) | 2.805 | 3.763 | 3.800 |
 | Capacidad de almacenamiento (m³) | 8.000 | 14.000 | 14.000 |
 | Faltante anual del año de régimen (m³) | 0 | 0 | 0 |
-| Obras de agua | POZO2 2029, POZO3 2030, ALB 2028, RES1 2034 y TEC 2033 | POZO2 2029, POZO3 2029, ALB 2028, RES1 2031, RES2 2035 y TEC 2031 | POZO2 2029, POZO3 2029, ALB 2028, RES1 2031, RES2 2035 y TEC 2031 |
+| Obras de agua | pozo somero adicional para riego en 2029, segundo pozo somero adicional para riego en 2030, albarrada en la garganta del bajo en 2028, reservorio de riego de 6.000 m³ en el bajo en 2034 y cosecha de lluvia de los techos de galpones con cisterna de 2.000 m³ en 2033 | pozo somero adicional para riego en 2029, segundo pozo somero adicional para riego en 2029, albarrada en la garganta del bajo en 2028, reservorio de riego de 6.000 m³ en el bajo en 2031, segundo reservorio de 6.000 m³ en 2035 y cosecha de lluvia de los techos de galpones con cisterna de 2.000 m³ en 2031 | pozo somero adicional para riego en 2029, segundo pozo somero adicional para riego en 2029, albarrada en la garganta del bajo en 2028, reservorio de riego de 6.000 m³ en el bajo en 2031, segundo reservorio de 6.000 m³ en 2035 y cosecha de lluvia de los techos de galpones con cisterna de 2.000 m³ en 2031 |
 
-El balance mensual usa el caudal de los pozos en la seca y un margen hídrico de 1,1. La prueba de bombeo de 8 horas y la prueba de infiltración del bajo condicionan los pozos, el riego y los estanques.
+El balance mensual usa el caudal de los pozos en la seca y un margen hídrico de 1,1. La prueba de bombeo en la seca, el aforo del arroyo y la prueba de infiltración del bajo condicionan los pozos nuevos, el riego y los estanques.
 
 ## 12. Autoconsumo
 
@@ -865,7 +867,7 @@ Responsables: el Superior de la Orden con dos padres decide en cada punto de dec
 | T2 | Obras de 2027: bodega y silos, molino de martillos y mezcladora chicos, despulpadora y marquesina de secado de café, extractor apícola, vivero bajo sombra y conducción y cabezal de riego | Contratista con la cuadrilla |  |
 | T2 | Prueba de infiltración del bajo | Encargado de granja | V2 |
 | T2 | Chusquines de guadua en el vivero para la plantación de 2028 | Trabajadores de la Orden |  |
-| T3 | Prueba de bombeo de 8 horas | Contratista de perforación | V3 |
+| T3 | Prueba de bombeo de 8 horas en la seca y aforo del arroyo | Contratista de perforación | V3 |
 | T3 | Reunión con el comprador potencial de caña y gestión de la carta de intención | Superior de la Orden con el padre administrador | V12 |
 | T3 | Preparación de riberas, laderas fuertes y bajo para la plantación de guadua y parcelas de control de prendimiento | Trabajadores de la Orden | V13 |
 | T4 | Venta en origen de huevos, miel, maní en cáscara y maíz | Padre administrador |  |

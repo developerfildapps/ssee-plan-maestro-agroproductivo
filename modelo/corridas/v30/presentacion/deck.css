@@ -65,3 +65,6 @@ th.n, td.n { text-align:right; }
 td.t { font-size:24px; }
 .tl { display:grid; grid-template-columns:repeat(5, 1fr); gap:24px; }
 .tl .step p { font-size:24px; line-height:1.35; }
+#agua30 li { font-size:26px; margin:0 0 14px; }
+#agua30 td { font-size:24px; padding:10px 16px; }
+#agua30 th { font-size:22px; padding:10px 16px; }

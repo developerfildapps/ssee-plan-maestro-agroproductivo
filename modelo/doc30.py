@@ -141,9 +141,12 @@ add('El galpón se proyecta de caña guadua condicionado a cálculo estructural 
 add(tabla(['Método del galpón', *IM], [['Guadua condicionada (propuesta)', *[usd(F['variantes'][i]['mixto']['ext']) for i in IM]], ['Todo convencional', *[usd(F['variantes'][i]['convencional']['ext']) for i in IM]], ['Todo de guadua', *[usd(F['variantes'][i]['guadua']['ext']) for i in IM]]]))
 add('Con todo el galpón convencional las tres propuestas pasan su presupuesto con el plan fijo. Si la guadua no se aprueba, cada sección se hace convencional solo cuando la caja la paga con un mes de reserva.')
 add('## 11. Recursos hídricos')
+_PA = D['agua']['param']; _p1 = _PA['pozo_m3h'] * _PA['pozo_horas'] * 30
+add('La bomba de 2 HP del pozo actual llena los 10.000 litros de los dos tanques en unas 3 horas: %s m³ por hora. Con 8 horas de bombeo por día da unos %s m³ por mes. En la seca el modelo cuenta el 70 %%, unos %s m³ por mes. Ese caudal abastece primero a la casa. Se pueden hacer más perforaciones: el plan suma dos pozos nuevos de 600 m³ por mes con el 80 %% en la seca. Un arroyo casi permanente cruza el predio. El modelo no le asigna caudal hasta medirlo.' % (miles(_PA['pozo_m3h'], 1), miles(round(_p1, -1)), miles(round(_p1 * _PA['f_seco_pozo'], -1))))
+_WN = {x['k']: x['n'] for x in D['instalaciones'] if x.get('tipo') == 'agua'}
 add(tabla(['Indicador', *IM], [['Demanda del mes más seco (m³)', *[miles(max(D['impl'][i]['agua']['demanda'])) for i in IM]], ['Capacidad de almacenamiento (m³)', *[miles(D['impl'][i]['agua']['capacidad']) for i in IM]],
-                               ['Faltante anual del año de régimen (m³)', *[miles(D['impl'][i]['agua']['faltante_anual']) for i in IM]], ['Obras de agua', *[lista([f'{k} {y}' for k, y in D['impl'][i]['wat'].items() if y]) for i in IM]]]))
-add('El balance mensual usa el caudal de los pozos en la seca y un margen hídrico de 1,1. La prueba de bombeo de 8 horas y la prueba de infiltración del bajo condicionan los pozos, el riego y los estanques.')
+                               ['Faltante anual del año de régimen (m³)', *[miles(D['impl'][i]['agua']['faltante_anual']) for i in IM]], ['Obras de agua', *[lista([f'{_WN.get(k, k).split(",")[0].split(" (")[0].lower().replace("m3", "m³")} en {y}' for k, y in D['impl'][i]['wat'].items() if y]) for i in IM]]]))
+add('El balance mensual usa el caudal de los pozos en la seca y un margen hídrico de 1,1. La prueba de bombeo en la seca, el aforo del arroyo y la prueba de infiltración del bajo condicionan los pozos nuevos, el riego y los estanques.')
 
 # ---------------------------------------------------------------- 12
 add('## 12. Autoconsumo')

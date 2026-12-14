@@ -24,8 +24,8 @@ Cada validación condiciona una parte del plan. Las fechas salen del plan de eje
 
 ## V3 · Caudal de los pozos
 
-- Qué se mide: Prueba de bombeo de 8 horas en la seca.
-- Motivo: El balance mensual de agua depende del caudal de seca.
+- Qué se mide: Comprobar en la seca que el pozo actual sostiene 8 horas diarias de bombeo.
+- Motivo: La bomba de 2 HP llena 10.000 litros en unas 3 horas. El modelo supone 8 horas por día y el 70 % de ese caudal en la seca.
 - Método: Bombeo continuo con medición de nivel cada 30 minutos.
 - Responsable: Contratista de perforación con el encargado.
 - Plazo: septiembre de 2027.
