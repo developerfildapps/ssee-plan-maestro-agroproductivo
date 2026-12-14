@@ -5,18 +5,25 @@ import { balanceAgua, nivelesFinales } from '../sim/agua.js';
 
 export function render(main, { D }) {
   const i = state.impl, P = D.agua.param, L = nivelesFinales(D, i), wat = D.impl[i].wat, m3 = MESES.map(m => m.slice(0, 3));
-  main.append(h('div', { class: 'eyebrow' }, 'Agua y sustentabilidad'), h('h1', {}, 'El agua del año seco'));
+  main.append(h('div', { class: 'eyebrow' }, 'El establecimiento'), h('h1', {}, 'Agua'));
   main.append(h('p', { class: 'lede' }, `La comunidad tiene prioridad. El balance mensual del año de régimen suma la demanda de la casa, los animales, la faena, el riego y los estanques, y la compara con los pozos, la albarrada, los techos y el almacenamiento de los reservorios. Propuesta ${i}.`));
   const lluvia = h('div', { class: 'chart' });
   main.append(seccion('Lluvia y evaporación', 'Precipitación y evapotranspiración de referencia por mes del modelo. La estación seca va de junio a noviembre.', lluvia));
   grafico(lluvia, { aria: 'Lluvia y evapotranspiración mensual', xAxis: { type: 'category', data: m3 }, yAxis: { type: 'value', name: 'mm' }, series: [{ name: 'Lluvia', type: 'bar', data: P.LLU, color: '#2f6f9f' }, { name: 'Evapotranspiración', type: 'line', data: P.ET0, color: '#9b3b2f' }] });
   // fuentes existentes
   const p1 = P.pozo_m3h * P.pozo_horas * 30, fs = x => (x === 'ALB' ? P.f_seco_alb : P.f_seco_pozo2);
-  main.append(seccion('Fuentes existentes', 'La bomba de 2 HP del pozo actual llena los 10.000 litros de los dos tanques en unas 3 horas. El agua está comprobada. El modelo usa la bomba 8 horas por día y, como margen, cuenta en la seca el 70 % de ese caudal. Se pueden hacer más perforaciones: el plan suma dos pozos nuevos. El arroyo casi permanente que cruza el predio queda fuera del balance como margen.',
+  main.append(seccion('Fuentes existentes', 'La bomba de 2 HP del pozo actual llena los 10.000 litros de los dos tanques en unas 3 horas. El agua del pozo actual está comprobada. El modelo usa la bomba 8 horas por día y, como margen, cuenta en la seca el 70 % de ese caudal. Se pueden hacer más perforaciones: el plan suma dos pozos nuevos, cuyo caudal es una proyección hasta perforarlos. El arroyo casi permanente que cruza el predio queda fuera del balance como margen.',
     tabla(['Fuente', 'Caudal', 'Por mes (m³)', 'Por mes en la seca (m³)', 'Uso en el modelo'], [
       ['Pozo actual con bomba de 2 HP', `${fmt(P.pozo_m3h, 1)} m³ por hora, 8 horas por día`, fmt(p1), fmt(p1 * P.f_seco_pozo), 'Abastece primero a la casa'],
       ['Arroyo casi permanente', 'Casi todo el año', '0', '0', 'Margen fuera del balance'],
       ['Cisterna junto al camino de Lepanto', 'Hasta 5 m de profundidad', 'No calculado', 'No calculado', 'No entra en el balance']], { num: [2, 3] })));
+  // balance del año seco
+  { const W = D.impl[i].agua, dmax = Math.max(...W.demanda), omin = Math.min(...W.oferta), nmin = Math.min(...W.nivel);
+    main.append(seccion(`Balance del año seco en régimen · propuesta ${i}`, 'Las fuentes dan agua cada mes; los reservorios y la cisterna de techos la guardan de la época de lluvias para la seca. El balance se hace mes a mes con un año seco.',
+      tabla(['Concepto', 'Valor'], [['Demanda del mes más seco', fmt(dmax) + ' m³'], ['Oferta de las fuentes en el mes más seco', fmt(omin) + ' m³'], ['Capacidad de almacenamiento', fmt(W.capacidad) + ' m³'],
+        ['Mínimo almacenado del año', fmt(nmin) + ' m³'], ['Consumo de la casa por mes', fmt(W.comunidad) + ' m³'], ['Faltante anual', fmt(W.faltante_anual) + ' m³'],
+        ['Margen de seguridad', 'la oferta y el almacenamiento cubren 1,1 veces la demanda de cada mes'], ['Pérdidas', 'evaporación e infiltración de los estanques y pérdida de riego, incluidas en la demanda'],
+        ['Pruebas pendientes', 'infiltración del bajo para los estanques y licencia de agua para los pozos nuevos']], { num: [1] }))); }
   // obras
   main.append(seccion('Obras de agua', 'En la seca los pozos nuevos rinden el 80 % y la albarrada el 60 % de su aporte por mes.', tabla(['Obra', 'Costo', 'Aporte por mes (m³)', 'Aporte en la seca (m³ por mes)', ...IMPLS.map(x => 'Año ' + x), 'Estado'],
     D.instalaciones.filter(x => x.tipo === 'agua').map(x => [x.n, usd(x.c), fmt(x.m3mes), /^(POZO|ALB)/.test(x.k) ? fmt(x.m3mes * fs(x.k)) : 'Almacenado en lluvias', ...IMPLS.map(k => x.anios[k] || 'no se construye'), x.estado]), { num: [1, 2, 3] })));
@@ -48,9 +55,9 @@ export function render(main, { D }) {
   main.append(seccion('Las 2 ha de tilapia', null, tabla(['Concepto', 'Valor'], [['Superficie de espejo', fmt(E.ha) + ' ha'], ['Profundidad', fmt(E.prof, 1) + ' m'], ['Volumen', fmt(E.volumen) + ' m³'], ['Cuenca que escurre al bajo', fmt(E.cuenca_ha, 1) + ' ha (medida)'],
     ['Coeficiente de escorrentía', fmt(E.escorrentia, 2) + ' (supuesto)'], ['Infiltración de referencia', fmt(E.infiltracion_mm, 1) + ' mm por día (a medir)'], ['Reposición en seca', fmt(E.reposicion_m3_ha_mes) + ' m³ por ha y mes']]),
     tabla(['Infiltración (mm por día)', 'Nivel mínimo sin revestir (m)', 'Reposición necesaria (m³ por mes)'], D.agua.tabla_infiltracion.map(r => [r[0], r[1] === null ? 'se seca' : fmt(r[1], 2), fmt(r[2])])),
-    nota('Producción del modelo: 10,8 t de tilapia por año en régimen. Con más de 2,5 mm por día de infiltración los estanques necesitan revestimiento o menos superficie.')));
+    nota(`Producción de tilapia de la propuesta ${i} en régimen: ${fmt(((D.impl[i].flujos.tilapia || {}).bruto || []).slice(15, 25).reduce((a, b) => a + b, 0) / 10 / 1000, 1)} t por año. Con más de 2,5 mm por día de infiltración los estanques necesitan revestimiento o menos superficie.`)));
   main.append(seccion('Suelo, bosque y efluentes', null, h('ul', {}, ...[
     'El bosque del bloque sur no se tala, salvo el claro del sitio de granjas y su camino, que necesitan autorización.', 'Las laderas de más de 30 % quedan con cobertura permanente o en protección.', 'La ladera abierta se siembra en contorno con barreras vivas.',
-    'La silvopastura combina pasto con árboles en la ladera y el bajo.', 'Las riberas y los fondos de valle se protegen; la guadua se planta en claros de ribera.', 'Los efluentes de faena pasan por trampa de sólidos, biodigestor y humedal (previsto, sin valor en el modelo).',
+    'Las riberas y los fondos de valle se protegen; la guadua se planta en claros de ribera.', 'Los efluentes de faena pasan por trampa de sólidos, biodigestor y humedal (previsto, sin valor en el modelo).',
     'La gallinaza y la cama se compostan y vuelven a los cultivos (previsto, sin valor en el modelo).'].map(t => h('li', {}, t)))));
 }

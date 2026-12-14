@@ -2,6 +2,7 @@
 // La tabla aprobada por la Orden el 14/12/2026 es el resultado esperado: estos valores no se ajustan para que el control pase.
 import { readFileSync } from 'node:fs';
 const D = JSON.parse(readFileSync(new URL('../public/data/proyecto.json', import.meta.url)));
+const H = JSON.parse(readFileSync(new URL('../modelo/archivo/proyecto_historico.json', import.meta.url)));   // archivo de investigación
 let ok = true;
 const control = (bien, txt) => { console.log(bien ? 'OK  ' : 'FALLA', txt); ok = ok && bien; };
 const F = D.definitivo, IM = ['A', 'B', 'C'], s = a => a.reduce((x, y) => x + y, 0), GASTO = 376200;
@@ -19,7 +20,7 @@ for (const i of IM) {
   control(Math.abs(s(im.fuentes.anual.aporte) - m.ext) <= Math.max(5, m.ext * 5e-5) && Math.abs(s(P.serie.aporte_ext) - m.ext) <= 2, `${i}: los aportes de fuentes y usos y los del plan suman el efectivo externo`);
   const caja = im.fuentes.mensual.caja, res = im.fuentes.mensual.reserva;
   control(caja.every((c, k) => c >= res[k] - 1), `${i}: la caja financiada nunca baja de la reserva de un mes de egresos`);
-  control(P.serie.transf.every(x => x >= 0) && Math.abs(s(im.fuentes.anual.retiro) - s(P.serie.transf.slice(0, 20))) <= 2, `${i}: las transferencias no son negativas y fuentes y usos las reproduce`);
+  control(P.serie.transf.every(x => x >= 0) && im.fuentes.anual.retiro.length === P.serie.transf.length && im.fuentes.anual.retiro.every((r, y) => Math.abs(r - P.serie.transf[y]) <= 1), `${i}: las transferencias no son negativas y fuentes y usos las reproduce año por año`);   // cada año se publica redondeado al dólar
   control(m.prim <= m.prims && m.prims <= m.madur, `${i}: primera transferencia ${m.prim}, sostenidas desde ${m.prims}, maduración ${m.madur}`);
   control(m.fallas.length === 0, `${i}: el plan cumple tierra, agua, reglas biológicas e instalaciones`);
   control(Math.abs(im.resumen.ext - m.ext) < 1 && Math.abs(im.resumen.e20 - m.e20) < 1 && im.resumen.cobT === m.cobT, `${i}: el resumen de la plataforma usa las métricas del proyecto definitivo`);
@@ -47,7 +48,7 @@ for (const i of IM) {
   const SOB = D.impl[i].sobrantes, fis = D.impl[i].matriz.fis;
   control(Object.keys(SOB).every(p => fis[p].sobrante.every((v, y) => Math.abs(v - SOB[p][y]) < 0.5) && fis[p].sin_destino.every(v => v < 0.5)), `${i}: los sobrantes tienen destino explícito (${Object.keys(SOB).join(', ') || 'ninguno'})`);
 }
-control(D.inconsistencias.some(x => x.n === 'Sobrantes sin canal de venta') && F.limitaciones.some(t => t.includes('sobrantes')), 'los sobrantes están documentados como inconsistencia y como limitación');
+control(H.inconsistencias.some(x => x.n === 'Sobrantes sin canal de venta') && F.limitaciones.some(t => t.includes('sobrantes')), 'los sobrantes están documentados como limitación y su corrección en el archivo de investigación');
 // el plan de 2027 no tiene obra avícola: las carnes empiezan en 2037
 control(IM.every(i => D.impl[i].fisico.slice(0, 10).every(f => f.pollitos === 0)) && IM.every(i => !D.gantt[i].some(t => t.tipo === 'obra' && t.id === 'SIT' && t.inicio < 2037)), 'pollos y sitio de granjas desde 2037 en las tres propuestas');
 console.log(ok ? '\nRESULTADO definitivo: OK' : '\nRESULTADO definitivo: HAY FALLAS');

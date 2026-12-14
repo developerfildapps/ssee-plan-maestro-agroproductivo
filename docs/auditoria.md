@@ -6,9 +6,9 @@ Fecha: 14/12/2026. 23 hallazgos. Los indicadores de antes son los publicados en 
 
 | Implementación | Efectivo externo antes | Después | Aporte antes | Después | 60 % antes | Después | Valor actual antes | Después |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| A · Hasta USD 100.000 · A30, mayor VAN económico | USD 148.973 | USD 186.922 | USD 395.423 | USD 396.794 | 2035 | 2036 | USD 1.689.769 | USD 1.461.752 |
-| B · Hasta USD 200.000 · B30 cobertura | USD 167.631 | USD 217.755 | USD 410.777 | USD 413.680 | 2034 | 2032 | USD 2.082.748 | USD 1.947.409 |
-| C · Hasta USD 300.000 · cobertura máxima | USD 276.424 | USD 343.072 | USD 405.187 | USD 405.189 | 2032 | 2032 | USD 1.958.421 | USD 1.725.239 |
+| A · Eficiencia económica | USD 148.973 | USD 186.922 | USD 395.423 | USD 396.794 | 2035 | 2036 | USD 1.689.769 | USD 1.461.752 |
+| B · Mayor cobertura institucional | USD 167.631 | USD 217.755 | USD 410.777 | USD 413.680 | 2034 | 2032 | USD 2.082.748 | USD 1.947.409 |
+| C · Máxima cobertura y empleo | USD 276.424 | USD 343.072 | USD 405.187 | USD 405.189 | 2032 | 2032 | USD 1.958.421 | USD 1.725.239 |
 
 ## Matriz de hallazgos
 

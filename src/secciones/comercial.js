@@ -6,23 +6,26 @@ export const CN = { MAY: 'Mayoristas y distribuidores', MIN: 'Comercio minorista
 const CC = { MAY: 'Mayorista', MIN: 'Comercio', INS: 'Institucional', LOC: 'Local propio', ORI: 'En origen' };
 export const CCOL = { MAY: '#5c6f82', MIN: '#b8913a', INS: '#2f6f9f', LOC: '#1f3d2b', ORI: '#8b5e3c' };
 const ORD = ['LOC', 'MIN', 'INS', 'MAY', 'ORI'];
-const REG = [15, 16, 17, 18, 19];
+const REG = [15, 16, 17, 18, 19, 20, 21, 22, 23, 24];
 const prom = a => a.length ? sum(a) / a.length : 0;
 
 export async function render(main, { D }) {
   const i = state.impl, d = D.impl[i], C = D.comercial, ci = C.impl[i], y = state.anio, k = y - 2027, S = ci.serie;
   const LN = Object.fromEntries(C.localidades.map(l => [l.id, l.n])); LN.FIN = 'Finca';
+  const SU = S[S.length - 1], aperturas = Object.entries(ci.apertura || {}).sort((a, b) => a[1] - b[1]), primerLocal = aperturas.length ? aperturas[0][1] : null;
+  const PRODS = new Set(D.orden.flatMap(x => Object.entries(D.impl[x].flujos).filter(([, f]) => Math.max(...f.bruto) > 0.5).map(([p]) => p)));
+  const txtLocales = aperturas.length ? aperturas.map(([l, a]) => `${LN[l]} en ${a}`).join(' y ') : 'ninguno';
   main.append(h('div', { class: 'eyebrow' }, 'Comercialización'), h('h1', {}, 'Red comercial de la producción propia'));
   main.append(h('p', { class: 'lede' }, 'La producción propia se vende a comercios minoristas independientes, a restaurantes, hoteles e instituciones, a mayoristas y distribuidores, en locales propios y a compradores que retiran grandes volúmenes en la finca. No hay venta por pedidos a hogares ni reparto a domicilio. Los locales venden solo productos de la finca.'));
   main.append(nota('Todas las capacidades de canal son demanda estimada. No hay compradores identificados, compras validadas ni compromisos firmados. ' + D.mercado.consumidor_equivalente));
   const rg = f => prom(REG.map(t => f(S[t])));
   main.append(h('div', { class: 'kpis' },
-    kpi(usd(rg(s => s.ventas)), 'Ventas por año, 2042 a 2046'), kpi(usd(rg(s => s.costo_total)), 'Costo comercial por año'),
-    kpi(fmt(S[19].locales.length), 'Locales propios en 2046'), kpi(fmt(S[19].camiones), 'Camiones refrigerados'),
-    kpi(fmt(ci.clientes_red), 'Clientes en la red, 2042 a 2046'), kpi(fmt(rg(s => s.fte), 1), 'Puestos comerciales')));
+    kpi(usd(rg(s => s.ventas)), 'Ventas por año, 2042 a 2051'), kpi(usd(rg(s => s.costo_total)), 'Costo comercial por año'),
+    kpi(fmt(SU.locales.length), 'Locales propios en régimen'), kpi('Flete contratado', 'Transporte'),
+    kpi(fmt(ci.clientes_red), 'Clientes en la red en régimen'), kpi(fmt(rg(s => s.fte), 1), 'Puestos comerciales')));
 
   // ---- red: qué se vende, a quién y dónde
-  main.append(seccion('Qué se vende, a quién y dónde', `Propuesta ${i} · ${d.nombre}. Promedio de 2042 a 2046. El costo comercial incluye personal de venta, local, incobrables y logística asignada por kilo. La compra por cliente es una hipótesis hasta las pruebas con establecimientos reales.`,
+  main.append(seccion('Qué se vende, a quién y dónde', `Propuesta ${i} · ${d.nombre}. Promedio de 2042 a 2051. El costo comercial incluye personal de venta, local, incobrables y logística asignada por kilo. La compra por cliente es una hipótesis hasta las pruebas con establecimientos reales.`,
     tabla(['Canal', 'Localidad', 'Clientes', 'Venta semanal por cliente o local', 'kg semanales por cliente o local', 'Entregas por semana', 'Plazo de pago', 'Ventas por año', 'Costo comercial', 'Margen comercial', 'Productos principales'],
       ci.red.map(r => {
         const n = r.canal === 'LOC' ? 1 : Math.max(1, Math.ceil(r.clientes - 0.05));   // clientes enteros: el modelo los trata como continuos
@@ -34,26 +37,26 @@ export async function render(main, { D }) {
     nota('El modelo trata la cantidad de clientes como una variable continua. La tabla la redondea hacia arriba y reparte la venta de la fila entre esos clientes.')));
 
   const el = h('div', { class: 'chart' });
-  main.append(seccion('Ventas por canal', 'La red empieza en 2027 con comercios e instituciones. El primer local abre en 2028. Los mayoristas reciben lo que la red todavía no coloca en los años de crecimiento.', el));
+  main.append(seccion('Ventas por canal', `La red empieza en 2027 con comercios e instituciones. Locales propios de la propuesta ${i}: ${txtLocales}. Los mayoristas reciben lo que la red todavía no coloca en los años de crecimiento.`, el));
   grafico(el, { aria: 'Ventas por canal y año', tooltip: { trigger: 'axis' }, legend: { top: 0 }, grid: { top: 64 }, xAxis: { type: 'category', data: S.map(s => s.anio) }, yAxis: ejeUSD(),
     series: ORD.map(c => ({ name: CN[c], type: 'bar', stack: 'v', color: CCOL[c], data: S.map(s => Math.round(s.canal[c] || 0)) })) });
   const pc = ci.prod_canal_anual || {};
   const filasPC = Object.entries(pc).map(([p, v]) => [p, ORD.map(c => (v[c] || [])[k] || 0)]).filter(([, a]) => sum(a) > 1).sort((a, b) => sum(b[1]) - sum(a[1]));
   main.append(seccion(`Ventas por producto y canal en ${y}`, 'Facturación del año por canal. El año se cambia en el selector superior.',
     tabla(['Producto', ...ORD.map(c => CC[c]), 'Total'], filasPC.map(([p, a]) => [(D.productos[p] || {}).n || p, ...a.map(v => v ? usd(v) : 'sin venta'), usd(sum(a))]), { num: [1, 2, 3, 4, 5, 6], ordenable: true }),
-    tabla(['Localidad', 'Ventas', 'Local propio abierto'], Object.entries(S[k].loc).sort((a, b) => b[1] - a[1]).map(([l, v]) => [LN[l], usd(v), S[k].locales.includes(l) ? 'sí' : 'no']).concat([['Total', usd(S[k].ventas), `${fmt(S[k].locales.length)} locales, ${fmt(S[k].camiones)} camión y ${fmt(S[k].clientes)} clientes`]]), { num: [1], caption: `Año ${y}` })));
+    tabla(['Localidad', 'Ventas', 'Local propio abierto'], Object.entries(S[k].loc).sort((a, b) => b[1] - a[1]).map(([l, v]) => [LN[l], usd(v), S[k].locales.includes(l) ? 'sí' : 'no']).concat([['Total', usd(S[k].ventas), `${fmt(S[k].locales.length)} locales y ${fmt(S[k].clientes)} clientes`]]), { num: [1], caption: `Año ${y}` })));
 
   // ---- matriz de precios
   const pr = (o, c) => !o[c] ? 'no se vende' : (Math.abs(o[c].pueblo - o[c].ciudad) > 0.005 ? `${usd(o[c].pueblo, 2)} · ciudad ${usd(o[c].ciudad, 2)}` : usd(o[c].pueblo, 2));
   const porCanal = o => ORD.filter(c => o[c] !== undefined).map(c => `${CC[c]} ${usd(o[c], 2)}`).join('<br>');
-  main.append(seccion('Matriz de precios por canal', 'Precio neto que recibe la Orden por unidad, antes de sus costos comerciales. El precio de ciudad rige en Portoviejo, Manta y Guayaquil. El costo comercial por canal y el margen neto son de la propuesta C en régimen, para Pedro Pablo Gómez, Jipijapa, Paján y Puerto López.',
+  main.append(seccion('Matriz de precios por canal', `Productos de las tres propuestas. Precio neto que recibe la Orden por unidad, antes de sus costos comerciales. El precio de ciudad rige en Portoviejo, Manta y Guayaquil. El costo comercial por canal y el margen neto son de la propuesta ${D.meta.base} en régimen, para Pedro Pablo Gómez, Jipijapa, Paján y Puerto López.`,
     tabla(['Producto', 'Unidad', 'Mayorista', 'Comercio minorista', 'Institucional', 'Local propio', 'En origen', 'Costo comercial por canal', 'Margen neto por canal', 'Certeza', 'Origen del dato'],
-      C.matriz.map(f => [f.n, f.u, pr(f.precios, 'MAY'), pr(f.precios, 'MIN'), pr(f.precios, 'INS'), pr(f.precios, 'LOC'), pr(f.precios, 'ORI'), porCanal(f.costo), porCanal(f.margen), f.cert, f.fuente]), { ordenable: true }),
+      C.matriz.filter(f => PRODS.has(f.p)).map(f => [f.n, f.u, pr(f.precios, 'MAY'), pr(f.precios, 'MIN'), pr(f.precios, 'INS'), pr(f.precios, 'LOC'), pr(f.precios, 'ORI'), porCanal(f.costo), porCanal(f.margen), f.cert, f.fuente]), { ordenable: true }),
     nota('Se distinguen el precio al consumidor (local propio), el precio al comercio (precio al público menos el margen del comercio), el precio institucional (punto medio entre ambos, hipótesis) y el precio al mayorista o en origen. Los precios están netos de IVA. El costo comercial suma personal de venta, local, incobrables, merma valorizada, costo financiero del plazo de pago a 10 % anual y logística por kilo.')));
 
   // ---- mapa regional y localidades
   const m = h('div', { style: 'height:440px;border-radius:10px;border:1px solid var(--linea)' });
-  const ley = h('div', { class: 'nota', html: '<b>Referencias.</b> Círculo verde oscuro: local propio previsto, con su año de apertura. Círculo ocre: localidad con compradores potenciales que la red atiende. Círculo gris: localidad estudiada que la red no atiende. Línea: ruta del camión desde la finca, más gruesa cuanto más volumen. Compradores confirmados: ninguno. Todo lo que muestra el mapa es proyección.' });
+  const ley = h('div', { class: 'nota', html: '<b>Referencias.</b> Círculo verde oscuro: local propio previsto, con su año de apertura. Círculo ocre: localidad con compradores potenciales que la red atiende. Círculo gris: localidad estudiada que la red no atiende. Línea: ruta del flete desde la finca, más gruesa cuanto más volumen. Compradores confirmados: ninguno. Todo lo que muestra el mapa es proyección.' });
   main.append(seccion('Mapa de la red comercial proyectada', `Propuesta ${i}, régimen. Las ubicaciones son las de cada ciudad; ningún establecimiento está identificado.`, m, ley));
   const lim = await fetch('./data/geo/limite.geojson').then(x => x.json());
   const map = L.map(m, { scrollWheelZoom: false }).setView([-1.45, -80.45], 9);
@@ -76,63 +79,59 @@ export async function render(main, { D }) {
 
   // ---- locales propios
   const LE = C.locales_eval;
-  main.append(seccion('Locales propios', 'Evaluación de un local de 50 m² en cada localidad, con la propuesta C. El margen adicional es lo que el local cobra por encima de vender lo mismo a comercios de la localidad, después de su merma. El equilibrio es la venta anual que paga alquiler, servicios, permisos, encargado, un vendedor y la depreciación del equipamiento. No se usa el costo anterior por cada 1.000 consumidores.',
+  main.append(seccion('Locales propios', `Evaluación de un local de 50 m² en cada localidad, con la propuesta ${D.meta.base}. El margen adicional es lo que el local cobra por encima de vender lo mismo a comercios de la localidad, después de su merma. El equilibrio es la venta anual que paga alquiler, servicios, permisos, encargado, un vendedor y la depreciación del equipamiento.`,
     tabla(['Localidad', 'Alquiler por año', 'Adecuación y equipos', 'Personal mínimo por año', 'Costo fijo por año', 'Margen adicional', 'Venta de equilibrio', 'Capacidad', 'Venta proyectada', 'Margen operativo', 'Recupero', 'Empleo', 'Efectivo para abrir', 'Decisión'],
       LE.map(e => [e.n, usd(e.renta), usd(e.adecuacion), usd(e.personal_min), usd(e.fijo), pct(e.tasa), e.equilibrio ? usd(e.equilibrio) : 'no se alcanza', usd(e.capacidad), usd(e.ventas), usd(e.margen), e.recupero ? `${fmt(e.recupero, 1)} años` : 'no abre', fmt(e.empleo), usd(e.caja), e.decision]),
       { num: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], ordenable: true }),
     tabla(['Partida del local', 'USD', 'Origen'], LE[0].equipos.map(q => [q[0], usd(q[1]), q[2]]), { num: [1] }),
-    tabla(['Red de locales', 'Locales y apertura', 'Aporte por año', 'VAN a 10 %', 'Efectivo externo'], C.locales_comp.map(e => [e.n, e.locales.map(x => `${LN[x[0]]} ${x[1]}`).join(', ') || 'ninguno', usd(e.aporte), usd(e.van), usd(e.ext)]), { num: [2, 3, 4], caption: 'Propuesta C con la misma producción' }),
+    tabla(['Red de locales', 'Locales y apertura', 'Aporte por año', 'Valor actual del aporte', 'Efectivo externo'], C.locales_comp.map(e => [e.n, e.locales.map(x => `${LN[x[0]]} ${x[1]}`).join(', ') || 'ninguno', usd(e.aporte), usd(e.van), usd(e.ext)]), { num: [2, 3, 4], caption: `Propuesta ${D.meta.base} con la misma producción` }),
     nota('Condiciones para abrir un local: un año de ventas a comercios de la localidad, tres locales relevados con contrato modelo, permiso de funcionamiento de ARCSA y patente municipal, cámara y vitrinas instaladas, y venta proyectada por encima del equilibrio con la rampa de los primeros años.')));
 
   // ---- logística
   const G = ci.logistica;
-  main.append(seccion('Logística', `Entregas consolidadas con camión liviano de chasis 3 t y furgón refrigerado (USD ${fmt(G.camion)}, reposición cada ${G.vida} años), chofer y ayudante. La cadena de frío va de la cámara de la finca al local o al comercio. El flete contratado queda para cargas completas a mayoristas. Promedio de 2042 a 2046.`,
-    h('div', { class: 'kpis' }, kpi(fmt(G.camiones), 'Camiones'), kpi(fmt(G.km), 'km por año'), kpi(fmt(G.viajes), 'Viajes por año'), kpi(usd(G.por_km, 2), 'Costo por km'),
+  main.append(seccion('Logística', `Las entregas se hacen con flete contratado en las tres propuestas: la explotación no compra vehículos. El flete sale dos veces por semana a cada localidad atendida y lleva la cadena de frío de la cámara de la finca al local o al comercio. Promedio de 2042 a 2051.`,
+    h('div', { class: 'kpis' }, kpi(fmt(G.km_flete), 'km de flete por año'), kpi(fmt(G.viajes), 'Viajes por año'), kpi(usd(G.por_km, 2), 'Costo por km'),
       kpi(usd(G.por_viaje), 'Costo por viaje'), kpi(usd(G.por_kg, 2), 'Costo por kg'), kpi(usd(G.por_cliente), 'Costo por cliente y año')),
-    tabla(['Localidad', 'km por camino', 'Viajes por semana', 'De ellos con flete', 'kg por año', 'Costo logístico por año', 'Costo por kg'],
-      G.por_loc.filter(r => r.kg > 0).map(r => [r.n, fmt(r.km_camino), fmt(r.viajes_sem, 1), fmt(r.viajes_flete_sem, 1), fmt(r.kg), usd(r.costo), usd(r.por_kg, 2)]), { num: [1, 2, 3, 4, 5, 6] }),
+    tabla(['Localidad', 'km por camino', 'Viajes por semana', 'kg por año', 'Costo logístico por año', 'Costo por kg'],
+      G.por_loc.filter(r => r.kg > 0).map(r => [r.n, fmt(r.km_camino), fmt(r.viajes_flete_sem, 1), fmt(r.kg), usd(r.costo), usd(r.por_kg, 2)]), { num: [1, 2, 3, 4, 5] }),
     tabla(['Canal', 'kg por año', 'Costo logístico asignado'], Object.entries(G.por_canal).map(([c, v]) => [CN[c], fmt(v.kg), usd(v.costo_log)]), { num: [1, 2] }),
-    nota(`Costo anual propio: USD ${fmt(G.fijo)} fijos (tripulación de USD ${fmt(G.tripulacion)}, seguro y depreciación) y USD ${fmt(G.variable)} variables. Con flete contratado a USD ${fmt(G.flete_km, 2)} por km el mismo recorrido costaría USD ${fmt(G.flete_todo)}. El camión propio conviene por encima de ${fmt(G.km_equilibrio)} km por año. El retiro por el comprador solo se usa para caña, ganado, lechones, cacao, café y maní en cáscara.`)));
+    nota(`Costo anual del flete: ${usd(G.total)} a ${usd(G.flete_km || G.por_km, 2)} por km. Un vehículo propio con furgón refrigerado, chofer y ayudante convendría por encima de ${fmt(G.km_equilibrio)} km por año. El recorrido proyectado es de ${fmt(G.km_flete)} km. El retiro por el comprador se usa para caña, ganado, lechones, cacao, café y maní en cáscara.`)));
 
   // ---- personal
-  const AN = [2027, 2028, 2030, 2032, 2035, 2040, 2046];
+  const AN = [2027, 2028, 2030, 2033, 2036, 2037, 2040, 2051];
   main.append(seccion('Personal comercial', 'Puestos formales con salario, décimos, aporte patronal y fondos de reserva. En 2027 se contrata desde julio. La cantidad de vendedores sale de los clientes activos (60 por vendedor) y la de vendedores de local de la venta de cada local.',
     tabla(['Puesto', 'Sueldo mensual', 'Costo anual por puesto', ...AN.map(String)], ci.personal.roles.map(r => [r.n, usd(r.sueldo), usd(r.costo_anual), ...AN.map(a => fmt(r.serie[a - 2027]))]).concat([['Total en puestos equivalentes', '', '', ...AN.map(a => fmt(ci.personal.fte[a - 2027], 1))]]), { num: [1, 2, 3, 4, 5, 6, 7, 8, 9] })));
 
   // ---- capital de trabajo
   const el2 = h('div', { class: 'chart' });
   main.append(seccion('Crédito a clientes y capital de trabajo', 'Comercios a 7 días, instituciones a 30 y mayoristas a 15. Los locales y la venta en origen cobran al contado. El capital de trabajo suma las cuentas por cobrar y el stock de cámara y locales. La caja del modelo descuenta cada año su aumento.', el2,
-    tabla(['Año', 'Facturado', 'Cobrado', 'Cuentas por cobrar', 'Stock', 'Aumento del capital de trabajo'], S.slice(0, 12).map(s => [s.anio, usd(s.ventas), usd(s.cobrado), usd(s.cxc), usd(s.stock), usd(s.ctc)]), { num: [1, 2, 3, 4, 5] })));
+    tabla(['Año', 'Facturado', 'Cobrado', 'Cuentas por cobrar', 'Stock', 'Aumento del capital de trabajo'], S.filter((s, t) => t < 13 || t === S.length - 1).map(s => [s.anio, usd(s.ventas), usd(s.cobrado), usd(s.cxc), usd(s.stock), usd(s.ctc)]), { num: [1, 2, 3, 4, 5] })));
   grafico(el2, { aria: 'Cuentas por cobrar y stock', tooltip: { trigger: 'axis' }, legend: { top: 0 }, grid: { top: 64 }, xAxis: { type: 'category', data: S.map(s => s.anio) }, yAxis: ejeUSD(),
     series: [{ name: 'Cuentas por cobrar', type: 'bar', stack: 'c', color: '#2f6f9f', data: S.map(s => s.cxc) }, { name: 'Stock', type: 'bar', stack: 'c', color: '#b8913a', data: S.map(s => s.stock) }] });
 
   // ---- producción y calendario comercial
   const cf = D.avicola.conf && D.avicola.conf.medio ? D.avicola.conf.medio[1] : null;
-  main.append(seccion('Producción y calendario comercial', cf ? `La faena de pollos da entre ${fmt(cf.kg_sem_min)} y ${fmt(cf.kg_sem_max)} kg por semana. El camión sale dos veces por semana a cada localidad atendida y la cámara de la finca guarda dos días de faena en fresco.` : null,
-    tabla(['Producto', 'Vida útil', 'Despacho', 'Stock objetivo', 'Estacionalidad'], C.vida),
+  main.append(seccion('Producción y calendario comercial', cf ? `La faena de pollos da entre ${fmt(cf.kg_sem_min)} y ${fmt(cf.kg_sem_max)} kg por semana. El flete sale dos veces por semana a cada localidad atendida y la cámara de la finca guarda dos días de faena en fresco.` : null,
+    tabla(['Producto', 'Vida útil', 'Despacho', 'Stock objetivo', 'Estacionalidad'], C.vida.filter(v => !/^Queso/.test(v[0]))),
     nota('Vida útil de referencia general para producto refrigerado; se ajusta con el registro sanitario de cada producto.')));
 
   // ---- estrategias
-  main.append(seccion('Estrategias comparadas', 'La misma producción de la propuesta C vendida con distintos conjuntos de canales. La venta en origen de caña, ganado, cacao y maní en cáscara está en todas.',
-    tabla(['Estrategia', 'Aporte por año', 'VAN a 10 %', 'Efectivo externo', 'Sin vender en régimen', 'Locales'], C.estrategias.map(e => [e.n, usd(e.aporte), usd(e.van), usd(e.ext), e.sin_vender_usd ? usd(e.sin_vender_usd) + ' por año' : 'nada', e.locales.map(x => `${LN[x[0]]} ${x[1]}`).join(', ') || 'ninguno']), { num: [1, 2, 3, 4], ordenable: true }),
-    tabla(['Sensibilidad de la propuesta C', 'Aporte por año', 'VAN a 10 %', 'Efectivo externo', '60 % del gasto'], C.sensibilidad.map(e => [e.n, usd(e.aporte), usd(e.van), usd(e.ext), e.a60 || 'no llega']), { num: [1, 2, 3] })));
+  main.append(seccion('Estrategias comparadas', `La misma producción de la propuesta ${D.meta.base} vendida con distintos conjuntos de canales. La venta en origen de caña, ganado, cacao y maní en cáscara está en todas. El valor actual del aporte es el del flujo monetario más el autoconsumo, sin descontar el trabajo de la Orden.`,
+    tabla(['Estrategia', 'Aporte por año', 'Valor actual del aporte', 'Efectivo externo', 'Sin vender en régimen', 'Locales'], C.estrategias.map(e => [e.n, usd(e.aporte), usd(e.van), usd(e.ext), e.sin_vender_usd ? usd(e.sin_vender_usd) + ' por año' : 'nada', e.locales.map(x => `${LN[x[0]]} ${x[1]}`).join(', ') || 'ninguno']), { num: [1, 2, 3, 4], ordenable: true }),
+    tabla([`Sensibilidad de la propuesta ${D.meta.base}`, 'Aporte por año', 'Valor actual del aporte', 'Efectivo externo', '60 % del gasto'], C.sensibilidad.map(e => [e.n, usd(e.aporte), usd(e.van), usd(e.ext), e.a60 || 'no llega']), { num: [1, 2, 3] })));
 
   // ---- hoja de ruta
-  main.append(seccion('Hoja de ruta comercial', 'Secuencia de la propuesta C. Ningún establecimiento se contacta en nombre de la Orden sin su autorización.',
+  main.append(seccion('Hoja de ruta comercial', `La tabla muestra la secuencia de la propuesta ${D.meta.base}. Ningún establecimiento se contacta en nombre de la Orden sin su autorización.`,
     tabla(['Año', 'Hito', 'Localidad'], C.hoja_ruta.map(e => [e.anio, e.tipo === 'apertura de local' ? 'Apertura del local propio' : `Primera venta: ${CN[e.canal].toLowerCase()}`, LN[e.loc]])),
     h('ol', {}, ...[
-      'Agosto a diciembre de 2027: lotes propios ofrecidos a carnicerías, pollerías, tiendas, restaurantes, hoteles e instituciones de Pedro Pablo Gómez, Jipijapa, Paján y Puerto López, con precio por escrito y planilla por establecimiento.',
-      'Prioridad de establecimientos: carnicerías y pollerías para pollo y cerdo, tiendas y minimercados para huevos, queso y chacinados, restaurantes y hoteles de Puerto López para pollo, tilapia y queso, verdulerías y mercados municipales para hortalizas y frutas.',
-      'Condiciones de venta iniciales: contado o 7 días a comercios, hasta 30 días a instituciones con orden de compra, 15 días a mayoristas; dos entregas por semana.',
-      'Responsable comercial con un vendedor y un administrativo; chofer y ayudante en el camión refrigerado.',
+      'Desde 2027: venta de huevos, hortalizas, frutas, maní, café y miel a tiendas, verdulerías, mercados municipales, restaurantes e instituciones de Pedro Pablo Gómez, Jipijapa, Paján y Puerto López, con precio por escrito y planilla por establecimiento.',
+      'Antes de enero de 2028: carta de intención del comprador potencial de caña curada. La venta de caña no está garantizada hasta que haya contrato.',
+      'Desde la cosecha de tilapia: restaurantes y hoteles de Puerto López y comercios de la red.',
+      'Desde 2037: pollo, cerdo y chacinados a carnicerías, pollerías y minimercados, y apertura de los locales propios: ' + txtLocales + '.',
+      'Condiciones de venta: contado o 7 días a comercios, hasta 30 días a instituciones con orden de compra, 15 días a mayoristas; dos entregas por semana con flete contratado.',
+      'Responsable comercial con vendedores y un administrativo, según la cantidad de clientes activos.',
       'Meta de captación: los clientes y volúmenes de la tabla de la red para cada año, con revisión trimestral de precio, recompra y devoluciones.',
-      'Primer local en Jipijapa en 2028 si se cumplen sus condiciones; los siguientes según la tabla de locales.',
-      'Mayoristas cotizados por escrito antes de 2029 para el pollo que la red todavía no coloque.'].map(t => h('li', {}, t)))));
-
-  // ---- antes y después
-  const fv = (t, v) => v === null || v === undefined ? 'no llega' : t === 'usd' ? usd(v) : t === 'usd2' ? usd(v, 2) : t === 'pct' ? pct(v) : t === 'n1' ? fmt(v, 1) : String(v);
-  main.append(seccion('Versión comercial y reoptimización', `Propuesta ${i} frente a la propuesta recomendada de la versión comercial del 11/12/2026, con los mismos precios, costos y reglas comerciales.`,
-    tabla(['Indicador', 'Versión comercial (11/12/2026)', `Propuesta ${i}`, 'Diferencia', 'Causa'], d.antes_comercial.map(f => [f.n, fv(f.tipo, f.antes), fv(f.tipo, f.despues), f.tipo === 'anio' ? 'no aplica' : fv(f.tipo === 'pct' ? 'pct' : f.tipo, f.dif), f.causa]), { num: [1, 2, 3] })));
+      'Mayoristas cotizados por escrito antes del inicio de las carnes para el pollo que la red todavía no coloque.'].map(t => h('li', {}, t)))));
 
   // ---- productos y volúmenes
   const P = D.productos, F = d.flujos;

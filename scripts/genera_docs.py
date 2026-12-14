@@ -7,6 +7,13 @@ import os
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = json.load(open(os.path.join(RAIZ, 'public', 'data', 'proyecto.json'), encoding='utf-8'))
+# El historial (cambios, inconsistencias, inventario, auditoría) vive en el archivo de investigación, fuera de la plataforma publicada.
+H = json.load(open(os.path.join(RAIZ, 'modelo', 'archivo', 'proyecto_historico.json'), encoding='utf-8'))
+for _k in ('cambios', 'inconsistencias', 'inventario', 'auditoria'):
+    D.setdefault(_k, H.get(_k))
+for _i, _x in H.get('impl', {}).items():
+    for _k in ('antes', 'antes_demo'):
+        if _k in _x: D['impl'][_i].setdefault(_k, _x[_k])
 os.makedirs(os.path.join(RAIZ, 'docs'), exist_ok=True)
 
 

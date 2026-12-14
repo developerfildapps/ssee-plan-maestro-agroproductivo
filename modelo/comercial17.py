@@ -165,7 +165,7 @@ def consumo_pc(PROD):
 # ---------------- capacidad por producto, canal y localidad
 def capacidad(p, c, l, pc, edad):
     L = LX[l]; T = L['area'] * pc.get(p, 0.0)
-    if c == 'ORI': return np.inf
+    if c == 'ORI': return (P.get('cap_ori') or {}).get(p, np.inf)     # laboratorio: venta en origen limitada si no hay comprador acreditado
     a = L['a'].get(c, 0.0) * P.get('f_part', 1.0)
     if a <= 0 or T <= 0: return 0.0
     r = P['rampa'][c]; f = r[min(edad, len(r)-1)]
@@ -192,7 +192,7 @@ def cap_total(st, PROD, M, pc, p, y):
     if p not in M: return 0.0
     tot = 0.0
     for c in M[p]['precios']:
-        if c == 'ORI': return np.inf
+        if c == 'ORI': return (P.get('cap_ori') or {}).get(p, np.inf)
         for l in LID: tot += capacidad(p, c, l, pc, edad(st, c, l, y))
     return tot
 
@@ -203,7 +203,7 @@ def _clave_estado(st):
     return (tuple(sorted(st.abiertos.items())), tuple(st.camiones), tuple(sorted(st.primer.items())), tuple(sorted(st.notif)), round(st.cxc, 2), round(st.stock, 2),
             tuple(sorted((k, round(v, 1)) for k, v in getattr(st, 'vol', {}).items())))
 def resolver(y, disp, st, PROD, M, pc, fy=1.0, tlim=20):
-    k = (y, round(fy, 4), tuple(sorted((p, round(v, 3)) for p, v in disp.items())), _clave_estado(st), id(M), id(pc), P.get('max_locales'), tuple(P.get('forzar') or ()), P.get('f_part', 1.0), repr(P.get('estructura')))
+    k = (y, round(fy, 4), tuple(sorted((p, round(v, 3)) for p, v in disp.items())), _clave_estado(st), id(M), id(pc), P.get('max_locales'), tuple(P.get('forzar') or ()), P.get('f_part', 1.0), repr(P.get('estructura')), repr(P.get('cap_ori')))
     if k in _MEMO:
         o, st1 = _MEMO[k]
         st.__dict__.update(_copy.deepcopy(st1.__dict__)); return _copy.deepcopy(o)
@@ -241,7 +241,7 @@ def _resolver(y, disp, st, PROD, M, pc, fy=1.0, tlim=20, madura=False, mutar=Tru
             for l in locs:
                 SF_ = (P.get('estructura') or {}).get('srv_fijo')
                 if SF_ is not None and c in ('MIN', 'INS', 'LOC') and (l not in SF_ or y < SF_[l]): continue    # v18: localidades atendidas fijas
-                cap = disp[p] if c == 'ORI' else capacidad(p, c, l, pc, 99 if madura else edad(st, c, l, y))
+                cap = min(disp[p], (P.get('cap_ori') or {}).get(p, np.inf)) if c == 'ORI' else capacidad(p, c, l, pc, 99 if madura else edad(st, c, l, y))
                 if cap <= 1e-9: continue
                 prc = pr(p, c, l)
                 neto = prc * (1 - P['incobrable'][c] - P['tarjeta'].get(c, 0.0)) - prc * P['dias'][c] / 365.0 * TASA

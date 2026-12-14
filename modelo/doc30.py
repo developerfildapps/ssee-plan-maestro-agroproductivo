@@ -1,5 +1,5 @@
-"""Documento consolidado de la versión 30 (proyecto definitivo del 14/12/2026) generado desde public/data/proyecto.json.
-Todas las cifras salen del archivo de datos. El documento de la versión 19 queda como descarga de historial.
+"""Documento del plan maestro generado desde public/data/proyecto.json. Todas las cifras salen del archivo de datos.
+Lleva solo el proyecto vigente. El historial de versiones queda en modelo/archivo y en Git.
 Uso: python3 doc30.py <proyecto.json> <salida.md>
 """
 import json
@@ -50,13 +50,13 @@ COL = [f'{i} · {NOM[i]}' for i in IM]
 L = []
 add = L.append
 
-add('# Plan Maestro Agroproductivo · Proyecto definitivo')
+add('# Plan Maestro Agroproductivo')
 add('Seminario de Pedro Pablo Gómez · Orden de San Elías · Manabí, Ecuador')
-add(f'Versión {D["meta"]["version"]} del 14 de diciembre de 2026. Las cifras son proyecciones del modelo del proyecto, no resultados obtenidos.')
+add(f'Actualizado el {"/".join(reversed(D["meta"]["fecha"].split("-")))}. Las cifras son proyecciones del modelo del proyecto, no resultados obtenidos.')
 
 # ---------------------------------------------------------------- 1
 add('## 1. Resumen ejecutivo')
-add('La Orden cerró el laboratorio de optimización el 14/12/2026 y aprobó tres configuraciones definitivas, una para cada presupuesto máximo de efectivo externo. La plataforma, la planilla, este documento, la presentación y el cronograma se reconstruyeron con esas configuraciones y con el motor corregido.')
+add('La explotación agropecuaria del seminario produce alimentos para la casa, vende lo que produce y transforma, genera trabajo en la zona y transfiere su excedente al seminario. El plan propone tres configuraciones, una para cada presupuesto máximo de efectivo externo: A, eficiencia económica, con hasta USD 100.000; B, mayor cobertura institucional, con hasta USD 200.000; C, máxima cobertura y empleo, con hasta USD 300.000.')
 add(tabla(['Indicador'] + COL, [
     ['Presupuesto máximo', *[usd(P[i]['presupuesto']) for i in IM]], ['Efectivo externo', *[usd(M[i]['ext']) for i in IM]], ['VAN económico', *[usd(M[i]['e20']) for i in IM]],
     ['Transferencia anual', *[usd(M[i]['treg']) for i in IM]], ['Autoconsumo anual', *[usd(M[i]['evit']) for i in IM]], ['Cobertura institucional', *[pct(M[i]['cobT']) for i in IM]],
@@ -69,13 +69,13 @@ for i in IM:
 add('La Orden no eligió todavía una de las tres. La selección no cambia las configuraciones.')
 
 # ---------------------------------------------------------------- 2
-add('## 2. Caso definitivo')
+add('## 2. Supuestos comunes')
 add(f'- Siete trabajadores permanentes de la Orden a tiempo completo. Su trabajo no se paga en la caja de la explotación y se valora a USD {F["caso"]["valor_orden"]} por jornal en el VAN económico.')
-add(f'- Jornal contratado de USD {F["caso"]["jornal"]}, sin cargas sociales. Los escenarios de USD 25, 27 y 32 muestran el costo laboral formal.')
+add(f'- Jornal contratado de USD {F["caso"]["jornal"]}, el valor que se paga hoy en la zona. La sección de escenarios adversos muestra el efecto de un jornal más caro.')
 add('- Transformación (chacinados, preservado de caña y maní) hecha por personal contratado especializado.')
 add('- Producción y transformación propias. No se compra producto terminado para revender.')
 add(f'- {miles(F["caso"]["tilapia_ha"])} ha de tilapia.')
-add('- Un mes de reserva operativa, fondo de reposición financiado y política de transferencias aprobada.')
+add('- Un mes de reserva operativa, fondo de reposición financiado y la política de transferencias de la sección de transferencias.')
 add(f'- Caña curada valorada a USD {F["caso"]["cana"]}, el precio relevado por la Orden. El comprador de hasta 17.000 cañas es potencial: no hay contrato.')
 add(f'- Gasto del seminario en régimen de {usd(G)}: 76 residentes por USD 450 por mes durante 11 meses. VAN a {miles(100 * F["caso"]["tasa"])} % en {F["caso"]["horizonte"]} años. Régimen: promedio de 2042 a 2051.')
 add('- El bosque, las riberas y las laderas muy fuertes quedan protegidos. Los galpones quedan lejos de Lepanto y del seminario.')
@@ -129,7 +129,7 @@ for i in IM:
     add(f'### Propuesta {i}')
     add(tabla(['Año', 'Pollitos', 'Galpón m²', 'Madres', 'Cerdos', 'Guadua ha', 'Cañas preservadas', 'Tilapia ha', 'Cacao ha', 'Chacinados t', 'Locales', 'Clientes'],
               [[f['anio'], miles(f['pollitos']), miles(f['galpon_m2']), miles(f['madres_traspatio'], 1), miles(f['cerdos']), miles(f['guadua_ha'], 2), miles(f['canas_preservadas']), miles(f['tilapia_ha'], 2), miles(f['cacao_ha'], 2), miles(f['chacinados_t'], 1), f['locales'], f['clientes']]
-               for f in D['impl'][i]['fisico'] if f['anio'] in (2027, 2028, 2030, 2032, 2034, 2036, 2037, 2038, 2040, 2042, 2046)]))
+               for f in D['impl'][i]['fisico'] if f['anio'] in (2027, 2028, 2030, 2032, 2034, 2036, 2037, 2038, 2040, 2042, 2046, 2051)]))
 
 # ---------------------------------------------------------------- 9 a 11
 add('## 9. Distribución territorial')
@@ -153,7 +153,7 @@ add('## 12. Autoconsumo')
 add('El autoconsumo es comida propia que la casa deja de comprar, valuada a precio de compra. No es dinero disponible.')
 for i in IM:
     fis = D['impl'][i]['matriz']['fis']; eco = D['impl'][i]['matriz']['eco']
-    rg = lambda v: sum(v[15:20]) / 5
+    rg = lambda v: sum(v[15:25]) / 10
     fil = sorted([(p, rg(eco[p]['ahorro'])) for p in fis if p in eco and rg(eco[p]['ahorro']) > 50], key=lambda x: -x[1])
     add(f'Propuesta {i}: {usd(M[i]["evit"])} por año en régimen. Principales productos: ' + lista([f"{D['productos'].get(p, {}).get('n', p).lower()} ({usd(v)})" for p, v in fil[:8]]) + '.')
 add('La casa todavía compra unos USD 13.800 por año de alimentos que la finca podría producir con más tierra: arroz, leche, queso, embutidos y maní.')
@@ -185,7 +185,7 @@ add(tabla(['Momento', *IM], [['Desembolso de 2027 por caja', *[usd(D['desembolso
                              ['Presupuesto sin comprometer', *[usd(M[i]['holgura']) for i in IM]], ['Reserva operativa en régimen', *[usd(M[i]['reserva_reg']) for i in IM]]]))
 for i in IM:
     pt = sorted(D['impl'][i]['partidas'], key=lambda p: -sum(p['v']))[:12]
-    add(f'Principales partidas de inversión de {i} en 20 años, con capital de trabajo: ' + lista([f"{p['n'].lower()} ({usd(sum(p['v']))})" for p in pt]) + '.')
+    add(f'Principales partidas de inversión de {i} de 2027 a 2051, con capital de trabajo: ' + lista([f"{p['n'].lower()} ({usd(sum(p['v']))})" for p in pt]) + '.')
 add('## 16. Rentabilidad')
 add(tabla(['Indicador', *IM], [['VAN económico', *[usd(M[i]['e20']) for i in IM]], ['VAN monetario de la explotación', *[usd(M[i]['vancj']) for i in IM]], ['Facturación en régimen', *[usd(D['impl'][i]['resumen']['ventas']) for i in IM]],
                                ['Flujo de caja de la explotación en régimen', *[usd(D['impl'][i]['cascada']['caja']) for i in IM]], ['Beneficio institucional neto', *[usd(M[i]['bind']) for i in IM]]]))
@@ -224,7 +224,7 @@ add('## 21. Plan ejecutable y decisiones condicionadas')
 for i in IM:
     add(f'### Propuesta {i} · {NOM[i]}')
     add(tabla(['Etapa', 'Años', 'Empiezan', 'Obras', 'Inversión', 'Aporte externo', 'Aporte acumulado', 'Transferencias'], [[e['n'], f"{e['desde']}-{e['hasta']}", lista(e['inicia']), lista(e['obras']), usd(e['inversion']), usd(e['aporte_ext']), usd(e['aporte_acum']), usd(e['transf'])] for e in F['planes'][i]['etapas']]))
-    add(tabla(['Cuándo', 'Decisión', 'Condición', 'Si se cumple', 'Si no se cumple'], [[d['cuando'], d['decision'], d['condicion'], d['si'], d['no']] for d in F['planes'][i]['decisiones']]))
+    add(tabla(['Cuándo', 'Decisión', 'Responsable', 'Depende de', 'Inversión que habilita', 'Condición', 'Si se cumple', 'Si no se cumple'], [[d['cuando'], d['decision'], d.get('resp', ''), '; '.join(d.get('depende') or []) or 'ninguna validación previa', 'no corresponde' if d.get('capital') is None else usd(d['capital']), d['condicion'], d['si'], d['no']] for d in F['planes'][i]['decisiones']]))
 add('Responsables: el Superior de la Orden con dos padres decide en cada punto de decisión; el padre administrador lleva trámites, compras y cotizaciones; el encargado de granja lleva la producción y las pruebas; el responsable comercial lleva la red y las pruebas comerciales; un veterinario autorizado acompaña la sanidad.')
 add('### Plan de 2027')
 add(tabla(['Trimestre', 'Tarea', 'Responsable', 'Validación'], [[e['t'], (e.get('por_impl') or {}).get('A') or e['n'], e['resp'], e.get('cond') or ''] for e in D['ejecucion'] if not e.get('por_impl') or e['por_impl'].get('A')]))
@@ -235,12 +235,12 @@ add(tabla(['Código', 'Validación', 'Cuándo', 'Qué condiciona', 'Si sale mal'
 add('También quedan pendientes la composición del gasto de USD 450 por residente, los sueldos actuales de los siete trabajadores de la Orden, la capacitación posible en transformación y la aptitud de la vegetación secundaria.')
 
 # ---------------------------------------------------------------- 23 a 25
-add('## 23. Alternativas medidas fuera de la selección')
+add('## 23. Alternativas estratégicas')
 for a in F['alternativas']:
     add(f"- **{a['n']}.** Presupuesto de {lista([usd(p) for p in a['presupuestos']])}. Efectivo externo {usd(a['ext'])}, VAN económico {usd(a['e20'])}, cobertura {pct(a['cobT'])}, {miles(a['emp'], 1)} puestos. A favor: {' '.join(a['pros'])} En contra: {' '.join(a['contras'])} {a['uso']}")
 add(tabla(['Elección inicial', 'Lo que se aprende', 'Mejor decisión medida', 'Efectivo externo', 'VAN económico', 'Cobertura'], [[t['eleccion'], t['aprende'], t['decision'], usd(t['ext']), usd(t['e20']), pct(t['cobT'])] for t in F['transiciones']]))
 add('## 24. Oportunidades futuras')
-add('Estas mejoras no se suman a las proyecciones ni se optimizaron.')
+add('Estas mejoras no se suman a las proyecciones.')
 for o in F['oportunidades']:
     add(f"- **{o['n']}.** {o['d']}")
 add(tabla(['Palanca medida sobre la cobertura máxima', 'Aporte anual', 'VAN económico', 'Efectivo externo', 'Qué la limita'], [[p['n'], usds(p['apT']), usds(p['e20']), usds(p['ext']), lista(p['limita'])] for p in F['palancas']]))
@@ -251,15 +251,25 @@ for t in F['limitaciones']:
 
 # ---------------------------------------------------------------- 26
 add('## 26. Metodología y fuentes')
-add('- Un modelo de optimización entero mixto y una búsqueda local con reglas biológicas eligieron la escala y el año de cada actividad, obra e instalación entre 2027 y 2045, con restricciones de tierra, trabajo mensual, agua mensual, mercado, producción propia y efectivo.')
-add('- Las tres configuraciones salen del laboratorio cerrado el 14/12/2026. La consolidación no cambió ninguna: las midió de nuevo con el motor corregido y verificó que reproducen la tabla aprobada.')
+add('- El modelo simula cada propuesta mes a mes de 2027 a 2051. La escala y el año de cada actividad, obra e instalación surgen de un modelo de programación entera mixta con reglas biológicas, con restricciones de tierra, trabajo mensual, agua mensual, mercado, producción propia y efectivo. Las decisiones de inversión llegan hasta 2045 y de 2046 a 2051 la explotación sigue en régimen.')
 add('- El efectivo externo son los aportes de la Orden que cubren el déficit de la caja mensual acumulada, con capital de trabajo y un mes de reserva de egresos operativos.')
-add('- Los controles automáticos verifican la tabla aprobada, los presupuestos, la cobertura, el empleo, las fuentes y usos, la caja mensual, los balances físicos, el agua, las reglas biológicas y la coincidencia entre el modelo, la planilla y la plataforma.')
+add('- Los controles automáticos verifican los indicadores de las tres propuestas, los presupuestos, la cobertura, el empleo, las fuentes y usos, la caja mensual, los balances físicos, el agua, las reglas biológicas y la coincidencia entre el modelo, la planilla y la plataforma.')
 add(tabla(['Fuente', 'Tipo', 'Fecha'], [[f['t'], f['tipo'], f['fecha']] for f in D['fuentes']]))
-add('### Correcciones de la consolidación')
-add(tabla(['Inconsistencia', 'Dónde', 'Tratamiento', 'Estado'], [[x['n'], x['donde'], x['corr'], x['estado']] for x in D['inconsistencias'][-8:]]))
-add('### Historial')
-add('La versión 19 del 12/12/2026 se conserva en la rama version-antes-v30 del repositorio y en las descargas. El archivo completo del laboratorio, con sus 103 configuraciones registradas, está en modelo/laboratorio. Las cifras de esas versiones no son vigentes.')
+
+# ---------------------------------------------------------------- orden de lectura
+ORDEN = ['Resumen ejecutivo', 'Supuestos comunes', 'Caracterización del predio', 'Diagnóstico territorial', 'Recursos hídricos', 'Distribución territorial', 'Infraestructura',
+         'Fundamentos agronómicos', 'Desarrollo por actividad', 'Evolución productiva anual', 'Autoconsumo', 'Comercialización', 'Comparación de las tres propuestas',
+         'Alternativas estratégicas', 'Inversiones, equipos y capital de trabajo', 'Rentabilidad', 'Transferencias', 'Cobertura', 'Empleo', 'Cronograma',
+         'Plan ejecutable y decisiones condicionadas', 'Validaciones pendientes', 'Escenarios adversos', 'Limitaciones', 'Oportunidades futuras', 'Metodología y fuentes']
+import re as _re
+_pre, _sec = [], {}
+_cur = None
+for x in L:
+    m_ = _re.match(r'## \d+\. (.+)$', x)
+    if m_: _cur = m_.group(1); _sec[_cur] = []
+    (_sec[_cur] if _cur else _pre).append(x)
+assert set(_sec) == set(ORDEN), (set(_sec) ^ set(ORDEN))
+L = _pre + [y for k, t in enumerate(ORDEN) for y in [f'## {k + 1}. {t}'] + _sec[t][1:]]
 
 open(SAL, 'w', encoding='utf-8').write('\n\n'.join(L) + '\n')
 print('documento', SAL, len('\n\n'.join(L)) // 1024, 'KB')

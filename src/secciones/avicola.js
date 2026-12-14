@@ -2,23 +2,33 @@ import { h, fmt, usd, usdS, pct, state, seccion, nota, tabla, pestañas, MESES, 
 import { grafico, ejeUSD, IMPLCOL } from '../charts.js';
 
 export function render(main, { D }) {
-  const A = D.avicola, P = A.pres, CJ = A.conj, B = A.base, rec = A.conf.medio[1], cmp = A.comparacion;
-  main.append(h('div', { class: 'eyebrow' }, 'Diseño avícola · versión ' + D.meta.version), h('h1', {}, 'Tres galpones de 12 × 90 m'));
-  { const f = D.impl[state.impl].fisico, fin = f[f.length - 1];
-    main.append(nota(`Propuesta ${state.impl}: construye ${fmt(fin.galpon_construido_m2)} m² en ${fmt(fin.secciones)} secciones de 360 m² y cría ${fmt(fin.pollitos)} pollitos por año en régimen. La reoptimización del 12/12/2026 dimensionó el galpón por el margen de cada canal; el diseño de abajo es la capacidad máxima del sitio, de ${fmt(3240)} m², y sirve para ampliar por secciones.`, 'alerta')); }
-  main.append(h('p', { class: 'lede' }, `Nueve secciones de 12 × 30 m alojan ${fmt(B.pollitos)} pollitos por año en ${fmt(3240)} m². La superficie sale del peso vivo, la densidad de cada mes, la mortalidad, el engorde y el vacío sanitario. Es un diseño preliminar para revisión veterinaria y estructural, no un plano ejecutivo.`));
-  main.append(nota('Condiciones: respuesta de Agrocalidad sobre la distancia a centros poblados, autorización del desmonte, verificación térmica y levantamiento del sitio. El costo de referencia es un supuesto de USD 100 por m² de galpón con equipo, sin cotización. ' + 'Las tres propuestas usan galpón de caña guadua condicionado a cotizaciones, cálculo estructural y prueba de preservado. Los pollos empiezan en 2037 en las tres.', 'cond'));
-  // la propuesta y el año elegidos arriba
-  const im = D.impl[state.impl], met = D.metodos[im.metodo], k = Math.max(0, Math.min(19, state.anio - 2027));
-  const pol = (im.Ly.POC || [])[k] * 100 || 0, sec = Math.min(9, Math.ceil(pol / B.pollitos * 9 - 1e-9));
+  const A = D.avicola, P = A.pres, CJ = A.conj, B = A.base, rec = A.conf.medio[1], cmp = A.comparacion, im = D.impl[state.impl];
+  main.append(h('div', { class: 'eyebrow' }, 'La producción'), h('h1', {}, 'Unidad avícola'));
+  main.append(h('p', { class: 'lede' }, 'Pollos parrilleros en galpones abiertos del sitio sur-sudeste, construidos por secciones de 12 × 30 m. Cada propuesta tiene su escala: A, B y C empiezan con la misma primera sección en 2037 y se diferencian en cuántas secciones suman. La faena, el frío y la venta son propios; los pollitos BB y el núcleo del alimento se compran.'));
+  main.append(nota('Condiciones: respuesta de Agrocalidad sobre la distancia a centros poblados, autorización del desmonte, verificación térmica y levantamiento del sitio. El galpón es de caña guadua condicionado al cálculo estructural, a la cotización y a la prueba de preservado; si falta una condición, la sección se hace convencional.', 'cond'));
+  // la unidad de cada propuesta
+  const POC = D.actividades.find(a => a.a === 'POC'), ult = x => D.impl[x].fisico[D.impl[x].fisico.length - 1], rg = x => POC.por_impl[x].reg;
+  const pol = x => rg(x).fisico, fae = x => pol(x) * (1 - B.mort), carne = x => (POC.por_impl[x].produccion_reg || {}).pollo || 0;
+  const alim = x => CJ.alimento.t_anio / B.pollitos * pol(x), aguaA = x => pol(x) / 100 * CJ.agua_lote_mes * 12;
+  const secs = x => D.impl[x].fisico.map((f, k) => [2027 + k, f.secciones]).filter(([, s_], k, arr) => s_ > (k ? arr[k - 1][1] : 0));
+  const anios = x => { const f = D.impl[x].fisico, out = []; f.forEach((z, k) => { if (z.secciones > (k ? f[k - 1].secciones : 0)) out.push(`${z.secciones - (k ? f[k - 1].secciones : 0)} en ${2027 + k}`); }); return out.join(', '); };
+  const filasU = [['Secciones de 12 × 30 m en régimen', x => fmt(ult(x).secciones)], ['Superficie de galpón instalada', x => fmt(ult(x).galpon_construido_m2) + ' m²'], ['Secciones nuevas por año de entrada en servicio', anios],
+    ['Construcción y pago de la primera sección', () => 'septiembre a noviembre de 2036'], ['Pollitos ingresados por año', x => fmt(pol(x))], ['Lotes de 100 pollitos por año', x => fmt(pol(x) / 100)],
+    ['Pollos faenados por año, con 5 % de mortalidad', x => fmt(fae(x))], ['Pollo en canal producido', x => fmt(carne(x)) + ' kg'], ['Peso vivo a faena', () => fmt(B.vivo, 2) + ' kg a los 42 días'], ['Peso en canal por pollo', () => fmt(B.kg_canal / B.faenados, 2) + ' kg'],
+    ['Conversión alimenticia sobre peso vivo', () => fmt(A.fcr.fcr_vivo, 2) + ' kg por kg'], ['Alimento por año', x => fmt(alim(x)) + ' t'], ['Maíz comprado para el alimento', x => fmt(rg(x).maiz_kg / 1000) + ' t'],
+    ['Agua por año: bebida, faena, lavado y personal', x => fmt(aguaA(x)) + ' m³'], ['Agua en el mes seco', x => fmt(rg(x).agua_mes_seco) + ' m³'], ['Faena por semana', x => fmt(fae(x) / 52) + ' pollos'],
+    ['Jornales por año', x => fmt(rg(x).jornales)], ['Personal equivalente', x => fmt(rg(x).jornales / 250, 1) + ' puestos'], ['Caña guadua para la obra', x => fmt(ult(x).secciones * P.canas / 3) + ' cañas'],
+    ['Inversión de la unidad, 2027 a 2051', x => usd(POC.por_impl[x].inversion)], ['Facturación de pollo en régimen', x => usd(rg(x).facturacion)], ['Margen directo en régimen', x => usd(rg(x).margen)]];
+  main.append(seccion('La unidad avícola de cada propuesta', 'Valores de régimen, promedio de 2042 a 2051. La columna de la propuesta elegida arriba lleva la marca «elegida».',
+    tabla(['Concepto', ...D.orden.map(x => x === state.impl ? `${x} · ${D.impl[x].corto} (elegida)` : `${x} · ${D.impl[x].corto}`)], filasU.map(([n, f]) => [n, ...D.orden.map(x => f(x))]), { num: [1, 2, 3] }),
+    nota('La cadena de frío va de la cámara de la finca al comercio o al local con flete refrigerado contratado. La faena se dimensiona con el día de mayor carga de lotes, no con el promedio. Cada sección se construye en la estación seca anterior al año en que entra en servicio.')));
   const eg = h('div', { class: 'chart', style: 'height:260px' });
-  main.append(seccion(`Propuesta ${state.impl} en ${state.anio}`, `${im.nombre}. Construcción avícola: ${met.n}. Presupuesto de USD ${fmt(met.obra_m2 + met.equipo_m2, 2)} por m² con equipo.`,
-    tabla(['Concepto', 'Valor'], [['Pollitos ingresados en el año', fmt(pol)], ['Parte de la escala plena', pct(pol / B.pollitos)], ['Secciones de 12 × 30 m necesarias para esa escala', `${sec} de 9`]], { num: [1] }), eg,
-    nota('La escala por año sale del plan del modelo. Las secciones necesarias se calculan con la misma densidad y el mismo ciclo de la escala plena.')));
-  grafico(eg, { aria: 'Pollitos ingresados por año en las tres propuestas', legend: {}, xAxis: { type: 'category', data: D.meta.anios.slice(0, 12).map(String) }, yAxis: { type: 'value', name: 'pollitos', axisLabel: { formatter: v => fmt(v) } },
-    series: D.orden.map(i => ({ name: i, type: 'line', data: (D.impl[i].Ly.POC || []).slice(0, 12).map(x => Math.round(x * 100)), lineStyle: { width: i === state.impl ? 3 : 1.2 }, color: IMPLCOL[i] })) });
+  main.append(seccion('Pollitos ingresados por año', 'Las tres propuestas, de 2027 a 2051.', eg));
+  grafico(eg, { aria: 'Pollitos ingresados por año en las tres propuestas', legend: {}, xAxis: { type: 'category', data: D.meta.anios.map(String) }, yAxis: { type: 'value', name: 'pollitos', axisLabel: { formatter: v => fmt(v) } },
+    series: D.orden.map(i => ({ name: `${i} · ${D.impl[i].corto}`, type: 'line', step: 'end', symbol: 'none', data: (D.impl[i].Ly.POC || []).map(x => Math.round(x * 100)), lineStyle: { width: i === state.impl ? 3 : 1.5 }, color: IMPLCOL[i] })) });
+  main.append(seccion('Diseño de referencia: capacidad máxima del sitio', null, nota(`Lo que sigue es la capacidad técnica máxima del sitio sur-sudeste, no el tamaño de las propuestas: tres galpones de 12 × 90 m en nueve secciones de 360 m², ${fmt(3240)} m² y ${fmt(B.pollitos)} pollitos ingresados por año. Sirve de referencia constructiva y sanitaria para ampliar por secciones. A usa ${fmt(ult('A').secciones)} secciones, B ${fmt(ult('B').secciones)} y C ${fmt(ult('C').secciones)}.`, 'alerta')));
   // qué cuenta el modelo
-  main.append(seccion('Qué cuenta el modelo', 'El modelo expresa pollitos ingresados. La meta de 181.550 es de pollitos que entran a los galpones.', tabla(['Concepto', 'Por año'], [
+  main.append(seccion('Qué cuenta el modelo en el diseño de referencia', 'El modelo expresa pollitos ingresados. Los 181.550 del diseño de referencia son pollitos que entran a los galpones con las nueve secciones.', tabla(['Concepto', 'Por año'], [
     ['Pollitos ingresados', fmt(B.pollitos)], ['Pollos faenados (5 % de mortalidad)', fmt(B.faenados)], ['Pollos vendidos fuera del predio en la propuesta ' + state.impl + ', régimen', fmt((im.flujos.pollo.v1.slice(15, 25).reduce((s, x) => s + x, 0) + im.flujos.pollo.v2.slice(15, 25).reduce((s, x) => s + x, 0)) / 10 / (B.kg_canal / B.faenados))], ['Carne en canal', fmt(B.kg_canal) + ' kg'],
     ['Peso vivo a faena', fmt(B.vivo, 2) + ' kg a los 42 días'], ['Alimento', `${fmt(CJ.alimento.t_anio)} t (434 kg por cada 100 pollitos ingresados)`]], { num: [1] }),
     nota(`Conversión implícita: ${fmt(A.fcr.fcr_vivo, 2)} kg de alimento por kg de peso vivo, contando el alimento de las aves que mueren. El objetivo de Ross 308 en buenas condiciones es de ${fmt(A.fcr.ross_42d.peso / 1000, 2)} kg a los 42 días con conversión ${fmt(A.fcr.ross_42d.fcr, 2)}. El modelo usa valores más prudentes para un galpón abierto en clima cálido.`)));
@@ -47,7 +57,7 @@ export function render(main, { D }) {
   main.append(seccion('Esquema dimensionado', 'Diseño preliminar. El plano ejecutivo y el cálculo estructural quedan para el profesional que firme la obra.', h('div', { class: 'plano', html: planta(A) + corte(P) }),
     h('dl', { class: 'kv' }, ...[['Orientación', `Eje de norte a sur con ${A.terr.az}° de giro, siguiendo la curva de nivel. De este a oeste el corte pasa de ${fmt(A.terr.corte)} a ${fmt(A.terr.este_oeste.corte_m3)} m³.`],
       ['Viento', 'Del sudoeste y del oeste-sudoeste el 70 % de las horas: cruza el galpón por el lado largo.'], ['Sol de la tarde', 'Aleros de 1,2 m y cortina de sombra del lado oeste.'],
-      ['Estructura', '31 pórticos cada 3 m con tres columnas de caña sobre dados de hormigón (propuesta B) o estructura contratada (presupuesto de referencia, sin cotización).'],
+      ['Estructura', '31 pórticos cada 3 m con tres columnas de caña sobre dados de hormigón, condicionados al cálculo estructural. Si falta una condición, estructura convencional contratada, sin cotización.'],
       ['Cubierta', 'Galvalume natural reflectante a dos aguas con 27 % de pendiente y cumbrera ventilada.'], ['Laterales', 'Murete de 40 cm, malla hasta el alero y cortina de lona con malacate que abre de arriba hacia abajo.'],
       ['Ventilación asistida', 'Tres ventiladores de circulación de 36 pulgadas por sección, en las tardes de las últimas tres semanas. Sin automatización que reemplace trabajo.'],
       ['Piso y drenaje', 'Hormigón de 6 cm con pendiente a cunetas revestidas y drenaje de coronación.'], ['Bioseguridad', 'Divisiones cerradas entre secciones, puerta y pediluvio por sección, 20 m entre galpones, cerco y filtro sanitario.'],
@@ -56,27 +66,27 @@ export function render(main, { D }) {
   const t1 = tabla(['Rubro', 'Cantidad', 'Unidad', 'Precio unitario', 'Total'], [...P.materiales.map(m => [m.rubro, fmt(m.cant), m.u, usd(m.pu, 2), usd(m.total)]), { length: 5, 0: 'Obra en efectivo con 15 % de imprevistos', 4: usd(P.obra), _cls: 'hl' }].map(f => Array.isArray(f) ? f : Array.from({ length: 5 }, (_, k) => f[k] ?? '')), { num: [1, 3, 4], caption: 'Obra de un galpón de caña guadua de 12 × 90 m' });
   const t2 = tabla(['Equipo', 'Cantidad', 'Unidad', 'Precio unitario', 'Total'], [...P.equipo.map(m => [m.rubro, fmt(m.cant), m.u, usd(m.pu, 2), usd(m.total)]), { length: 5, 0: 'Equipo con imprevistos', 4: usd(P.equipo_total), _cls: 'hl' }].map(f => Array.isArray(f) ? f : Array.from({ length: 5 }, (_, k) => f[k] ?? '')), { num: [1, 3, 4] });
   const t3 = tabla(['Tarea de la Orden', 'Jornales'], [...P.jornales.map(j => [j.tarea, fmt(j.jor)]), { length: 2, 0: 'Total con dirección de obra', 1: fmt(P.jornales_total), _cls: 'hl' }].map(f => Array.isArray(f) ? f : [f[0], f[1]]), { num: [1] });
-  const t4 = tabla(['Por m² de galpón', 'Convencional (vigente)', 'Caña guadua (condicionado)'], [['Obra', usd(70, 2), usd(P.obra_m2, 2)], ['Equipo', usd(30, 2), usd(P.equipo_m2, 2)], ['Plataforma', usd(5.1, 2), usd(5.1, 2)],
-    ['Efectivo total', usd(105.1, 2), usd(P.efectivo_m2 + 5.1, 2)], ['Jornales de la Orden', fmt(1.5, 2), fmt(P.jor_m2, 2)], ['Con los jornales valuados a USD 25', usd(105.1 + 1.5 * 25, 2), usd(P.economico_m2 + 5.1, 2)], ['Con materiales 25 % más caros', 'no calculado', usd(P.sens_mas25_m2, 2)]], { num: [1, 2] });
-  main.append(seccion('Presupuesto desagregado', `Solo el precio del cemento tiene fuente publicada (USD 8,95 el saco). Los demás son supuestos a cotizar. Superficie útil de un galpón: 1.080 m². Superficie de cubierta con aleros: ${fmt(P.techo_m2)} m². Los USD 45 por m² del modelo anterior no se verifican como efectivo: el galpón de caña da USD ${fmt(P.efectivo_m2, 1)} en efectivo y USD ${fmt(P.economico_m2, 1)} con la mano de obra valuada.`, t4, h('details', { class: 'mas' }, h('summary', {}, 'Ver el detalle de obra, equipo y jornales'), t1, t2, t3),
+  const t4 = tabla(['Por m² de galpón', 'Convencional', 'Caña guadua (condicionado)'], [['Obra', usd(70, 2), usd(P.obra_m2, 2)], ['Equipo', usd(30, 2), usd(P.equipo_m2, 2)], ['Plataforma', usd(5.1, 2), usd(5.1, 2)],
+    ['Efectivo total', usd(105.1, 2), usd(P.efectivo_m2 + 5.1, 2)], ['Jornales de la Orden', fmt(1.5, 2), fmt(P.jor_m2, 2)], ['Con los jornales valuados a USD 20', usd(105.1 + 1.5 * 20, 2), usd(P.efectivo_m2 + 5.1 + P.jor_m2 * 20, 2)], ['Con materiales 25 % más caros', 'no calculado', usd(P.sens_mas25_m2, 2)]], { num: [1, 2] });
+  main.append(seccion('Presupuesto desagregado', `Solo el precio del cemento tiene fuente publicada (USD 8,95 el saco). Los demás son supuestos a cotizar. Superficie útil de un galpón: 1.080 m². Superficie de cubierta con aleros: ${fmt(P.techo_m2)} m². El galpón de caña da USD ${fmt(P.efectivo_m2, 1)} por m² en efectivo y USD ${fmt(P.efectivo_m2 + P.jor_m2 * 20, 1)} con los jornales valuados a USD 20.`, t4, h('details', { class: 'mas' }, h('summary', {}, 'Ver el detalle de obra, equipo y jornales'), t1, t2, t3),
     nota('Mantenimiento previsto: reposición del 60 % del galpón a los 12 años según el modelo, revisión anual de uniones y protección de la caña, recambio de cortinas cada 4 a 5 años (estimado). La caña tratada con bórax no debe quedar en contacto con el suelo ni expuesta a la lluvia.')));
-  // guadua: secciones, cañas de obra y venta de caña de la propuesta B
-  const iB = D.impl.B, cB = iB.canas || {}, kc = cB.canas_lote || 0, LB = iB.Ly.POC || [];
+  // guadua: secciones, cañas de obra y venta de caña de la propuesta elegida
+  const iB = D.impl[state.impl], cB = iB.canas || {}, kc = cB.canas_lote || 0, LB = iB.Ly.POC || [];
   const filasCana = [];
-  for (let y = 0; y < 20; y++) {
+  for (let y = 0; y < iB.fisico.length; y++) {
     const nuevos = (LB[y] || 0) - (y ? (LB[y - 1] || 0) : 0), obra = (cB.obra || [])[y] || 0;
     const ext = y + 2027 < (cB.desde || 2031) ? nuevos * kc : 0;
     if (nuevos < 0.5 && obra < 0.5) continue;
     filasCana.push([y + 2027, fmt(iB.fisico[y].secciones), fmt(ext + obra), y + 2027 < (cB.desde || 2031) ? 'guadual existente o compra' : (nuevos >= 0.5 ? 'plantación propia, descontada de la venta' : 'reposición del 60 %, plantación propia, descontada de la venta')]);
   }
   const antes = (LB[(cB.desde || 2031) - 2028] || 0) * kc, obraPropia = sum((cB.obra || []).slice((cB.desde || 2031) - 2027));
-  main.append(seccion('Caña guadua: cantidad y disponibilidad', `Cada galpón lleva ${fmt(P.canas)} cañas de 6 m. Los tres suman ${fmt(P.canas * 3)}. La tabla sigue el ritmo de obra de la propuesta B, que es la que construye con caña.`,
+  main.append(seccion('Caña guadua: cantidad y disponibilidad', `Cada galpón lleva ${fmt(P.canas)} cañas de 6 m. Una sección lleva ${fmt(P.canas / 3)}. La tabla sigue el ritmo de obra de la propuesta ${state.impl}.`,
     tabla(['Año', 'Secciones en servicio', 'Cañas de obra', 'Origen'], filasCana, { num: [1, 2] }),
     tabla(['Caña de la plantación propia', ...[2031, 2033, 2035, 2040].map(String)], [
       ['Cosechada', ...[4, 6, 8, 13].map(y => fmt((cB.cosecha || [])[y]))],
       ['Usada en la obra de galpones', ...[4, 6, 8, 13].map(y => fmt((cB.obra || [])[y]))],
       ['Vendida rolliza o preservada', ...[4, 6, 8, 13].map(y => fmt(((cB.vendidas_rollizas || [])[y] || 0) + ((cB.vendidas_preservadas || [])[y] || 0)))]], { num: [1, 2, 3, 4] }),
-    nota(`La plantación propia da caña desde 2031. Desde ese año la caña de cada sección nueva y de cada reposición sale de la plantación y el modelo la descuenta de la venta: ${fmt(obraPropia)} cañas de 2031 a 2046 en la propuesta B. Primero se descuenta la caña rolliza y, si no alcanza, la preservada. Las ${fmt(antes)} cañas de 2027 a 2030 salen del guadual existente cerca de Lepanto, que no está inventariado, o de la compra. Comprarlas costaría unos ${usd(antes * 3.5 * 1.15)} y el modelo no carga esa compra.`, 'cond')));
+    nota(`La plantación propia da caña desde 2031. Desde ese año la caña de cada sección nueva y de cada reposición sale de la plantación y el modelo la descuenta de la venta: ${fmt(obraPropia)} cañas de 2031 a 2051 en la propuesta ${state.impl}. Primero se descuenta la caña rolliza y, si no alcanza, la preservada. Las ${fmt(antes)} cañas de 2027 a 2030 salen del guadual existente cerca de Lepanto, que no está inventariado, o de la compra. Comprarlas costaría unos ${usd(antes * 3.5 * 1.15)} y el modelo no carga esa compra.`, 'cond')));
   // servicios
   const al = CJ.alimento, ag = CJ.agua, en = CJ.energia, fa = CJ.faena, fr = CJ.frio, uC = D.actividades.find(a => a.a === 'POC').unidad;
   const alimentoLote = uC.cost - 102.5 + uC.maiz * D.sens[state.impl].p_maiz, costoAl = alimentoLote * B.lotes;
@@ -89,7 +99,7 @@ export function render(main, { D }) {
     ['Faena', `${fmt(fa.aves_dia_media)} aves por día en promedio y ${fmt(fa.aves_dia_max)} como máximo, ${fa.dias_anio} días por año. Línea de ${fa.aves_hora} aves por hora con ${fa.puestos} puestos. Dimensionada con el pico de lote, no con el promedio`],
     ['Efluentes', `${fmt(fa.agua_dia_m3, 1)} m³ por día de faena a trampa de sólidos, biodigestor y humedal. ${fmt(fa.subproductos_t)} t de subproductos por año a compost`],
     ['Frío', `Enfriado de ${fmt(fr.enfriado_kg_dia)} kg por día de faena, cámara de fresco para ${fmt(fr.camara_fresco_kg)} kg y de congelado para ${fmt(fr.congelado_kg)} kg. Unos ${fr.camara_m3} m³ útiles`],
-    ['Distribución', `${fmt(CJ.distribucion.kg_semana)} kg por semana a locales propios, comercios, instituciones y mayoristas con el camión refrigerado de la red comercial; dos entregas por semana a cada localidad`],
+    ['Distribución', `${fmt(CJ.distribucion.kg_semana)} kg por semana a locales propios, comercios, instituciones y mayoristas con flete refrigerado contratado; dos entregas por semana a cada localidad`],
     ['Continuidad comercial', `La carne semanal varía entre ${fmt(rec.kg_sem_min)} y ${fmt(rec.kg_sem_max)} kg por el ajuste de lotes al clima. Vender lo mismo todas las semanas exigiría ${fmt(rec.stock_venta_pareja_kg / 1000, 1)} t congeladas: las entregas siguen el calendario de lotes y los mayoristas toman lo que la red no coloca`],
     ['Cama y gallinaza', `${fmt(CJ.cama.m3_anio)} m³ de cama por año y ${fmt(CJ.cama.gallinaza_t)} t de gallinaza a compost`]]),
     nota(`El alimento avícola cuesta unos ${usd(costoAl)} por año en el modelo. Cada 1 % menos de costo de alimento con el mismo desempeño suma unos ${usd(costoAl / 100)} por año. Las dietas del modelo cumplen los requerimientos: no se propone bajarlas para ganar margen. Comprar maíz en cosecha exige más silos y capital de trabajo; no hay precios estacionales relevados para cuantificarlo.`)));

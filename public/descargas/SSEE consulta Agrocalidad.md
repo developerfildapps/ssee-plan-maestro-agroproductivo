@@ -1,6 +1,6 @@
 # Consulta previa a Agrocalidad sobre el sitio avícola y el segundo sitio porcino
 
-Plan Maestro Agroproductivo, versión 13.2. Seminario de Pedro Pablo Gómez, Orden de San Elías.
+Plan Maestro Agroproductivo. Seminario de Pedro Pablo Gómez, Orden de San Elías.
 
 Texto para firmar. Los datos entre corchetes los completa la Orden.
 

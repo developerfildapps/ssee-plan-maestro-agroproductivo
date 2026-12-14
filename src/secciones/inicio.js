@@ -7,7 +7,7 @@ export function render(main, ctx) { return ctx.seccion === 'proposito' ? proposi
 function inicio(main, { D, ir }) {
   const i = state.impl, im = D.impl[i], r = im.resumen;
   main.append(h('div', { class: 'hero' },
-    h('div', {}, h('div', { class: 'eyebrow' }, 'Manabí, Ecuador · versión ', D.meta.version),
+    h('div', {}, h('div', { class: 'eyebrow' }, 'Manabí, Ecuador'),
       h('h1', {}, 'Plan Maestro Agroproductivo'),
       h('p', { class: 'sub' }, 'Seminario de Pedro Pablo Gómez · Orden de San Elías'),
       h('p', { class: 'lede' }, 'Una explotación propia de 107 ha produce alimentos para el seminario, vende lo que produce y transforma, genera trabajo y sostiene una parte del gasto de la casa. El bosque del bloque sur y las riberas quedan protegidos.'),
@@ -24,7 +24,7 @@ function inicio(main, { D, ir }) {
     kp(fmt(r.emp, 1), 'Puestos de trabajo remunerados', info(D, 'emp')),
     kp(String(r.prims || 'no llega'), 'Transferencias todos los años desde'),
     kp(usd(r.ventas), 'Facturación anual en régimen', info(D, 'ventas'))));
-  main.append(nota(`Gasto anual del seminario en régimen: ${usd(D.meta.gasto)}, con ${fmt(D.demografia.central.anual.residentes[20])} residentes. En ${state.anio} el gasto es ${usd(D.meta.gasto_serie[state.anio - 2027])}; la evolución año por año está en <a href="#/seminario">Evolución del seminario</a>. Régimen: ${D.meta.regimen}. ${D.meta.nota} La cobertura institucional suma la transferencia y el autoconsumo. El autoconsumo es comida que la casa deja de comprar: no es dinero disponible.`));
+  main.append(nota(`Gasto anual del seminario en régimen: ${usd(D.meta.gasto)}, con ${fmt(D.demografia.central.anual.residentes[20])} residentes. En ${state.anio} el gasto es ${usd(D.meta.gasto_serie[state.anio - 2027])}; la evolución año por año está en <a href="#/seminario">Gasto del seminario</a>. Régimen: ${D.meta.regimen}. ${D.meta.nota} La cobertura institucional suma la transferencia y el autoconsumo. El autoconsumo es comida que la casa deja de comprar: no es dinero disponible.`));
   main.append(seccion('Resumen ejecutivo', null, h('ul', {}, ...D.definitivo.comparacion.hechos.map(t => h('li', {}, t))),
     h('p', {}, h('a', { class: 'btn', href: enlace('definitivo') }, 'Ver la comparación de las tres propuestas'), ' ', h('a', { class: 'btn sec', href: enlace('propuestas') }, 'Ver el plan de la propuesta ' + i))));
   // de la facturación al aporte
@@ -32,26 +32,25 @@ function inicio(main, { D, ir }) {
   const el = h('div', { class: 'chart' });
   main.append(seccion('De la facturación al aporte', 'La facturación no es ganancia. Del total vendido se descuentan costos, mano de obra contratada, estructura, inversión y reposiciones. Queda el flujo monetario. El ahorro alimentario se suma aparte.', el));
   cascada(el, [{ n: 'Facturación', v: c.ventas, tipo: 'total' }, { n: 'Costos operativos', v: -c.costos }, { n: 'Mano de obra contratada', v: -c.mano_obra }, { n: 'Estructura y coordinación', v: -c.estructura },
-    { n: 'Inversión y reposición', v: -(c.inversion + c.reposicion) }, { n: 'Flujo monetario', v: c.caja, tipo: 'total' }, { n: 'Ahorro alimentario', v: c.evitado }, { n: 'Aporte', v: c.aporte, tipo: 'total' }], 'Cascada de la facturación al aporte');
+    { n: 'Inversión y reposición', v: -(c.inversion + c.reposicion) }, { n: 'Flujo monetario', v: c.caja, tipo: 'total' }, { n: 'Autoconsumo', v: c.evitado }, { n: 'Aporte con autoconsumo', v: c.aporte, tipo: 'total' }], 'Cascada de la facturación al aporte');
   // propuestas
   const cards = h('div', { class: 'implcards' }, ...IMPLS.map(x => implCard(D, x, () => setState({ impl: x }))));
-  main.append(seccion('Tres propuestas definitivas según el capital disponible', 'A30 con hasta USD 100.000 tiene el mayor VAN económico. B30 cobertura con hasta USD 200.000 y la cobertura máxima con hasta USD 300.000 cubren más gasto y emplean más personas a cambio de menor eficiencia económica.', cards,
+  main.append(seccion('Tres propuestas definitivas según el capital disponible', 'A, eficiencia económica, con hasta USD 100.000, tiene el mayor VAN económico. B, mayor cobertura institucional, con hasta USD 200.000, y C, máxima cobertura y empleo, con hasta USD 300.000, cubren más gasto y emplean más personas a cambio de menor eficiencia económica.', cards,
     h('p', {}, h('a', { href: enlace('definitivo') }, 'Ver qué decisiones explican las diferencias →'))));
   // qué produce
-  const f = D.impl[i].fisico[19], fil = [];
+  const f = D.impl[i].fisico[D.impl[i].fisico.length - 1], fil = [];
   if (f.pollitos) fil.push(['Pollos de engorde', `${fmt(f.pollitos)} pollitos por año en ${fmt(f.secciones)} secciones de galpón`, 'Sitio sur-sudeste']);
   if (f.cerdos) fil.push(['Cerdos y chacinados', `${fmt(f.cerdos)} cerdos y ${fmt(f.chacinados_t, 1)} t de chacinados`, 'Traspatio y segundo sitio a ubicar']);
   if (f.tilapia_ha) fil.push(['Tilapia', ha2(f.tilapia_ha) + ' de estanques', 'Bajo']);
-  if (f.vacas) fil.push(['Lechería y queso', `${fmt(f.vacas)} vacas`, 'Ladera, silvopastura y bajo']);
   if (f.guadua_ha) fil.push(['Guadua', `${ha2(f.guadua_ha)} y ${fmt(f.canas_preservadas)} cañas preservadas`, 'Riberas, laderas fuertes y bajo']);
   fil.push(['Café, cacao, miel y huevos', `${ha2(f.cafe_ha)} de café, ${ha2(f.cacao_ha)} de cacao, ${fmt(f.colmenas)} colmenas, ${fmt(f.gallinas)} gallinas`, 'Bloque norte']);
-  fil.push(['Red comercial', `${fmt(f.locales)} ${f.locales === 1 ? 'local propio' : 'locales propios'}, ${fmt(f.clientes)} clientes y ${f.camiones ? fmt(f.camiones) + ' camión refrigerado' : 'flete contratado'}`, 'Comercios, instituciones, mayoristas, locales propios y venta en origen']);
-  main.append(seccion('Qué produce la finca en régimen', null, tabla(['Actividad', 'Escala', 'Dónde'], fil, { caption: `Propuesta ${i}, año 2046` })));
+  fil.push(['Red comercial', `${fmt(f.locales)} ${f.locales === 1 ? 'local propio' : 'locales propios'}, ${fmt(f.clientes)} clientes y flete contratado`, 'Comercios, instituciones, mayoristas, locales propios y venta en origen']);
+  main.append(seccion('Qué produce la finca en régimen', null, tabla(['Actividad', 'Escala', 'Dónde'], fil, { caption: `Propuesta ${i}, régimen` })));
   // cómo leer
   main.append(seccion('Cómo recorrer la plataforma', null, h('div', { class: 'grid g3' },
     card('En cinco minutos', 'Esta portada, el propósito y la presentación ejecutiva cuentan qué es el proyecto, dónde está, qué produce y cuánto necesita.', 'presentacion', 'Presentación'),
     card('En detalle', `El mapa, las ${D.actividades.filter(a => (a.por_impl[i] || {}).escala > 1e-6).length} actividades de la propuesta ${i}, el diseño avícola, el agua, la comercialización y el cronograma.`, 'actividades', 'Actividades'),
-    card('Para el análisis técnico', 'El proyecto definitivo, los planes por propuesta, la economía, los riesgos y la documentación muestran parámetros, fuentes, hipótesis y corridas.', 'documentacion', 'Fuentes y método'))));
+    card('Para el análisis técnico', 'Los planes por propuesta, la economía, los riesgos y la metodología muestran parámetros, fuentes, hipótesis y escenarios.', 'documentacion', 'Fuentes y método'))));
   main.append(nota('Arriba a la derecha se elige la propuesta y el año. Toda la plataforma usa esa selección. Cada enlace conserva la selección y se puede compartir.'));
 }
 const kp = (v, l, i) => h('div', { class: 'kpi' }, h('div', { class: 'kpi-v' }, v), h('div', { class: 'kpi-l' }, l, i || null));
@@ -61,7 +60,7 @@ const card = (t, p, s, b) => h('div', { class: 'card' }, h('h3', {}, t), h('p', 
 function proposito(main, { D }) {
   const r = D.impl[state.impl].resumen;
   main.append(h('div', { class: 'eyebrow' }, 'Propósito del proyecto'), h('h1', {}, 'Para qué se hace'));
-  main.append(h('p', { class: 'lede' }, `Hoy el seminario gasta ${usd(D.meta.gasto_actual)} por año con 20 personas. Con 8 ingresos por año y nueve años de formación llega a ${fmt(D.demografia.central.anual.residentes[20])} residentes y a un gasto de ${usd(D.meta.gasto)} por año. Los 100 residentes son la capacidad máxima de la casa. La Orden fijó como piso que la explotación cubra al menos el 60 % del gasto de cada año a largo plazo, con producción propia y trabajo humano.`));
+  main.append(h('p', { class: 'lede' }, `Hoy el seminario gasta ${usd(D.meta.gasto_actual)} por año con 20 personas. Con 8 ingresos por año y nueve años de formación llega a ${fmt(D.demografia.central.anual.residentes[20])} residentes y a un gasto de ${usd(D.meta.gasto)} por año. Los 100 residentes son la capacidad máxima de la casa. La Orden fijó como meta que la explotación cubra al menos el 60 % del gasto de cada año a largo plazo, con producción propia y trabajo humano. Con la tierra apta y el agua de seca del predio las tres propuestas quedan entre ${pct(Math.min(...IMPLS.map(x => D.definitivo.props[x].m.cobT)), 1)} y ${pct(Math.max(...IMPLS.map(x => D.definitivo.props[x].m.cobT)), 1)} del gasto de régimen.`));
   main.append(h('div', { class: 'grid g3' },
     card2('Sostener el seminario', `En la propuesta ${state.impl} el seminario recibe en régimen ${usd(r.treg)} por año de transferencia y ${usd(r.evit)} de comida propia: el ${pct(r.cobT)} del gasto. Para el 60 % faltan ${usd(r.falta60)} por año.`),
     card2('Producir alimentos', `La casa deja de comprar ${usd(r.evit)} por año de comida propia: pollo, cerdo, embutidos, huevos, hortalizas, frutas, maíz, arroz, café, miel y tilapia.`),

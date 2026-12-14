@@ -5,7 +5,7 @@ Cada validación condiciona una parte del plan. Las fechas salen del plan de eje
 ## V1 · Pruebas comerciales con lotes propios en comercios e instituciones
 
 - Qué se mide: Precio, volumen semanal, frecuencia, plazo de pago, requisitos de calidad, devoluciones y recompra de carnicerías, pollerías, tiendas, restaurantes, hoteles e instituciones de Pedro Pablo Gómez, Jipijapa, Paján y Puerto López.
-- Motivo: Con precios de venta 5 % más bajos la cobertura de A baja de 44,0 % a 36,2 % y B y C pasan su presupuesto con el plan fijo. La capacidad de cada canal es una hipótesis de participación alcanzable.
+- Motivo: Con precios de venta 5 % más bajos la cobertura baja de 44,0 % a 36,2 % en A, de 52,8 % a 41,3 % en B y de 53,0 % a 40,2 % en C. Las tres siguen dentro de su presupuesto con el plan fijo; C queda con VAN económico negativo. La capacidad de cada canal es una hipótesis de participación alcanzable.
 - Método: Lotes propios ofrecidos a establecimientos reales con precio por escrito y una planilla por establecimiento: kg, precio, plazo, devoluciones y recompra. Ningún contacto en nombre de la Orden sin su autorización.
 - Responsable: Responsable comercial designado por la Orden.
 - Plazo: relevamiento de precios en 2035 y 2036; pruebas con los primeros lotes de 2037.
@@ -16,7 +16,7 @@ Cada validación condiciona una parte del plan. Las fechas salen del plan de eje
 
 - Qué se mide: Pérdida de agua de un pozo de prueba en el bajo durante una semana de seca.
 - Motivo: Con más de 2,5 mm por día los estanques sin revestir no sostienen las 2 ha de tilapia.
-- Método: Protocolo: pozo de 1 m, regla graduada y lectura diaria.
+- Método: Pozo de prueba de 1 m, regla graduada y lectura diaria.
 - Responsable: Encargado de granja.
 - Plazo: junio de 2027.
 - Condiciona: Estanques de tilapia.
@@ -35,7 +35,7 @@ Cada validación condiciona una parte del plan. Las fechas salen del plan de eje
 ## V5 · Presupuesto de galpones
 
 - Qué se mide: Cotización de cubierta, malla, cortinas, equipo y estructura de caña.
-- Motivo: La implementación con guadua depende de un presupuesto con precios supuestos.
+- Motivo: El galpón de guadua depende de un presupuesto con precios supuestos.
 - Método: Tres cotizaciones en Jipijapa y Portoviejo por rubro.
 - Responsable: Padre administrador.
 - Plazo: 2035 y 2036, antes de la obra de 2037.
@@ -82,16 +82,6 @@ Cada validación condiciona una parte del plan. Las fechas salen del plan de eje
 - Condiciona: Apertura de locales, ventas a mayoristas y ventas de legumbres y maní en cáscara.
 - Si el resultado es desfavorable: Sin local, la venta sigue a comercios e instituciones con menor margen; sin mayorista, menos lotes de pollo en los años de crecimiento.
 
-## V10 · Análisis del suero y prueba de consumo
-
-- Qué se mide: Materia seca, proteína, lactosa, sodio y acidez del suero de la quesería propia, y consumo voluntario de los cerdos de 25 a 60 kg.
-- Motivo: La composición del suero es la de referencia y la ración con suero supone hasta 25 % de su materia seca.
-- Método: Dos muestras de suero en laboratorio y dos semanas de registro de consumo, peso y diarrea en un corral.
-- Responsable: Encargado de la planta láctea con el veterinario.
-- Plazo: solo si en el futuro se incorpora una quesería: ninguna propuesta definitiva la tiene.
-- Condiciona: Uso del suero en la ración.
-- Si el resultado es desfavorable: Se baja la inclusión o el suero va a la compostera; el modelo vuelve a la dieta aprobada.
-
 ## V11 · Inventario de frutales existentes
 
 - Qué se mide: Aguacates, naranjos y limoneros del predio: cantidad, edad, estado y ubicación.
@@ -122,15 +112,15 @@ Cada validación condiciona una parte del plan. Las fechas salen del plan de eje
 - Condiciona: Ritmo de la plantación de guadua y reposición de matas.
 - Si el resultado es desfavorable: Replante de lo perdido antes de ampliar; menos caña para la planta.
 
-## V14 · Contratación disponible y costo laboral formal
+## V14 · Personal para contratar por oficio
 
-- Qué se mide: Oferta de jornaleros, permanentes y personal especializado (quesería, chacinados, preservado) en Pedro Pablo Gómez y Jipijapa, y costo del jornal con cargas de ley.
-- Motivo: El modelo paga USD 20 por jornal sin cargas. Con contratación formal cuesta entre USD 27 y 33. B y C piden hasta 486 y 536 jornales contratados por mes.
-- Método: Consulta a un contador laboral y registro de personas disponibles por oficio.
+- Qué se mide: Jornaleros, permanentes y personal de transformación (faena, chacinados y preservado de caña) disponibles en Pedro Pablo Gómez y Jipijapa.
+- Motivo: El plan contrata por etapas a USD 20 por jornal. B y C llegan a 486 y 536 jornales contratados en el mes de mayor trabajo.
+- Método: Registro de personas disponibles por oficio y por mes del año.
 - Responsable: Padre administrador.
 - Plazo: primer semestre de 2027.
-- Condiciona: Escala de las carnes y de la transformación; elección entre B y C y sus alternativas de 400 jornales.
-- Si el resultado es desfavorable: Se pasa a la alternativa de 400 jornales por mes o se reduce la escala de las carnes.
+- Condiciona: Calendario de contratación de cada etapa.
+- Si el resultado es desfavorable: Contratación en localidades vecinas o variante de la misma propuesta con contratación limitada.
 
 ## V15 · Rendimientos observados
 

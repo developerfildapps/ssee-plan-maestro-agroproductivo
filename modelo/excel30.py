@@ -1,5 +1,5 @@
-"""Planilla SSEE modelo financiero v30.xlsx generada desde public/data/proyecto.json (versión 30, proyecto definitivo del 14/12/2026;
-copia de excel19.py con las hojas del proyecto definitivo; las hojas de la versión 19 quedan como historial).
+"""Planilla «SSEE modelo financiero.xlsx» generada desde public/data/proyecto.json: las tres propuestas del plan maestro.
+Lleva solo el proyecto vigente. El historial de versiones queda en modelo/archivo y en Git.
 
 Los resultados del modelo Python entran como valores en azul. Las sumas, la caja, el aporte,
 la cobertura, el efectivo externo máximo, el mes del pico y el VAN se calculan con fórmulas.
@@ -82,43 +82,38 @@ def anchos(ws, w):
 ws = wb.active
 ws.title = 'Leeme'
 ws.sheet_view.showGridLines = False
-ws['A1'] = 'SSEE modelo financiero v30'
+ws['A1'] = 'SSEE modelo financiero'
 ws['A1'].font = TIT
 lineas = [
-    'Plan Maestro Agroproductivo del Seminario de Pedro Pablo Gómez, Orden de San Elías. Versión 30 del 14 de diciembre de 2026: proyecto definitivo con tres propuestas para presupuestos de USD 100.000, USD 200.000 y USD 300.000.',
-    'Las cifras son proyecciones del modelo del proyecto. No son resultados obtenidos. Caso definitivo: 7 trabajadores de la Orden, jornal contratado de USD 20, trabajo de la Orden valuado en USD 20, transformación contratada y un mes de reserva.',
+    'Plan Maestro Agroproductivo del Seminario de Pedro Pablo Gómez, Orden de San Elías. Tres propuestas para presupuestos de USD 100.000, USD 200.000 y USD 300.000, evaluadas de 2027 a 2051.',
+    'Las cifras son proyecciones del modelo del proyecto. No son resultados obtenidos. Supuestos de las tres propuestas: 7 trabajadores de la Orden, jornal contratado de USD 20, trabajo de la Orden valuado en USD 20, transformación contratada y un mes de reserva.',
     'El ahorro alimentario (autoconsumo) es comida que la casa deja de comprar. La cobertura institucional suma la transferencia y el autoconsumo; el autoconsumo nunca se suma a la caja.',
-    'Fuente de los valores: motor del laboratorio (modelo/laboratorio) medido con modelo/corridas/v30 (medir30.py, exporta30.py, definitivo30.py) y exportado a public/data/proyecto.json.',
+    'Fuente de los valores: el modelo Python del proyecto (modelo/), que simula cada propuesta mes a mes y exporta public/data/proyecto.json.',
     '',
     'Colores',
-    'Texto azul: valor ingresado. Son supuestos de la Orden o resultados de una corrida del modelo Python.',
+    'Texto azul: valor ingresado. Son supuestos de la Orden o resultados de la simulación del modelo Python.',
     'Texto negro: fórmula de esta planilla.',
     'Texto verde: vínculo con otra hoja.',
     'Fondo amarillo: supuesto que la Orden puede cambiar en la hoja Supuestos o en la hoja VAN económico.',
     '',
-    'Hojas del proyecto definitivo',
-    'Definitivo: tabla aprobada, comparación completa con diferencias por fórmula, holgura del presupuesto, cobertura institucional y brecha hasta el 60 %.',
+    'Hojas',
+    'Tres propuestas: indicadores principales, diferencias por fórmula, holgura del presupuesto, cobertura institucional y brecha hasta el 60 %.',
     'Transferencias: aportes de la Orden, aportes acumulados, transferencias, autoconsumo, gasto y cobertura de cada año de 2027 a 2051, con el régimen calculado por fórmula.',
-    'VAN económico: VAN del aporte menos el trabajo de la Orden valuado al jornal editable, con fórmulas que reproducen el VAN económico publicado.',
-    'Robustez v30: los 27 escenarios con plan fijo para las tres propuestas y las alternativas, con el control del presupuesto por fórmula.',
-    'Alternativas, Plan ejecutable, Empleo v30 y Oportunidades: alternativas fuera de la selección, etapas y decisiones condicionadas, contratación y costo laboral, palancas y diagnóstico del 60 %.',
-    'Las hojas con «v19» o «v18-v19» en el nombre y las de corrección demográfica, destino y huerta conservan el historial de versiones anteriores.',
+    'VAN económico: valor actual del aporte menos el trabajo de la Orden valuado al jornal editable, con fórmulas que reproducen el VAN económico publicado.',
+    'Escenarios adversos: escenarios con plan fijo para las tres propuestas y las alternativas, con el control del presupuesto por fórmula.',
+    'Alternativas, Plan ejecutable, Empleo y Oportunidades: alternativas vigentes, etapas y decisiones condicionadas, empleo y sensibilidad al jornal, oportunidades futuras.',
     'Supuestos: gasto anual del seminario en régimen, tasa de descuento y presupuestos de construcción avícola.',
     'Demografía: seminaristas, padres, ingresos, egresos, población y gasto de cada año, con fórmulas a partir de los datos de la Orden.',
-    'Destino de la producción: matriz física y conciliación económica por producto de cada propuesta. Los sobrantes sin canal de venta figuran con su destino y sin valor.',
-    'Huerta y frutales, Suero y Sistema comercial: especies, suero de la quesería (ninguna propuesta definitiva tiene quesería), canales, clientes, locales y estrategias.',
-    'Resumen: las tres propuestas con efectivo externo, aporte, cobertura y VAN.',
-    'Cascada: del total de ventas al aporte económico en régimen (promedio de 2042 a 2051), con el crédito a clientes.',
-    'Caja anual, Flujo 25 años y Caja mensual: caja por año y por mes; el mínimo de la caja mensual es el déficit simple sin reserva.',
-    'Inversiones, Avícola, Variantes, Estrés, Incremental y Causal: partidas, unidad avícola, variantes constructivas, escenarios y diferencias.',
-    'Caña guadua, Plan 2027, Fuentes y usos, Economía por actividad, Auditoría, Validaciones, Inconsistencias y Cambios: detalle y registro.',
+    'Resumen, Cascada, Caja anual, Flujo 25 años y Caja mensual: indicadores vinculados, del total de ventas al aporte en régimen, caja por año y por mes. El mínimo de la caja mensual es el déficit sin reserva.',
+    'Inversiones, Avícola, Variantes, Estrés, Incremental y Causal: partidas, diseño avícola de referencia, métodos de construcción, escenarios simples y diferencias entre propuestas.',
+    'Caña guadua, Plan 2027, Fuentes y usos, Economía por actividad, Destino de la producción, Sistema comercial, Huerta y frutales y Validaciones: detalle productivo, comercial y de ejecución.',
     '',
     'Cambiar los datos del seminario en Demografía, la tasa de descuento en Supuestos o el valor del jornal de la Orden en VAN económico recalcula gastos, coberturas y VAN.',
-    'Cambiar una cifra de producción, precio o inversión requiere correr de nuevo el modelo Python. Esta planilla no reoptimiza el plan.',
+    'Cambiar una cifra de producción, precio o inversión requiere correr de nuevo el modelo Python. Esta planilla no recalcula el plan productivo.',
 ]
 for k, t in enumerate(lineas):
     c = ws.cell(3 + k, 1, t)
-    c.font = NEGRITA if t in ('Colores', 'Hojas del proyecto definitivo') else NEGRO
+    c.font = NEGRITA if t in ('Colores', 'Hojas') else NEGRO
 ws['A9'].font = AZUL
 ws['A11'].font = VERDE
 ws['A12'].fill = FAMA
@@ -134,7 +129,7 @@ DEM_REG = (DEM_A0 + 15, DEM_A0 + 24)  # 2042 a 2051
 DEMO = "'Demografía'"
 filas = [
     ('Gasto anual del seminario en régimen', f'={DEMO}!B16', 'USD por año', 'Hoja Demografía: promedio de 2042 a 2051', USD),
-    ('Tasa de descuento del VAN', D['meta']['descuento'], 'por año', 'Supuesto del proyecto desde la versión 10', PCT),
+    ('Tasa de descuento del VAN', D['meta']['descuento'], 'por año', 'Supuesto del proyecto', PCT),
     ('Gasto anual con la capacidad máxima de 100 residentes', f'={DEMO}!B15', 'USD por año', 'Hoja Demografía. No es una meta', USD),
 ]
 for k, (n, v, u, fu, fm) in enumerate(filas):
@@ -222,11 +217,11 @@ for k, (n, key) in enumerate(conceptos):
     for j, i in enumerate(IMPL):
         val(ws, 5 + k, 2 + j, D['impl'][i]['cascada'].get(key, 0.0))
 FCAJA, FEVI, FAP, FCOB, FCOBM = 12, 13, 14, 15, 16
-ws.cell(FCAJA, 1, 'Flujo monetario de la unidad').font = NEGRITA
-ws.cell(FEVI, 1, 'Ahorro alimentario (no es efectivo)').font = NEGRO
-ws.cell(FAP, 1, 'Aporte económico').font = NEGRITA
-ws.cell(FCOB, 1, 'Cobertura total del gasto').font = NEGRO
-ws.cell(FCOBM, 1, 'Cobertura monetaria del gasto').font = NEGRO
+ws.cell(FCAJA, 1, 'Flujo monetario de explotación').font = NEGRITA
+ws.cell(FEVI, 1, 'Autoconsumo valuado (no es efectivo)').font = NEGRO
+ws.cell(FAP, 1, 'Aporte de explotación con autoconsumo').font = NEGRITA
+ws.cell(FCOB, 1, 'Aporte de explotación sobre el gasto').font = NEGRO
+ws.cell(FCOBM, 1, 'Flujo monetario sobre el gasto').font = NEGRO
 for j, i in enumerate(IMPL):
     c = COL(2 + j)
     frm(ws, FCAJA, 2 + j, f'={c}5-SUM({c}6:{c}11)', font=NEGRITA).border = LINEA
@@ -260,8 +255,8 @@ for i in IMPL:
             val(ws, r0 + k, 2 + t, a[key][t])
     rc = r0 + len(filas)
     ws.cell(rc, 1, 'Caja de la unidad').font = NEGRITA
-    ws.cell(rc + 1, 1, 'Ahorro alimentario (no es efectivo)').font = NEGRO
-    ws.cell(rc + 2, 1, 'Aporte económico').font = NEGRITA
+    ws.cell(rc + 1, 1, 'Autoconsumo valuado (no es efectivo)').font = NEGRO
+    ws.cell(rc + 2, 1, 'Aporte de explotación con autoconsumo').font = NEGRITA
     ws.cell(rc + 3, 1, 'Caja acumulada').font = NEGRO
     ws.cell(rc + 4, 1, 'Cobertura del gasto de cada año').font = NEGRO
     ws.cell(rc + 5, 1, 'Gasto restante por cubrir').font = NEGRO
@@ -281,14 +276,14 @@ anchos(ws, [38] + [12] * NA)
 # ---------------------------------------------------------------- Flujo 25 años
 ws = hoja('Flujo 25 años', 'Aporte y caja de 2027 a 2051', 'El VAN descuenta cada año desde 2027 con la tasa de la hoja Supuestos.')
 anios25 = list(range(ANIOS[0], ANIOS[0] + 25))
-cabecera(ws, 4, ['Serie'] + [str(x) for x in anios25] + ['VAN', 'VAN del modelo'])
+cabecera(ws, 4, ['Serie'] + [str(x) for x in anios25] + ['Valor actual', 'Valor actual del modelo'])
 VANF = {}
 for k, i in enumerate(IMPL):
-    for s, (n, key, keyv) in enumerate([('Aporte económico', 'ap', 'van'), ('Caja monetaria', 'cj', 'van_caja')]):
+    for s, (n, key, keyv) in enumerate([('Aporte con autoconsumo', 'aporte', 'van'), ('Flujo monetario (VAN monetario)', 'caja_unidad', 'van_caja')]):
         r = 5 + 2 * k + s
         ws.cell(r, 1, f'{i} · {n}').font = NEGRO
         for t in range(25):
-            val(ws, r, 2 + t, D['impl'][i][key][t])
+            val(ws, r, 2 + t, D['impl'][i]['anual'][key][t])
         frm(ws, r, 27, f'=NPV({DESC},B{r}:{COL(26)}{r})', font=NEGRITA)
         val(ws, r, 28, D['impl'][i]['resumen'][keyv])
         if s == 0:
@@ -297,7 +292,7 @@ ws.freeze_panes = 'B5'
 anchos(ws, [30] + [11] * 25 + [14, 16])
 
 # ---------------------------------------------------------------- Caja mensual
-ws = hoja('Caja mensual', 'Caja mensual por componente, enero de 2027 a diciembre de 2046',
+ws = hoja('Caja mensual', f'Caja mensual por componente, enero de 2027 a diciembre de {2027 + len(D["impl"][IMPL[0]]["mensual"]["total"]) // 12 - 1}',
           'Componentes del modelo en azul. Total, acumulado, efectivo externo máximo y mes del pico con fórmulas.')
 comps = [('inversion_fija', 'Inversión fija'), ('capital_trabajo', 'Capital de trabajo'), ('reposicion', 'Reposición'), ('costos', 'Costos'),
          ('mano_obra_estructura', 'Mano de obra y estructura'), ('ventas', 'Ventas')]
@@ -339,7 +334,7 @@ ws.freeze_panes = 'C9'
 anchos(ws, [34, 12] + [13] * (ancho_bloque * len(IMPL)))
 
 # ---------------------------------------------------------------- Resumen
-ws = hoja('Resumen', 'Las tres propuestas', 'Efectivo externo, aporte, cobertura y VAN vinculados con las hojas de cálculo.')
+ws = hoja('Resumen', 'Resultados de explotación de las tres propuestas', 'Antes de la reserva y de la política de transferencias. La transferencia efectiva, la cobertura institucional y el VAN económico están en la hoja Tres propuestas.')
 cabecera(ws, 4, ['Indicador'] + [f'Propuesta {i}' for i in IMPL] + ['Origen'])
 indic = [
     ('Nombre', lambda i, c: D['impl'][i]['nombre'], None, 'texto'),
@@ -347,12 +342,12 @@ indic = [
     ('Efectivo externo máximo', lambda i, c: D['impl'][i]['resumen']['ext'], USD, 'modelo: déficit de la caja mensual con un mes de reserva'),
     ('Déficit simple de la caja mensual, sin reserva', lambda i, c: '=' + EXTC[i], USD, 'Caja mensual'),
     ('Mes del pico (1 = enero de 2027)', lambda i, c: '=' + MESC[i], ENT, 'Caja mensual'),
-    ('Aporte económico en régimen', lambda i, c: f'=Cascada!{c}{FAP}', USD, 'Cascada'),
-    ('Flujo monetario en régimen', lambda i, c: f'=Cascada!{c}{FCAJA}', USD, 'Cascada'),
-    ('Ahorro alimentario en régimen (no es efectivo)', lambda i, c: f'=Cascada!{c}{FEVI}', USD, 'Cascada'),
-    ('Cobertura total del gasto', lambda i, c: f'=Cascada!{c}{FCOB}', PCT, 'Cascada'),
-    ('Cobertura monetaria del gasto', lambda i, c: f'=Cascada!{c}{FCOBM}', PCT, 'Cascada'),
-    ('VAN del aporte, 25 años', lambda i, c: f"='Flujo 25 años'!AA{VANF[i]}", USD, 'Flujo 25 años'),
+    ('Aporte de explotación con autoconsumo, régimen', lambda i, c: f'=Cascada!{c}{FAP}', USD, 'Cascada'),
+    ('Flujo monetario de explotación, régimen', lambda i, c: f'=Cascada!{c}{FCAJA}', USD, 'Cascada'),
+    ('Autoconsumo valuado, régimen (no es efectivo)', lambda i, c: f'=Cascada!{c}{FEVI}', USD, 'Cascada'),
+    ('Aporte de explotación sobre el gasto', lambda i, c: f'=Cascada!{c}{FCOB}', PCT, 'Cascada'),
+    ('Flujo monetario sobre el gasto', lambda i, c: f'=Cascada!{c}{FCOBM}', PCT, 'Cascada'),
+    ('Valor actual del aporte de explotación (no es el VAN económico)', lambda i, c: f"='Flujo 25 años'!AA{VANF[i]}", USD, 'Flujo 25 años'),
     ('Año en que se alcanza el 60 % del gasto de ese año', lambda i, c: D['impl'][i]['resumen']['anio60'], '0', 'modelo'),
     ('Año en que se alcanza el 100 % del gasto de ese año', lambda i, c: D['impl'][i]['resumen']['anio100'] or 'no llega', '0', 'modelo'),
     ('Año de plena producción', lambda i, c: D['impl'][i]['resumen']['madura'], '0', 'modelo'),
@@ -407,7 +402,7 @@ ws.freeze_panes = 'G5'
 anchos(ws, [6, 8, 44, 12, 18, 18] + [10] * NA + [12])
 
 # ---------------------------------------------------------------- Avícola
-ws = hoja('Avícola', 'Unidad avícola de 3.240 m²', 'Mismos pollitos y misma producción con construcción convencional y con caña guadua.')
+ws = hoja('Avícola', 'Diseño avícola de referencia: 3.240 m², capacidad máxima del sitio', 'Mismos pollitos y misma producción con construcción convencional y con caña guadua. Cada propuesta construye solo las secciones de su plan: A tres, B cuatro y C cinco.')
 comp = D['avicola']['comparacion']
 cols = [('conv', '3.240 m², presupuesto vigente'), ('guad', '3.240 m², guadua y mano de obra propia')]
 cabecera(ws, 4, ['Concepto'] + [n for _, n in cols] + ['Unidad'])
@@ -438,7 +433,7 @@ for j in range(len(cols)):
 ws.cell(rt + 1, 1, 'Control: inversión total según el diseño').font = SUB
 for j, (cid, _) in enumerate(cols):
     val(ws, rt + 1, 2 + j, comp[cid]['inv_total'])
-ws.cell(rt + 3, 1, 'El presupuesto de guadua es una hipótesis: solo el cemento tiene precio publicado. Las implementaciones A y C usan el presupuesto vigente.').font = NEGRO
+ws.cell(rt + 3, 1, 'El presupuesto de guadua es una hipótesis: solo el cemento tiene precio publicado. La planilla Variantes muestra cada propuesta con cada método.').font = NEGRO
 anchos(ws, [40, 30, 36, 14])
 
 
@@ -461,8 +456,8 @@ def tabla(nombre, titulo, sub, columnas, filas_):
     return ws
 
 
-tabla('Variantes', 'Variantes de construcción y de tope', 'Cada fila es una corrida del modelo v18. Cobertura con fórmula.',
-      [('Corrida', lambda f, r: f['id'], None), ('Plan', lambda f, r: f.get('plan_desc') or f['plan'], None),
+tabla('Variantes', 'Métodos de construcción avícola por propuesta', 'Cada fila simula el plan de una propuesta con un método de construcción. Cobertura con fórmula.',
+      [('Propuesta', lambda f, r: f['plan'], None), ('Plan', lambda f, r: f.get('plan_desc') or f['plan'], None),
        ('Método', lambda f, r: D['metodos'].get(f['metodo'], {}).get('n', f['metodo']), None),
        ('Efectivo externo máximo', lambda f, r: f['ext'], USD), ('Mes del pico', lambda f, r: f['mes_ext'], ENT),
        ('Aporte', lambda f, r: f['aporte'], USD), ('Caja', lambda f, r: f['caja'], USD),
@@ -470,15 +465,15 @@ tabla('Variantes', 'Variantes de construcción y de tope', 'Cada fila es una cor
        ('Año 60 %', lambda f, r: f['anio60'], '0'), ('Plena producción', lambda f, r: f['madura'], '0')], D['variantes'])
 
 _RB = D['definitivo']['robustez']
-tabla('Estrés', 'Escenarios simples sobre las tres propuestas', 'Plan fijo de cada propuesta. Dentro del presupuesto con fórmula. La hoja Robustez v30 tiene los 27 escenarios.',
+tabla('Estrés', 'Escenarios simples sobre las tres propuestas', 'Plan fijo de cada propuesta. Dentro del presupuesto con fórmula. La hoja Escenarios adversos tiene todos los escenarios.',
       [('Escenario', lambda f, r: f['n'], None)] + [x for i in IMPL for x in (
           (f'{i}: efectivo externo', (lambda i_: lambda f, r: _RB['filas'][i_][f['id']]['ext'])(i), USD), (f'{i}: VAN económico', (lambda i_: lambda f, r: _RB['filas'][i_][f['id']]['e20'])(i), USD))],
       [e for e in _RB['escenarios'] if e['tipo'] in ('central', 'simple')])
 
-tabla('Incremental', 'Economía incremental entre implementaciones', 'Qué agrega pasar de una implementación a otra.',
+tabla('Incremental', 'Economía incremental entre propuestas', 'Qué agrega pasar de una propuesta a otra.',
       [('De', lambda f, r: f['de'], None), ('A', lambda f, r: f['a'], None), ('Capital adicional', lambda f, r: f['capital'], USD),
        ('Aporte adicional en régimen', lambda f, r: f['aporte'], USD), ('VAN adicional', lambda f, r: f['van'], USD),
-       ('Años que adelanta el 60 %', lambda f, r: f['adelanto60'], ENT), ('Recupero del capital adicional', lambda f, r: f.get('recupero_txt') or 'no se recupera en 20 años', None),
+       ('Años que adelanta el 60 %', lambda f, r: f['adelanto60'], ENT), ('Recupero del capital adicional', lambda f, r: f.get('recupero_txt') or 'no se recupera dentro del horizonte de evaluación', None),
        ('VAN adicional por dólar de capital', lambda f, r: f'=IF(C{r}=0,0,E{r}/C{r})', '0.00')], D['incremental'])
 
 ws = hoja('Causal', 'Qué grupo de decisiones explica la diferencia de efectivo', D['causal'].get('nota_swaps', ''))
@@ -590,52 +585,17 @@ for i in IMPL:
     for k_, (n_, v_) in enumerate(pasos):
         ws.cell(rt + 1 + k_, 1, n_).font = NEGRO; val(ws, rt + 1 + k_, 6, round(v_, 2))
     ra = rt + 1 + len(pasos)
-    ws.cell(ra, 1, 'Aporte económico consolidado').font = NEGRITA
+    ws.cell(ra, 1, 'Aporte de explotación con autoconsumo, consolidado').font = NEGRITA
     frm(ws, ra, 6, f'=F{rt}+G{rt}+SUM(F{rt + 1}:F{ra - 1})', font=NEGRITA)
     ws.cell(ra + 1, 1, 'Aporte del modelo, para control').font = NEGRO; val(ws, ra + 1, 6, round(cas['aporte'], 2))
     ws.cell(ra + 2, 1, 'Diferencia').font = NEGRO; frm(ws, ra + 2, 6, f'=F{ra}-F{ra + 1}')
     fila = ra + 4
 anchos(ws, [52, 30, 16, 16, 16, 18, 20, 12])
 
-# ---------------------------------------------------------------- auditoría de cierre: hallazgos y antes y después
-ws = hoja('Auditoría', 'Auditoría de cierre del 11/12/2026', 'Indicadores antes y después de la auditoría, con el gasto fijo de USD 495.000, y matriz de hallazgos. Los valores vigentes están en Resumen y en Corrección demográfica.')
-cabecera(ws, 4, ['Propuesta', 'Efectivo externo antes', 'Después', 'Aporte antes', 'Después', 'Año del 60 % antes', 'Después', 'Valor actual antes', 'Después'])
-for k, i in enumerate(IMPL):
-    a_, r_ = D['impl'][i]['antes'], D['impl'][i]['antes_demo']
-    ws.cell(5 + k, 1, f"{i} · {D['impl'][i]['nombre']}").font = NEGRO
-    for j, v_ in enumerate([a_['ext'], r_['ext'], a_['aporte'], r_['aporte']]): val(ws, 5 + k, 2 + j, round(v_))
-    val(ws, 5 + k, 6, a_['a60'], '0'); val(ws, 5 + k, 7, r_['anio60'], '0'); val(ws, 5 + k, 8, round(a_['van'])); val(ws, 5 + k, 9, round(r_['van']))
-r = 11
-cabecera(ws, r, ['Hallazgo', 'Gravedad', 'Sección', 'Problema', 'Causa raíz', 'Evidencia', 'Impacto', 'Corrección', 'Prueba', 'Estado'])
-for k, x in enumerate(D['auditoria']['hallazgos']):
-    for j, key in enumerate(['id', 'sev', 'sec', 'prob', 'causa', 'evid', 'imp', 'corr', 'prueba', 'estado']):
-        c_ = ws.cell(r + 1 + k, 1 + j, x[key]); c_.font = NEGRO; c_.alignment = Alignment(wrap_text=True, vertical='top')
-anchos(ws, [34, 18, 22, 50, 40, 36, 36, 50, 30, 22])
-
-ws = hoja('Corrección demográfica', 'Corrección demográfica del 11/12/2026', 'Antes: gasto fijo de USD 495.000. Cálculo A: mismos flujos productivos con el gasto nuevo. Cálculo B: suma los efectos directos de la nueva población. Valores de régimen, promedio de 2042 a 2051.')
-_ind = [('Gasto de comparación', 'gasto', USD), ('Facturación', 'ventas', USD), ('Flujo monetario', 'caja', USD), ('Ahorro alimentario (no es efectivo)', 'evitado', USD),
-        ('Aporte económico', 'aporte', USD), ('Cobertura económica', 'cobertura', PCT), ('Cobertura monetaria', 'cobertura_caja', PCT), ('Efectivo transferible 2027 a 2046', 'retiros_20', USD),
-        ('Primer año con efectivo transferible', 'primer_retiro', '0'), ('Efectivo externo necesario', 'ext', USD), ('Puestos remunerados equivalentes', 'emp', NUM), ('Valor actual neto', 'van', USD),
-        ('Año del primer aporte positivo', 'primer_aporte', '0'), ('Año del 60 % del gasto', 'anio60', '0'), ('Año del 100 % del gasto', 'anio100', '0')]
-fila = 4
-for i in IMPL:
-    ws.cell(fila, 1, f"Propuesta {i} · {D['impl'][i]['nombre']}").font = NEGRITA
-    cabecera(ws, fila + 1, ['Indicador', 'Antes', 'Cálculo A', 'Cálculo B', 'Diferencia B − antes'])
-    for k, (n, key, fm) in enumerate(_ind):
-        r = fila + 2 + k
-        ws.cell(r, 1, n).font = NEGRO
-        for j, src in enumerate([D['impl'][i]['antes_demo'], D['impl'][i]['calculo_a'], D['impl'][i]['resumen']]):
-            v_ = src.get(key)
-            if v_ is None: ws.cell(r, 2 + j, 'no llega').font = NEGRO
-            else: val(ws, r, 2 + j, v_, fm)
-        if fm != '0': frm(ws, r, 5, f'=IF(AND(ISNUMBER(D{r}),ISNUMBER(B{r})),D{r}-B{r},"")', fm)
-    fila += len(_ind) + 4
-anchos(ws, [42, 16, 16, 16, 20])
-
-ws = hoja('Destino de la producción', 'Destino de toda la producción', 'Promedio de 2042 a 2046. Sin destino = producción + entradas − (casa + transformación + uso interno + venta + merma + existencias + sobrante), con fórmula. Aporte = facturación + consumo valuado − costos, con fórmula.')
+ws = hoja('Destino de la producción', 'Destino de toda la producción', 'Promedio de 2042 a 2051. Sin destino = producción + entradas − (casa + transformación + uso interno + venta + merma + existencias + sobrante), con fórmula. Aporte = facturación + consumo valuado − costos, con fórmula.')
 NOMP = lambda p: 'Maíz' if p == 'maiz' else D['productos'].get(p, {}).get('n', p)
 UNIP = lambda p: 'kg' if p == 'maiz' else D['productos'].get(p, {}).get('u_txt', '')
-reg5 = lambda v: sum(v[15:20]) / 5.0
+reg5 = lambda v: sum(v[15:25]) / 10.0
 fila = 4
 for i in IMPL:
     MX = D['impl'][i]['matriz']; prods = [p for p in MX['fis'] if max(MX['fis'][p]['produccion']) > 0.5]
@@ -649,7 +609,7 @@ for i in IMPL:
             val(ws, r, 3 + j, round(reg5(f.get(key) or [0.0] * 20), 1), NUM)
         frm(ws, r, 12, f'=C{r}+D{r}-SUM(E{r}:K{r})', NUM)
     fila = fila + 3 + len(prods)
-    cabecera(ws, fila, ['Producto', '', 'Facturación', 'Consumo valuado', 'Costos directos', 'Margen monetario', 'Aporte económico'])
+    cabecera(ws, fila, ['Producto', '', 'Facturación', 'Consumo valuado', 'Costos directos', 'Margen monetario', 'Aporte con autoconsumo'])
     r0e = fila + 1
     for k_, p in enumerate(prods):
         r = r0e + k_; e = MX['eco'][p]
@@ -659,7 +619,7 @@ for i in IMPL:
     r = r0e + len(prods); C_ = MX['comunes']
     comunes = [('Teca de lindero', reg5(C_['teca']), 0), ('Canales comerciales', 0, reg5(C_['canales']) + reg5(C_['otras_actividades'])), ('Nitrógeno del estiércol', 0, reg5(C_['credito_N'])),
                ('Mano de obra contratada', 0, reg5(C_['mano_obra'])), ('Estructura y coordinación', 0, reg5(C_['estructura'])), ('Inversión y reposición', 0, reg5(C_['inversion'])),
-               ('Crédito a clientes de la red comercial', 0, reg5(D['impl'][i]['ajuste_comercial']['ctc']))]   # versión 30
+               ('Crédito a clientes de la red comercial', 0, reg5(D['impl'][i]['anual']['ctc']))]   # versión 30
     for k_, (n_, fac_, cos_) in enumerate(comunes):
         rr = r + k_; ws.cell(rr, 1, n_).font = SUB
         val(ws, rr, 3, round(fac_), USD); val(ws, rr, 4, 0, USD); val(ws, rr, 5, round(cos_), USD)
@@ -667,7 +627,7 @@ for i in IMPL:
     rt = r + len(comunes)
     ws.cell(rt, 1, 'Aporte del período').font = NEGRITA
     frm(ws, rt, 7, f'=SUM(G{r0e}:G{rt - 1})', USD, font=NEGRITA).border = LINEA
-    ws.cell(rt + 1, 1, 'Aporte del modelo, promedio de 2042 a 2046').font = SUB
+    ws.cell(rt + 1, 1, 'Aporte del modelo, promedio de 2042 a 2051').font = SUB
     val(ws, rt + 1, 7, round(reg5(D['impl'][i]['anual']['aporte'])), USD)
     ws.cell(rt + 2, 1, 'Diferencia por redondeo').font = SUB
     frm(ws, rt + 2, 7, f'=G{rt}-G{rt + 1}', USD)
@@ -680,7 +640,7 @@ for k_, x in enumerate(D['destinos']['param']):
     else: val(ws, r, 2, x['v'], '0.00').fill = FAMA
     for j, key in enumerate(['u', 'clase', 'f']): ws.cell(r, 3 + j, x[key]).font = NEGRO
 fila = fila + 3 + len(D['destinos']['param'])
-ws.cell(fila, 1, 'Ventas condicionadas a conseguir compradores, suma de 2027 a 2046').font = NEGRITA
+ws.cell(fila, 1, 'Ventas condicionadas a conseguir compradores, suma de 2027 a 2051').font = NEGRITA
 cabecera(ws, fila + 1, ['Propuesta', '', 'Pollo mayorista', 'Legumbres', 'Maní en cáscara', 'Total'])
 for k_, i in enumerate(IMPL):
     r = fila + 2 + k_; c_ = D['impl'][i]['condicionado']['total']; ws.cell(r, 1, f"{i} · {D['impl'][i]['nombre']}").font = NEGRO
@@ -692,19 +652,8 @@ anchos(ws, [44, 14, 14, 14, 14, 16, 14, 14, 12, 12, 12])
 AG = D['agro']; E = AG['especies']; MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
 # ---------------------------------------------------------------- sistema comercial (11/12/2026)
 CM = D['comercial']; CNOM = {c['id']: c['n'] for c in CM['canales']}; LNOM = {l['id']: l['n'] for l in CM['localidades']}; LNOM['FIN'] = 'Finca'
-ws = hoja('Sistema comercial', 'Sistema comercial profesional', 'Sin venta por pedidos individuales. Valores del modelo en azul; diferencias, márgenes, equilibrios y totales con fórmulas. Las capacidades de canal son demanda estimada.')
+ws = hoja('Sistema comercial', 'Sistema comercial', 'Valores del modelo en azul; diferencias, márgenes, equilibrios y totales con fórmulas. Las capacidades de canal son demanda estimada.')
 f = 4
-ws.cell(f, 1, 'Modelo anterior (venta por pedidos) y modelo comercial profesional').font = NEGRITA; f += 1
-for i in IMPL:
-    ws.cell(f, 1, f'Propuesta {i} · {D["impl"][i]["nombre"]}').font = NEGRITA; f += 1
-    cabecera(ws, f, ['Indicador', 'Modelo anterior', 'Modelo comercial profesional', 'Diferencia', 'Causa']); f += 1
-    for r in D['impl'][i]['antes_comercial']:
-        fm_ = {'usd': USD, 'usd2': '#,##0.00', 'pct': PCT, 'n1': NUM, 'anio': '0'}[r['tipo']]
-        ws.cell(f, 1, r['n'])
-        val(ws, f, 2, r['antes'] if r['antes'] is not None else 'no llega', fm_); val(ws, f, 3, r['despues'] if r['despues'] is not None else 'no llega', fm_)
-        if r['tipo'] != 'anio' and r['antes'] is not None and r['despues'] is not None: frm(ws, f, 4, f'=C{f}-B{f}', fm_)
-        ws.cell(f, 5, r['causa']).alignment = Alignment(wrap_text=True); f += 1
-    f += 1
 ws.cell(f, 1, 'Matriz de precios por canal: USD por unidad, precio de pueblo (Pedro Pablo Gómez, Jipijapa, Paján y Puerto López)').font = NEGRITA; f += 1
 ORDC = ['MAY', 'MIN', 'INS', 'LOC', 'ORI']
 cabecera(ws, f, ['Producto', 'Unidad'] + [CNOM[c] for c in ORDC] + [f'Costo comercial {c}' for c in ORDC[:4]] + [f'Margen neto {c}' for c in ORDC[:4]] + ['Certeza', 'Origen del dato']); f += 1
@@ -719,7 +668,7 @@ for r in CM['matriz']:
     ws.cell(f, 16, r['cert']); ws.cell(f, 17, r['fuente']); f += 1
 f += 1
 for i in IMPL:
-    ws.cell(f, 1, f'Red comercial de la implementación {i}, promedio de 2042 a 2046').font = NEGRITA; f += 1
+    ws.cell(f, 1, f'Red comercial de la propuesta {i}, promedio de 2042 a 2051').font = NEGRITA; f += 1
     cabecera(ws, f, ['Canal', 'Localidad', 'Clientes', 'Ventas por año', 'Costo comercial', 'Margen comercial', 'Plazo de pago, días', 'Productos principales']); f += 1
     f0 = f
     for r in CM['impl'][i]['red']:
@@ -728,20 +677,20 @@ for i in IMPL:
     ws.cell(f, 1, 'Total').font = NEGRITA
     for c_ in (3, 4, 5, 6): frm(ws, f, c_, f'=SUM({COL(c_)}{f0}:{COL(c_)}{f - 1})', NUM if c_ == 3 else USD, NEGRITA)
     f += 2
-ws.cell(f, 1, 'Locales propios: evaluación con la implementación C').font = NEGRITA; f += 1
+ws.cell(f, 1, f"Locales propios: evaluación con la propuesta {D['meta']['base']}").font = NEGRITA; f += 1
 cabecera(ws, f, ['Localidad', 'Alquiler por año', 'Adecuación y equipos', 'Personal mínimo por año', 'Costo fijo por año', 'Margen adicional sobre la venta', 'Venta de equilibrio', 'Capacidad', 'Venta proyectada', 'Decisión']); f += 1
 for e in CM['locales_eval']:
     ws.cell(f, 1, e['n']); val(ws, f, 2, e['renta']); val(ws, f, 3, e['adecuacion']); val(ws, f, 4, e['personal_min']); val(ws, f, 5, e['fijo']); val(ws, f, 6, e['tasa'], PCT)
     frm(ws, f, 7, f'=IFERROR(E{f}/F{f},0)'); val(ws, f, 8, e['capacidad']); val(ws, f, 9, e['ventas']); ws.cell(f, 10, e['decision']); f += 1
 f += 1
-ws.cell(f, 1, 'Estrategias con la producción de la implementación C').font = NEGRITA; f += 1
+ws.cell(f, 1, f"Estrategias con la producción de la propuesta {D['meta']['base']}").font = NEGRITA; f += 1
 cabecera(ws, f, ['Estrategia', 'Aporte por año', 'VAN a 10 %', 'Efectivo externo', 'Sin vender en régimen, USD por año', 'Locales']); f += 1
 for e in CM['estrategias'] + CM['locales_comp']:
     ws.cell(f, 1, e['n']); val(ws, f, 2, e['aporte']); val(ws, f, 3, e['van']); val(ws, f, 4, e['ext']); val(ws, f, 5, e.get('sin_vender_usd', 0))
     ws.cell(f, 6, ', '.join(f'{LNOM[x[0]]} {x[1]}' for x in e['locales']) or 'ninguno'); f += 1
 f += 1
 for i in IMPL:
-    ws.cell(f, 1, f'Serie anual de la implementación {i}').font = NEGRITA; f += 1
+    ws.cell(f, 1, f'Serie anual de la propuesta {i}').font = NEGRITA; f += 1
     cabecera(ws, f, ['Año'] + [CNOM[c] for c in ORDC] + ['Ventas totales', 'Costo comercial', 'Cuentas por cobrar', 'Stock', 'Aumento del capital de trabajo', 'Locales', 'Camiones', 'Clientes', 'Puestos comerciales']); f += 1
     for a in CM['impl'][i]['serie']:
         val(ws, f, 1, a['anio'], '0', NEGRO)
@@ -755,7 +704,7 @@ f += 1; ws.cell(f, 1, 'Hipótesis').font = NEGRITA; f += 1
 for r in CM['hipotesis']: ws.cell(f, 1, r[0]); ws.cell(f, 2, r[1]); ws.cell(f, 3, r[2]); f += 1
 anchos(ws, [44, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 14, 60])
 
-ws = hoja('Huerta y frutales', 'Huerta y frutales por especie', 'Régimen, promedio de 2042 a 2046. Cantidades del modelo en azul; facturación, consumo valuado, margen y aporte con fórmulas a partir de los precios de la tabla de parámetros.')
+ws = hoja('Huerta y frutales', 'Huerta y frutales por especie', 'Régimen, promedio de 2042 a 2051. Cantidades del modelo en azul; facturación, consumo valuado, margen y aporte con fórmulas a partir de los precios de la tabla de parámetros.')
 ws.cell(4, 1, 'Parámetros comerciales por especie').font = NEGRITA
 cabecera(ws, 5, ['Especie', 'Grupo', 'Demanda de la casa, kg por persona y año', 'Compra evitada, USD/kg', 'Venta al comercio, USD/kg', 'Productor, USD/kg', 'Merma comercial', 'Acondicionamiento, USD/kg', 'Conservación, meses', 'Clase de certeza', 'Fuente'])
 FILA_P = {}
@@ -776,7 +725,7 @@ for i in IMPL:
         r = r0 + k_; x = s.get(e, {}); f_ = D['impl'][i]['matriz']['fis'].get(e)
         ws.cell(r, 1, E[e]['n']).font = NEGRO
         for j, key in enumerate(['prod', 'casa', 'venta', 'merma']): val(ws, r, 2 + j, x.get(key, 0), ENT)
-        val(ws, r, 6, sum(f_['uso_interno'][15:20]) / 5 if f_ else 0, ENT); val(ws, r, 7, x.get('costos', 0), USD)
+        val(ws, r, 6, sum(f_['uso_interno'][15:25]) / 10 if f_ else 0, ENT); val(ws, r, 7, x.get('costos', 0), USD)
         pr = FILA_P[e]
         vk_ = x.get('venta', 0); val(ws, r, 13, (x.get('fact', 0) / vk_) if vk_ > 1e-9 else 0, '0.0000')   # mezcla de comercio, institucional y local propio del modelo
         frm(ws, r, 8, f"=D{r}*M{r}"); frm(ws, r, 9, f"=C{r}*'Huerta y frutales'!$D${pr}")
@@ -795,69 +744,17 @@ r = fila + 2 + len(AG['huerta']['sectores']); ws.cell(r, 1, 'Superficie física'
 ws.cell(r + 1, 1, f"Superficie sembrada acumulada en el año, con el abono verde: {AG['huerta']['sembrada_m2']:,.0f} m²".replace(',', '.')).font = NEGRO
 anchos(ws, [44, 14, 14, 14, 14, 14, 14, 14, 14, 14, 60, 16, 12, 12])
 
-# ---------------------------------------------------------------- suero en la ración porcina (11/12/2026)
-SU_ = D['suero']
-ws = hoja('Suero', 'Suero de la quesería en la ración porcina', 'Suero generado = leche procesada − queso; pérdida de manejo del 2 %. El ahorro es menor costo de la ración: transferencia interna, no facturación. Valores del modelo en azul; balances y ahorro neto con fórmulas.')
-ws.cell(4, 1, 'Jornal, USD').font = NEGRO; val(ws, 4, 2, D['impl']['C']['suero']['param']['jornal'], USD).fill = FAMA
-ws.cell(5, 1, 'Pérdida de manejo').font = NEGRO; val(ws, 5, 2, SU_['log']['perdida'], PCT).fill = FAMA
-fila = 7
-for i in IMPL:
-    S = D['impl'][i]['suero']
-    ws.cell(fila, 1, f"Propuesta {i} · {D['impl'][i]['nombre']}").font = NEGRITA
-    cabecera(ws, fila + 1, ['Año', 'Leche procesada, L', 'Queso, kg', 'Suero generado, L', 'Pérdida, L', 'Disponible, L', 'En la ración, L', 'A la compostera, L', 'Maíz sustituido, kg', 'Soya y otros, USD',
-                            'Ahorro bruto', 'Manejo', 'Jornales', 'Jornales, USD', 'Equipo', 'Ahorro neto', 'Control: generado del modelo'])
-    r0 = fila + 2
-    for y in range(NA):
-        r = r0 + y; ws.cell(r, 1, str(ANIOS[y])).font = NEGRO
-        val(ws, r, 2, S['leche'][y], ENT); val(ws, r, 3, S['queso_kg'][y], ENT)
-        frm(ws, r, 4, f'=B{r}-C{r}', ENT); frm(ws, r, 5, f'=D{r}*$B$5', ENT); frm(ws, r, 6, f'=D{r}-E{r}', ENT)
-        val(ws, r, 7, S['usado'][y], ENT); frm(ws, r, 8, f'=F{r}-G{r}', ENT); val(ws, r, 9, S['dmaiz'][y], ENT); val(ws, r, 10, S['dresto'][y], USD)
-        val(ws, r, 11, S['ahorro'][y], USD); val(ws, r, 12, S['costo'][y], USD); val(ws, r, 13, S['jornales'][y], NUM); frm(ws, r, 14, f'=M{r}*$B$4', USD)
-        val(ws, r, 15, S['inversion'][y], USD); frm(ws, r, 16, f'=K{r}-L{r}-N{r}-O{r}', USD); val(ws, r, 17, S['generado'][y], ENT)
-    r = r0 + NA; ws.cell(r, 1, 'Total').font = NEGRITA
-    for c in range(2, 18): frm(ws, r, c, f'=SUM({COL(c)}{r0}:{COL(c)}{r - 1})', USD if c in (10, 11, 12, 14, 15, 16) else ENT, NEGRITA)
-    fila = r + 2
-ws.cell(fila, 1, 'Ración media por animal y día en 2040, implementación C').font = NEGRITA
-fila += 1
-for c, cc in D['impl']['C']['suero']['comparacion'].items():
-    rr = cc['anios'][13]; cat = next(x for x in SU_['cat'] if x['k'] == c)
-    ws.cell(fila, 1, cat['n']).font = NEGRITA
-    cabecera(ws, fila + 1, ['Indicador', 'Dieta actual', 'Dieta con suero', 'Diferencia'])
-    filas = [('Maíz, kg', rr['base']['maiz'], rr['suero']['maiz'], '0.000'), ('Soya, kg', rr['base']['soya'], rr['suero']['soya'], '0.000'),
-             ('Otros ingredientes, kg', sum(rr['base'][z] for z in ('polvillo', 'aceite', 'nucleo', 'carbonato')), sum(rr['suero'][z] for z in ('polvillo', 'aceite', 'nucleo', 'carbonato')), '0.000'),
-             ('Suero líquido, L', 0, rr['W'], '0.00'), ('Materia seca total, kg', rr['ms0'], rr['ms1'], '0.000'), ('Energía metabolizable, kcal', rr['em0'], rr['em1'], ENT),
-             ('Proteína bruta, g', rr['pb0'] * 10, rr['pb1'] * 10, ENT), ('Lisina digestible, g', rr['lys0'] * 10, rr['lys1'] * 10, '0.0'), ('Costo diario por animal, USD', rr['costo0'], rr['costo1'], '0.000')]
-    for k_, (n, a_, b_, f_) in enumerate(filas):
-        r = fila + 2 + k_; ws.cell(r, 1, n).font = NEGRO; val(ws, r, 2, a_, f_); val(ws, r, 3, b_, f_); frm(ws, r, 4, f'=C{r}-B{r}', f_)
-    r = fila + 2 + len(filas); ws.cell(r, 1, 'Animales-día en el año').font = NEGRO; val(ws, r, 2, rr['dias'], ENT)
-    ws.cell(r + 1, 1, 'Ahorro anual de la categoría, USD').font = NEGRO; frm(ws, r + 1, 4, f'=-D{r - 1}*B{r}', USD)
-    fila = r + 3
-ws.cell(fila, 1, 'Composición del suero líquido').font = NEGRITA
-cabecera(ws, fila + 1, ['Componente', 'Valor', 'Fuente'])
-for k_, x in enumerate(SU_['comp']):
-    r = fila + 2 + k_
-    for j, key in enumerate(['n', 'v', 'f']): ws.cell(r, 1 + j, x[key]).font = NEGRO
-anchos(ws, [44, 16, 14, 16, 12, 14, 14, 16, 16, 14, 14, 12, 12, 14, 12, 14, 18])
-
 tabla('Validaciones', 'Validaciones pendientes', 'Cada validación condiciona una parte del plan.',
       [('Código', lambda f, r: f['id'], None), ('Validación', lambda f, r: f['n'], None), ('Qué se mide', lambda f, r: f['que'], None),
        ('Motivo', lambda f, r: f['porque'], None), ('Responsable', lambda f, r: f['quien'], None), ('Plazo', lambda f, r: f['cuando'], None),
        ('Condiciona', lambda f, r: f['condiciona'], None), ('Si es desfavorable', lambda f, r: f['desfavorable'], None)], D['validaciones'])
-tabla('Inconsistencias', 'Inconsistencias encontradas en la auditoría', '',
-      [('Inconsistencia', lambda f, r: f['n'], None), ('Dónde estaba', lambda f, r: f['donde'], None), ('Corrección', lambda f, r: f['corr'], None),
-       ('Estado', lambda f, r: f['estado'], None)], D['inconsistencias'])
-tabla('Cambios', 'Registro de versiones', '',
-      [('Versión', lambda f, r: f['v'], None), ('Fecha', lambda f, r: f['fecha'], None), ('Título', lambda f, r: f['t'], None),
-       ('Descripción', lambda f, r: f['d'], None)], D['cambios'])
-for n in ('Validaciones', 'Inconsistencias', 'Cambios'):
+for n in ('Validaciones',):
     for c in 'BCDEFGH':
         wb[n].column_dimensions[c].width = 36
 
-# ------------------------------------------------------------------ versión 18: propuestas con tope estricto de efectivo externo
-RO = D['reopt']; REC = RO['recomendada']
 # ================================================================ versión 30: proyecto definitivo
 DF_ = D['definitivo']; P_ = DF_['props']; IMP = ['A', 'B', 'C']; YR = list(range(2027, 2052))
-ws = hoja('Definitivo', 'Tres propuestas definitivas', 'Tabla aprobada por la Orden el 14/12/2026. Valores del modelo en azul; holgura, cobertura, empleo, brecha y diferencias con fórmulas.')
+ws = hoja('Tres propuestas', 'Tres propuestas según el presupuesto', 'Valores del modelo en azul; holgura, cobertura, empleo, brecha y diferencias con fórmulas.')
 cabecera(ws, 4, ['Indicador'] + [f'{i} · {P_[i]["nombre"]}' for i in IMP] + ['B − A', 'C − A', 'Origen'])
 FD = {}
 filas_d = [
@@ -928,7 +825,7 @@ ws.cell(40, 1, 'Con el jornal de la Orden en USD 20 y la tasa en 10 %, el VAN ec
 anchos(ws, [40] + [16] * 6)
 
 RBv = DF_['robustez']; PL_ = ['A', 'B', 'C', 'C29cob', 'C29tem', 'B29alta', 'B29cob', 'A30cob']; TP_ = dict(A=100000, B=200000, C=300000, C29cob=300000, C29tem=300000, B29alta=200000, B29cob=200000, A30cob=100000)
-ws = hoja('Robustez v30', 'Escenarios con plan fijo: efectivo externo, VAN económico y cobertura', 'Valores del modelo en azul. Dentro del presupuesto con fórmula: efectivo externo menor o igual al presupuesto y sin restricciones incumplidas.')
+ws = hoja('Escenarios adversos', 'Escenarios con plan fijo: efectivo externo, VAN económico y cobertura', 'Valores del modelo en azul. Dentro del presupuesto con fórmula: efectivo externo menor o igual al presupuesto y sin restricciones incumplidas.')
 cabecera(ws, 4, ['Escenario', 'Tipo'] + [x for p in PL_ for x in (f'{p}: efectivo', f'{p}: VAN económico', f'{p}: dentro')])
 for j, p in enumerate(PL_): val(ws, 3, 3 + 3 * j, TP_[p]); ws.cell(3, 4 + 3 * j, 'presupuesto').font = SUB
 for k, e in enumerate(RBv['escenarios']):
@@ -967,14 +864,18 @@ for i in IMP:
         for c, v in ((3, e['inicia']), (4, e['amplia']), (5, e['obras'])): ws.cell(r, c, ', '.join(v)).font = NEGRO; ws.cell(r, c).alignment = Alignment(wrap_text=True, vertical='top')
         val(ws, r, 6, e['inversion']); val(ws, r, 7, e['aporte_ext']); frm(ws, r, 8, f'=SUM(G${r0_}:G{r})'); frm(ws, r, 9, f'=IF(H{r}<={P_[i]["presupuesto"]},"sí","no")', None); val(ws, r, 10, e['transf']); r += 1
     r += 1
-    cabecera(ws, r, ['Cuándo', 'Decisión', 'Condición', 'Si se cumple', 'Si no se cumple']); r += 1
+    cabecera(ws, r, ['Cuándo', 'Decisión', 'Condición', 'Si se cumple', 'Si no se cumple', 'Inversión que habilita, 2027 a 2051', 'Responsable', 'Depende de']); r += 1
     for d_ in DF_['planes'][i]['decisiones']:
         for c, v in enumerate([d_['cuando'], d_['decision'], d_['condicion'], d_['si'], d_['no']]): ws.cell(r, 1 + c, v).font = NEGRO; ws.cell(r, 1 + c).alignment = Alignment(wrap_text=True, vertical='top')
+        if d_.get('capital') is not None: val(ws, r, 6, d_['capital'])
+        else: ws.cell(r, 6, 'no corresponde').font = NEGRO
+        ws.cell(r, 7, d_.get('resp', '')).font = NEGRO; ws.cell(r, 8, '; '.join(d_.get('depende') or []) or 'ninguna validación previa').font = NEGRO
+        for c in (7, 8): ws.cell(r, c).alignment = Alignment(wrap_text=True, vertical='top')
         r += 1
     r += 2
 anchos(ws, [26, 16, 40, 40, 40, 18, 16, 16, 14, 16])
 
-ws = hoja('Empleo v30', 'Empleo y costo laboral', 'Puestos de 250 jornales por año en régimen. Valores del modelo en azul; total con fórmula.')
+ws = hoja('Empleo', 'Empleo y costo laboral', 'Puestos de 250 jornales por año en régimen. Valores del modelo en azul; total con fórmula.')
 cabecera(ws, 4, ['Indicador'] + [f'Propuesta {i}' for i in IMP])
 filas_e = [('Puestos productivos contratados', 'emp_prod', NUM), ('Puestos comerciales', 'emp_com', NUM), ('Empleo remunerado', None, NUM), ('Especializados de transformación', 'ind', NUM),
            ('Personas permanentes', 'perm_reg', NUM), ('Personas estacionales', 'estac_reg', NUM), ('Pico de jornales contratados por mes', 'hpico', ENT), ('Personas en el pico', 'pers_pico', NUM),
@@ -1009,143 +910,8 @@ for d_ in DF_['diag60']:
 r += 1; ws.cell(r, 1, 'Limitaciones').font = NEGRITA; r += 1
 for t in DF_['limitaciones']: ws.cell(r, 1, t).font = NEGRO; r += 1
 anchos(ws, [70, 16, 16, 16, 16, 30, 18])
-for n_ in ('Definitivo', 'Transferencias', 'VAN económico', 'Robustez v30', 'Alternativas', 'Plan ejecutable', 'Empleo v30', 'Oportunidades'):
-    wb.move_sheet(n_, offset=-(wb.sheetnames.index(n_) - 1 - ['Definitivo', 'Transferencias', 'VAN económico', 'Robustez v30', 'Alternativas', 'Plan ejecutable', 'Empleo v30', 'Oportunidades'].index(n_)))
-
-ws = hoja('Propuestas v19', 'Tres propuestas con tope estricto de efectivo externo', 'Valores del modelo en azul. Holgura, cumplimiento, diferencias y valor por dólar con fórmulas.')
-cabecera(ws, 4, ['Indicador'] + [f'Propuesta {i}' for i in IMPL])
-ws.cell(5, 1, 'Tope de efectivo externo').font = NEGRO
-for k, i in enumerate(IMPL): val(ws, 5, 2 + k, RO['tope'][i], USD, AZUL).fill = FAMA
-fila = 6; POS = {}
-for f in RO['comparacion']:
-    ws.cell(fila, 1, f['n']).font = NEGRO; POS[f['k']] = fila
-    for k, i in enumerate(IMPL):
-        v = f['v'][i]; fm = dict(usd=USD, pct=PCT, anio='0', n1=NUM, n0=ENT).get(f['t'])
-        val(ws, fila, 2 + k, v if v is not None else 'no llega', fm, AZUL)
-    fila += 1
-ws.cell(fila, 1, 'Holgura bajo el tope').font = NEGRITA
-for k, i in enumerate(IMPL): c = COL(2 + k); frm(ws, fila, 2 + k, f'={c}5-{c}{POS["ext"]}', USD, NEGRITA)
-fila += 1; ws.cell(fila, 1, 'Cumple el tope (máximo déficit y suma de inyecciones)').font = NEGRITA
-for k, i in enumerate(IMPL): c = COL(2 + k); frm(ws, fila, 2 + k, f'=IF(AND({c}{POS["ext"]}<={c}5,{c}{POS["aportes_externos"]}<={c}5),"sí","no")', None, NEGRITA)
-fila += 2
-ws.cell(fila, 1, 'Valor de cada tramo de capital').font = NEGRITA; fila += 1
-cabecera(ws, fila, ['Tramo', 'Efectivo externo adicional', 'Aporte de régimen adicional', 'VAN de la explotación adicional', 'Valor actual del aporte adicional', 'VA del aporte por dólar'])
-for x, y in (('A', 'B'), ('B', 'C'), ('A', 'C')):
-    fila += 1; cx, cy = COL(2 + IMPL.index(x)), COL(2 + IMPL.index(y))
-    ws.cell(fila, 1, f'{x} → {y}').font = NEGRO
-    frm(ws, fila, 2, f'={cy}{POS["ext"]}-{cx}{POS["ext"]}'); frm(ws, fila, 3, f'={cy}{POS["aporte"]}-{cx}{POS["aporte"]}')
-    frm(ws, fila, 4, f'={cy}{POS["van_explotacion"]}-{cx}{POS["van_explotacion"]}'); frm(ws, fila, 5, f'={cy}{POS["van_aporte"]}-{cx}{POS["van_aporte"]}')
-    frm(ws, fila, 6, f'=IF(B{fila}>1000,E{fila}/B{fila},"—")', '0.00')
-fila += 2
-ws.cell(fila, 1, f'Caja mensual acumulada de 2027 a 2038 (USD)').font = NEGRITA; fila += 1
-cabecera(ws, fila, ['Mes'] + [f'Propuesta {i}' for i in IMPL] + [f'Tope {i} (negativo)' for i in IMPL]); f0 = fila + 1
-for m in range(len(RO['series']['A']['acum_mes'])):
-    fila += 1; ws.cell(fila, 1, f'{["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"][m % 12]} {2027 + m // 12}').font = NEGRO
-    for k, i in enumerate(IMPL):
-        val(ws, fila, 2 + k, RO['series'][i]['acum_mes'][m], USD, AZUL)
-        frm(ws, fila, 2 + len(IMPL) + k, f'=-{COL(2 + k)}$5', USD)
-fila += 1; ws.cell(fila, 1, 'Mínimo (control)').font = NEGRITA
-for k, i in enumerate(IMPL): frm(ws, fila, 2 + k, f'=MIN({COL(2 + k)}{f0}:{COL(2 + k)}{fila - 1})', USD, NEGRITA)
-anchos(ws, [52, 18, 18, 18, 18, 18, 18])
-
-ws = hoja('Robustez v19', f'Escenarios adversos de las tres propuestas', 'Plan fijo y política adaptativa. Valores del modelo en azul; cumplimiento del tope con fórmulas.')
-cabecera(ws, 4, ['Propuesta', 'Escenario', 'Efectivo externo', 'Tope', 'Dentro del tope', 'Aporte', 'Ganancia monetaria', 'VAN explotación', 'Año 60 %', 'Adaptativa: efectivo', 'Adaptativa: dentro del tope', 'Adaptativa: aporte', 'Años congelados'])
-fila = 4
-for i in IMPL:
-    for f in RO['robustez'][i]:
-        fila += 1; ws.cell(fila, 1, i).font = NEGRO; ws.cell(fila, 2, f['n']).font = NEGRO
-        val(ws, fila, 3, f['ext']); val(ws, fila, 4, RO['tope'][i]); frm(ws, fila, 5, f'=IF(C{fila}<=D{fila},"sí","no")', None)
-        val(ws, fila, 6, f['aporte']); val(ws, fila, 7, f['caja']); val(ws, fila, 8, f['van_explotacion']); val(ws, fila, 9, f['anio60'] or 'no llega', '0')
-        ad = f.get('adapt')
-        if ad:
-            val(ws, fila, 10, ad['ext']); frm(ws, fila, 11, f'=IF(J{fila}<=D{fila},"sí","no")', None); val(ws, fila, 12, ad['aporte']); ws.cell(fila, 13, ', '.join(str(x) for x in ad['congelamientos']) or 'ninguno').font = NEGRO
-anchos(ws, [12, 60, 16, 14, 12, 16, 16, 16, 12, 16, 12, 16, 22])
-
-ws = hoja('Actividades v19', f'Aporte de cada actividad, propuesta {REC}', 'Régimen 2042 a 2051. Aporte neto = aporte de la actividad menos su costo comercial asignado (fórmula).')
-cabecera(ws, 4, ['Actividad', 'Inversión 20 años', 'Capital de trabajo', 'Facturación', 'Ahorro', 'Costo directo', 'Aporte antes de comercial', 'Costo comercial', 'Aporte neto', 'Inicio', 'Plena', 'Jornales', 'ha', 'Insumos externos', 'Riesgo comercial'])
-fila = 4
-for a in RO['actividades'][REC]:
-    fila += 1; ws.cell(fila, 1, a['g']).font = NEGRO
-    for j, k in enumerate(('inversion', 'capital_trabajo', 'facturacion', 'ahorro', 'costo_directo')): val(ws, fila, 2 + j, a[k])
-    val(ws, fila, 7, (a['aporte'] or 0) + (a['costo_comercial'] or 0)); val(ws, fila, 8, a['costo_comercial']); frm(ws, fila, 9, f'=G{fila}-H{fila}')
-    val(ws, fila, 10, a['inicio'], '0'); val(ws, fila, 11, a['pleno'], '0'); val(ws, fila, 12, a['jornales'], ENT); val(ws, fila, 13, a['ha'], NUM)
-    ws.cell(fila, 14, a['dependencia']).font = NEGRO; ws.cell(fila, 15, a['riesgo']).font = NEGRO
-fila += 1; ws.cell(fila, 1, 'Total').font = NEGRITA
-for j in range(2, 10): frm(ws, fila, j, f'=SUM({COL(j)}5:{COL(j)}{fila - 1})', USD, NEGRITA)
-anchos(ws, [22, 14, 14, 14, 12, 14, 16, 14, 14, 8, 8, 10, 8, 50, 12])
-
-# ------------------------------------------------------------------ versión 19: VAN económico con fórmulas
-F19 = D['refin']
-ws = hoja('Económico v19', 'VAN monetario y VAN económico con fórmulas', 'Series anuales del modelo en azul. El jornal de la Orden y la tasa son supuestos editables (fondo amarillo).')
-ws.cell(4, 1, 'Jornal de la Orden (USD)').font = NEGRITA; val(ws, 4, 2, 25.0, '0.00', AZUL).fill = FAMA
-ws.cell(5, 1, 'Jornal de referencia de la Orden (USD)').font = NEGRITA; val(ws, 5, 2, 20.0, '0.00', AZUL).fill = FAMA
-ws.cell(6, 1, 'Tasa de descuento').font = NEGRITA; val(ws, 6, 2, 0.10, PCT, AZUL).fill = FAMA
-fila = 8
-for i in IMPL:
-    A_ = F19['auditoria_van'][i]['v19']['serie']; n = len(A_['caja'])
-    ws.cell(fila, 1, f'Propuesta {i}').font = NEGRITA; fila += 1
-    cabecera(ws, fila, ['Concepto'] + [str(2027 + k) for k in range(n)]); fila += 1
-    r_caja, r_ev, r_jor = fila, fila + 1, fila + 2
-    for lab, ser, fr_ in (('Caja de la explotación', A_['caja'], r_caja), ('Ahorro alimentario', A_['evitado'], r_ev), ('Jornales de la Orden', A_['jor_orden'], r_jor)):
-        ws.cell(fr_, 1, lab).font = NEGRO
-        for k, v in enumerate(ser): val(ws, fr_, 2 + k, v, ENT if 'Jornales' in lab else USD, AZUL)
-    r_e25, r_e20 = fila + 3, fila + 4
-    ws.cell(r_e25, 1, 'Flujo económico con el jornal de la Orden').font = NEGRO; ws.cell(r_e20, 1, 'Flujo económico con el jornal de referencia').font = NEGRO
-    for k in range(n):
-        c = COL(2 + k)
-        frm(ws, r_e25, 2 + k, f'={c}{r_caja}+{c}{r_ev}-$B$4*{c}{r_jor}'); frm(ws, r_e20, 2 + k, f'={c}{r_caja}+{c}{r_ev}-$B$5*{c}{r_jor}')
-    last = COL(1 + n); rr = fila + 6
-    ws.cell(rr, 1, 'VAN monetario de la explotación').font = NEGRITA; frm(ws, rr, 2, f'=NPV($B$6,B{r_caja}:{last}{r_caja})', USD, NEGRITA)
-    ws.cell(rr + 1, 1, 'VAN económico con el jornal de la Orden').font = NEGRITA; frm(ws, rr + 1, 2, f'=NPV($B$6,B{r_e25}:{last}{r_e25})', USD, NEGRITA)
-    ws.cell(rr + 2, 1, 'VAN económico con el jornal de referencia').font = NEGRITA; frm(ws, rr + 2, 2, f'=NPV($B$6,B{r_e20}:{last}{r_e20})', USD, NEGRITA)
-    reg0 = COL(2 + 15)
-    ws.cell(rr + 3, 1, 'Valor residual del flujo económico (perpetuidad del promedio 2042-2051)').font = NEGRO
-    frm(ws, rr + 3, 2, f'=AVERAGE({reg0}{r_e25}:{last}{r_e25})/$B$6/(1+$B$6)^{n}', USD)
-    ws.cell(rr + 4, 1, 'VAN económico con valor residual').font = NEGRITA; frm(ws, rr + 4, 2, f'=B{rr + 1}+B{rr + 3}', USD, NEGRITA)
-    ws.cell(rr + 5, 1, 'Control: VAN económico del modelo a USD 25').font = NEGRO; val(ws, rr + 5, 2, F19['auditoria_van'][i]['v19']['van_econ_25'], USD, AZUL)
-    fila = rr + 7
-anchos(ws, [58] + [11] * 25)
-
-ws = hoja('Comparación v18-v19', 'Versión 18 frente a versión 19', 'Valores del modelo en azul; diferencia con fórmula.')
-cabecera(ws, 4, ['Propuesta', 'Indicador', 'Versión 18', 'Versión 19', 'Diferencia', 'Causa'])
-fila = 4
-for i in IMPL:
-    for f in F19['comparacion'][i]:
-        fila += 1; ws.cell(fila, 1, i).font = NEGRO; ws.cell(fila, 2, f['n']).font = NEGRO
-        fm = dict(usd=USD, pct=PCT, anio='0', n1=NUM, n0=ENT).get(f['t'])
-        val(ws, fila, 3, f['v18'] if f['v18'] is not None else 'no aplica', fm, AZUL); val(ws, fila, 4, f['v19'] if f['v19'] is not None else 'no aplica', fm, AZUL)
-        if f['t'] != 'anio' and f['v18'] is not None and f['v19'] is not None: frm(ws, fila, 5, f'=D{fila}-C{fila}', fm)
-        ws.cell(fila, 6, f['causa']).font = NEGRO; ws.cell(fila, 6).alignment = Alignment(wrap_text=True, vertical='top')
-anchos(ws, [10, 52, 16, 16, 16, 80])
-
-ws = hoja('Frontera v19', 'Frontera entre cobertura y valor económico', 'Cada punto: una estructura o una corrida del modelo. Valores del modelo en azul.')
-cabecera(ws, 4, ['Tope', 'Punto', 'Cobertura', 'VAN económico USD 25', 'VAN económico USD 20', 'VAN monetario', 'Efectivo externo', 'Jornales de la Orden', 'Eficiente a USD 25', 'Eficiente a USD 20'])
-fila = 4
-FRX = F19['frontera']
-for p in FRX['propuestas'] + FRX['optimizador'] + FRX['estructura']:
-    fila += 1; ws.cell(fila, 1, p['cap']).font = NEGRO; ws.cell(fila, 2, p.get('n') or ('Sin ' + ', '.join(p['quitados']) if p['quitados'] else 'Estructura completa')).font = NEGRO
-    val(ws, fila, 3, p['cob'], PCT); val(ws, fila, 4, p['van_econ_25']); val(ws, fila, 5, p['van_econ_20']); val(ws, fila, 6, p['van_expl']); val(ws, fila, 7, p['ext']); val(ws, fila, 8, p['jor_orden'], ENT)
-    ws.cell(fila, 9, 'sí' if p['ef25'] else 'no').font = NEGRO; ws.cell(fila, 10, 'sí' if p['ef20'] else 'no').font = NEGRO
-anchos(ws, [8, 60, 12, 16, 16, 16, 16, 14, 12, 12])
-
-ws = hoja('Trabajo v19', 'Jornales por actividad y disponibilidad de la Orden', 'Régimen 2042 a 2051. Margen económico con fórmula: aporte menos jornales por el jornal de la Orden (hoja Económico v19).')
-fila = 4
-for i in IMPL:
-    T = F19['trabajo'][i]
-    ws.cell(fila, 1, f'Propuesta {i}').font = NEGRITA; fila += 1
-    cabecera(ws, fila, ['Actividad', 'Jornales de régimen', 'Aporte de régimen', 'Aporte por jornal', 'Margen económico'])
-    f0 = fila + 1
-    for a in T['actividades']:
-        fila += 1; ws.cell(fila, 1, a['n']).font = NEGRO; val(ws, fila, 2, a['jor'], ENT); val(ws, fila, 3, a['aporte'])
-        frm(ws, fila, 4, f'=IF(B{fila}>0,C{fila}/B{fila},"—")', '#,##0.0'); frm(ws, fila, 5, f"=C{fila}-'Económico v19'!$B$4*B{fila}")
-    fila += 1; ws.cell(fila, 1, 'Total').font = NEGRITA
-    for j in (2, 3, 5): frm(ws, fila, j, f'=SUM({COL(j)}{f0}:{COL(j)}{fila - 1})', ENT if j == 2 else USD, NEGRITA)
-    fila += 2
-    cabecera(ws, fila, ['Disponibilidad de la Orden', 'Jornales de la Orden', 'Empleo pagado', 'Aporte', 'Cobertura', 'Efectivo externo'])
-    for e in T['escenarios']:
-        fila += 1; ws.cell(fila, 1, e['n']).font = NEGRO; val(ws, fila, 2, e['jor_orden'], ENT); val(ws, fila, 3, e['emp'], NUM); val(ws, fila, 4, e['aporte']); val(ws, fila, 5, e['cobertura'], PCT); val(ws, fila, 6, e['ext'])
-    fila += 3
-anchos(ws, [44, 16, 16, 16, 16, 16])
+for n_ in ('Tres propuestas', 'Transferencias', 'VAN económico', 'Escenarios adversos', 'Alternativas', 'Plan ejecutable', 'Empleo', 'Oportunidades'):
+    wb.move_sheet(n_, offset=-(wb.sheetnames.index(n_) - 1 - ['Tres propuestas', 'Transferencias', 'VAN económico', 'Escenarios adversos', 'Alternativas', 'Plan ejecutable', 'Empleo', 'Oportunidades'].index(n_)))
 
 wb.save(SAL)
 print('guardado', SAL)

@@ -7,7 +7,7 @@ const PARTES = [['autoconsumo', 'Consumo del seminario', '#b8913a'], ['transform
 const USO_TXT = { leche: 'cría de los terneros', cana: 'obra de galpones', canap: 'obra de galpones', maiz: 'alimento de los animales' };
 const USO_ESP = 'compostera: lo que la red comercial no coloca en el año';
 const TRANS_TXT = { leche: 'queso', cerdo: 'chacinados', cana: 'caña preservada', manic: 'maní procesado' };
-let prodSel = 'leche';
+let prodSel = null;
 
 export function render(main, { D }) {
   const i = state.impl, y = state.anio, k = y - 2027, im = D.impl[i], M = im.matriz, P = D.productos;
@@ -17,8 +17,8 @@ export function render(main, { D }) {
   if (!lista.includes(prodSel)) prodSel = lista[0];
 
   main.append(h('div', { class: 'eyebrow' }, 'La producción'), h('h1', {}, 'Destino de la producción'));
-  main.append(h('p', { class: 'lede' }, 'Cada producto tiene un destino: la casa, una planta propia, un uso interno, la venta o una merma. Nada queda sin destino. La casa consume primero, según la población del seminario de cada año. Cuando la población crece, sube lo que consume la casa y baja lo que se vende.'));
-  main.append(nota(`Implementación ${i} · ${im.nombre}, año ${y}. El año y la implementación se cambian arriba. Las cantidades van en la unidad de cada producto.`));
+  main.append(h('p', { class: 'lede' }, 'Cada producto tiene un destino: la casa, una planta propia, un uso interno, la venta, una merma o un sobrante sin valor. La casa consume primero, según la población del seminario de cada año. Cuando la población crece, sube lo que consume la casa y baja lo que se vende.'));
+  main.append(nota(`Propuesta ${i} · ${im.nombre}, año ${y}. El año y la propuesta se cambian arriba. Las cantidades van en la unidad de cada producto.`));
 
   // ---- un producto a lo largo de los años
   const sel = h('select', { 'aria-label': 'Producto' }, ...lista.map(p => h('option', { value: p, selected: p === prodSel ? true : null }, nom(p))));
@@ -26,7 +26,7 @@ export function render(main, { D }) {
   const f = M.fis[prodSel], e = M.eco[prodSel], nec = (M.dem[prodSel] || 0) * M.pe[k];
   const kp = [[`${fmt(f.produccion[k])}`, `Producción de ${y}, ${uni(prodSel)}`], [fmt(nec), `Necesidad del seminario en ${y}`], [fmt(f.autoconsumo[k]), 'Consumo del seminario'],
     [fmt(f.transformacion[k]), TRANS_TXT[prodSel] ? `A ${TRANS_TXT[prodSel]}` : 'Transformación propia'], [fmt(f.uso_interno[k]), USO_TXT[prodSel] ? `Uso interno: ${USO_TXT[prodSel]}` : D.agro.especies[prodSel] ? `Uso interno: ${USO_ESP}` : 'Uso interno'],
-    [fmt(f.venta[k]), 'Venta'], [fmt(f.merma[k]), 'Merma'], [fmt(f.diferencia[k]), 'Sin destino'],
+    [fmt(f.venta[k]), 'Venta'], [fmt(f.merma[k]), 'Merma'], [fmt((f.sobrante || [])[k] || 0), 'Sobrante sin valor'],
     [usd(e.facturacion[k]), 'Facturación'], [usd(e.ahorro[k]), 'Consumo valuado: ahorro de compras'], [usd(e.aporte[k]), 'Aporte económico del producto']];
   const el = h('div', { class: 'chart' });
   main.append(seccion('Un producto a lo largo de los años', 'Barras: destino de la producción de cada año. Línea: lo que necesita el seminario con su población de ese año. La casa consume hasta su necesidad y el resto va a las plantas, a la venta o a la merma.',
@@ -54,26 +54,13 @@ export function render(main, { D }) {
       { num: [1, 2, 3, 4, 5], ordenable: false }),
     nota(`Aporte del año en el modelo: ${usd(im.anual.aporte[k])}. Diferencia de la conciliación: ${usd(apTot - im.anual.aporte[k], 2)}.`)));
 
-  // ---- antes y después en las implementaciones
-  const ab = IMPLS.map(x => { const a = D.impl[x].antes_destino, r = (D.impl[x].hist || D.impl[x]).resumen;
-    return [`<span class="impl-tag i${x.toLowerCase()}" aria-hidden="true">${x}</span>${(D.impl[x].hist || D.impl[x]).corto}`, usdS(r.ventas - a.ventas), usdS(r.costos_reg - a.costos), usdS(r.caja - a.caja), usdS(r.aporte - a.aporte),
-      usdS(r.ext - a.ext), pct(r.cobertura), `${a.anio100 || 'no llega'} → ${r.anio100 || 'no llega'}`, fmt(r.jornales_reg - a.jornales)]; });
-  main.append(seccion('Qué cambió con la corrección de destinos', 'Historial de la versión del 11/12/2026: diferencias en régimen, promedio de 2042 a 2051, frente a la versión publicada antes de esta corrección. Las escalas, las superficies, las obras y los calendarios no cambian.',
-    tabla(['Implementación', 'Facturación', 'Costos', 'Flujo monetario', 'Aporte', 'Efectivo externo', 'Cobertura', 'Año del 100 %', 'Jornales'], ab, { num: [1, 2, 3, 4, 5, 6, 8] }),
-    nota('El ahorro alimentario no cambia: el consumo de la casa sigue la misma población. Jornales: diferencia por año en régimen.')));
-
-  // ---- productos que quedaban sin destino
-  main.append(seccion('Productos que quedaban sin destino', 'Antes de esta corrección el modelo dejaba estas cantidades sin destino en algunos años. Hoy cada una tiene el destino de la última columna.',
-    tabla(['Producto', 'Implementación', 'Años', 'Período', 'Máximo de un año', 'Total 2027-2046', 'Destino asignado'],
-      D.destinos.incons.flatMap(c => c.por_impl.map((x, j) => [j ? '' : c.n, x.impl, fmt(x.anios), `${x.desde} a ${x.hasta}`, `${fmt(x.maximo)} ${c.u}`, `${fmt(x.total)} ${c.u}`, j ? '' : c.destino])), { num: [2, 4, 5] })));
-
   // ---- ventas condicionadas
   const cn = IMPLS.map(x => { const c = D.impl[x].condicionado; return [`<span class="impl-tag i${x.toLowerCase()}" aria-hidden="true">${x}</span>${D.impl[x].corto}`, usd(c.total.pollo_mayorista), usd(c.total.legumbres), usd(c.total.mani_cascara), usd(sum(Object.values(c.reg)))]; });
   main.append(seccion('Ventas condicionadas a conseguir compradores', 'Están en la proyección y no tienen comprador confirmado. Si no se consiguen, el pollo se ajusta con menos lotes en esos años, las legumbres quedan para la casa y el maní en cáscara se guarda como semilla. Validación V9.',
-    tabla(['Implementación', 'Pollo mayorista', 'Legumbres', 'Maní en cáscara', 'Por año en régimen'], cn, { num: [1, 2, 3, 4] }), nota('Pollo, legumbres y maní: facturación sumada de 2027 a 2046. Última columna: promedio anual de 2042 a 2046.')));
+    tabla(['Propuesta', 'Pollo mayorista', 'Legumbres', 'Maní en cáscara', 'Por año en régimen'], cn, { num: [1, 2, 3, 4] }), nota('Pollo, legumbres y maní: facturación sumada de 2027 a 2051. Última columna: promedio anual de 2042 a 2051.')));
 
   // ---- parámetros nuevos
-  main.append(seccion('Parámetros que faltaban', 'Cada uno es modificable en la base de parámetros del modelo (P14).',
+  main.append(seccion('Parámetros de destino y venta', 'Valores del modelo para las ventas condicionadas, la merma y el acondicionamiento.',
     tabla(['Parámetro', 'Valor', 'Unidad', 'Clase', 'Origen'], D.destinos.param.map(x => [x.n, x.v === null ? 'ver origen' : fmt(x.v, Number.isInteger(x.v) ? 0 : 2), x.u, x.clase, x.f]), { num: [1] })));
 
   // ---- subproductos

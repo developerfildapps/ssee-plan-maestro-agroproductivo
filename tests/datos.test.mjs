@@ -1,6 +1,9 @@
 // Controles de consistencia de public/data/proyecto.json. Corren en cada compilación de GitHub Actions.
 import { readFileSync } from 'node:fs';
 const D = JSON.parse(readFileSync(new URL('../public/data/proyecto.json', import.meta.url)));
+// archivo de investigación: el historial (auditorías, versiones anteriores, catálogo de descartes) queda fuera de la plataforma
+const H = JSON.parse(readFileSync(new URL('../modelo/archivo/proyecto_historico.json', import.meta.url)));
+const NA = D.meta.anios.length;   // horizonte de evaluación: 2027 a 2051
 let ok = true;
 const control = (bien, txt) => { console.log(bien ? 'OK  ' : 'FALLA', txt); ok = ok && bien; };
 
@@ -54,7 +57,7 @@ for (const i of IM) {
   control(DESC.every(a => !Ly[a] || Math.max(...Ly[a]) < 1e-6), `${i}: ninguna actividad descartada tiene escala (${DESC.join(', ')})`);
   control(!D.actividades.some(a => DESC.includes(a.a)), `${i}: las descartadas no figuran entre las actividades del proyecto`);
 }
-control(D.catalogo.filter(c => c.clase === 'descartada').map(c => c.a).sort().join() === ['CEB', 'CEE', 'GUF', 'VAF', 'VAFr', 'PD', 'PD2', 'PV', 'FLE'].sort().join(), 'catálogo de descartadas por la Orden completo');
+control(H.catalogo.filter(c => c.clase === 'descartada').map(c => c.a).sort().join() === ['CEB', 'CEE', 'GUF', 'VAF', 'VAFr', 'PD', 'PD2', 'PV', 'FLE'].sort().join(), 'catálogo de descartadas por la Orden completo');
 // fuentes y usos: identidad anual, suma de meses, caja nunca negativa, aportes = efectivo externo
 for (const i of IM) {
   const F = D.impl[i].fuentes, A = F.anual, M = F.mensual, r = D.impl[i].resumen;
@@ -67,13 +70,13 @@ for (const i of IM) {
   control(Math.abs(s(A.aporte) - r.ext) <= Math.max(2, r.ext * 5e-5), `${i}: los aportes suman el efectivo externo (${Math.round(s(A.aporte))} ≈ ${Math.round(r.ext)})`);
   control(A.caja_inicial.slice(1).every((v, y) => Math.abs(v - A.caja_final[y]) <= 3), `${i}: la caja inicial de cada año es la final del anterior`);
   // el capital de trabajo de las fuentes incluye el crédito a clientes y el stock comercial, que no es inversión del modelo
-  const ctcI = D.impl[i].ajuste_comercial.ctc, inv = A.inv_fija.map((v, y) => v + A.capital_trabajo[y] - ctcI[y]);
+  const ctcI = D.impl[i].anual.ctc, inv = A.inv_fija.map((v, y) => v + A.capital_trabajo[y] - ctcI[y]);
   // tolerancia: el crédito a clientes se reparte en los meses del año y cada mes se publica redondeado al dólar
   // versión 30: con el calendario constructivo cada obra se paga en la seca anterior a su año y el descuento de la guadua se aplica en el
   // primer trimestre del año de la sección. Lo pagado por caja nunca va detrás del plan y el total de los 20 años coincide
   const ci = inv.map((_, y) => s(inv.slice(0, y + 1)) - s(D.impl[i].anual.inversion.slice(0, y + 1)));
   // tolerancia de 20: el crédito a clientes se publica por año y la caja lo reparte por mes; el redondeo se acumula en 20 años
-  control(ci.every(v => v >= -20) && Math.abs(ci[19]) <= 20, `${i}: inversión fija más capital de trabajo = inversión del modelo en los 20 años, con el calendario constructivo y sin duplicar el capital de trabajo (diferencia final ${Math.round(ci[19])})`);
+  control(ci.every(v => v >= -20) && Math.abs(ci[NA - 1]) <= 20, `${i}: inversión fija más capital de trabajo = inversión del modelo de 2027 a 2051, con el calendario constructivo y sin duplicar el capital de trabajo (diferencia final ${Math.round(ci[NA - 1])})`);
   const d27 = D.desembolsos27[i];
   control(Math.abs(d27.T1 + d27.T2 + d27.S2 - inv[0]) <= 8, `${i}: los desembolsos de 2027 por trimestre suman la inversión de 2027`);
 }
@@ -81,11 +84,11 @@ for (const i of IM) {
 for (const i of IM) {
   const EA = Object.values(D.impl[i].econ_act), C = D.impl[i].conciliacion, A = D.impl[i].anual;
   let dv = 0, dc = 0, da = 0;
-  for (let y = 0; y < 20; y++) {
+  for (let y = 0; y < NA; y++) {
     const f = s(EA.map(e => e.anual.facturacion[y])), c = s(EA.map(e => e.anual.costo_directo[y])), mg = s(EA.map(e => e.anual.margen[y])), ah = s(EA.map(e => e.anual.ahorro[y]));
     dv = Math.max(dv, Math.abs(f + C.teca[y] + C.otros_ventas[y] - A.ventas[y]));
     dc = Math.max(dc, Math.abs(c + C.otros_costos[y] - A.costos[y]));
-    da = Math.max(da, Math.abs(mg + ah + C.teca[y] + C.otros_ventas[y] - C.otros_costos[y] - A.mo_contratada[y] - A.estructura[y] - A.coord[y] - A.inversion[y] - A.reposicion[y] - D.impl[i].ajuste_comercial.ctc[y] - A.aporte[y]));
+    da = Math.max(da, Math.abs(mg + ah + C.teca[y] + C.otros_ventas[y] - C.otros_costos[y] - A.mo_contratada[y] - A.estructura[y] - A.coord[y] - A.inversion[y] - A.reposicion[y] - D.impl[i].anual.ctc[y] - A.aporte[y]));
   }
   control(dv <= 6 && dc <= 6 && da <= 8, `${i}: la economía por actividad concilia con el modelo (ventas ${dv.toFixed(1)}, costos ${dc.toFixed(1)}, aporte ${da.toFixed(1)})`);
   control(Math.max(...Object.values(D.impl[i].conciliacion.otros_costos).map(Math.abs)) < 0.2 * Math.max(...A.costos), `${i}: los costos no asignados a actividades son menores que el 20 % del costo`);
@@ -116,8 +119,8 @@ for (const i of IM) {
 }
 // vacas: el conteo incluye las vacas de retención
 for (const i of IM) {
-  const ea = D.impl[i].econ_act, vac = ['VAK', 'VAS', 'VAB', 'VAKr', 'VASr', 'VABr'].reduce((x, a) => x + (ea[a] ? ea[a].anual.fisico[19] : 0), 0);
-  control(Math.abs(vac - D.impl[i].fisico[19].vacas) <= 1, `${i}: vacas de 2046 con retención (${Math.round(vac)} = ${D.impl[i].fisico[19].vacas})`);
+  const ea = D.impl[i].econ_act, vac = ['VAK', 'VAS', 'VAB', 'VAKr', 'VASr', 'VABr'].reduce((x, a) => x + (ea[a] ? ea[a].anual.fisico[NA - 1] : 0), 0);
+  control(Math.abs(vac - D.impl[i].fisico[NA - 1].vacas) <= 1, `${i}: vacas de 2051 con retención (${Math.round(vac)} = ${D.impl[i].fisico[NA - 1].vacas})`);
 }
 // trabajo: puestos pagados con producción y administración, mismo denominador
 for (const i of IM) {
@@ -131,11 +134,11 @@ control(!JSON.stringify([D.productos, D.actividades.map(a => a.n), D.sistema]).i
 // el plan de 2027 sale del plan de cada implementación
 control(D.ejecucion.filter(e => e.por_impl).length >= 4 && !D.ejecucion.some(e => /galpón|pollitos|faena/i.test(e.por_impl ? Object.values(e.por_impl).join(' ') : e.n)), 'las tareas de siembra, animales, obras y venta en origen dependen de la propuesta y 2027 no tiene obra avícola');
 // versión 18: el rodeo crece por retención propia; los vientres comprados no pasan la fundación de 20 vacas (2 unidades) en ninguna propuesta
-control(IM.every(i => { const L = D.impl[i].Ly, z = a => L[a] || Array(20).fill(0); return z('VAB').every((v, y) => v + z('VAS')[y] + z('VAK')[y] <= 2.0 + 1e-6); }), 'los vientres comprados no pasan la fundación de 20 vacas; el resto del rodeo es retención propia');
+control(IM.every(i => { const L = D.impl[i].Ly, z = a => L[a] || Array(NA).fill(0); return z('VAB').every((v, y) => v + z('VAS')[y] + z('VAK')[y] <= 2.0 + 1e-6); }), 'los vientres comprados no pasan la fundación de 20 vacas; el resto del rodeo es retención propia');
 // hallazgos de la auditoría documentados con todas sus columnas
-control(D.auditoria.hallazgos.length >= 20 && D.auditoria.hallazgos.every(x => x.id && x.sev && x.prob && x.causa && x.corr && x.estado), `matriz de hallazgos completa (${D.auditoria.hallazgos.length})`);
-// selector de año: cada serie anual tiene 20 años y el régimen es 2042-2051
-control(IM.every(i => Object.values(D.impl[i].econ_act).every(e => e.anual.facturacion.length === 20)), 'las series por actividad cubren de 2027 a 2046');
+control(H.auditoria.hallazgos.length >= 20 && H.auditoria.hallazgos.every(x => x.id && x.sev && x.prob && x.causa && x.corr && x.estado) && !D.auditoria, `matriz de hallazgos completa en el archivo de investigación y fuera de la plataforma (${H.auditoria.hallazgos.length})`);
+// selector de año: cada serie anual tiene 25 años y el régimen es 2042-2051
+control(NA === 25 && D.meta.anios[0] === 2027 && D.meta.anios[NA - 1] === 2051 && IM.every(i => Object.values(D.impl[i].econ_act).every(e => e.anual.facturacion.length === NA)), 'las series por actividad cubren de 2027 a 2051');
 control(/2042/.test(D.meta.regimen) && /2051/.test(D.meta.regimen), `régimen definido como ${D.meta.regimen}`);
 // ------------------------------------------------------------------ corrección demográfica del 11/12/2026
 const DM = D.demografia, PA = DM.param, CEN = DM.central, MV = PA.mes_vacaciones - 1;
@@ -168,7 +171,7 @@ for (const i of IM) {
 // el autoconsumo no se factura: la facturación de cada año es venta local más venta a otros destinos, maíz vendido y teca
 for (const i of IM) {
   const F = D.impl[i].flujos, C = D.impl[i].conciliacion, V = D.impl[i].anual.ventas; let peor = 0;
-  for (let y = 0; y < 20; y++) {
+  for (let y = 0; y < NA; y++) {
     const fac = s(Object.entries(F).filter(([p]) => D.productos[p]).map(([p, f]) => f.fac[y]));
     peor = Math.max(peor, Math.abs(fac + C.maiz_vendido[y] + C.teca[y] - V[y]) / Math.max(V[y], 1));
   }
@@ -193,7 +196,7 @@ for (const i of IM) {
   control(Array.isArray(PD.m.fallas) && PD.m.fallas.length === 0, `${i}: el plan cumple las reglas biológicas de vacas y cerdas, la tierra, el agua de seca y las instalaciones requeridas`);
 }
 // versión 19 (12/12/2026): reglas biológicas, pisos aprobados y coherencia del valor económico
-control(D.meta.version === '30' && D.definitivo && D.definitivo.version === '30' && D.refin && D.refin.version === '19', 'los datos publicados son de la versión 30 y la versión 19 queda como historial');
+control(D.meta.version === '30' && D.definitivo && D.definitivo.version === '30' && !D.refin && H.refin && H.refin.version === '19', 'los datos publicados son los del proyecto vigente y la versión 19 queda en el archivo de investigación');
 for (const i of IM) {
   const Ly = D.impl[i].Ly, lev = (a, y) => (Ly[a] ? Ly[a][Math.min(y, Ly[a].length - 1)] : 0);
   // vaquillonas retenidas: las dos de la Orden en 2027 y, desde 2030, hasta el 16,5 % de las vacas de tres años antes
@@ -211,14 +214,14 @@ for (const i of IM) {
     [['HUE', y === 0 ? 0.15 : 0.23], ['GAP', 1.0], ['MIE', y >= 4 ? 5 : 0], ['CAF', Math.min(1, 0.5 * (y + 1))], ['CAC', y >= 1 ? Math.min(1.75, 0.5 * y) : 0]].forEach(([a, lo]) => { if (lo > 0 && lev(a, y) < lo - 1e-3) malP.push(`${a} ${2027 + y}`); });
   }
   control(malP.length === 0, `${i}: los pisos aprobados de huerta, gallinas, colmenas, café y cacao se cumplen cada año ${malP.slice(0, 4).join(', ')}`);
-  const AV = D.refin.auditoria_van[i].v19, M = D.reopt.metricas[i];
+  const AV = H.refin.auditoria_van[i].v19, M = H.reopt.metricas[i];
   control(Math.abs(AV.van_econ_25 - M.van_econ_25) <= 1 && Math.abs(AV.van_explotacion - M.van_explotacion) <= 1, `${i}: el VAN económico y el monetario de la auditoría coinciden con las métricas`);
   control(Math.abs(AV.van_econ_25 - (AV.van_explotacion + AV.va_evitado - 25 * AV.va_jor_orden)) <= 15, `${i}: VAN económico = VAN monetario + ahorro alimentario − jornales de la Orden a USD 25`);
-  for (const e of D.refin.adaptacion[i].escenarios) if (e.adapt) control(e.adapt.ext <= e.fijo.ext + 1, `${i}: la política adaptativa no pide más efectivo que el plan fijo (${e.id})`);
+  for (const e of H.refin.adaptacion[i].escenarios) if (e.adapt) control(e.adapt.ext <= e.fijo.ext + 1, `${i}: la política adaptativa no pide más efectivo que el plan fijo (${e.id})`);
 }
 {
-  const S = D.refin.seleccion, neg = IM.every(i => D.reopt.metricas[i].van_econ_25 < 0);
-  control(S.recomendada === D.reopt.recomendada && D.meta.recomendada === null, 'historial: la recomendación del refinamiento de la versión 19 es la de sus propuestas; la versión 30 no recomienda');
+  const S = H.refin.seleccion, neg = IM.every(i => H.reopt.metricas[i].van_econ_25 < 0);
+  control(S.recomendada === H.reopt.recomendada && D.meta.recomendada === null, 'historial: la recomendación del refinamiento de la versión 19 es la de sus propuestas; la versión 30 no recomienda');
   control(!neg || S.puntos[0].startsWith('Ninguna propuesta tiene VAN económico positivo'), 'con VAN económico negativo a USD 25 ninguna propuesta se presenta como rentable económicamente');
 }
 // precios: solo cambian los parámetros comerciales que faltaban (legumbres, pollo mayorista y maní en cáscara)
@@ -257,7 +260,7 @@ for (const i of IM) {
   let malB = [], malN = [], malA = [], malV = [], malP = [], malM = [], malC = [], malF = [], malT = [];
   for (const [p, f] of Object.entries(M.fis)) {
     const pr = D.productos[p], dem = M.dem[p] || 0;
-    for (let y = 0; y < 20; y++) {
+    for (let y = 0; y < NA; y++) {
       if (Math.abs(f.diferencia[y]) > 1 || f.sin_destino[y] > 0.5) malB.push(`${p} ${2027 + y}`);
       if (['produccion', 'entradas', 'autoconsumo', 'transformacion', 'uso_interno', 'venta', 'merma'].some(k => f[k][y] < -0.5) || f.existencias[y] !== 0) malN.push(`${p} ${2027 + y}`);
       const nec = dem * M.pe[y], disp = f.produccion[y] + f.entradas[y] - f.transformacion[y] - f.uso_interno[y];
@@ -275,7 +278,7 @@ for (const i of IM) {
       if (ACO[p] && M.d14 && M.d14.acond[p] && Math.abs(M.d14.acond[p][y] - (f.venta[y] + f.merma[y] - alm) * ACO[p]) > 0.5) malC.push(`${p} ${2027 + y}`);
     }
   }
-  control(malB.length === 0, `${i}: balance físico cerrado y ningún producto sin destino en 20 años ${malB.slice(0, 3).join(', ')}`);
+  control(malB.length === 0, `${i}: balance físico cerrado y ningún producto sin destino de 2027 a 2051 ${malB.slice(0, 3).join(', ')}`);
   control(malN.length === 0, `${i}: sin cantidades negativas ni existencias que pasen de un año a otro ${malN.slice(0, 3).join(', ')}`);
   control(malA.length === 0, `${i}: el autoconsumo nunca supera la necesidad del seminario ${malA.slice(0, 3).join(', ')}`);
   control(malP.length === 0, `${i}: con producción suficiente, la casa consume exactamente lo que necesita su población de cada año ${malP.slice(0, 3).join(', ')}`);
@@ -293,9 +296,9 @@ for (const i of IM) {
   if (M.fis.cana) control(M.eco.cana.facturacion.every((v, y) => Math.abs(v - M.fis.cana.venta[y] * D.productos.cana.precio_otro) < 1), `${i}: la caña de obra no se factura`);
   if (M.fis.maiz) control(M.eco.maiz.facturacion.every((v, y) => Math.abs(v - M.fis.maiz.venta[y] * im.anual.maiz_vend.map(() => 1)[y] * (im.anual.maiz_vend[y] > 0 ? 1 : 0) * (v / Math.max(M.fis.maiz.venta[y], 1e-9) || 0)) < 1) && M.fis.maiz.uso_interno.every((u, y) => Math.abs(u - im.anual.maiz_uso[y]) < 1), `${i}: el maíz que comen los animales es uso interno y no venta`);
   // capacidad de transformación: queso dentro de la holgura de la planta y chacinados dentro de la escala de su sala
-  const lq = Ly.QUE || Array(20).fill(0), hol = P14.holgura_que;
+  const lq = Ly.QUE || Array(NA).fill(0), hol = P14.holgura_que;
   if (M.fis.leche) control(M.fis.leche.transformacion.every((v, y) => v <= lq[y] * 10000 * (1 + hol) + 1), `${i}: la planta láctea no procesa más que su volumen nominal más ${Math.round(hol * 100)} %`);
-  for (const [p, a] of Object.entries(PROC)) if (M.fis[p]) control(M.fis[p].produccion.every((v, y) => v <= (Ly[a] || Array(20).fill(0))[y] * uni_(a).out[p] + 1), `${i}: ${p} no supera la escala aprobada de su sala`);
+  for (const [p, a] of Object.entries(PROC)) if (M.fis[p]) control(M.fis[p].produccion.every((v, y) => v <= (Ly[a] || Array(NA).fill(0))[y] * uni_(a).out[p] + 1), `${i}: ${p} no supera la escala aprobada de su sala`);
   // compra y reventa: no hay actividades de producto comprado
   control(!Object.keys(Ly).some(a => ['POX', 'CEX', 'POB', 'CEE', 'CEB'].includes(a) && Math.max(...Ly[a]) > 1e-6), `${i}: ni compra y reventa ni engorde con producto comprado`);
 }
@@ -303,7 +306,7 @@ function uni_(a) { return (D.actividades.find(x => x.a === a) || {}).unidad || {
 // las implementaciones usan la misma población, las mismas necesidades y los mismos parámetros de destino
 control(IM.every(i => JSON.stringify(D.impl[i].matriz.pe) === JSON.stringify(D.impl.A.matriz.pe)), 'las implementaciones usan la misma población presente');
 control(IM.every(i => Object.entries(D.impl[i].matriz.dem).every(([p, v]) => D.impl.A.matriz.dem[p] === undefined || D.impl.A.matriz.dem[p] === v)), 'las implementaciones usan las mismas necesidades por persona');
-control(IM.every(i => Math.abs(D.impl[i].matriz.pe[19] - 76 * 11 / 12) < 1e-3), 'el autoconsumo de régimen corresponde a 76 residentes 11 meses por año, no a 100');
+control(IM.every(i => Math.abs(D.impl[i].matriz.pe[NA - 1] - 76 * 11 / 12) < 1e-3), 'el autoconsumo de régimen corresponde a 76 residentes 11 meses por año, no a 100');
 // las ventas condicionadas se informan por separado
 control(IM.every(i => ['pollo_mayorista', 'legumbres', 'mani_cascara'].every(k => Array.isArray(D.impl[i].condicionado.anual[k]))), 'el potencial condicionado se informa por implementación');
 // ------------------------------------------------------------------ huerta, frutales y suero (11/12/2026)
@@ -378,13 +381,13 @@ control(IM.every(i => ['pollo_mayorista', 'legumbres', 'mani_cascara'].every(k =
     // insumos sustituidos descontados y costos de manejo incluidos
     const A0 = AG0.impl[i], P = S.param;
     // los controles relativos al plan sin suero (AG0) comparan dos versiones del mismo plan del 11/12/2026: no aplican a los planes reoptimizados del 12/12/2026
-    const HIST = !D.reopt;
+    const HIST = false;   // los planes vigentes no son los del 11/12/2026: estos controles quedan para el archivo
     if (HIST) control(im.anual.maiz_uso.slice(0, 20).every((v, y) => Math.abs(v - A0.anual.maiz_uso[y] + S.dmaiz[y]) < 2), `${i}: el maíz que deja de comer el cerdo se descuenta del maíz usado`);
     // 11/12/2026: las salas de chacinados y la tostadora elaboran lo que la red comercial coloca; su costo sigue a esa capacidad
     const PROC_COM = ['CHP', 'CHL', 'CHC', 'MAN'];
     const dc = y => Object.keys(im.econ_act).filter(a => !['HUE', 'FRU', ...PROC_COM].includes(a)).reduce((z, a) => z + im.econ_act[a].anual.costo_directo[y] - (A0.act[a] ? A0.act[a].costo_directo[y] : 0), 0);
     const pe = [];
-    for (let y = 0; y < 20; y++) { const esp = (1 + P.imp) * (S.costo[y] - S.dresto[y]) + (1 + P.imp) * P.pmc * (im.anual.maiz_comp[y] - A0.anual.maiz_comp[y]); if (Math.abs(dc(y) - esp) > 3) pe.push(2027 + y); }
+    for (let y = 0; y < NA; y++) { const esp = (1 + P.imp) * (S.costo[y] - S.dresto[y]) + (1 + P.imp) * P.pmc * (im.anual.maiz_comp[y] - A0.anual.maiz_comp[y]); if (Math.abs(dc(y) - esp) > 3) pe.push(2027 + y); }
     if (HIST) control(pe.length === 0, `${i}: el costo de las demás actividades cambia solo por la soya y los insumos que reemplaza el suero, el maíz que se deja de comprar y el costo de manejo ${pe.slice(0, 3).join(', ')}`);
     control(S.usado.every((u, y) => u < 0.5 ? S.costo[y] < 0.01 && S.jornales[y] < 0.01 : S.costo[y] > 0 && S.jornales[y] > 0 && S.ahorro[y] - S.costo[y] - S.jornales[y] * P.jornal > 0), `${i}: el suero se usa solo los años en que su ahorro cubre manejo y jornales, y esos costos se cargan`);
     control(S.inversion.every((v, y) => v < 0.5 || S.usado.slice(y, y + 5).some(u => u > 0.5)), `${i}: el equipo del suero se compra solo cuando se usa`);
@@ -403,7 +406,7 @@ control(IM.every(i => ['pollo_mayorista', 'legumbres', 'mani_cascara'].every(k =
     if (HIST) control(mal0.length === 0 && Object.keys(A0.fis).filter(p => !['hort', 'fruta'].includes(p)).every(p => M.fis[p]), `${i}: los demás productos producen, consumen y transforman lo mismo que antes ${mal0.slice(0, 4).join(', ')}`);
     if (HIST) control(Object.keys(im.econ_act).filter(a => !['HUE', 'FRU'].includes(a)).every(a => !A0.act[a] || im.econ_act[a].anual.escala.every((v, y) => Math.abs(v - A0.act[a].escala[y]) < 1e-6)), `${i}: escalas de todas las actividades iguales a las aprobadas`);
     // la plataforma usa las cifras del modelo
-    control(Object.keys(E).every(e => !ag.especies[e] || Math.abs(ag.especies[e].prod - s(M.fis[e].produccion.slice(15, 20)) / 5) < 0.2), `${i}: las fichas de especie muestran la producción del modelo`);
+    control(Object.keys(E).every(e => !ag.especies[e] || Math.abs(ag.especies[e].prod - s(M.fis[e].produccion.slice(15, 25)) / 10) < 0.2), `${i}: las fichas de especie muestran la producción del modelo`);
   }
   control(Math.abs(s(Object.values(E).filter(v => v.kg_diseno).map(v => v.kg_diseno)) - H.kg) < 2, 'la producción de diseño de la huerta suma lo de cada especie');
 }

@@ -22,5 +22,9 @@ serie25 = {k: [round(float(x), 2) for x in R[k][:25]] for k in ('aporte', 'caja_
 out.update(serie25=serie25, spec=dict(spec, E30=dict(E, **({'_spec': SPU} if SPU else {}))), plan=p, nombre=nombre, origen=os.path.abspath(f_in), lab=o,
            transf=[round(float(x), 2) for x in T], ese=ese, inj=[round(float(x), 2) for x in inj_y],
            ext=float(o['ext']), ext_sin_reserva=float(o['ext0']), hist_lab=src.get('hist'), metr_lab=src.get('metr'))
+import sistema6 as _S6                                   # caja mensual del modelo en todo el horizonte de evaluación (2027-2051, 300 meses)
+_cm = _S6.caja_mensual(p, meses=300)['unidad']
+assert max(abs(float(a) - float(b)) for a, b in zip(_cm[:240], r['mensual'])) < 0.5, 'la caja mensual de 300 meses no coincide con la de 240'
+out['mensual'] = [round(float(x), 2) for x in _cm]
 json.dump(out, open(f_out, 'w'), default=float)
 print(nombre, {k: o[k] for k in ('ext', 'ext0', 'e20', 'vancj', 'treg', 'evit', 'apT', 'cobT', 'emp_prod', 'emp_com', 'ind', 'hpico', 'prims', 'fallas')}, 'medir13:', round(r['ext']), round(r['van']), round(r['van_econ']), round(r['aporte']))

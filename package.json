@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node tests/datos.test.mjs && node tests/comercial.test.mjs && node tests/simuladores.test.mjs && node tests/definitivo.test.mjs",
+    "test": "node tests/datos.test.mjs && node tests/comercial.test.mjs && node tests/simuladores.test.mjs && node tests/definitivo.test.mjs && node tests/vigente.test.mjs",
     "test:planillas": "python3 tests/planillas.py"
   },
   "dependencies": {

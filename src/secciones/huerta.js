@@ -2,7 +2,7 @@ import { h, fmt, usd, usdS, pct, state, seccion, nota, tabla, kpi, sum, cert, ME
 import { grafico, ejeUSD, COL, SERIE } from '../charts.js';
 import { IMPLS } from './comun.js';
 
-// Huerta y frutales por especie (11/12/2026): diseño, calendario, producción, precios, destinos y comparación con la versión anterior
+// Huerta y frutales por especie: diseño, calendario, producción, precios y destinos
 const TAREAS = [['preparacion', 'Preparación del suelo'], ['plantacion', 'Plantación de reposición'], ['siembra', 'Siembra'], ['trasplante', 'Trasplante'], ['fertilizacion', 'Fertilización'], ['riego', 'Riego'],
   ['fitosanitario', 'Monitoreo y control sanitario'], ['poda', 'Poda'], ['cosecha', 'Cosecha'], ['incorporacion', 'Incorporación del abono verde'], ['rotacion', 'Rotación al ciclo siguiente'], ['comercializacion', 'Venta a verdulerías, tiendas, restaurantes y locales propios']];
 let espSel = 'tomate';
@@ -33,7 +33,7 @@ export function render(main, { D }) {
 
   main.append(h('div', { class: 'eyebrow' }, 'La producción'), h('h1', {}, 'Huerta y frutales'));
   main.append(h('p', { class: 'lede' }, `La huerta de ${fmt(H.m2)} m² rota once especies en sectores con siembras escalonadas. El área de frutales lleva siete especies con su marco, su curva de producción y sus meses de cosecha. Cada especie tiene precio, merma, acondicionamiento y consumo de la casa mes a mes. La casa come primero; lo que no consume en el mes se vende por la red comercial y lo que la red no coloca va a la compostera.`));
-  main.append(nota(`Implementación ${i} · ${im.nombre}. Régimen: promedio de 2042 a 2046. Las superficies, las escalas y las obras son las aprobadas; cambian la composición por especie y sus parámetros. ${cert('proyectado').outerHTML} cifra calculada por el modelo · ${claseCert('E').outerHTML} precio estimado con un precio publicado · ${cert('hipotesis').outerHTML} supuesto a validar.`));
+  main.append(nota(`Propuesta ${i} · ${im.nombre}. Régimen: promedio de 2042 a 2051. La producción se calcula por especie con su rendimiento, su calendario de siembra, su estacionalidad y su destino. ${cert('proyectado').outerHTML} cifra calculada por el modelo · ${claseCert('E').outerHTML} precio estimado con un precio publicado · ${cert('hipotesis').outerHTML} supuesto a validar.`));
 
   const kp = [[`${fmt(H.m2)} m²`, 'Superficie física de la huerta'], [`${fmt(H.sembrada_m2)} m²`, 'Superficie sembrada acumulada en el año, con el abono verde'], [`${fmt(fruHa, 2)} ha`, 'Frutales en régimen'],
     [`${fmt(tot(huertaE, 'prod') / 1000, 1)} t`, 'Hortalizas por año en régimen'], [`${fmt(tot(frutaE, 'prod') / 1000, 1)} t`, 'Fruta por año en régimen'],
@@ -52,7 +52,7 @@ export function render(main, { D }) {
       `${usd(E[f.e].pv, 2)} ${claseCert(E[f.e].clase).outerHTML}`, usd(x.costos), mon(x.margen)];
   });
   const totF = [...huertaE, ...frutaE];
-  main.append(seccion('Matriz de cultivos', `Implementación ${i}, régimen. Producción, consumo de la casa, venta y merma en kg por año. Precio de venta directa por kg. Costos: insumos, imprevistos y acondicionamiento de la especie; la mano de obra y los canales se cuentan aparte. Margen: facturación menos esos costos.`,
+  main.append(seccion('Matriz de cultivos', `Propuesta ${i}, régimen. Producción, consumo de la casa, venta y merma en kg por año. Precio de venta directa por kg. Costos: insumos, imprevistos y acondicionamiento de la especie; la mano de obra y los canales se cuentan aparte. Margen: facturación menos esos costos.`,
     tabla(['Cultivo', 'Superficie', 'Plantas o densidad', 'Ciclos anuales', 'Rendimiento', 'Producción anual', 'Autoconsumo', 'Venta', 'Merma', 'Precio', 'Costos', 'Margen'],
       [Object.assign(['<b>Huerta</b>', `<b>${fmt(H.m2)} m² físicos</b>`, '', '', '', '', '', '', '', '', '', ''], { _cls: 'mute' }), ...filasH,
         Object.assign(['<b>Frutales</b>', `<b>${fmt(fruHa, 2)} ha</b>`, '', '', '', '', '', '', '', '', '', ''], { _cls: 'mute' }), ...filasF,
@@ -105,7 +105,7 @@ export function render(main, { D }) {
 
   // ---- cobertura mensual de la casa
   const elC = h('div', { class: 'chart' }), grupo = lst => MES3.map((_, j) => sum(lst.map(e => (reg(e).casa_mes || [])[j] || 0))), dem = lst => MES3.map((_, j) => sum(lst.map(e => (reg(e).dem_mes || [])[j] || 0)));
-  main.append(seccion('Cobertura de la casa mes a mes', `Implementación ${i}, régimen. Kilos que la huerta y los frutales entregan a la casa cada mes frente a lo que necesita su población. En diciembre la casa está vacía. Los meses con brecha muestran dónde faltan siembras o especies.`, elC,
+  main.append(seccion('Cobertura de la casa mes a mes', `Propuesta ${i}, régimen. Kilos que la huerta y los frutales entregan a la casa cada mes frente a lo que necesita su población. En diciembre la casa está vacía. Los meses con brecha muestran dónde faltan siembras o especies.`, elC,
     nota(`Cobertura anual en régimen: hortalizas ${pct(sum(grupo(huertaE)) / Math.max(sum(dem(huertaE)), 1), 0)}, fruta ${pct(sum(grupo(frutaE)) / Math.max(sum(dem(frutaE)), 1), 0)} de la necesidad de la casa.`)));
   grafico(elC, { aria: 'Cobertura mensual de la casa', legend: {}, xAxis: { type: 'category', data: MES3 }, yAxis: { type: 'value', name: 'kg' },
     series: [{ name: 'Hortalizas a la casa', type: 'bar', data: grupo(huertaE), color: COL.bosque }, { name: 'Necesidad de hortalizas', type: 'line', data: dem(huertaE), color: COL.bosque, symbol: 'none', lineStyle: { type: 'dashed' } },
@@ -114,7 +114,7 @@ export function render(main, { D }) {
   // ---- frutales: plan de plantación y curvas
   const elF = h('div', { class: 'chart' }), elK = h('div', { class: 'chart' });
   const nuevas = ag.fru_nuevas.map((v, j) => [D.meta.anios[j], v]).filter(([, v]) => v > 1e-3);
-  main.append(seccion('Frutales: plantación, curvas y árboles existentes', `Implementación ${i}. Las plantaciones siguen el calendario aprobado: ${nuevas.map(([a, v]) => `${fmt(v, 2)} ha en ${a}`).join(', ')}. Cada hectárea nueva se reparte entre las siete especies con la proporción de la tabla. Papaya y maracuyá producen desde el primer año y se renuevan por tercios.`,
+  main.append(seccion('Frutales: plantación, curvas y árboles existentes', `Propuesta ${i}. Las plantaciones siguen el calendario aprobado: ${nuevas.map(([a, v]) => `${fmt(v, 2)} ha en ${a}`).join(', ')}. Cada hectárea nueva se reparte entre las siete especies con la proporción de la tabla. Papaya y maracuyá producen desde el primer año y se renuevan por tercios.`,
     tabla(['Especie', 'Parte del área', 'Marco', 'Plantas por ha de la especie', 'Entrada en producción', 'Producción adulta', 'Vida productiva', 'Meses de cosecha'],
       F.especies.map(f => [f.n, pct(f.share, 0), f.marco, fmt(f.dens), f.edad_prod === 0 ? 'primer año' : `año ${f.edad_prod + 1}`, f.kg_arbol ? `${fmt(f.kg_arbol)} kg por planta` : `${fmt(f.pico, 0)} t/ha en pico`, `${fmt(f.vida)} años`, f.cosecha.length === 12 ? 'todo el año' : f.cosecha.map(m => MES3[m - 1]).join(', ')]), { num: [3] }),
     elK, elF,
@@ -131,19 +131,7 @@ export function render(main, { D }) {
     series: [{ name: 'Riego, m³', type: 'bar', data: H.agua_mes, color: COL.agua }, { name: 'Jornales', type: 'line', yAxisIndex: 1, data: H.jor_mes, color: COL.tierra }] });
 
   // ---- especies evaluadas y no elegidas
-  main.append(seccion('Especies evaluadas que no entran', null, tabla(['Especie', 'Motivo'], [...H.no_elegidas, ...F.no_elegidas].map(z => [z.n, z.por]))));
-
-  // ---- antes y después
-  const antesTxt = () => { const a = ag.antes.hort || {}, b = ag.antes.fruta || {}, S = (l, key) => sum(l.map(e => reg(e)[key] || 0));
-    return `Implementación ${i}: con la misma superficie la huerta produce ${fmt(S(huertaE, 'prod') / 1000, 1)} t por año (antes ${fmt((a.prod || 0) / 1000, 1)} t) y la casa recibe ${fmt(S(huertaE, 'casa') / 1000, 1)} t (antes ${fmt((a.casa || 0) / 1000, 1)} t). La versión anterior daba por consumido en el año lo que se cosechaba en cualquier mes. Ahora la casa recibe solo lo que hay en cada mes y lo cosechado con la casa cubierta o vacía se vende. Los frutales dan ${fmt(S(frutaE, 'prod') / 1000, 1)} t (antes ${fmt((b.prod || 0) / 1000, 1)} t).`; };
-  const fila = j => { const hj = D.impl[j].hist || D.impl[j], a = D.impl[j].agro.antes, r = hj.resumen, b = D.impl[j].antes_agro, s = hj.agro_especies || D.impl[j].agro.especies;
-    const hE = Object.keys(s).filter(e => E[e].g === 'huerta'), fE = Object.keys(s).filter(e => E[e].g === 'fruta'), S = (l, key) => sum(l.map(e => s[e][key]));
-    const ah = a.hort || {}, af = a.fruta || {};
-    return [`<span class="impl-tag i${j.toLowerCase()}" aria-hidden="true">${j}</span>${hj.corto}`, `${fmt((ah.prod || 0) / 1000, 1)} → ${fmt(S(hE, 'prod') / 1000, 1)} t`, `${fmt((af.prod || 0) / 1000, 1)} → ${fmt(S(fE, 'prod') / 1000, 1)} t`,
-      `${usd((ah.fact || 0) + (af.fact || 0))} → ${usd(S([...hE, ...fE], 'fact'))}`, `${mon((ah.margen || 0) + (af.margen || 0))} → ${mon(S([...hE, ...fE], 'margen'))}`, usdS(r.aporte - b.aporte), usdS(r.ext - b.ext), `${pct(b.cobertura)} → ${pct(r.cobertura)}`, fmt(r.jornales_reg - b.jornales)]; };
-  main.append(seccion('Qué cambió frente a la versión anterior', 'Historial de la versión del 11/12/2026, implementaciones de entonces. Régimen. Antes: «hortalizas» a 30 t/ha y «fruta» a 8 t/ha con un precio promedio. Ahora: once hortalizas y siete frutales con sus parámetros. Aporte y efectivo externo incluyen también el efecto del suero en la ración porcina.',
-    tabla(['Implementación', 'Hortalizas', 'Fruta', 'Facturación agrícola', 'Margen agrícola', 'Aporte', 'Efectivo externo', 'Cobertura', 'Jornales'], IMPLS.map(fila), { num: [5, 6, 8] }),
-    nota(antesTxt())));
+  main.append(seccion('Especies evaluadas que no se cultivan', 'Motivo agronómico o comercial de cada una.', tabla(['Especie', 'Motivo'], [...H.no_elegidas, ...F.no_elegidas].map(z => [z.n, z.por]))));
 }
 
 export function actualiza(st, p, ctx) { ctx.main.innerHTML = ''; render(ctx.main, ctx); }

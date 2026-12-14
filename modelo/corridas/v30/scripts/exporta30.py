@@ -14,7 +14,7 @@ sys.path.insert(0, '/home/claude/v30'); import estado30   # versión 30: escenar
 r, pl, _LAB = estado30.prepara(os.environ.get('SSEE_RUNS', '/home/claude/v132/r') + '/%s.json' % nombre)
 for _k, _v in (r.get('spec') or {}).get('g', {}).items(): G[_k] = _v          # v19: parámetros de la corrida (construcción progresiva del galpón)
 for _k, _v in (r.get('spec') or {}).get('ub', {}).items(): UB[_k] = _v
-d = simular(pl, detalle=True); estado30.ajusta(d, pl); R = d['R']; L = d['L']; NYr = 20
+d = simular(pl, detalle=True); estado30.ajusta(d, pl); R = d["R"]; L = d["L"]; NYr = 25          # horizonte de evaluación 2027-2051
 GRUPO = dict(POC='pollos', POB='pollos', CEC='cerdos', CEK='cerdos', CEE='cerdos', CEB='cerdos', LEC='cerdos', CHP='chacinados', CHL='chacinados', CHC='chacinados',
              VAB='lecheria', VAK='lecheria', VAS='lecheria', VAKr='lecheria', VASr='lecheria', QUE='lecheria', GUR='guadua', GUL='guadua', GUB='guadua', PRE='guadua', TIL='tilapia',
              PD='comercial', PD2='comercial', PV='comercial')
@@ -75,7 +75,7 @@ for y in range(NYr):
         g = grupo(a); cg.setdefault(g, [0.0]*NYr)[y] += (R['costos'][y] - ccom_[y])*c[y]/s
     if ccom_[y]: cg.setdefault('comercial', [0.0]*NYr)[y] += ccom_[y]
 # ---- componentes mensuales: reproducen caja_mensual del modelo
-C = {k: np.zeros(240) for k in ('inversion_fija', 'capital_trabajo', 'reposicion', 'costos', 'mano_obra_estructura', 'ventas')}
+C = {k: np.zeros(12 * NYr) for k in ('inversion_fija', 'capital_trabajo', 'reposicion', 'costos', 'mano_obra_estructura', 'ventas')}
 granos = ('MZP', 'MZL', 'MZB', 'ARR', 'LEG'); cap = S.cap_hundido()
 for y in range(NYr):
     o = y*12; ct = sum(e['ct'][y] for e in part.values())
@@ -179,7 +179,7 @@ out = dict(nombre=nombre, avi=avik, canas=canas, flujos=flujos, matriz=matriz, e
            G=dict(jornal=G['jornal'], imprev=G['imprev'], p_maiz_c=G['p_maiz_c'], p_maiz_v=G['p_maiz_v'], adm_fijo=G.get('adm_fijo', 0.0), adm_frac=G.get('adm_frac', 0.0), adm_orden=G.get('adm_orden', 0.0)))
 # ---- huerta y frutales por especie y suero en las dietas porcinas (11/12/2026)
 import agro16 as AG, suero16 as SU
-Yr = slice(15, 20)
+Yr = slice(15, 25)
 ag = d.get('ag16') or {}
 agro = dict(especies={p: dict(casa_mes=[round(float(x), 1) for x in np.array(v['casa'])[Yr].mean(0)], venta_mes=[round(float(x), 1) for x in np.array(v['venta'])[Yr].mean(0)],
                               perdida_mes=[round(float(x), 2) for x in np.array(v['perdida'])[Yr].mean(0)], dem_mes=[round(float(x), 1) for x in np.array(v['dem'])[Yr].mean(0)],

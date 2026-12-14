@@ -56,23 +56,6 @@ export function render(main, ctx) {
       'Destino de la carne de cerdo, en kg de canal:'], destino('cerdo', [['A chacinados', fc.proceso, COL.proceso]]), fc.bruto,
       `${valor('cerdo')} Chacinados: facturación ${usd(sum(chac.map(q => { const f = fl(q); return f.v1 * precio(q); })))}. El cerdo que va a chacinados no se factura dos veces: se cobra como chacinado.`));
   }
-  // leche y queso
-  const fle = fl('leche');
-  if (fle && fle.bruto > 0.5) {
-    const vacas = ['VAK', 'VAS', 'VAB', 'VAKr', 'VASr', 'VABr'].reduce((s, a) => s + escala(a), 0), fq = fl('queso');
-    cadenas.push(card('Leche y queso', [`${fmt(vacas)} vacas dan ${fmt(fle.bruto)} litros de leche, ${fmt(fle.bruto / Math.max(vacas, 1))} litros por vaca y por año en el promedio del rodeo. El modelo no separa vacas en ordeño y secas.`,
-      fq ? `${fmt(fle.proceso)} litros van a la quesería y dan ${fmt(fq.bruto)} lb de queso fresco: se venden ${fmt(fq.v1 + fq.v2)} lb y la casa consume ${fmt(fq.auto)} lb.` : null, 'Destino de la leche, en litros:'],
-      destino('leche', [['A queso', fle.proceso, COL.proceso], ['Cría de terneros', fle.uso || 0, COL.obra]]), fle.bruto, `${fq ? valor('queso') : ''} La leche no se vende cruda. Lo que no consume la casa va a queso, hasta 10 % sobre el volumen nominal de la planta; la que la planta no puede recibir queda para los terneros.`));
-  }
-  // suero de la quesería a la ración porcina (11/12/2026)
-  const SQ = im.suero;
-  if (SQ && Math.max(...SQ.generado) > 0.5) {
-    const sv = key => reg ? sum(SQ[key].slice(15, 20)) / 5 : SQ[key][k];
-    cadenas.push(card('Suero de la quesería', [`La quesería deja ${fmt(sv('generado'))} litros de suero, unos 7 por kilo de queso.`,
-      sv('usado') > 0.5 ? `${fmt(sv('usado'))} litros entran líquidos en la ración de los cerdos en crecimiento y reemplazan ${fmt(sv('dmaiz'))} kg de maíz y ${usd(sv('dresto'))} de soya y otros insumos.` : 'En este período el ahorro no cubre el manejo y el suero va a la compostera.',
-      'Destino del suero, en litros:'], [['Ración de los cerdos', sv('usado'), COL.propio], ['Compostera', sv('no_usado'), COL.obra], ['Pérdida de manejo', sv('perdida'), '#a7a08a']], sv('generado'),
-      `Ahorro neto de la ración: ${usd(sv('ahorro') - sv('costo') - sv('jornales') * SQ.param.jornal)}. Es transferencia interna: no se factura. Detalle en <a href="#/suero">Suero en la ración porcina</a>.`));
-  }
   // caña guadua
   const fca = fl('cana');
   if (fca && fca.bruto > 0.5) {
@@ -112,7 +95,7 @@ export function render(main, ctx) {
   grafico(ee, { aria: 'Facturación externa por producto', grid: { left: 190 }, xAxis: ejeUSD(), yAxis: { type: 'category', data: filas.map(r => r[0]).reverse(), axisLabel: { width: 180, overflow: 'truncate' } },
     series: [{ name: 'Facturación externa', type: 'bar', data: filas.map(r => Math.round(r[1])).reverse(), color: COL.venta }, { name: 'Consumo de la casa valuado', type: 'bar', data: filas.map(r => Math.round(r[2])).reverse(), color: COL.propio }], legend: {} });
   const SB = D.sistema.subproductos || {};
-  main.append(seccion('Subproductos', 'Propuesta C, promedio de 2042 a 2046. Cantidades estimadas con coeficientes técnicos. Ninguno se factura.', tabla(['Subproducto', 'Cantidad por año', 'Destino', 'Nota'],
+  main.append(seccion('Subproductos', `Propuesta ${D.meta.base}, promedio de 2042 a 2051. Cantidades estimadas con coeficientes técnicos. Ninguno se factura.`, tabla(['Subproducto', 'Cantidad por año', 'Destino', 'Nota'],
     Object.values(SB).map(s => [s.n, `${fmt(s.reg)} ${s.u}`, s.destino, s.nota]), { num: [1] }), h('ul', {}, ...D.sistema.no_modelado.map(t => h('li', {}, t)))));
   main.append(nota(`Fuente: flujos físicos de la simulación del modelo para la propuesta ${i}. Cada cifra se concilia con la producción del modelo: producido = transformado + obra y uso interno + venta + consumo de la casa + merma. La matriz completa está en <a href="#/destino">Destino de la producción</a>. Ver la economía por actividad en <a href="${enlace('actividades')}">Actividades</a>.`));
 }

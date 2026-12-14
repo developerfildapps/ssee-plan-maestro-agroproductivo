@@ -9,7 +9,7 @@ VB = '/home/claude/v30b/'; LAB = '/home/claude/lab/'
 jl = lambda p: json.load(open(p))
 GASTO = 376200.0; IDS = ('A', 'B', 'C'); RUN = dict(A='A30', B='B30', C='C30'); TOPE = dict(A=100000, B=200000, C=300000)
 PLANF = dict(A='A_e100.json', B='B30cob.json', C='Cmax1.json')
-NOMBRE = dict(A='A30 · mayor VAN económico', B='B30 cobertura', C='Cobertura máxima')
+NOMBRE = dict(A='Eficiencia económica', B='Mayor cobertura institucional', C='Máxima cobertura y empleo')
 CORTO = dict(A='USD 100.000', B='USD 200.000', C='USD 300.000')
 DF = 1 / 1.1 ** np.arange(1, 26)
 def usd(x): return ('−' if round(x) < 0 else '') + 'USD ' + '{:,.0f}'.format(abs(round(x))).replace(',', '.')
@@ -59,23 +59,23 @@ for i, (ext, e20, t, ev, cob, emp) in APROB.items():
 
 # ------------------------------------------------------------------ alternativas estratégicas (no seleccionadas)
 ALT_DEF = [
-    dict(id='A30_respaldo', n='A30 con respaldo financiero', run='A30', presupuestos=[200000, 300000], plan='A_e100.json',
+    dict(id='A30_respaldo', n='A con respaldo financiero', run='A30', presupuestos=[200000, 300000], plan='A_e100.json',
          pros=['Conserva el mayor VAN económico medido y las transferencias sostenidas desde 2038.', 'Deja capital autorizado sin aportar para cubrir escenarios adversos.',
                'Con caña a USD 5 sigue completa y rentable usando el respaldo.'],
          contras=['La cobertura queda en 44,0 % y el empleo en 19,1 puestos.', 'El capital de respaldo queda inmovilizado como compromiso de la Orden.'],
          uso='El respaldo no se aporta por defecto. Se usa solo si en un punto de decisión seguir con el plan tiene más VAN económico que adaptarlo, con lo ya invertido como costo hundido.'),
-    dict(id='C29tem', n='C29 temprana', run='alt/C29tem', presupuestos=[300000], plan='C_c300.json',
+    dict(id='C29tem', n='C con transferencias tempranas', run='alt/C29tem', presupuestos=[300000], plan='C_c300.json',
          pros=['Transfiere desde 2029 y sostiene las transferencias desde 2032.', 'Tiene el mayor beneficio institucional neto medido y más autoconsumo por la quesería.'],
          contras=['Compromete USD 215.082 en 2027, antes de conocer precios, caña y contratación.', 'Con precios 5 % más bajos pasa el tope de USD 300.000 y su VAN económico queda negativo.',
                   'Si se elige y después los precios bajan, la mejor continuación medida queda en USD 4.707 de VAN económico.'],
          uso='Se documenta como alternativa para una Orden que priorice transferencias tempranas y acepte más riesgo.'),
-    dict(id='C29cob', n='C29 cobertura', run='alt/C29cob', presupuestos=[300000], plan='Cmax_e.json',
+    dict(id='C29cob', n='C con contratación limitada', run='alt/C29cob', presupuestos=[300000], plan='Cmax_e.json',
          pros=['Llega a 50,2 % de cobertura con hasta 395 jornales contratados por mes.', 'Conserva USD 133.506 de VAN económico y resiste 9 de los 11 escenarios simples dentro de USD 300.000.'],
          contras=['Necesita USD 203.377 y la quesería depende de vender queso y de la ladera para pasturas.', 'Cubre 2,8 puntos menos que la cobertura máxima.'],
          uso='Es el respaldo natural de B y C si la contratación no pasa de 400 jornales por mes.'),
-    dict(id='B29cob', n='B29 cobertura', run='alt/B29cob', presupuestos=[200000], plan='Bmax_e.json', pros=['48,8 % de cobertura con USD 134.820 de VAN económico.'], contras=['Pide hasta 360 jornales contratados por mes.'], uso='Frontera de cobertura.'),
-    dict(id='B29alta', n='B29 cobertura alta', run='alt/B29alta', presupuestos=[200000], plan='B29alta.json', pros=['50,2 % de cobertura dentro de 400 jornales contratados por mes.'], contras=['Con caña a USD 5 no se encontró una continuación dentro de USD 200.000.'], uso='Frontera de cobertura.'),
-    dict(id='A30cob', n='A30 cobertura', run='alt/A30cob', presupuestos=[100000], plan='A_ap9.json', pros=['Suma 0,3 puntos de cobertura y 2,5 puestos sobre A30.'], contras=['Cuesta USD 5.836 de VAN económico y deja USD 890 de holgura.'], uso='Frontera de cobertura.')]
+    dict(id='B29cob', n='B con menos contratación', run='alt/B29cob', presupuestos=[200000], plan='Bmax_e.json', pros=['48,8 % de cobertura con USD 134.820 de VAN económico.'], contras=['Pide hasta 360 jornales contratados por mes.'], uso='Frontera de cobertura.'),
+    dict(id='B29alta', n='B con contratación limitada', run='alt/B29alta', presupuestos=[200000], plan='B29alta.json', pros=['50,2 % de cobertura dentro de 400 jornales contratados por mes.'], contras=['Con caña a USD 5 no se encontró una continuación dentro de USD 200.000.'], uso='Frontera de cobertura.'),
+    dict(id='A30cob', n='A con más cobertura', run='alt/A30cob', presupuestos=[100000], plan='A_ap9.json', pros=['Suma 0,3 puntos de cobertura y 2,5 puestos sobre A.'], contras=['Cuesta USD 5.836 de VAN económico y deja USD 890 de holgura.'], uso='Frontera de cobertura.')]
 ALT = []
 for a in ALT_DEF:
     r = jl(VB + ('r/%s.json' % a['run'] if '/' not in a['run'] else '%s.json' % a['run'])); o = r['lab']; fe = FE.get(a['plan'], {})
@@ -87,10 +87,10 @@ cap_lab = jl(LAB + 'a9/out/capital.json')
 
 # ------------------------------------------------------------------ diferencias físicas entre propuestas
 def info_act(i, a):
-    ly = np.array(W[i]['Ly'].get(a, [0.0] * 20)[:20], float); mx = float(ly.max()) if len(ly) else 0.0
+    ly = np.array(W[i]['Ly'].get(a, [0.0] * 25)[:25], float); mx = float(ly.max()) if len(ly) else 0.0
     if mx < 1e-6: return None
     y0 = int(np.argmax(ly > 1e-6)); yp = int(np.argmax(ly >= 0.98 * mx))
-    amp = [2027 + y for y in range(1, 20) if ly[y] > ly[y - 1] + 1e-6]
+    amp = [2027 + y for y in range(1, 25) if ly[y] > ly[y - 1] + 1e-6]
     return dict(inicio=2027 + y0, pleno=2027 + yp, final=round(mx, 2), ampliaciones=amp, serie=[round(float(x), 2) for x in ly])
 ACTS = sorted(set(W['A']['Ly']) | set(W['B']['Ly']) | set(W['C']['Ly']))
 def estado(a_, x):
@@ -123,6 +123,7 @@ for par, dest in (('CA', 'A'), ('CB', 'B')):
         f = VB + 'r/Y_%s_%s.json' % (par, g)
         if not os.path.exists(f): continue
         o = jl(f)['lab']
+        if g == 'lecheria' and abs(o['ext'] - base['ext']) < 0.5 and abs(o['e20'] - base['e20']) < 0.5: continue   # ninguna propuesta tiene lechería
         fil.append(dict(grupo=g, n=GN[g], ext=o['ext'] - base['ext'], e20=o['e20'] - base['e20'], treg=o['treg'] - base['treg'], cobT=round(o['cobT'] - base['cobT'], 4)))
     tot = PROPS[dest]['m']
     SWAPS[par] = dict(base='C', destino=dest, filas=fil, total=dict(ext=tot['ext'] - base['ext'], e20=tot['e20'] - base['e20'], treg=tot['treg'] - base['treg'], cobT=round(tot['cobT'] - base['cobT'], 4)))
@@ -183,15 +184,15 @@ _s = _tbl[-1].split(' ', 1)[1] if _tbl else ''
 _tb_last = eval(_s[_s.index('{'):_s.rindex('}') + 1]) if _tbl else None
 _c29 = next(a for a in ALT if a['id'] == 'C29tem')
 TRANS = [
-    dict(eleccion='C29 temprana', aprende='Precios 5 % más bajos, a fines de 2028', estado='Quesería, lechería, 2 ha de tilapia, sala de faena, pollos y local de Jipijapa ya construidos',
+    dict(eleccion='C con transferencias tempranas', aprende='Precios 5 % más bajos, a fines de 2028', estado='Quesería, lechería, 2 ha de tilapia, sala de faena, pollos y local de Jipijapa ya construidos',
          decision='Atrasar los pollos nuevos, achicar las cerdas 25 % y adelantar cerdos y chacinados', ext=_tc['ext'], e20=_tc['e20'], cobT=_tc['cobT']),
-    dict(eleccion='A30', aprende='Precios 5 % más bajos', estado='USD %s aportados en 2027' % num(PROPS['A']['m']['inj2027']), decision='Seguir sin cambios',
+    dict(eleccion='A', aprende='Precios 5 % más bajos', estado='USD %s aportados en 2027' % num(PROPS['A']['m']['inj2027']), decision='Seguir sin cambios',
          ext=GRID['A']['p95']['ext'], e20=GRID['A']['p95']['e20'], cobT=GRID['A']['p95']['cobT']),
-    dict(eleccion='A30', aprende='Caña curada a USD 5, en 2028', estado='USD %s aportados en 2027' % num(PROPS['A']['m']['inj2027']), decision='Seguir con el respaldo de B',
+    dict(eleccion='A', aprende='Caña curada a USD 5, en 2028', estado='USD %s aportados en 2027' % num(PROPS['A']['m']['inj2027']), decision='Seguir con el respaldo de B',
          ext=RB['A']['p5']['ext'], e20=RB['A']['p5']['e20'], cobT=RB['A']['p5']['cobT']),
-    dict(eleccion='A30', aprende='Caña curada a USD 5, en 2028', estado='USD %s aportados en 2027' % num(PROPS['A']['m']['inj2027']), decision='Sin respaldo: pollos al 75 % y un año después, cerdas al 66 % y un año después',
+    dict(eleccion='A', aprende='Caña curada a USD 5, en 2028', estado='USD %s aportados en 2027' % num(PROPS['A']['m']['inj2027']), decision='Sin respaldo: pollos al 75 % y un año después, cerdas al 66 % y un año después',
          ext=_ta['ext'], e20=_ta['e20'], cobT=_ta['cobT']),
-    dict(eleccion='B29 cobertura alta', aprende='Caña curada a USD 5, en 2028', estado='USD 26.357 aportados en 2027', decision='No se encontró una continuación dentro de USD 200.000 después de 7 ajustes',
+    dict(eleccion='B con contratación limitada', aprende='Caña curada a USD 5, en 2028', estado='USD 26.357 aportados en 2027', decision='Ninguna de las continuaciones medidas entra en USD 200.000',
          ext=(_tb_last or {}).get('ext'), e20=(_tb_last or {}).get('e20'), cobT=(_tb_last or {}).get('cobT'))]
 RESPALDO = [dict(esc=n, seguir_ext=RB['A'][k]['ext'], seguir_e20=RB['A'][k]['e20'], dentro_b=RB['A'][k]['ext'] <= 200000, decision=('Usar el respaldo' if RB['A'][k]['e20'] > 0 else 'No seguir aportando: suspender pollos y cerdos y reevaluar desde la explotación existente'))
             for k, n in (('p5', 'Caña curada a USD 5'), ('p5esc', 'Caña a USD 5 y plantación escalonada'), ('y80', '20 % menos de caña'), ('p5y80', 'Caña a USD 5 y 20 % menos de caña'), ('p5c110', 'Caña a USD 5 y costos +10 %'))]
@@ -235,8 +236,8 @@ OPORT = [
     dict(n='Productividad de la guadua', d='Cada 10 % de caña por hectárea por encima del plan mejora la caja de la planta de preservado. El escenario de 20 % menos de caña muestra la sensibilidad en sentido contrario.', medido=False),
     dict(n='Agua de seca', d='El balance cuenta el pozo actual con el 70 % de su caudal en la seca y deja el arroyo casi permanente en cero. Con más agua de seca, cacao, frutales y huerta pueden crecer donde hoy los frena el riego.', medido=False),
     dict(n='Superficies que resulten aptas', d='Si parte de las 8,9 ha libres de vegetación secundaria admite frutales, maní o pasturas sin tocar el bosque y con autorización ambiental, se libera la restricción principal del 60 %.', medido=True),
-    dict(n='Conversión alimenticia de pollos y cerdos', d='En la iteración 28 cada 1 % menos de alimento por kilo de carne valía unos USD 13.000 de VAN económico en las estructuras de B y C. Se mide en los primeros lotes.', medido=False),
-    dict(n='Mortalidad de pollos', d='Cada punto más de supervivencia valía unos USD 18.000 de VAN económico en las estructuras de B y C. Se mide en los primeros lotes.', medido=False),
+    dict(n='Conversión alimenticia de pollos y cerdos', d='Cada 1 % menos de alimento por kilo de carne vale unos USD 13.000 de VAN económico en las estructuras de B y C. Se mide en los primeros lotes.', medido=False),
+    dict(n='Mortalidad de pollos', d='Cada punto más de supervivencia vale unos USD 18.000 de VAN económico en las estructuras de B y C. Se mide en los primeros lotes.', medido=False),
     dict(n='Mejoras comerciales', d='Con precios 5 %% más altos B y C pasan el 60 %% de cobertura y A llega a %s. No se incorpora: los precios de la plataforma son los relevados.' % pct(GRID['A']['p105']['cobT']), medido=True),
     dict(n='Llegar al 60 % o pasarlo', d='Con unas 8 ha más de ladera apta y agua de seca, la combinación de más frutales, maní, lechería, quesería, cacao y plátano llega a %s con %s. Pasa el presupuesto de C y pide hasta %s jornales contratados por mes.' % (pct(DIAG60[-1]['cobT']), usd(DIAG60[-1]['ext']), num(DIAG60[-1]['hpico'])), medido=True)]
 
@@ -288,11 +289,11 @@ def decisiones(i):
         dict(cuando='Cada sección del galpón', decision='Método constructivo del galpón', condicion='Cálculo estructural NEC-SE-GUADÚA firmado, cotización de la caña y prueba de preservado aprobada.',
              si='Sección de caña guadua con el presupuesto del plan.', no='Sección convencional solo si la caja acumulada conserva un mes de reserva. Con todo el galpón convencional el plan fijo pide %s y pasa el presupuesto: se atrasan secciones hasta que la caja las pague.' % usd(VARC[i]['convencional']['ext'])),
         dict(cuando='Antes de %s' % (poc or '-'), decision='Pollos de engorde', condicion='Precio, volumen y plazo de pago relevados por escrito en comercios e instituciones, y caja con un mes de reserva después de pagar la obra.',
-             si='Primer bloque de galpón y ampliación por secciones con lotes vendidos y cobrados.', no='Se atrasa un año y se vuelve a medir. Con precios 5 %% más bajos %s.' % ('A sigue dentro del presupuesto sin cambios' if GRID[i]['p95']['dentro'] else 'el plan fijo pasa el presupuesto')),
+             si='Primer bloque de galpón y ampliación por secciones con lotes vendidos y cobrados.', no='Se atrasa un año y se vuelve a medir. Con precios 5 %% más bajos %s.' % ((('%s sigue dentro del presupuesto sin cambios' % i) + ('' if GRID[i]['p95']['e20'] >= 0 else ', con VAN económico negativo')) if GRID[i]['p95']['dentro'] else 'el plan fijo pasa el presupuesto')),
         dict(cuando='Antes de %s' % (cer or '-'), decision='Cerdas madres y chacinados', condicion='Habilitación sanitaria de la sala, contratación de personal especializado de chacinados y venta de lechones o carne probada.',
              si='Se incorporan las madres del plan.', no='Se achican las madres y se posterga la sala de chacinados.'),
-        dict(cuando='Desde 2027', decision='Contratación', condicion='Contratación formal decidida por la Orden y personal disponible en la zona: hasta %s jornales contratados por mes y unas %s personas en el pico.' % (num(m['hpico']), num(m.get('pers_pico') or 0, 1)),
-             si='Se contrata según el plan anual.', no=('Si no se consigue más de 400 jornales por mes, la alternativa medida es %s.' % ('B29 cobertura alta (50,2 %)' if i == 'B' else 'C29 cobertura (50,2 %)')) if m['hpico'] > 400 else 'El plan entra en 400 jornales por mes.'),
+        dict(cuando='Desde 2027', decision='Contratación', condicion='Personal registrado por oficio para el calendario de cada etapa: hasta %s jornales contratados por mes y unas %s personas en el mes de mayor trabajo, a USD 20 por jornal.' % (num(m['hpico']), num(m.get('pers_pico') or 0, 1)),
+             si='Se contrata según el plan anual.', no=('Si en la zona no se consiguen más de 400 jornales por mes, se aplica la variante %s.' % ('B con contratación limitada (50,2 % de cobertura)' if i == 'B' else 'C con contratación limitada (50,2 % de cobertura)')) if m['hpico'] > 400 else 'El plan entra en 400 jornales por mes.'),
         dict(cuando='Cada diciembre', decision='Transferencias al seminario', condicion='Caja de la explotación por encima de la reserva de un mes de egresos, del fondo de reposición y de los déficits que todavía vengan.',
              si='Se transfiere el excedente.', no='No se transfiere ese año. La reserva y el fondo se arman con fondos propios.'),
         dict(cuando='Cada año', decision='Aportes de la Orden', condicion='Déficit de caja comprobado contra el plan y efectivo externo acumulado por debajo de %s.' % usd(tope),
@@ -325,8 +326,8 @@ LIMIT = [
     'La viabilidad de las tres propuestas depende de vender la caña. Sin comprador ninguna es rentable y todas pasan su presupuesto. El comprador de hasta 17.000 cañas es potencial: no hay contrato.',
     'La caña curada se valora a USD 7, el precio relevado por la Orden. Con USD 5 el VAN económico de A baja a %s y el de B y C queda negativo.' % usd(RB['A']['p5']['e20']),
     'El galpón se proyecta de caña guadua condicionado. Con todo el galpón convencional el plan fijo pide %s en A, %s en B y %s en C: las tres pasan su presupuesto y deben atrasar secciones.' % (usd(VARC['A']['convencional']['ext']), usd(VARC['B']['convencional']['ext']), usd(VARC['C']['convencional']['ext'])),
-    'El jornal contratado es de USD 20 por día sin cargas sociales. Con contratación formal cuesta entre USD 27 y 33 y el VAN económico cae: con USD 32, A queda en %s, B en %s y C en %s.' % (usd(JORNAL['A']['w32']), usd(JORNAL['B']['w32']), usd(JORNAL['C']['w32'])),
-    'B y C necesitan hasta %s y %s jornales contratados por mes. No está verificado que la zona ofrezca ese personal.' % (num(PROPS['B']['m']['hpico']), num(PROPS['C']['m']['hpico'])),
+    'El jornal contratado es de USD 20 por día. Si costara USD 32, el VAN económico de A quedaría en %s, el de B en %s y el de C en %s.' % (usd(JORNAL['A']['w32']), usd(JORNAL['B']['w32']), usd(JORNAL['C']['w32'])),
+    'B y C llegan a %s y %s jornales contratados en el mes de mayor trabajo. La contratación se programa por etapas.' % (num(PROPS['B']['m']['hpico']), num(PROPS['C']['m']['hpico'])),
     'Los rendimientos, precios y costos son supuestos documentados. No se pueden garantizar resultados antes de las validaciones.',
     'Ninguna propuesta alcanza el 60 %% del gasto con las restricciones vigentes. El máximo defendible es %s.' % pct(PROPS['C']['m']['cobT']),
     'El trabajo de las 7 personas de la Orden no se paga en la caja de la explotación. Se valora a USD 20 por jornal en el VAN económico. La composición de los USD 450 por residente todavía no fue informada.',

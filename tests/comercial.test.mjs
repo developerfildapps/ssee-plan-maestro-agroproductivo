@@ -1,6 +1,7 @@
 // Controles del sistema comercial profesional (corrección estructural del 11/12/2026).
 import { readFileSync } from 'node:fs';
 const D = JSON.parse(readFileSync(new URL('../public/data/proyecto.json', import.meta.url)));
+const NA = D.meta.anios.length;   // horizonte de evaluación: 2027 a 2051
 const AC = JSON.parse(readFileSync(new URL('./antes_comercial.json', import.meta.url)));
 let ok = true;
 const control = (bien, txt) => { console.log(bien ? 'OK  ' : 'FALLA', txt); ok = ok && bien; };
@@ -27,10 +28,10 @@ control(malos.length === 0, `sin referencias vigentes a pedidos individuales, do
 // 3 y 5. todo lo vendido es producción propia y lo vendido no supera lo producido
 for (const i of IM) {
   const F = D.impl[i].flujos, M = D.impl[i].matriz.fis; const mal = [];
-  for (const [p, f] of Object.entries(F)) for (let y = 0; y < 20; y++) {
+  for (const [p, f] of Object.entries(F)) for (let y = 0; y < NA; y++) {
     if (f.v1[y] + f.v2[y] > f.bruto[y] - f.proceso[y] - f.obra[y] - f.auto[y] + 0.5) mal.push(`${p} ${2027 + y}`);
   }
-  for (const [p, f] of Object.entries(M)) if (p !== 'maiz') for (let y = 0; y < 20; y++) if (f.venta[y] > f.produccion[y] + 0.5) mal.push(`${p} ${2027 + y}`);
+  for (const [p, f] of Object.entries(M)) if (p !== 'maiz') for (let y = 0; y < NA; y++) if (f.venta[y] > f.produccion[y] + 0.5) mal.push(`${p} ${2027 + y}`);
   control(mal.length === 0, `${i}: lo vendido sale de la producción propia y no supera lo producido ${mal.slice(0, 3).join(', ')}`);
 }
 
@@ -82,8 +83,8 @@ control(C.locales_eval.every(e => e.renta > 0 && e.adecuacion > 0 && e.fijo > 0 
 
 // 9. cuentas por cobrar integradas a la caja
 for (const i of IM) {
-  const S = C.impl[i].serie, AJ = D.impl[i].ajuste_comercial;
-  control(Math.abs(s(S.map(a => a.ctc)) - (S[19].cxc + S[19].stock)) <= 20, `${i}: la suma de los aumentos de capital de trabajo comercial es el saldo final de cuentas por cobrar y stock`);
+  const S = C.impl[i].serie, AJ = { ctc: D.impl[i].anual.ctc };
+  control(Math.abs(s(S.map(a => a.ctc)) - (S[S.length - 1].cxc + S[S.length - 1].stock)) <= 20, `${i}: la suma de los aumentos de capital de trabajo comercial es el saldo final de cuentas por cobrar y stock`);
   control(S.every((a, y) => Math.abs(a.cobrado - (a.ventas - (a.cxc - (y ? S[y - 1].cxc : 0)))) <= 2), `${i}: lo cobrado es lo facturado menos el aumento de las cuentas por cobrar`);
   const mens = D.impl[i].mensual.capital_trabajo;
   control(AJ.ctc.every((v, y) => s(mens.slice(y * 12, y * 12 + 12)) <= -v + 7 || v <= 0), `${i}: el crédito a clientes entra en el capital de trabajo de la caja mensual`);
@@ -98,17 +99,19 @@ for (const i of IM) {
   const S = C.impl[i].serie;
   control(S.every(a => Math.abs(s(Object.values(a.canal)) - a.ventas) <= 2 && Math.abs(s(Object.values(a.loc)) - a.ventas) <= 2), `${i}: la venta de cada año es una sola: suma por canal = suma por localidad`);
   const PC = C.impl[i].prod_canal_anual, F = D.impl[i].flujos;
-  control(Object.entries(PC).every(([p, v]) => F[p] && F[p].fac.slice(0, 20).every((x, y) => Math.abs(x - s(Object.values(v).map(a => a[y]))) <= 2)), `${i}: la facturación de cada producto es la suma de sus canales`);
-  control(Math.abs(s(D.impl[i].anual.ventas.slice(0, 20)) - s(S.map(a => a.ventas)) - s(D.impl[i].anual.maiz_vend.slice(0, 20).map((_, y) => D.impl[i].conciliacion.maiz_vendido[y] + D.impl[i].conciliacion.teca[y]))) <= 50,
+  control(Object.entries(PC).every(([p, v]) => F[p] && F[p].fac.every((x, y) => Math.abs(x - s(Object.values(v).map(a => a[y]))) <= 2)), `${i}: la facturación de cada producto es la suma de sus canales`);
+  control(Math.abs(s(D.impl[i].anual.ventas) - s(S.map(a => a.ventas)) - s(D.impl[i].anual.maiz_vend.map((_, y) => D.impl[i].conciliacion.maiz_vendido[y] + D.impl[i].conciliacion.teca[y]))) <= 50,
     `${i}: ventas del modelo = red comercial + maíz vendido + teca`);
 }
 
 // 12 a 14. escalas, implementaciones y demografía intactas
-control(JSON.stringify(D.meta.gasto_serie) === JSON.stringify(AC.gasto_serie), 'el gasto del seminario de cada año no cambia');
-control(JSON.stringify(D.demografia) === JSON.stringify(AC.demografia), 'el modelo demográfico no cambia');
-control(IM.every(i => ['run', 'metodo', 'nombre'].every(k => D.impl[i][k])) && IM.every(i => D.impl[i].nombre.startsWith('Hasta USD ' + (D.impl[i].tope / 1000) + '.000')), 'las tres propuestas tienen corrida, método y el nombre de su tope');
-control(C.estrategias.length >= 7 && C.estrategias.some(e => e.id === D.impl[D.meta.recomendada || D.meta.base].run) && C.locales_comp.length >= 4, 'se comparan estrategias de canales y redes de locales con la producción de la propuesta recomendada');
-const integ = C.estrategias.find(e => e.id === D.impl[D.meta.recomendada || D.meta.base].run);
+// el horizonte pasa de 20 a 25 años: los 20 años de referencia no cambian y los 5 nuevos salen del mismo modelo demográfico
+control(D.meta.gasto_serie.length === NA && JSON.stringify(D.meta.gasto_serie.slice(0, AC.gasto_serie.length)) === JSON.stringify(AC.gasto_serie) && D.meta.gasto_serie.every((g, y) => Math.abs(g - D.demografia.central.anual.gasto[y]) < 0.01), 'el gasto del seminario de cada año no cambia y el horizonte llega a 2051 con el mismo modelo demográfico');
+{ const { supuestos: s1, ...d1 } = D.demografia, { supuestos: s2, ...d2 } = AC.demografia;   // los supuestos se redactan sin fechas de pedidos; las cifras no cambian
+  control(JSON.stringify(d1) === JSON.stringify(d2) && s1.length === s2.length, 'el modelo demográfico no cambia'); }
+control(IM.every(i => ['metodo', 'nombre'].every(k => D.impl[i][k]) && D.definitivo.props[i].run) && IM.every(i => D.impl[i].tope === D.definitivo.props[i].presupuesto && D.impl[i].nombre === D.definitivo.props[i].nombre), 'las tres propuestas tienen corrida, método, tope y nombre descriptivo');
+control(C.estrategias.length >= 7 && C.estrategias.some(e => e.id === D.definitivo.props[D.meta.recomendada || D.meta.base].run) && C.locales_comp.length >= 4, 'se comparan estrategias de canales y redes de locales con la producción de la propuesta recomendada');
+const integ = C.estrategias.find(e => e.id === D.definitivo.props[D.meta.recomendada || D.meta.base].run);
 control(C.estrategias.every(e => e.van <= integ.van + 1), 'la estrategia integrada no es superada en valor actual por ninguna estrategia con menos canales');
 control(C.localidades.every(l => IM.every(i => l.impl[i] && (l.impl[i].total > 1 || /No se atiende/.test(l.impl[i].razon)))), 'cada localidad tiene su decisión explicada en las tres propuestas');
 control(C.hipotesis.length >= 8 && C.fuentes.length >= 10, 'fuentes e hipótesis comerciales publicadas');

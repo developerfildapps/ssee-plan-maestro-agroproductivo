@@ -173,6 +173,7 @@ def agua_prod(pers_y, seco=False):
     if seco: return p1s + nb*p2s - com, nb
     return G['pozo_m3h']*G['pozo_horas']*30 + nb*G['pozo2_m3d']*30 - com, nb
 
+IND_ESP = {'QUE', 'CHP', 'CHL', 'CHC', 'CHA', 'MAN', 'PRE'}
 def cap_hundido(f=1.0):
     """Jornales por mes del personal de la Orden sin costo adicional: parquización a tiempo completo y obra eventual."""
     return (G['sunk_pers']*G['sunk_frac'] + G['obra_pers']*G['obra_frac']) * G['jor_anio'] / 12.0 * f
@@ -226,7 +227,7 @@ def simular(plan, esc='esperado', pers=None, pm=None, ym=None, tipos=None, costo
     d14 = dict(que_L=np.zeros(NY), que_queso=np.zeros(NY), que_cost=np.zeros(NY), que_jor=np.zeros(NY), que_agua=np.zeros(NY),
                red={p: np.zeros(NY) for p in PK}, dev={p: np.zeros(NY) for p in PK}, red_cost={}, red_jor={},
                acond={p: np.zeros(NY) for p in PK})
-    jm = np.zeros((NY, 12))
+    jm = np.zeros((NY, 12)); jm_esp = np.zeros((NY, 12))
     med27 = medio27(plan)
     AG16 = G.get('agro16'); S16 = G.get('suero16'); s16_desde = [None]
     ag16 = {p: dict(casa=np.zeros((NY, 12)), venta=np.zeros((NY, 12)), perdida=np.zeros((NY, 12)), dem=np.zeros((NY, 12))) for p in PK if PROD[p].get('cosecha') is not None}
@@ -268,6 +269,7 @@ def simular(plan, esc='esperado', pers=None, pm=None, ym=None, tipos=None, costo
             pm_ = G.get('poc_mixto') if a in ('POC', 'POB') else None          # v19: galpón convencional hasta un año y de guadua desde ese año
             inv_y = d['inv'] + (pm_['dinv'] if (pm_ and y >= pm_['desde']) else 0.0); invj_y = pm_['invj'] if (pm_ and y >= pm_['desde']) else d['invj']
             jm[y] += lv * d['jor'] * d['mes'] + b[a][y] * invj_y / 12.0
+            if a in IND_ESP: jm_esp[y] += lv * d['jor'] * d['mes']   # 13/12 (iteración 25): jornales de transformación, que piden oficio
             agua += lv * d['agua']
             Nsup += lv * d['N']; Nneed += lv * d['fert']
             R['inversion'][y] += b[a][y] * inv_y
@@ -433,9 +435,18 @@ def simular(plan, esc='esperado', pers=None, pm=None, ym=None, tipos=None, costo
         else: R['maiz_comp'][y] = -bal; cost += -bal * G['p_maiz_c'] * mpz
         cred = min(Nsup, Nneed) * G['p_N']; R['credito_N'][y] = cred
         # trabajo
-        tot = jm[y]; s = np.minimum(tot, sunk_cap); h = tot - s
+        tot = jm[y]
+        # 13/12 (iteración 25): disponibilidad de la Orden por año (personas equivalentes permanentes) y oficios de transformación contratados
+        if G.get('orden_y') is not None:
+            oy_ = G['orden_y']; py_ = oy_[min(y, len(oy_) - 1)]
+            capy_ = py_ * G['jor_anio'] / 12.0; parq_y = min(py_, G['sunk_pers']) * G['jor_anio'] / 12.0
+        else:
+            capy_ = sunk_cap; parq_y = cap_parq
+        if G.get('esp_contr'): s = np.minimum(np.maximum(0.0, tot - jm_esp[y]), capy_)
+        else: s = np.minimum(tot, capy_)
+        h = tot - s
         R['jornales'][y] = tot.sum(); R['jor_hundidos'][y] = s.sum(); R['jor_contratados'][y] = h.sum()
-        R['jor_obra'][y] = np.maximum(0.0, s - cap_parq).sum()
+        R['jor_obra'][y] = np.maximum(0.0, s - parq_y).sum(); R.setdefault('jor_esp', np.zeros(NY))[y] = jm_esp[y].sum(); R.setdefault('h_pico', np.zeros(NY))[y] = h.max()
         R['mo_contratada'][y] = h.sum() * G['jornal']
         R['coord'][y] = (G['coord_costo'] if tot.sum() > G['coord_umbral'] else 0.0) + G.get('adm_jornal', 0.0) * max(0.0, G.get('adm_fijo', 0.0) + G.get('adm_frac', 0.0)*tot.sum() - G.get('adm_orden', 0.0))
         R['estructura'][y] = G['estructura'] if tot.sum() > 0 else 0.0
@@ -503,7 +514,7 @@ def simular(plan, esc='esperado', pers=None, pm=None, ym=None, tipos=None, costo
         n_act=int(len(set(FAM[a] for a in AK if L[a][-1] > 1e-6))),
     )
     if detalle:
-        out_ = dict(R=R, K=K, L=L, prod=prod, auto=auto, v1=v1, v2=v2, desp=desp, jm=jm, pers=pers, mer=mer, uso=usoi, d14=d14, ag16=ag16, s16=s16)
+        out_ = dict(R=R, K=K, L=L, prod=prod, auto=auto, v1=v1, v2=v2, desp=desp, jm=jm, jm_esp=jm_esp, pers=pers, mer=mer, uso=usoi, d14=d14, ag16=ag16, s16=s16)
         if CM: out_.update(ing=ingp, com=com, com_estado=cst)
         return out_
     return K
@@ -518,12 +529,66 @@ class LP:
 def add(e, i, c):
     if c != 0: e[i] = e.get(i, 0.0) + c
 
+class _Res: pass
+def _resolver_highs(c, A, lo, hi, lb, ub, integ, tlim, x0=None, gap_abs=None):
+    import highspy
+    h = highspy.Highs(); h.setOptionValue('output_flag', False); h.setOptionValue('time_limit', float(tlim)); h.setOptionValue('mip_rel_gap', 2e-3)
+    if gap_abs: h.setOptionValue('mip_abs_gap', float(gap_abs))
+    import os as _os
+    if _os.environ.get('HIGHS_THREADS'): h.setOptionValue('threads', int(_os.environ['HIGHS_THREADS']))
+    INF = highspy.kHighsInf
+    L = highspy.HighsLp(); L.num_col_ = A.shape[1]; L.num_row_ = A.shape[0]
+    L.col_cost_ = np.asarray(c, float); L.col_lower_ = np.where(np.isfinite(lb), lb, -INF); L.col_upper_ = np.where(np.isfinite(ub), ub, INF)
+    L.row_lower_ = np.where(np.isfinite(lo), lo, -INF); L.row_upper_ = np.where(np.isfinite(hi), hi, INF)
+    L.a_matrix_.format_ = highspy.MatrixFormat.kColwise; L.a_matrix_.start_ = A.indptr; L.a_matrix_.index_ = A.indices; L.a_matrix_.value_ = A.data
+    L.a_matrix_.num_col_ = A.shape[1]; L.a_matrix_.num_row_ = A.shape[0]
+    L.integrality_ = [highspy.HighsVarType.kInteger if v else highspy.HighsVarType.kContinuous for v in integ]
+    h.passModel(L)
+    if x0 is not None:
+        sol = highspy.HighsSolution(); sol.col_value = list(np.asarray(x0, float)); sol.value_valid = True; h.setSolution(sol)
+    h.run()
+    inf = h.getInfo(); st = h.getModelStatus(); r = _Res()
+    vals = np.asarray(h.getSolution().col_value)
+    ok = inf.primal_solution_status == 2 or (len(vals) == A.shape[1] and inf.mip_node_count >= 0 and np.isfinite(inf.objective_function_value))
+    r.x = vals if (len(vals) == A.shape[1] and inf.primal_solution_status == 2) else None
+    r.status = 0; r.message = str(h.modelStatusToString(st)); r.fun = float(inf.objective_function_value)
+    r.mip_gap = float(inf.mip_gap); r.mip_dual_bound = float(inf.mip_dual_bound); r.mip_node_count = int(inf.mip_node_count)
+    return r
+
+def _diagnostico(A, lo, hi, lb, ub, integ, names, mip=False, tlim=300):
+    """Problema elástico: cada fila admite holgura positiva o negativa con costo 1; las filas con holgura son las que el plan fijado no puede cumplir.
+    Con mip=False se relaja la integralidad (las binarias fijadas siguen fijas por cotas)."""
+    import highspy
+    from scipy.sparse import hstack, identity, csc_matrix
+    m_, n_ = A.shape; I = identity(m_, format='csc')
+    A2 = hstack([A, I, -I]).tocsc()
+    c = np.concatenate([np.zeros(n_), np.ones(2 * m_)])
+    lb2 = np.concatenate([lb, np.zeros(2 * m_)]); ub2 = np.concatenate([ub, np.full(2 * m_, np.inf)])
+    it2 = np.concatenate([integ if mip else np.zeros(n_), np.zeros(2 * m_)])
+    h = highspy.Highs(); h.setOptionValue('output_flag', False); h.setOptionValue('time_limit', float(tlim))
+    INF = highspy.kHighsInf; L = highspy.HighsLp(); L.num_col_ = A2.shape[1]; L.num_row_ = m_
+    L.col_cost_ = c; L.col_lower_ = np.where(np.isfinite(lb2), lb2, -INF); L.col_upper_ = np.where(np.isfinite(ub2), ub2, INF)
+    L.row_lower_ = np.where(np.isfinite(lo), lo, -INF); L.row_upper_ = np.where(np.isfinite(hi), hi, INF)
+    L.a_matrix_.format_ = highspy.MatrixFormat.kColwise; L.a_matrix_.start_ = A2.indptr; L.a_matrix_.index_ = A2.indices; L.a_matrix_.value_ = A2.data
+    L.a_matrix_.num_col_ = A2.shape[1]; L.a_matrix_.num_row_ = m_
+    L.integrality_ = [highspy.HighsVarType.kInteger if v else highspy.HighsVarType.kContinuous for v in it2]
+    h.passModel(L); h.run(); x = np.asarray(h.getSolution().col_value)
+    if len(x) != A2.shape[1]: return dict(estado=str(h.modelStatusToString(h.getModelStatus())), filas=[])
+    sp, sn = x[n_:n_ + m_], x[n_ + m_:]; viol = sp + sn; Ar = A.tocsr(); out = []
+    for r in np.argsort(-viol):
+        if viol[r] <= 1e-6: break
+        row = Ar.getrow(r); terms = sorted(zip(row.indices, row.data), key=lambda t: -abs(t[1] * (x[t[0]] if abs(x[t[0]]) > 1e-9 else 1.0)))[:40]
+        out.append(dict(fila=int(r), holgura=float(viol[r]), lo=float(lo[r]), hi=float(hi[r]), terminos=[(names[i], round(float(v), 4), round(float(x[i]), 4)) for i, v in terms], nvars=int(len(row.indices))))
+        if len(out) >= 40: break
+    return dict(estado=str(h.modelStatusToString(h.getModelStatus())), total=float(viol.sum()), filas=out)
+
 def optimizar(modelo, esc='esperado', pers=None, verbose=False):
     """modelo: dict con objetivo y restricciones. Devuelve plan."""
     M = dict(K=25000.0, obj='aporte', fix_teca=True, max_act=None, nuevas_anio=None, desmonte=0.0, alb=True, pozo2=True,
              seco_factible=True, sin_coord=False, min_oper_desde=None, van_econ_min=None, van_aporte_min=None, ub=None,
              perennes_desde=0, cacao_desde=1, tlim=120, aprendizaje=True, min_b=None, inv_max=None, ub_hasta=None, bmax=None)
     M.update(modelo)
+    if M['obj'] not in ('aporte', 'caja', 'econ', 'empleo', 'autonomia', 'equilibrio'): raise ValueError('objetivo desconocido: %s' % M['obj'])   # laboratorio: un objetivo mal escrito dejaba la función objetivo en cero
     pers = personas() if pers is None else pers; pe = pers * G['pres']
     lp = LP(); ub = dict(UB); ub.update(M['ub'] or {})
     b = {(a, y): lp.var(f'b_{a}_{y}', 0, ub[a]) for a in AK for y in range(ND)}
@@ -531,7 +596,8 @@ def optimizar(modelo, esc='esperado', pers=None, verbose=False):
     wy = {(k, y): lp.var(f'w_{k}_{y}', 0, 1 if ((k != 'ALB' or M['alb']) and (k == 'ALB' or M['pozo2']) and y >= WAT[k]['desde']) else 0, True) for k in WK for y in range(ND)}
     act = {(a, y): lp.var(f'act_{a}_{y}', 0, 1, True) for a in AK for y in range(ND)}
     h = {(m, y): lp.var(f'h_{m}_{y}', 0, G['hired_max_mes']) for m in range(12) for y in range(HO)}
-    s = {(m, y): lp.var(f's_{m}_{y}', 0, cap_hundido()) for m in range(12) for y in range(HO)}
+    _oy = G.get('orden_y')                                   # 14/12: misma disponibilidad de la Orden por año que el simulador
+    s = {(m, y): lp.var(f's_{m}_{y}', 0, (_oy[min(y, len(_oy) - 1)] * G['jor_anio'] / 12.0) if _oy is not None else cap_hundido()) for m in range(12) for y in range(HO)}
     au = {(p, y): lp.var(f'au_{p}_{y}', 0, PROD[p]['dem']*pe[y]) for p in PK for y in range(HO)}
     s1 = {(p, y): lp.var(f's1_{p}_{y}', 0, PROD[p]['s1'][0] if not PROD[p].get('q') else np.inf) for p in PK for y in range(HO)}
     s2 = {(p, y): lp.var(f's2_{p}_{y}', 0, np.inf if PROD[p]['s2'] is not None else 0) for p in PK for y in range(HO)}
@@ -539,6 +605,24 @@ def optimizar(modelo, esc='esperado', pers=None, verbose=False):
     cn = {y: lp.var(f'cn_{y}') for y in range(HO)}
     co = {y: lp.var(f'co_{y}', 0, 0 if M['sin_coord'] else 1, True) for y in range(HO)}
     dz = lp.var('desm', 0, M['desmonte'])
+    FJ = M.get('fijar')                                      # laboratorio: evalúa un plan dado con el optimizador (variables de inversión fijas)
+    if FJ:
+        for (a_, y_), v_ in FJ.get('b', {}).items():
+            i_ = b[(a_, y_)]; v_ = max(0.0, min(float(v_), ub[a_])); tol_ = max(FJ.get('tola', 2e-3), FJ.get('tolf', 3e-3) * v_); lp.lb[i_] = max(0.0, v_ - tol_); lp.ub[i_] = min(ub[a_], v_ + tol_)
+        for k_, y0_ in FJ.get('fix', {}).items():
+            if k_ in FK:
+                for y_ in range(ND): i_ = fy[(k_, y_)]; lp.lb[i_] = lp.ub[i_] = 1.0 if (y0_ is not None and y_ == y0_) else 0.0
+        for k_, y0_ in FJ.get('wat', {}).items():
+            if k_ in WK:
+                for y_ in range(ND): i_ = wy[(k_, y_)]; lp.lb[i_] = lp.ub[i_] = 1.0 if (y0_ is not None and y_ == y0_) else 0.0
+        for k_, Y_ in FJ.get('no_antes', {}).items():          # iteración 23: replanificación; una obra no ejecutada no puede aparecer en años ya pasados
+            for y_ in range(min(ND, Y_)):
+                if k_ in FK: lp.ub[fy[(k_, y_)]] = 0.0
+                if k_ in WK: lp.ub[wy[(k_, y_)]] = 0.0
+    MED27_ = set()                                          # 13/12: actividades que dependen de una obra del segundo semestre de 2027 producen medio año
+    if G.get('calendario27', True):
+        for k_ in FIX:
+            if k_ not in Q1_27 and k_ not in Q2_27: MED27_.update(FIX[k_].get('req', []))
     CH = M.get('com_hook')                                   # v18: sistema comercial integrado en la misma optimización
     if CH: CH.setup(lp, b, s1, s2, HO, ND, pe)
     def Lx(a, y, c=1.0, e=None):
@@ -553,6 +637,9 @@ def optimizar(modelo, esc='esperado', pers=None, verbose=False):
             for y in range(ND):
                 e = Lx(a, y)
                 for cc in range(y+1): add(e, fy[(k, cc)], -ub[a]*ND)
+                for k2 in FIX[k].get('alt', []):              # laboratorio 13/12: obra alternativa que cumple el mismo requisito
+                    if k2 in FK:
+                        for cc in range(y+1): add(e, fy[(k2, cc)], -ub[a]*ND)
                 lp.con(e, hi=0)
     for a in AK:
         for y in range(ND):
@@ -638,9 +725,22 @@ def optimizar(modelo, esc='esperado', pers=None, verbose=False):
             for a in AK:
                 k = A[a]['out'].get(p)
                 if k:
-                    for cc in range(min(y, ND-1)+1): add(e, b[(a, cc)], k * ramp(a, y-cc) * emult(a, esc))
+                    for cc in range(min(y, ND-1)+1): add(e, b[(a, cc)], k * ramp(a, y-cc) * emult(a, esc) * (0.5 if (y == 0 and cc == 0 and a in MED27_) else 1.0))   # 13/12: medio año en 2027, igual que el simulador
+            AG16_ = G.get('agro16')
+            if AG16_ and PROD[p].get('cosecha') is not None and M.get('casa_mensual', True):   # laboratorio: la casa consume por mes lo cosechado (igual que el simulador)
+                import agro16 as _a16
+                D_ = PROD[p]['dem'] * pe[y]
+                if D_ > 1e-9:
+                    pts_ = [D_ * t for t in (0.0, 0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 5.0, 10.0, 30.0)]
+                    fv_ = [float(_a16.mensual(P_, PROD[p], pe[y], AG16_['vac'], AG16_['perdida_alm'])[0].sum()) for P_ in pts_]
+                    for k_ in range(len(pts_) - 1):
+                        sl_ = (fv_[k_+1] - fv_[k_]) / (pts_[k_+1] - pts_[k_]); c_ = fv_[k_] - sl_ * pts_[k_]
+                        ec_ = {au[(p, y)]: 1.0}
+                        for i_, v_ in e.items(): add(ec_, i_, -sl_ * v_)
+                        lp.con(ec_, hi=c_)
             add(e, au[(p, y)], -1); add(e, s1[(p, y)], -1); add(e, s2[(p, y)], -1)
             if CH: CH.prod(p, y, e)
+            if M.get('descarte', True): add(e, lp.var(f'dp_{p}_{y}', 0, np.inf), -1)   # 13/12: el sobrante se descarta sin valor, como en el simulador
             lp.con(e, lo=0, hi=0)
             pr = PROD[p]
             add(ap[y], au[(p, y)], pr['pa']); add(ev[y], au[(p, y)], pr['pa'])
@@ -756,7 +856,13 @@ def optimizar(modelo, esc='esperado', pers=None, verbose=False):
     Amat = lil_matrix((len(lp.rows), lp.n))
     for r, e in enumerate(lp.rows):
         for i, c in e.items(): Amat[r, i] = c
-    res = milp(-obj, constraints=LinearConstraint(Amat.tocsr(), np.array(lp.lo), np.array(lp.hi)), integrality=(np.zeros(lp.n) if M.get('relax') else np.array(lp.int)),
+    if M.get('diag'):                                          # laboratorio 13/12: diagnóstico de infactibilidad por holguras elásticas
+        return dict(diag=_diagnostico(Amat.tocsc(), np.array(lp.lo), np.array(lp.hi), np.array(lp.lb), np.array(lp.ub), np.array(lp.int), lp.names, M.get('diag_mip', False), M['tlim']))
+    if M.get('highs') or M.get('x0') is not None:              # laboratorio: HiGHS directo, con solución inicial cuando se la da
+        res = _resolver_highs(-obj, Amat.tocsc(), np.array(lp.lo), np.array(lp.hi), np.array(lp.lb), np.array(lp.ub),
+                              (np.zeros(lp.n) if M.get('relax') else np.array(lp.int)), M['tlim'], M.get('x0'), M.get('gap_abs'))
+    else:
+        res = milp(-obj, constraints=LinearConstraint(Amat.tocsr(), np.array(lp.lo), np.array(lp.hi)), integrality=(np.zeros(lp.n) if M.get('relax') else np.array(lp.int)),
                bounds=Bounds(np.array(lp.lb), np.array(lp.ub)), options=dict(time_limit=M['tlim'], mip_rel_gap=2e-3, disp=False))
     if res.x is None: raise RuntimeError('sin solución: ' + str(res.message))
     x = res.x
@@ -767,10 +873,12 @@ def optimizar(modelo, esc='esperado', pers=None, verbose=False):
     plan['milp'] = dict(estado=int(res.status), mensaje=str(res.message)[:90], objetivo=float(-res.fun), brecha=(None if getattr(res, 'mip_gap', None) is None else float(res.mip_gap)),
                         cota=(None if getattr(res, 'mip_dual_bound', None) is None else float(-res.mip_dual_bound)), nodos=(None if getattr(res, 'mip_node_count', None) is None else int(res.mip_node_count)))
     if CH: plan['com'] = CH.extraer(x)
+    if M.get('devolver_x'): np.save(M['devolver_x'], np.asarray(x)); plan['milp']['nvars'] = int(lp.n); plan['milp']['nint'] = int(sum(lp.int)); plan['milp']['nrows'] = len(lp.rows)
     plan['milp']['ap'] = [round(float(sum(c * x[i] for i, c in ap[y].items()) + const[y]), 1) for y in range(HO)]      # v18: aporte por año según el optimizador
     def _grp(nm):
         if nm.startswith('b_'): return 'inv_o_costo_' + nm.split('_')[1]
         if '|' in nm: return 'com_' + nm.split('|')[0]
+        if nm.startswith('au_'): return 'au_' + nm.split('_')[1]
         return nm.split('_')[0]
     parts = []
     for y in range(HO):
@@ -779,13 +887,14 @@ def optimizar(modelo, esc='esperado', pers=None, verbose=False):
             g_ = _grp(lp.names[i]); dd[g_] = dd.get(g_, 0.0) + c * float(x[i])
         parts.append({k: round(v, 1) for k, v in dd.items() if abs(v) > 0.5})
     plan['milp']['ap_partes'] = parts
+    plan['milp']['s'] = [round(float(sum(x[s[(m_, y)]] for m_ in range(12))), 1) for y in range(HO)]; plan['milp']['h'] = [round(float(sum(x[h[(m_, y)]] for m_ in range(12))), 1) for y in range(HO)]
     # limpieza: quitar fijas sin uso
     for k in FK:
         if not any(sum(plan['b'][a]) > 0 for a in FIX[k]['req']): plan['fix'][k] = None
     if verbose: print(res.message, 'obj', -res.fun)
     return plan
 
-Q1_27 = ('VAS', 'VAB', 'VAK', 'VASr', 'VAKr', 'CAF', 'MIE', 'HUE', 'VIV', 'BEN', 'EXT', 'RIE', 'FRU', 'PLA', 'GUR', 'GUL', 'GUB', 'ARR', 'TOS', 'MZP', 'MZB', 'LEG', 'MNI', 'MAN', 'GAP')
+Q1_27 = ('VAS', 'VAB', 'VAK', 'VASr', 'VAKr', 'CAF', 'MIE', 'HUE', 'VIV', 'BEN', 'EXT', 'RIE', 'FRU', 'PLA', 'GUR', 'GUL', 'GUB', 'ARR', 'TOS', 'MZP', 'MZB', 'LEG', 'MNI', 'MAN', 'GAP', 'MOL')
 Q2_27 = ('SIT', 'CAM', 'MOL2', 'BOD', 'SALm', 'CEC', 'PD', 'PD2', 'PIL', 'PV')
 
 def inv27(plan, b):
@@ -808,6 +917,28 @@ def inv27(plan, b):
     if ex and ex['inv'] and ex['inv'][0]: out.append(((0, 1, 2), ex['inv'][0]))
     return out
 
+CAL_REAL = dict(sep_nov=(-4, -3, -2), jul_oct=(-6, -5, -4, -3), jun_oct=(-7, -6, -5, -4, -3), jul_sep=(-6, -5, -4), nov_dic=(-2, -1), oct_nov=(-3, -2), q1=(0, 1, 2))
+CAL_TIPO = dict(POC='sep_nov', MAN='sep_nov', TOS='sep_nov', SALm='sep_nov', BOD='sep_nov', MOL='sep_nov', BEN='sep_nov', EXT='sep_nov', VIV='sep_nov', RIE='sep_nov',
+                SIT='jul_oct', SIT2='jul_oct', CAM='jul_oct', PIL='jul_oct', SALA='jul_oct', MOL2='jul_oct', LAC='sep_nov', QUE='sep_nov', PRES='sep_nov', PRE='sep_nov',
+                CHP='oct_nov', CHL='oct_nov', CHC='oct_nov', CHA='oct_nov', TIL='jun_oct')
+def invreal(plan, b, y, R):
+    """Inversión de un año desde 2028 repartida según el calendario constructivo de cada tipo de obra (meses relativos a enero del año)."""
+    out = []; tot = 0.0
+    for a in AK:
+        v = b[a][y] * A[a]['inv']
+        if a == 'POC' and G.get('poc_sec'): v += (secciones_poc(b[a])[y] - b[a][y]) * G['poc_sec']['m2_lote'] * G['poc_sec']['cg']
+        if v <= 0: continue
+        out.append((CAL_REAL[CAL_TIPO.get(a, 'q1')], v)); tot += v
+    for k in FK:
+        if plan['fix'].get(k) == y: out.append((CAL_REAL[CAL_TIPO.get(k, 'sep_nov')], FIX[k]['c'])); tot += FIX[k]['c']
+    for k in WK:
+        if plan['wat'].get(k) == y: out.append((CAL_REAL['jul_sep' if k.startswith('POZO') else 'jun_oct'], WAT[k]['c'])); tot += WAT[k]['c']
+    if COM17 and 'com_inv' in R and R['com_inv'][y] > 0: out.append((CAL_REAL['nov_dic'], R['com_inv'][y])); tot += R['com_inv'][y]
+    resid = R['inversion'][y] - tot
+    if abs(resid) > 0.01: out.append((CAL_REAL['q1'], resid))
+    if R['reposicion'][y] > 0: out.append(((6, 7, 8, 9), R['reposicion'][y]))   # reposiciones: estación seca del mismo año, alineadas con el fondo
+    return out
+
 def caja_mensual(plan, esc='esperado', meses=36, **kw):
     """Caja consolidada (aporte) y caja de la unidad, mes a mes, con reglas simples de calendario."""
     d = simular(plan, esc=esc, detalle=True, **kw); R = d['R']; ny = meses // 12
@@ -828,6 +959,11 @@ def caja_mensual(plan, esc='esperado', meses=36, **kw):
             if abs(resid) > 0.01: partes.append(((0, 1, 2), resid))           # teca de lindero y otros movimientos del año
             for (meses, v) in partes:
                 for m in meses: un[o+m] -= v/len(meses)
+        elif G.get('cal_real'):
+            # 13/12 (iteración 24): calendario constructivo por tipo de obra. Cada obra se construye y se paga en la estación seca
+            # previa al arranque (mayo a diciembre); animales, cultivos y guadúa en el primer trimestre, con las lluvias.
+            for (meses_, v) in invreal(plan, b, y, R):
+                for m in meses_: un[o+m] -= v/len(meses_)
         else:
             for m in range(3): un[o+m] -= inv/3.0
         cg = sum(L[a][y]*A[a]['cost'] for a in granos) * (1+G['imprev'])
@@ -836,7 +972,9 @@ def caja_mensual(plan, esc='esperado', meses=36, **kw):
         ini = 3 if y == 0 else 0
         for m in range(ini, 12): un[o+m] -= cot/(12-ini)
         tot = d['jm'][y]; cap = cap_hundido()
-        for m in range(12): un[o+m] -= max(0.0, tot[m]-cap)*G['jornal'] + (R['estructura'][y] + R['coord'][y])/12.0
+        if G.get('orden_y') is not None: oy_ = G['orden_y']; cap = oy_[min(y, len(oy_) - 1)] * G['jor_anio'] / 12.0   # iteración 25: misma regla que simular
+        esm_ = d['jm_esp'][y] if (G.get('esp_contr') and 'jm_esp' in d) else np.zeros(12)
+        for m in range(12): un[o+m] -= (tot[m] - min(max(0.0, tot[m] - esm_[m]), cap))*G['jornal'] + (R['estructura'][y] + R['coord'][y])/12.0
         vmz = R['maiz_vend'][y]*G['p_maiz_v']; un[o+6] += vmz
         vcafe = d['ing']['cafe'][y] if 'ing' in d else d['v2']['cafe'][y]*PROD['cafe']['s2']
         for m in (7, 8, 9): un[o+m] += vcafe/3.0

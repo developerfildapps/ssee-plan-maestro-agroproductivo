@@ -1,14 +1,14 @@
-# Plan Maestro Agroproductivo · Proyecto definitivo
+# Plan Maestro Agroproductivo
 
 Seminario de Pedro Pablo Gómez · Orden de San Elías · Manabí, Ecuador
 
-Versión 30 del 14 de diciembre de 2026. Las cifras son proyecciones del modelo del proyecto, no resultados obtenidos.
+Actualizado el 14/12/2026. Las cifras son proyecciones del modelo del proyecto, no resultados obtenidos.
 
 ## 1. Resumen ejecutivo
 
-La Orden cerró el laboratorio de optimización el 14/12/2026 y aprobó tres configuraciones definitivas, una para cada presupuesto máximo de efectivo externo. La plataforma, la planilla, este documento, la presentación y el cronograma se reconstruyeron con esas configuraciones y con el motor corregido.
+La explotación agropecuaria del seminario produce alimentos para la casa, vende lo que produce y transforma, genera trabajo en la zona y transfiere su excedente al seminario. El plan propone tres configuraciones, una para cada presupuesto máximo de efectivo externo: A, eficiencia económica, con hasta USD 100.000; B, mayor cobertura institucional, con hasta USD 200.000; C, máxima cobertura y empleo, con hasta USD 300.000.
 
-| Indicador | A · A30 · mayor VAN económico | B · B30 cobertura | C · Cobertura máxima |
+| Indicador | A · Eficiencia económica | B · Mayor cobertura institucional | C · Máxima cobertura y empleo |
 |---|---|---|---|
 | Presupuesto máximo | USD 100.000 | USD 200.000 | USD 300.000 |
 | Efectivo externo | USD 96.997 | USD 180.309 | USD 216.601 |
@@ -34,19 +34,19 @@ La Orden cerró el laboratorio de optimización el 14/12/2026 y aprobó tres con
 
 Qué justifica elegir cada una:
 
-- **A · A30 · mayor VAN económico.** Elegir A si la Orden prioriza rentabilidad, seguridad y capital libre. Tiene el mayor VAN económico, compromete menos capital y conserva la opción de crecer con lo aprendido.
+- **A · Eficiencia económica.** Elegir A si la Orden prioriza rentabilidad, seguridad y capital libre. Tiene el mayor VAN económico, compromete menos capital y conserva la opción de crecer con lo aprendido.
 
-- **B · B30 cobertura.** Elegir B si la Orden prioriza cobertura y empleo con hasta USD 200.000. Suma 8,8 puntos de cobertura y 9,0 puestos frente a A y resigna USD 36.048 de VAN económico.
+- **B · Mayor cobertura institucional.** Elegir B si la Orden prioriza cobertura y empleo con hasta USD 200.000. Suma 8,8 puntos de cobertura y 9,0 puestos frente a A y resigna USD 36.048 de VAN económico.
 
-- **C · Cobertura máxima.** Elegir C si la Orden prioriza la mayor cobertura y el mayor empleo medidos con hasta USD 300.000. Suma 9,0 puntos y 11,4 puestos frente a A y resigna USD 41.813 de VAN económico.
+- **C · Máxima cobertura y empleo.** Elegir C si la Orden prioriza la mayor cobertura y el mayor empleo medidos con hasta USD 300.000. Suma 9,0 puntos y 11,4 puestos frente a A y resigna USD 41.813 de VAN económico.
 
 La Orden no eligió todavía una de las tres. La selección no cambia las configuraciones.
 
-## 2. Caso definitivo
+## 2. Supuestos comunes
 
 - Siete trabajadores permanentes de la Orden a tiempo completo. Su trabajo no se paga en la caja de la explotación y se valora a USD 20 por jornal en el VAN económico.
 
-- Jornal contratado de USD 20, sin cargas sociales. Los escenarios de USD 25, 27 y 32 muestran el costo laboral formal.
+- Jornal contratado de USD 20, el valor que se paga hoy en la zona. La sección de escenarios adversos muestra el efecto de un jornal más caro.
 
 - Transformación (chacinados, preservado de caña y maní) hecha por personal contratado especializado.
 
@@ -54,7 +54,7 @@ La Orden no eligió todavía una de las tres. La selección no cambia las config
 
 - 2 ha de tilapia.
 
-- Un mes de reserva operativa, fondo de reposición financiado y política de transferencias aprobada.
+- Un mes de reserva operativa, fondo de reposición financiado y la política de transferencias de la sección de transferencias.
 
 - Caña curada valorada a USD 7, el precio relevado por la Orden. El comprador de hasta 17.000 cañas es potencial: no hay contrato.
 
@@ -82,11 +82,66 @@ El predio tiene 106,98 ha en San Plácido y Lepanto, cantón Jipijapa. Fuera de 
 
 El plano, la ladera cultivable, el bajo, el borde del bajo, las laderas fuertes y las riberas quedan usados al máximo en las propuestas de cobertura. La vegetación secundaria tiene 8,9 ha libres en C. En el modelo esa tierra solo admite café y cacao, y el cacao necesita agua de seca.
 
-El sitio avícola sur-sudeste está dentro del bosque del bloque sur. La versión 8 midió 0,68 ha de bosque y 0,49 ha de vegetación secundaria en el sitio y unos 0,3 ha de franja del camino. El desmonte necesita autorización.
+El sitio avícola sur-sudeste está dentro del bosque del bloque sur. El relevamiento midió 0,68 ha de bosque y 0,49 ha de vegetación secundaria en el sitio y unos 0,3 ha de franja del camino. El desmonte necesita autorización.
 
 Esta restricción de tierra es la que impide llegar al 60 % del gasto. La sección de oportunidades muestra qué haría falta.
 
-## 5. Fundamentos agronómicos
+## 5. Recursos hídricos
+
+La bomba de 2 HP del pozo actual llena los 10.000 litros de los dos tanques en unas 3 horas: 3,3 m³ por hora. Con 8 horas de bombeo por día da unos 800 m³ por mes. El agua está comprobada. Como margen, el modelo cuenta en la seca el 70 %, unos 560 m³ por mes. Ese caudal abastece primero a la casa. Se pueden hacer más perforaciones: el plan suma dos pozos nuevos de 600 m³ por mes con el 80 % en la seca. Un arroyo casi permanente cruza el predio. El modelo no le asigna caudal y lo deja como margen.
+
+| Indicador | A | B | C |
+|---|---|---|---|
+| Demanda del mes más seco (m³) | 2.805 | 3.763 | 3.800 |
+| Capacidad de almacenamiento (m³) | 8.000 | 14.000 | 14.000 |
+| Faltante anual del año de régimen (m³) | 0 | 0 | 0 |
+| Obras de agua | pozo somero adicional para riego en 2029, segundo pozo somero adicional para riego en 2030, albarrada en la garganta del bajo en 2028, reservorio de riego de 6.000 m³ en el bajo en 2034 y cosecha de lluvia de los techos de galpones con cisterna de 2.000 m³ en 2033 | pozo somero adicional para riego en 2029, segundo pozo somero adicional para riego en 2029, albarrada en la garganta del bajo en 2028, reservorio de riego de 6.000 m³ en el bajo en 2031, segundo reservorio de 6.000 m³ en 2035 y cosecha de lluvia de los techos de galpones con cisterna de 2.000 m³ en 2031 | pozo somero adicional para riego en 2029, segundo pozo somero adicional para riego en 2029, albarrada en la garganta del bajo en 2028, reservorio de riego de 6.000 m³ en el bajo en 2031, segundo reservorio de 6.000 m³ en 2035 y cosecha de lluvia de los techos de galpones con cisterna de 2.000 m³ en 2031 |
+
+El balance mensual usa el caudal de los pozos en la seca y un margen hídrico de 1,1. Los pozos nuevos dependen de la licencia de agua y los estanques de la prueba de infiltración del bajo.
+
+## 6. Distribución territorial
+
+Cada actividad ocupa su clase de tierra. El sitio de granjas sur-sudeste queda dentro del bosque del bloque sur y necesita autorización de desmonte. El segundo sitio porcino está por ubicar. La guadua ocupa riberas, laderas fuertes y bajo. La tilapia ocupa el bajo. Café y cacao van en la vegetación secundaria.
+
+El mapa interactivo de la plataforma muestra los polígonos, el uso por propuesta y la vista 3D del relieve.
+
+## 7. Infraestructura
+
+| Obra | Costo | Vida útil (años) | Estado | A | B | C |
+|---|---|---|---|---|---|---|
+| Bodega seca y silos metálicos | USD 6.200 | 20 | proyectada | 2027 | 2027 | 2027 |
+| Molino de martillos y mezcladora de balanceado | USD 400 | 12 | proyectada | 2027 | 2027 | 2027 |
+| Despulpadora y marquesina de secado | USD 1.100 | 15 | proyectada | 2027 | 2027 | 2027 |
+| Extractor y equipo apícola | USD 600 | 15 | proyectada | 2027 | 2027 | 2027 |
+| Vivero bajo sombra | USD 800 | 10 | proyectada | 2027 | 2027 | 2027 |
+| Conducción y cabezal de riego | USD 1.200 | 10 | proyectada | 2027 | 2027 | 2027 |
+| Planta de balanceado de 1 a 2 t por hora | USD 8.729 | 15 | proyectada, pendiente de cotización | 2037 | 2037 | 2037 |
+| Sala de despiece, chacinados y faena de aves con permisos | USD 23.000 | 15 | proyectada, pendiente de habilitación sanitaria | 2038 | 2037 | 2037 |
+| Tostadora y molino para maní y café | USD 2.500 | 10 | proyectada | 2037 | no | no |
+| Planta de preservado y secado de caña | USD 17.250 | 15 | proyectada | 2032 | 2032 | 2032 |
+| Acondicionamiento del sitio de granjas: plataformas, agua, energía y cerco | USD 12.000 | 30 | proyectada, condicionada a Agrocalidad | 2037 | 2037 | 2037 |
+| Camino del seminario al sitio de granjas | USD 6.705 | 30 | proyectada | 2037 | 2037 | 2037 |
+| Faena avícola básica con frío chico | USD 6.000 | 15 | proyectada, pendiente de cotización y habilitación | 2037 | 2037 | 2037 |
+| Pruebas comercial y productiva con producción propia | USD 2.000 | 99 | proyectada | 2037 | 2037 | 2037 |
+| Segundo sitio de granjas para cerdos: plataforma, camino, agua, cerco y energía | USD 30.000 | 30 | condicionada: falta ubicar el sitio y la aprobación de Agrocalidad | 2041 | 2041 | 2041 |
+| Pozo somero adicional para riego, con bomba | USD 10.000 | 15 | condicionada a la licencia de agua | 2029 | 2029 | 2029 |
+| Segundo pozo somero adicional para riego | USD 10.000 | 15 | condicionada a la licencia de agua | 2030 | 2029 | 2029 |
+| Albarrada en la garganta del bajo (condicional) | USD 5.000 | 30 | condicionada a estudio hidráulico y autorización | 2028 | 2028 | 2028 |
+| Reservorio de riego de 6.000 m3 en el bajo, cargado en la época de lluvias | USD 20.000 | 30 | proyectada | 2034 | 2031 | 2031 |
+| Segundo reservorio de 6.000 m3 | USD 20.000 | 30 | proyectada | no | 2035 | 2035 |
+| Cosecha de lluvia de los techos de galpones con cisterna de 2.000 m3 | USD 13.400 | 20 | proyectada con los techos de los galpones | 2033 | 2031 | 2031 |
+
+El galpón se proyecta de caña guadua condicionado a cálculo estructural NEC-SE-GUADÚA, cotización de la caña y prueba de preservado.
+
+| Método del galpón | A | B | C |
+|---|---|---|---|
+| Guadua condicionada (propuesta) | USD 96.997 | USD 180.309 | USD 216.601 |
+| Todo convencional | USD 109.922 | USD 261.080 | USD 318.328 |
+| Todo de guadua | USD 105.772 | USD 184.284 | USD 209.630 |
+
+Con todo el galpón convencional las tres propuestas pasan su presupuesto con el plan fijo. Si la guadua no se aprueba, cada sección se hace convencional solo cuando la caja la paga con un mes de reserva.
+
+## 8. Fundamentos agronómicos
 
 Cada actividad tiene unidad, rendimiento, costo, jornales, agua mensual, inversión, vida útil y clase de tierra en el catálogo del modelo. Los cultivos siguen el calendario de lluvias. Los animales crecen con reproducción propia: los cerdos en ciclo completo con madres propias y las cerdas por retención dentro de la regla biológica. La huerta tiene once especies en sectores rotados y los frutales siete especies con su curva de producción.
 
@@ -115,7 +170,182 @@ Cada actividad tiene unidad, rendimiento, costo, jornales, agua mensual, inversi
 | Guadua en laderas fuertes | Guadua | Laderas fuertes | ha |
 | Guadua en el bajo | Guadua | Bajo | ha |
 
-## 6. Comparación de las tres propuestas
+## 9. Desarrollo por actividad
+
+Régimen de 2042 a 2051. El aporte de cada actividad suma su facturación y su consumo propio valuado y descuenta su costo directo.
+
+### Propuesta A · Eficiencia económica
+
+| Actividad | Escala | Unidad | Inicio | Plena | Facturación | Consumo propio | Aporte | Jornales |
+|---|---|---|---|---|---|---|---|---|
+| Pollos parrilleros, módulo comercial | 604,50 | lote de 100 por año | 2037 | 2039 | USD 351.513 | USD 5.222 | USD 114.321 | 1.814 |
+| Chorizo artesanal parrillero | 21,40 | 1.000 kg por año | 2038 | 2042 | USD 162.918 | USD 384 | USD 146.450 | 646 |
+| Preservado y secado de caña | 12,00 | 1.000 cañas por año | 2032 | 2034 | USD 84.000 | USD 0 | USD 76.440 | 120 |
+| Tilapia en estanques del bajo | 2,00 | ha de espejo | 2036 | 2038 | USD 58.696 | USD 1.254 | USD 35.743 | 240 |
+| Procesado de maní | 4,90 | 1.000 lb por año | 2037 | 2038 | USD 9.327 | USD 279 | USD 8.834 | 29 |
+| Apicultura | 5,00 | 10 colmenas | 2027 | 2029 | USD 6.345 | USD 995 | USD 6.553 | 70 |
+| Cacao con riego por goteo | 1,75 | ha | 2028 | 2031 | USD 5.346 | USD 0 | USD 4.519 | 122 |
+| Huerta con riego en sectores rotados | 0,30 | ha | 2027 | 2037 | USD 5.169 | USD 3.243 | USD 7.159 | 246 |
+| Frutales: naranja, mandarina, limón, aguacate, guanábana, papaya y maracuyá | 0,87 | ha | 2027 | 2031 | USD 3.819 | USD 3.468 | USD 6.770 | 55 |
+| Gallinas ponedoras en el gallinero existente, para consumo propio | 1,00 | 100 aves | 2027 | 2027 | USD 1.407 | USD 1.969 | USD 297 | 5 |
+| Cerdos de ciclo completo en el segundo sitio de granjas | 24,00 | lote de 10 por año | 2041 | 2041 | USD 1.329 | USD 1.550 | −USD 46.009 | 390 |
+| Cerdos de ciclo completo con vientres propios | 12,37 | lote de 10 por año | 2037 | 2039 | USD 685 | USD 799 | −USD 23.721 | 201 |
+| Fréjol de palo o maní intercalado en el maíz | 1,60 | ha | 2027 | 2037 | USD 285 | USD 1.198 | USD 1.272 | 40 |
+| Maní de invierno en ladera abierta | 2,75 | ha | 2027 | 2028 | USD 70 | USD 0 | −USD 941 | 165 |
+| Maíz en plano | 1,60 | ha | 2027 | 2027 | USD 0 | USD 0 | −USD 1.176 | 51 |
+| Maíz en el borde del bajo | 0,05 | ha | 2033 | 2033 | USD 0 | USD 0 | −USD 37 | 2 |
+| Arroz de invierno en el bajo | 0,95 | ha | 2027 | 2029 | USD 0 | USD 2.560 | USD 1.967 | 57 |
+| Plátano y yuca | 0,50 | ha | 2027 | 2031 | USD 0 | USD 2.277 | USD 2.093 | 22 |
+| Café bajo sombra en vegetación secundaria | 1,00 | ha | 2027 | 2028 | USD 0 | USD 1.524 | USD 1.262 | 55 |
+| Guadua en riberas y fondos de valle | 5,00 | ha | 2028 | 2029 | USD 0 | USD 0 | −USD 525 | 200 |
+| Guadua en laderas fuertes | 8,90 | ha | 2028 | 2029 | USD 0 | USD 0 | −USD 934 | 356 |
+| Guadua en el bajo | 3,60 | ha | 2028 | 2029 | USD 0 | USD 0 | −USD 378 | 144 |
+
+### Propuesta B · Mayor cobertura institucional
+
+| Actividad | Escala | Unidad | Inicio | Plena | Facturación | Consumo propio | Aporte | Jornales |
+|---|---|---|---|---|---|---|---|---|
+| Pollos parrilleros, módulo comercial | 806,00 | lote de 100 por año | 2037 | 2039 | USD 472.057 | USD 5.222 | USD 152.941 | 2.418 |
+| Chorizo artesanal parrillero | 22,00 | 1.000 kg por año | 2038 | 2041 | USD 170.192 | USD 384 | USD 153.251 | 660 |
+| Preservado y secado de caña | 12,00 | 1.000 cañas por año | 2032 | 2034 | USD 84.000 | USD 0 | USD 76.440 | 120 |
+| Tilapia en estanques del bajo | 2,00 | ha de espejo | 2036 | 2038 | USD 58.741 | USD 1.254 | USD 35.788 | 240 |
+| Apicultura | 5,00 | 10 colmenas | 2027 | 2031 | USD 6.885 | USD 995 | USD 7.093 | 70 |
+| Cacao con riego por goteo | 2,19 | ha | 2028 | 2031 | USD 6.678 | USD 0 | USD 5.645 | 153 |
+| Huerta con riego en sectores rotados | 0,23 | ha | 2027 | 2028 | USD 3.209 | USD 3.133 | USD 5.406 | 189 |
+| Frutales: naranja, mandarina, limón, aguacate, guanábana, papaya y maracuyá | 3,77 | ha | 2029 | 2035 | USD 26.306 | USD 3.468 | USD 27.220 | 239 |
+| Gallinas ponedoras en el gallinero existente, para consumo propio | 1,00 | 100 aves | 2027 | 2027 | USD 1.393 | USD 1.969 | USD 269 | 5 |
+| Cerdos de ciclo completo en el segundo sitio de granjas | 60,00 | lote de 10 por año | 2041 | 2041 | USD 105.586 | USD 1.530 | −USD 15.686 | 975 |
+| Cerdos de ciclo completo con vientres propios | 32,16 | lote de 10 por año | 2037 | 2039 | USD 56.591 | USD 820 | −USD 8.407 | 523 |
+| Fréjol de palo o maní intercalado en el maíz | 1,65 | ha | 2027 | 2034 | USD 331 | USD 1.198 | USD 1.311 | 41 |
+| Maíz en plano | 1,65 | ha | 2027 | 2027 | USD 0 | USD 0 | −USD 1.213 | 53 |
+| Arroz de invierno en el bajo | 1,00 | ha | 2027 | 2029 | USD 0 | USD 2.694 | USD 2.071 | 60 |
+| Plátano y yuca | 0,60 | ha | 2027 | 2029 | USD 50 | USD 2.682 | USD 2.509 | 27 |
+| Café bajo sombra en vegetación secundaria | 1,00 | ha | 2027 | 2028 | USD 0 | USD 1.524 | USD 1.262 | 55 |
+| Guadua en riberas y fondos de valle | 5,00 | ha | 2028 | 2029 | USD 0 | USD 0 | −USD 525 | 200 |
+| Guadua en laderas fuertes | 8,90 | ha | 2028 | 2029 | USD 0 | USD 0 | −USD 934 | 356 |
+| Guadua en el bajo | 3,60 | ha | 2028 | 2029 | USD 0 | USD 0 | −USD 378 | 144 |
+
+### Propuesta C · Máxima cobertura y empleo
+
+| Actividad | Escala | Unidad | Inicio | Plena | Facturación | Consumo propio | Aporte | Jornales |
+|---|---|---|---|---|---|---|---|---|
+| Pollos parrilleros, módulo comercial | 1.007,50 | lote de 100 por año | 2037 | 2039 | USD 569.550 | USD 5.222 | USD 169.098 | 3.022 |
+| Chorizo artesanal parrillero | 22,00 | 1.000 kg por año | 2038 | 2041 | USD 170.192 | USD 384 | USD 153.251 | 660 |
+| Preservado y secado de caña | 12,00 | 1.000 cañas por año | 2032 | 2034 | USD 84.000 | USD 0 | USD 76.440 | 120 |
+| Tilapia en estanques del bajo | 2,00 | ha de espejo | 2036 | 2038 | USD 58.696 | USD 1.254 | USD 35.743 | 240 |
+| Apicultura | 5,00 | 10 colmenas | 2027 | 2031 | USD 6.885 | USD 995 | USD 7.093 | 70 |
+| Cacao con riego por goteo | 2,19 | ha | 2028 | 2031 | USD 6.678 | USD 0 | USD 5.645 | 153 |
+| Huerta con riego en sectores rotados | 0,23 | ha | 2027 | 2028 | USD 3.209 | USD 3.133 | USD 5.406 | 189 |
+| Frutales: naranja, mandarina, limón, aguacate, guanábana, papaya y maracuyá | 3,77 | ha | 2029 | 2035 | USD 26.306 | USD 3.468 | USD 27.220 | 239 |
+| Gallinas ponedoras en el gallinero existente, para consumo propio | 1,00 | 100 aves | 2027 | 2027 | USD 1.393 | USD 1.969 | USD 267 | 5 |
+| Cerdos de ciclo completo en el segundo sitio de granjas | 60,00 | lote de 10 por año | 2041 | 2041 | USD 105.586 | USD 1.530 | −USD 15.791 | 975 |
+| Cerdos de ciclo completo con vientres propios | 32,16 | lote de 10 por año | 2037 | 2039 | USD 56.591 | USD 820 | −USD 8.463 | 523 |
+| Fréjol de palo o maní intercalado en el maíz | 1,65 | ha | 2027 | 2034 | USD 331 | USD 1.198 | USD 1.311 | 41 |
+| Maíz en plano | 1,65 | ha | 2027 | 2027 | USD 0 | USD 0 | −USD 1.213 | 53 |
+| Arroz de invierno en el bajo | 1,00 | ha | 2027 | 2029 | USD 0 | USD 2.694 | USD 2.071 | 60 |
+| Plátano y yuca | 0,60 | ha | 2027 | 2029 | USD 50 | USD 2.682 | USD 2.509 | 27 |
+| Café bajo sombra en vegetación secundaria | 1,00 | ha | 2027 | 2028 | USD 0 | USD 1.524 | USD 1.262 | 55 |
+| Guadua en riberas y fondos de valle | 5,00 | ha | 2028 | 2029 | USD 0 | USD 0 | −USD 525 | 200 |
+| Guadua en laderas fuertes | 8,90 | ha | 2028 | 2029 | USD 0 | USD 0 | −USD 934 | 356 |
+| Guadua en el bajo | 3,60 | ha | 2028 | 2029 | USD 0 | USD 0 | −USD 378 | 144 |
+
+## 10. Evolución productiva anual
+
+### Propuesta A
+
+| Año | Pollitos | Galpón m² | Madres | Cerdos | Guadua ha | Cañas preservadas | Tilapia ha | Cacao ha | Chacinados t | Locales | Clientes |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2027 | 0 | 0 | 0,0 | 0 | 0,00 | 0 | 0,00 | 0,00 | 0,0 | 0 | 0 |
+| 2028 | 0 | 0 | 0,0 | 0 | 8,00 | 0 | 0,00 | 0,50 | 0,0 | 0 | 0 |
+| 2030 | 0 | 0 | 0,0 | 0 | 17,50 | 0 | 0,00 | 1,50 | 0,0 | 0 | 0 |
+| 2032 | 0 | 0 | 0,0 | 0 | 17,50 | 3.000 | 0,00 | 1,75 | 0,0 | 0 | 0 |
+| 2034 | 0 | 0 | 0,0 | 0 | 17,50 | 12.000 | 0,00 | 1,75 | 0,0 | 0 | 0 |
+| 2036 | 0 | 0 | 0,0 | 0 | 17,50 | 12.000 | 0,25 | 1,75 | 0,0 | 0 | 0 |
+| 2037 | 11.250 | 201 | 6,0 | 62 | 17,50 | 12.000 | 1,50 | 1,75 | 0,0 | 1 | 0 |
+| 2038 | 33.750 | 602 | 6,0 | 62 | 17,50 | 12.000 | 2,00 | 1,75 | 1,7 | 1 | 9 |
+| 2040 | 60.450 | 1.079 | 12,0 | 124 | 17,50 | 12.000 | 2,00 | 1,75 | 7,2 | 1 | 31 |
+| 2042 | 60.450 | 1.079 | 12,0 | 364 | 17,50 | 12.000 | 2,00 | 1,75 | 21,4 | 1 | 34 |
+| 2046 | 60.450 | 1.079 | 12,0 | 364 | 17,50 | 12.000 | 2,00 | 1,75 | 21,4 | 1 | 34 |
+| 2051 | 60.450 | 1.079 | 12,0 | 364 | 17,50 | 12.000 | 2,00 | 1,75 | 21,4 | 1 | 34 |
+
+### Propuesta B
+
+| Año | Pollitos | Galpón m² | Madres | Cerdos | Guadua ha | Cañas preservadas | Tilapia ha | Cacao ha | Chacinados t | Locales | Clientes |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2027 | 0 | 0 | 0,0 | 0 | 0,00 | 0 | 0,00 | 0,00 | 0,0 | 0 | 0 |
+| 2028 | 0 | 0 | 0,0 | 0 | 8,00 | 0 | 0,00 | 0,50 | 0,0 | 0 | 0 |
+| 2030 | 0 | 0 | 0,0 | 0 | 17,50 | 0 | 0,00 | 1,87 | 0,0 | 0 | 0 |
+| 2032 | 0 | 0 | 0,0 | 0 | 17,50 | 3.000 | 0,00 | 2,19 | 0,0 | 0 | 0 |
+| 2034 | 0 | 0 | 0,0 | 0 | 17,50 | 12.000 | 0,00 | 2,19 | 0,0 | 0 | 0 |
+| 2036 | 0 | 0 | 0,0 | 0 | 17,50 | 12.000 | 0,25 | 2,19 | 0,0 | 0 | 0 |
+| 2037 | 15.000 | 268 | 10,0 | 100 | 17,50 | 12.000 | 1,50 | 2,19 | 0,0 | 2 | 0 |
+| 2038 | 45.000 | 803 | 16,0 | 161 | 17,50 | 12.000 | 2,00 | 2,19 | 2,0 | 2 | 0 |
+| 2040 | 80.600 | 1.438 | 32,0 | 322 | 17,50 | 12.000 | 2,00 | 2,19 | 13,4 | 2 | 34 |
+| 2042 | 80.600 | 1.438 | 32,0 | 922 | 17,50 | 12.000 | 2,00 | 2,19 | 22,0 | 2 | 39 |
+| 2046 | 80.600 | 1.438 | 32,0 | 922 | 17,50 | 12.000 | 2,00 | 2,19 | 22,0 | 2 | 39 |
+| 2051 | 80.600 | 1.438 | 32,0 | 922 | 17,50 | 12.000 | 2,00 | 2,19 | 22,0 | 2 | 39 |
+
+### Propuesta C
+
+| Año | Pollitos | Galpón m² | Madres | Cerdos | Guadua ha | Cañas preservadas | Tilapia ha | Cacao ha | Chacinados t | Locales | Clientes |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2027 | 0 | 0 | 0,0 | 0 | 0,00 | 0 | 0,00 | 0,00 | 0,0 | 0 | 0 |
+| 2028 | 0 | 0 | 0,0 | 0 | 8,00 | 0 | 0,00 | 0,50 | 0,0 | 0 | 0 |
+| 2030 | 0 | 0 | 0,0 | 0 | 17,50 | 0 | 0,00 | 1,87 | 0,0 | 0 | 0 |
+| 2032 | 0 | 0 | 0,0 | 0 | 17,50 | 3.000 | 0,00 | 2,19 | 0,0 | 0 | 0 |
+| 2034 | 0 | 0 | 0,0 | 0 | 17,50 | 12.000 | 0,00 | 2,19 | 0,0 | 0 | 0 |
+| 2036 | 0 | 0 | 0,0 | 0 | 17,50 | 12.000 | 0,25 | 2,19 | 0,0 | 0 | 0 |
+| 2037 | 15.000 | 268 | 10,0 | 100 | 17,50 | 12.000 | 1,50 | 2,19 | 0,0 | 2 | 0 |
+| 2038 | 45.000 | 803 | 16,0 | 161 | 17,50 | 12.000 | 2,00 | 2,19 | 2,0 | 2 | 0 |
+| 2040 | 100.750 | 1.798 | 32,0 | 322 | 17,50 | 12.000 | 2,00 | 2,19 | 13,4 | 2 | 50 |
+| 2042 | 100.750 | 1.798 | 32,0 | 922 | 17,50 | 12.000 | 2,00 | 2,19 | 22,0 | 2 | 54 |
+| 2046 | 100.750 | 1.798 | 32,0 | 922 | 17,50 | 12.000 | 2,00 | 2,19 | 22,0 | 2 | 54 |
+| 2051 | 100.750 | 1.798 | 32,0 | 922 | 17,50 | 12.000 | 2,00 | 2,19 | 22,0 | 2 | 54 |
+
+## 11. Autoconsumo
+
+El autoconsumo es comida propia que la casa deja de comprar, valuada a precio de compra. No es dinero disponible.
+
+Propuesta A: USD 26.723 por año en régimen. Principales productos: pollo en canal (USD 5.222), arroz pilado (USD 2.560), cerdo en canal (USD 2.350), plátano y yuca (USD 2.277), huevos (USD 1.969), café oro (USD 1.524), tilapia (USD 1.254) y legumbres secas (USD 1.198).
+
+Propuesta B: USD 26.874 por año en régimen. Principales productos: pollo en canal (USD 5.222), arroz pilado (USD 2.694), plátano y yuca (USD 2.682), cerdo en canal (USD 2.350), huevos (USD 1.969), café oro (USD 1.524), tilapia (USD 1.254) y legumbres secas (USD 1.198).
+
+Propuesta C: USD 26.874 por año en régimen. Principales productos: pollo en canal (USD 5.222), arroz pilado (USD 2.694), plátano y yuca (USD 2.682), cerdo en canal (USD 2.350), huevos (USD 1.969), café oro (USD 1.524), tilapia (USD 1.254) y legumbres secas (USD 1.198).
+
+La casa todavía compra unos USD 13.800 por año de alimentos que la finca podría producir con más tierra: arroz, leche, queso, embutidos y maní.
+
+## 12. Comercialización
+
+La producción se vende a comercios minoristas independientes, instituciones y gastronomía, mayoristas, locales propios y compradores en origen. La red comercial empieza en 2037, con las carnes. Antes se vende en origen.
+
+| Indicador | A | B | C |
+|---|---|---|---|
+| Clientes en régimen | 34 | 39 | 54 |
+| Locales propios | Jipijapa 2037 | Jipijapa 2037 y Paján 2037 | Jipijapa 2037 y Paján 2037 |
+| Personal comercial (puestos) | 6,0 | 9,0 | 9,0 |
+| Facturación en régimen | USD 692.211 | USD 993.321 | USD 1.090.769 |
+
+Estrategias de canales y locales con la producción de A:
+
+| Estrategia | Efectivo externo | Ventas | Puestos |
+|---|---|---|---|
+| Solo mayoristas y distribuidores | USD 397.445 | USD 510.328 | 16,5 |
+| Solo comercio minorista independiente | USD 161.999 | USD 535.241 | 17,4 |
+| Solo institucional y gastronómico | USD 2.847.567 | USD 295.653 | 14,9 |
+| Solo locales propios | USD 716.400 | USD 474.540 | 16,3 |
+| Comercios e instituciones | USD 117.777 | USD 570.166 | 17,6 |
+| Comercios, instituciones y mayoristas, sin locales | USD 115.136 | USD 612.694 | 18,4 |
+| Comercios, instituciones y locales, sin mayoristas | USD 96.997 | USD 630.317 | 18,1 |
+| Estrategia integrada: la mezcla de canales de la propuesta | USD 96.997 | USD 692.211 | 19,4 |
+| Ningún local | USD 96.759 | USD 612.694 | 16,3 |
+| Red de la propuesta: Jipijapa desde 2037 | USD 96.997 | USD 692.211 | 19,4 |
+| Jipijapa y Paján desde 2037 | USD 106.946 | USD 710.221 | 21,4 |
+| Jipijapa, Paján y Pedro Pablo Gómez desde 2037 | USD 115.096 | USD 708.542 | 22,5 |
+| Cuatro locales desde 2037: Jipijapa, Paján, Pedro Pablo Gómez y Puerto López | USD 177.610 | USD 708.542 | 24,5 |
+
+La estrategia integrada elegida domina a las estrategias de un solo canal. Ningún contacto con establecimientos se hace en nombre de la Orden sin su autorización.
+
+## 13. Comparación de las tres propuestas
 
 | Indicador | A | B | C |
 |---|---|---|---|
@@ -212,264 +442,27 @@ Cada fila toma el plan de C y reemplaza solo las decisiones de un grupo por las 
 | Pollos y red comercial | −USD 36.292 | +USD 5.765 | −USD 967 |
 | Diferencia completa | −USD 36.292 | +USD 5.765 | −USD 967 |
 
-## 7. Desarrollo por actividad
+## 14. Alternativas estratégicas
 
-Régimen de 2042 a 2051. El aporte de cada actividad suma su facturación y su consumo propio valuado y descuenta su costo directo.
+- **A con respaldo financiero.** Presupuesto de USD 200.000 y USD 300.000. Efectivo externo USD 96.997, VAN económico USD 145.159, cobertura 44,0 %, 19,1 puestos. A favor: Conserva el mayor VAN económico medido y las transferencias sostenidas desde 2038. Deja capital autorizado sin aportar para cubrir escenarios adversos. Con caña a USD 5 sigue completa y rentable usando el respaldo. En contra: La cobertura queda en 44,0 % y el empleo en 19,1 puestos. El capital de respaldo queda inmovilizado como compromiso de la Orden. El respaldo no se aporta por defecto. Se usa solo si en un punto de decisión seguir con el plan tiene más VAN económico que adaptarlo, con lo ya invertido como costo hundido.
 
-### Propuesta A · A30 · mayor VAN económico
+- **C con transferencias tempranas.** Presupuesto de USD 300.000. Efectivo externo USD 296.812, VAN económico USD 133.429, cobertura 46,5 %, 20,0 puestos. A favor: Transfiere desde 2029 y sostiene las transferencias desde 2032. Tiene el mayor beneficio institucional neto medido y más autoconsumo por la quesería. En contra: Compromete USD 215.082 en 2027, antes de conocer precios, caña y contratación. Con precios 5 % más bajos pasa el tope de USD 300.000 y su VAN económico queda negativo. Si se elige y después los precios bajan, la mejor continuación medida queda en USD 4.707 de VAN económico. Se documenta como alternativa para una Orden que priorice transferencias tempranas y acepte más riesgo.
 
-| Actividad | Escala | Unidad | Inicio | Plena | Facturación | Consumo propio | Aporte | Jornales |
-|---|---|---|---|---|---|---|---|---|
-| Pollos parrilleros, módulo comercial | 604,50 | lote de 100 por año | 2037 | 2039 | USD 351.513 | USD 5.222 | USD 114.321 | 1.814 |
-| Chorizo artesanal parrillero | 21,40 | 1.000 kg por año | 2038 | 2042 | USD 162.918 | USD 384 | USD 146.450 | 646 |
-| Preservado y secado de caña | 12,00 | 1.000 cañas por año | 2032 | 2034 | USD 84.000 | USD 0 | USD 76.440 | 120 |
-| Tilapia en estanques del bajo | 2,00 | ha de espejo | 2036 | 2038 | USD 58.696 | USD 1.254 | USD 35.743 | 240 |
-| Procesado de maní | 4,90 | 1.000 lb por año | 2037 | 2038 | USD 9.327 | USD 279 | USD 8.834 | 29 |
-| Apicultura | 5,00 | 10 colmenas | 2027 | 2029 | USD 6.345 | USD 995 | USD 6.553 | 70 |
-| Cacao con riego por goteo | 1,75 | ha | 2028 | 2031 | USD 5.346 | USD 0 | USD 4.519 | 122 |
-| Huerta con riego en sectores rotados | 0,30 | ha | 2027 | 2037 | USD 5.169 | USD 3.243 | USD 7.159 | 246 |
-| Frutales: naranja, mandarina, limón, aguacate, guanábana, papaya y maracuyá | 0,87 | ha | 2027 | 2031 | USD 3.819 | USD 3.468 | USD 6.770 | 55 |
-| Gallinas ponedoras en el gallinero existente, para consumo propio | 1,00 | 100 aves | 2027 | 2027 | USD 1.407 | USD 1.969 | USD 297 | 5 |
-| Cerdos de ciclo completo en el segundo sitio de granjas | 24,00 | lote de 10 por año | 2041 | 2041 | USD 1.329 | USD 1.550 | −USD 46.009 | 390 |
-| Cerdos de ciclo completo con vientres propios | 12,37 | lote de 10 por año | 2037 | 2039 | USD 685 | USD 799 | −USD 23.721 | 201 |
-| Fréjol de palo o maní intercalado en el maíz | 1,60 | ha | 2027 | 2037 | USD 285 | USD 1.198 | USD 1.272 | 40 |
-| Maní de invierno en ladera abierta | 2,75 | ha | 2027 | 2028 | USD 70 | USD 0 | −USD 941 | 165 |
-| Maíz en plano | 1,60 | ha | 2027 | 2027 | USD 0 | USD 0 | −USD 1.176 | 51 |
-| Maíz en el borde del bajo | 0,05 | ha | 2033 | 2033 | USD 0 | USD 0 | −USD 37 | 2 |
-| Arroz de invierno en el bajo | 0,95 | ha | 2027 | 2029 | USD 0 | USD 2.560 | USD 1.967 | 57 |
-| Plátano y yuca | 0,50 | ha | 2027 | 2031 | USD 0 | USD 2.277 | USD 2.093 | 22 |
-| Café bajo sombra en vegetación secundaria | 1,00 | ha | 2027 | 2028 | USD 0 | USD 1.524 | USD 1.262 | 55 |
-| Guadua en riberas y fondos de valle | 5,00 | ha | 2028 | 2029 | USD 0 | USD 0 | −USD 525 | 200 |
-| Guadua en laderas fuertes | 8,90 | ha | 2028 | 2029 | USD 0 | USD 0 | −USD 934 | 356 |
-| Guadua en el bajo | 3,60 | ha | 2028 | 2029 | USD 0 | USD 0 | −USD 378 | 144 |
+- **C con contratación limitada.** Presupuesto de USD 300.000. Efectivo externo USD 203.377, VAN económico USD 133.506, cobertura 50,2 %, 25,2 puestos. A favor: Llega a 50,2 % de cobertura con hasta 395 jornales contratados por mes. Conserva USD 133.506 de VAN económico y resiste 9 de los 11 escenarios simples dentro de USD 300.000. En contra: Necesita USD 203.377 y la quesería depende de vender queso y de la ladera para pasturas. Cubre 2,8 puntos menos que la cobertura máxima. Es el respaldo natural de B y C si la contratación no pasa de 400 jornales por mes.
 
-### Propuesta B · B30 cobertura
+- **B con menos contratación.** Presupuesto de USD 200.000. Efectivo externo USD 162.632, VAN económico USD 134.820, cobertura 48,8 %, 23,5 puestos. A favor: 48,8 % de cobertura con USD 134.820 de VAN económico. En contra: Pide hasta 360 jornales contratados por mes. Frontera de cobertura.
 
-| Actividad | Escala | Unidad | Inicio | Plena | Facturación | Consumo propio | Aporte | Jornales |
-|---|---|---|---|---|---|---|---|---|
-| Pollos parrilleros, módulo comercial | 806,00 | lote de 100 por año | 2037 | 2039 | USD 472.057 | USD 5.222 | USD 152.941 | 2.418 |
-| Chorizo artesanal parrillero | 22,00 | 1.000 kg por año | 2038 | 2041 | USD 170.192 | USD 384 | USD 153.251 | 660 |
-| Preservado y secado de caña | 12,00 | 1.000 cañas por año | 2032 | 2034 | USD 84.000 | USD 0 | USD 76.440 | 120 |
-| Tilapia en estanques del bajo | 2,00 | ha de espejo | 2036 | 2038 | USD 58.741 | USD 1.254 | USD 35.788 | 240 |
-| Apicultura | 5,00 | 10 colmenas | 2027 | 2031 | USD 6.885 | USD 995 | USD 7.093 | 70 |
-| Cacao con riego por goteo | 2,19 | ha | 2028 | 2031 | USD 6.678 | USD 0 | USD 5.645 | 153 |
-| Huerta con riego en sectores rotados | 0,23 | ha | 2027 | 2028 | USD 3.209 | USD 3.133 | USD 5.406 | 189 |
-| Frutales: naranja, mandarina, limón, aguacate, guanábana, papaya y maracuyá | 3,77 | ha | 2029 | 2035 | USD 26.306 | USD 3.468 | USD 27.220 | 239 |
-| Gallinas ponedoras en el gallinero existente, para consumo propio | 1,00 | 100 aves | 2027 | 2027 | USD 1.393 | USD 1.969 | USD 269 | 5 |
-| Cerdos de ciclo completo en el segundo sitio de granjas | 60,00 | lote de 10 por año | 2041 | 2041 | USD 105.586 | USD 1.530 | −USD 15.686 | 975 |
-| Cerdos de ciclo completo con vientres propios | 32,16 | lote de 10 por año | 2037 | 2039 | USD 56.591 | USD 820 | −USD 8.407 | 523 |
-| Fréjol de palo o maní intercalado en el maíz | 1,65 | ha | 2027 | 2034 | USD 331 | USD 1.198 | USD 1.311 | 41 |
-| Maíz en plano | 1,65 | ha | 2027 | 2027 | USD 0 | USD 0 | −USD 1.213 | 53 |
-| Arroz de invierno en el bajo | 1,00 | ha | 2027 | 2029 | USD 0 | USD 2.694 | USD 2.071 | 60 |
-| Plátano y yuca | 0,60 | ha | 2027 | 2029 | USD 50 | USD 2.682 | USD 2.509 | 27 |
-| Café bajo sombra en vegetación secundaria | 1,00 | ha | 2027 | 2028 | USD 0 | USD 1.524 | USD 1.262 | 55 |
-| Guadua en riberas y fondos de valle | 5,00 | ha | 2028 | 2029 | USD 0 | USD 0 | −USD 525 | 200 |
-| Guadua en laderas fuertes | 8,90 | ha | 2028 | 2029 | USD 0 | USD 0 | −USD 934 | 356 |
-| Guadua en el bajo | 3,60 | ha | 2028 | 2029 | USD 0 | USD 0 | −USD 378 | 144 |
+- **B con contratación limitada.** Presupuesto de USD 200.000. Efectivo externo USD 175.707, VAN económico USD 120.712, cobertura 50,2 %, 25,0 puestos. A favor: 50,2 % de cobertura dentro de 400 jornales contratados por mes. En contra: Con caña a USD 5 no se encontró una continuación dentro de USD 200.000. Frontera de cobertura.
 
-### Propuesta C · Cobertura máxima
+- **A con más cobertura.** Presupuesto de USD 100.000. Efectivo externo USD 99.110, VAN económico USD 139.323, cobertura 44,3 %, 21,6 puestos. A favor: Suma 0,3 puntos de cobertura y 2,5 puestos sobre A. En contra: Cuesta USD 5.836 de VAN económico y deja USD 890 de holgura. Frontera de cobertura.
 
-| Actividad | Escala | Unidad | Inicio | Plena | Facturación | Consumo propio | Aporte | Jornales |
-|---|---|---|---|---|---|---|---|---|
-| Pollos parrilleros, módulo comercial | 1.007,50 | lote de 100 por año | 2037 | 2039 | USD 569.550 | USD 5.222 | USD 169.098 | 3.022 |
-| Chorizo artesanal parrillero | 22,00 | 1.000 kg por año | 2038 | 2041 | USD 170.192 | USD 384 | USD 153.251 | 660 |
-| Preservado y secado de caña | 12,00 | 1.000 cañas por año | 2032 | 2034 | USD 84.000 | USD 0 | USD 76.440 | 120 |
-| Tilapia en estanques del bajo | 2,00 | ha de espejo | 2036 | 2038 | USD 58.696 | USD 1.254 | USD 35.743 | 240 |
-| Apicultura | 5,00 | 10 colmenas | 2027 | 2031 | USD 6.885 | USD 995 | USD 7.093 | 70 |
-| Cacao con riego por goteo | 2,19 | ha | 2028 | 2031 | USD 6.678 | USD 0 | USD 5.645 | 153 |
-| Huerta con riego en sectores rotados | 0,23 | ha | 2027 | 2028 | USD 3.209 | USD 3.133 | USD 5.406 | 189 |
-| Frutales: naranja, mandarina, limón, aguacate, guanábana, papaya y maracuyá | 3,77 | ha | 2029 | 2035 | USD 26.306 | USD 3.468 | USD 27.220 | 239 |
-| Gallinas ponedoras en el gallinero existente, para consumo propio | 1,00 | 100 aves | 2027 | 2027 | USD 1.393 | USD 1.969 | USD 267 | 5 |
-| Cerdos de ciclo completo en el segundo sitio de granjas | 60,00 | lote de 10 por año | 2041 | 2041 | USD 105.586 | USD 1.530 | −USD 15.791 | 975 |
-| Cerdos de ciclo completo con vientres propios | 32,16 | lote de 10 por año | 2037 | 2039 | USD 56.591 | USD 820 | −USD 8.463 | 523 |
-| Fréjol de palo o maní intercalado en el maíz | 1,65 | ha | 2027 | 2034 | USD 331 | USD 1.198 | USD 1.311 | 41 |
-| Maíz en plano | 1,65 | ha | 2027 | 2027 | USD 0 | USD 0 | −USD 1.213 | 53 |
-| Arroz de invierno en el bajo | 1,00 | ha | 2027 | 2029 | USD 0 | USD 2.694 | USD 2.071 | 60 |
-| Plátano y yuca | 0,60 | ha | 2027 | 2029 | USD 50 | USD 2.682 | USD 2.509 | 27 |
-| Café bajo sombra en vegetación secundaria | 1,00 | ha | 2027 | 2028 | USD 0 | USD 1.524 | USD 1.262 | 55 |
-| Guadua en riberas y fondos de valle | 5,00 | ha | 2028 | 2029 | USD 0 | USD 0 | −USD 525 | 200 |
-| Guadua en laderas fuertes | 8,90 | ha | 2028 | 2029 | USD 0 | USD 0 | −USD 934 | 356 |
-| Guadua en el bajo | 3,60 | ha | 2028 | 2029 | USD 0 | USD 0 | −USD 378 | 144 |
-
-## 8. Evolución productiva anual
-
-### Propuesta A
-
-| Año | Pollitos | Galpón m² | Madres | Cerdos | Guadua ha | Cañas preservadas | Tilapia ha | Cacao ha | Chacinados t | Locales | Clientes |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| 2027 | 0 | 0 | 0,0 | 0 | 0,00 | 0 | 0,00 | 0,00 | 0,0 | 0 | 0 |
-| 2028 | 0 | 0 | 0,0 | 0 | 8,00 | 0 | 0,00 | 0,50 | 0,0 | 0 | 0 |
-| 2030 | 0 | 0 | 0,0 | 0 | 17,50 | 0 | 0,00 | 1,50 | 0,0 | 0 | 0 |
-| 2032 | 0 | 0 | 0,0 | 0 | 17,50 | 3.000 | 0,00 | 1,75 | 0,0 | 0 | 0 |
-| 2034 | 0 | 0 | 0,0 | 0 | 17,50 | 12.000 | 0,00 | 1,75 | 0,0 | 0 | 0 |
-| 2036 | 0 | 0 | 0,0 | 0 | 17,50 | 12.000 | 0,25 | 1,75 | 0,0 | 0 | 0 |
-| 2037 | 11.250 | 201 | 6,0 | 62 | 17,50 | 12.000 | 1,50 | 1,75 | 0,0 | 1 | 0 |
-| 2038 | 33.750 | 602 | 6,0 | 62 | 17,50 | 12.000 | 2,00 | 1,75 | 1,7 | 1 | 9 |
-| 2040 | 60.450 | 1.079 | 12,0 | 124 | 17,50 | 12.000 | 2,00 | 1,75 | 7,2 | 1 | 31 |
-| 2042 | 60.450 | 1.079 | 12,0 | 364 | 17,50 | 12.000 | 2,00 | 1,75 | 21,4 | 1 | 34 |
-| 2046 | 60.450 | 1.079 | 12,0 | 364 | 17,50 | 12.000 | 2,00 | 1,75 | 21,4 | 1 | 34 |
-
-### Propuesta B
-
-| Año | Pollitos | Galpón m² | Madres | Cerdos | Guadua ha | Cañas preservadas | Tilapia ha | Cacao ha | Chacinados t | Locales | Clientes |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| 2027 | 0 | 0 | 0,0 | 0 | 0,00 | 0 | 0,00 | 0,00 | 0,0 | 0 | 0 |
-| 2028 | 0 | 0 | 0,0 | 0 | 8,00 | 0 | 0,00 | 0,50 | 0,0 | 0 | 0 |
-| 2030 | 0 | 0 | 0,0 | 0 | 17,50 | 0 | 0,00 | 1,87 | 0,0 | 0 | 0 |
-| 2032 | 0 | 0 | 0,0 | 0 | 17,50 | 3.000 | 0,00 | 2,19 | 0,0 | 0 | 0 |
-| 2034 | 0 | 0 | 0,0 | 0 | 17,50 | 12.000 | 0,00 | 2,19 | 0,0 | 0 | 0 |
-| 2036 | 0 | 0 | 0,0 | 0 | 17,50 | 12.000 | 0,25 | 2,19 | 0,0 | 0 | 0 |
-| 2037 | 15.000 | 268 | 10,0 | 100 | 17,50 | 12.000 | 1,50 | 2,19 | 0,0 | 2 | 0 |
-| 2038 | 45.000 | 803 | 16,0 | 161 | 17,50 | 12.000 | 2,00 | 2,19 | 2,0 | 2 | 0 |
-| 2040 | 80.600 | 1.438 | 32,0 | 322 | 17,50 | 12.000 | 2,00 | 2,19 | 13,4 | 2 | 34 |
-| 2042 | 80.600 | 1.438 | 32,0 | 922 | 17,50 | 12.000 | 2,00 | 2,19 | 22,0 | 2 | 39 |
-| 2046 | 80.600 | 1.438 | 32,0 | 922 | 17,50 | 12.000 | 2,00 | 2,19 | 22,0 | 2 | 39 |
-
-### Propuesta C
-
-| Año | Pollitos | Galpón m² | Madres | Cerdos | Guadua ha | Cañas preservadas | Tilapia ha | Cacao ha | Chacinados t | Locales | Clientes |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| 2027 | 0 | 0 | 0,0 | 0 | 0,00 | 0 | 0,00 | 0,00 | 0,0 | 0 | 0 |
-| 2028 | 0 | 0 | 0,0 | 0 | 8,00 | 0 | 0,00 | 0,50 | 0,0 | 0 | 0 |
-| 2030 | 0 | 0 | 0,0 | 0 | 17,50 | 0 | 0,00 | 1,87 | 0,0 | 0 | 0 |
-| 2032 | 0 | 0 | 0,0 | 0 | 17,50 | 3.000 | 0,00 | 2,19 | 0,0 | 0 | 0 |
-| 2034 | 0 | 0 | 0,0 | 0 | 17,50 | 12.000 | 0,00 | 2,19 | 0,0 | 0 | 0 |
-| 2036 | 0 | 0 | 0,0 | 0 | 17,50 | 12.000 | 0,25 | 2,19 | 0,0 | 0 | 0 |
-| 2037 | 15.000 | 268 | 10,0 | 100 | 17,50 | 12.000 | 1,50 | 2,19 | 0,0 | 2 | 0 |
-| 2038 | 45.000 | 803 | 16,0 | 161 | 17,50 | 12.000 | 2,00 | 2,19 | 2,0 | 2 | 0 |
-| 2040 | 100.750 | 1.798 | 32,0 | 322 | 17,50 | 12.000 | 2,00 | 2,19 | 13,4 | 2 | 50 |
-| 2042 | 100.750 | 1.798 | 32,0 | 922 | 17,50 | 12.000 | 2,00 | 2,19 | 22,0 | 2 | 54 |
-| 2046 | 100.750 | 1.798 | 32,0 | 922 | 17,50 | 12.000 | 2,00 | 2,19 | 22,0 | 2 | 54 |
-
-## 9. Distribución territorial
-
-Cada actividad ocupa su clase de tierra. El sitio de granjas sur-sudeste queda dentro del bosque del bloque sur y necesita autorización de desmonte. El segundo sitio porcino está por ubicar. La guadua ocupa riberas, laderas fuertes y bajo. La tilapia ocupa el bajo. Café y cacao van en la vegetación secundaria.
-
-El mapa interactivo de la plataforma muestra los polígonos, el uso por propuesta y la vista 3D del relieve.
-
-## 10. Infraestructura
-
-| Obra | Costo | Vida útil (años) | Estado | A | B | C |
-|---|---|---|---|---|---|---|
-| Bodega seca y silos metálicos | USD 6.200 | 20 | proyectada | 2027 | 2027 | 2027 |
-| Molino de martillos y mezcladora de balanceado | USD 400 | 12 | proyectada | 2027 | 2027 | 2027 |
-| Despulpadora y marquesina de secado | USD 1.100 | 15 | proyectada | 2027 | 2027 | 2027 |
-| Extractor y equipo apícola | USD 600 | 15 | proyectada | 2027 | 2027 | 2027 |
-| Vivero bajo sombra | USD 800 | 10 | proyectada | 2027 | 2027 | 2027 |
-| Conducción y cabezal de riego | USD 1.200 | 10 | proyectada | 2027 | 2027 | 2027 |
-| Planta de balanceado de 1 a 2 t por hora | USD 8.729 | 15 | proyectada, pendiente de cotización | 2037 | 2037 | 2037 |
-| Sala de despiece, chacinados y faena de aves con permisos | USD 23.000 | 15 | proyectada, pendiente de habilitación sanitaria | 2038 | 2037 | 2037 |
-| Tostadora y molino para maní y café | USD 2.500 | 10 | proyectada | 2037 | no | no |
-| Planta de preservado y secado de caña | USD 17.250 | 15 | proyectada | 2032 | 2032 | 2032 |
-| Acondicionamiento del sitio de granjas: plataformas, agua, energía y cerco | USD 12.000 | 30 | proyectada, condicionada a Agrocalidad | 2037 | 2037 | 2037 |
-| Camino del seminario al sitio de granjas | USD 6.705 | 30 | proyectada | 2037 | 2037 | 2037 |
-| Faena avícola básica con frío chico | USD 6.000 | 15 | proyectada, pendiente de cotización y habilitación | 2037 | 2037 | 2037 |
-| Pruebas comercial y productiva con producción propia | USD 2.000 | 99 | proyectada | 2037 | 2037 | 2037 |
-| Segundo sitio de granjas para cerdos: plataforma, camino, agua, cerco y energía | USD 30.000 | 30 | condicionada: falta ubicar el sitio y la aprobación de Agrocalidad | 2041 | 2041 | 2041 |
-| Pozo somero adicional para riego, con bomba | USD 10.000 | 15 | condicionada a la licencia de agua | 2029 | 2029 | 2029 |
-| Segundo pozo somero adicional para riego | USD 10.000 | 15 | condicionada a la licencia de agua | 2030 | 2029 | 2029 |
-| Albarrada en la garganta del bajo (condicional) | USD 5.000 | 30 | condicionada a estudio hidráulico y autorización | 2028 | 2028 | 2028 |
-| Reservorio de riego de 6.000 m3 en el bajo, cargado en la época de lluvias | USD 20.000 | 30 | proyectada | 2034 | 2031 | 2031 |
-| Segundo reservorio de 6.000 m3 | USD 20.000 | 30 | proyectada | no | 2035 | 2035 |
-| Cosecha de lluvia de los techos de galpones con cisterna de 2.000 m3 | USD 13.400 | 20 | proyectada con los techos de los galpones | 2033 | 2031 | 2031 |
-
-El galpón se proyecta de caña guadua condicionado a cálculo estructural NEC-SE-GUADÚA, cotización de la caña y prueba de preservado.
-
-| Método del galpón | A | B | C |
-|---|---|---|---|
-| Guadua condicionada (propuesta) | USD 96.997 | USD 180.309 | USD 216.601 |
-| Todo convencional | USD 109.922 | USD 261.080 | USD 318.328 |
-| Todo de guadua | USD 105.772 | USD 184.284 | USD 209.630 |
-
-Con todo el galpón convencional las tres propuestas pasan su presupuesto con el plan fijo. Si la guadua no se aprueba, cada sección se hace convencional solo cuando la caja la paga con un mes de reserva.
-
-## 11. Recursos hídricos
-
-La bomba de 2 HP del pozo actual llena los 10.000 litros de los dos tanques en unas 3 horas: 3,3 m³ por hora. Con 8 horas de bombeo por día da unos 800 m³ por mes. El agua está comprobada. Como margen, el modelo cuenta en la seca el 70 %, unos 560 m³ por mes. Ese caudal abastece primero a la casa. Se pueden hacer más perforaciones: el plan suma dos pozos nuevos de 600 m³ por mes con el 80 % en la seca. Un arroyo casi permanente cruza el predio. El modelo no le asigna caudal y lo deja como margen.
-
-| Indicador | A | B | C |
-|---|---|---|---|
-| Demanda del mes más seco (m³) | 2.805 | 3.763 | 3.800 |
-| Capacidad de almacenamiento (m³) | 8.000 | 14.000 | 14.000 |
-| Faltante anual del año de régimen (m³) | 0 | 0 | 0 |
-| Obras de agua | pozo somero adicional para riego en 2029, segundo pozo somero adicional para riego en 2030, albarrada en la garganta del bajo en 2028, reservorio de riego de 6.000 m³ en el bajo en 2034 y cosecha de lluvia de los techos de galpones con cisterna de 2.000 m³ en 2033 | pozo somero adicional para riego en 2029, segundo pozo somero adicional para riego en 2029, albarrada en la garganta del bajo en 2028, reservorio de riego de 6.000 m³ en el bajo en 2031, segundo reservorio de 6.000 m³ en 2035 y cosecha de lluvia de los techos de galpones con cisterna de 2.000 m³ en 2031 | pozo somero adicional para riego en 2029, segundo pozo somero adicional para riego en 2029, albarrada en la garganta del bajo en 2028, reservorio de riego de 6.000 m³ en el bajo en 2031, segundo reservorio de 6.000 m³ en 2035 y cosecha de lluvia de los techos de galpones con cisterna de 2.000 m³ en 2031 |
-
-El balance mensual usa el caudal de los pozos en la seca y un margen hídrico de 1,1. Los pozos nuevos dependen de la licencia de agua y los estanques de la prueba de infiltración del bajo.
-
-## 12. Autoconsumo
-
-El autoconsumo es comida propia que la casa deja de comprar, valuada a precio de compra. No es dinero disponible.
-
-Propuesta A: USD 26.723 por año en régimen. Principales productos: pollo en canal (USD 5.222), arroz pilado (USD 2.560), cerdo en canal (USD 2.350), plátano y yuca (USD 2.277), huevos (USD 1.969), café oro (USD 1.524), tilapia (USD 1.254) y legumbres secas (USD 1.198).
-
-Propuesta B: USD 26.874 por año en régimen. Principales productos: pollo en canal (USD 5.222), arroz pilado (USD 2.694), plátano y yuca (USD 2.682), cerdo en canal (USD 2.350), huevos (USD 1.969), café oro (USD 1.524), tilapia (USD 1.254) y legumbres secas (USD 1.198).
-
-Propuesta C: USD 26.874 por año en régimen. Principales productos: pollo en canal (USD 5.222), arroz pilado (USD 2.694), plátano y yuca (USD 2.682), cerdo en canal (USD 2.350), huevos (USD 1.969), café oro (USD 1.524), tilapia (USD 1.254) y legumbres secas (USD 1.198).
-
-La casa todavía compra unos USD 13.800 por año de alimentos que la finca podría producir con más tierra: arroz, leche, queso, embutidos y maní.
-
-## 13. Comercialización
-
-La producción se vende a comercios minoristas independientes, instituciones y gastronomía, mayoristas, locales propios y compradores en origen. La red comercial empieza en 2037, con las carnes. Antes se vende en origen.
-
-| Indicador | A | B | C |
-|---|---|---|---|
-| Clientes en régimen | 34 | 39 | 54 |
-| Locales propios | Jipijapa 2037 | Jipijapa 2037 y Paján 2037 | Jipijapa 2037 y Paján 2037 |
-| Personal comercial (puestos) | 6,0 | 9,0 | 9,0 |
-| Facturación en régimen | USD 692.211 | USD 993.321 | USD 1.090.769 |
-
-Estrategias de canales y locales con la producción de A:
-
-| Estrategia | Efectivo externo | Ventas | Puestos |
-|---|---|---|---|
-| Solo mayoristas y distribuidores | USD 397.445 | USD 510.328 | 16,5 |
-| Solo comercio minorista independiente | USD 161.999 | USD 535.241 | 17,4 |
-| Solo institucional y gastronómico | USD 2.847.567 | USD 295.653 | 14,9 |
-| Solo locales propios | USD 716.400 | USD 474.540 | 16,3 |
-| Comercios e instituciones | USD 117.777 | USD 570.166 | 17,6 |
-| Comercios, instituciones y mayoristas, sin locales | USD 115.136 | USD 612.694 | 18,4 |
-| Comercios, instituciones y locales, sin mayoristas | USD 96.997 | USD 630.317 | 18,1 |
-| Estrategia integrada: la mezcla de canales que eligió la optimización | USD 96.997 | USD 692.211 | 19,4 |
-| Ningún local | USD 96.759 | USD 612.694 | 16,3 |
-| Red elegida por la optimización: Jipijapa desde 2037 | USD 96.997 | USD 692.211 | 19,4 |
-| Jipijapa y Paján desde 2037 | USD 106.946 | USD 710.221 | 21,4 |
-| Jipijapa, Paján y Pedro Pablo Gómez desde 2037 | USD 115.096 | USD 708.542 | 22,5 |
-| Cuatro locales desde 2037: Jipijapa, Paján, Pedro Pablo Gómez y Puerto López | USD 177.610 | USD 708.542 | 24,5 |
-
-La estrategia integrada elegida domina a las estrategias de un solo canal. Ningún contacto con establecimientos se hace en nombre de la Orden sin su autorización.
-
-## 14. Empleo
-
-| Indicador | A | B | C |
-|---|---|---|---|
-| Empleo remunerado (puestos) | 19,1 | 28,1 | 30,5 |
-| Productivos contratados | 13,1 | 19,1 | 21,5 |
-| Especializados de transformación | 3,2 | 3,1 | 3,1 |
-| Comerciales | 6,0 | 9,0 | 9,0 |
-| Personas permanentes | 11,2 | 17,9 | 20,3 |
-| Personas estacionales | 4,5 | 2,9 | 2,9 |
-| Pico de jornales contratados por mes | 330 | 486 | 536 |
-| Personas en el pico | 15,8 | 23,3 | 25,7 |
-| Meses con más de 400 jornales | 0 | 82 | 132 |
-
-Ninguna automatización tiene como fin principal sustituir trabajadores. La tecnología ayuda al trabajo: ventiladores, planta de alimento y frío.
-
-Costo laboral formal por jornal, con cargas de ley de 2027 (confirmar con un contador laboral):
-
-| Caso | USD por jornal |
-|---|---|
-| Jornal actual, sin cargas | 20,00 |
-| Estacional formal a USD 20 por día | 26,93 |
-| Permanente formal a USD 20 por día, desde el segundo año | 28,60 |
-| Permanente a tiempo completo con el piso del salario básico de 2027 (USD 500) | 32,92 |
-
-| VAN económico con jornal contratado de | A | B | C |
-|---|---|---|---|
-| USD 20 | USD 145.159 | USD 109.111 | USD 103.346 |
-| USD 25 | USD 102.270 | USD 49.595 | USD 36.688 |
-| USD 27 | USD 85.114 | USD 25.788 | USD 10.024 |
-| USD 32 | USD 42.225 | −USD 33.728 | −USD 56.635 |
+| Elección inicial | Lo que se aprende | Mejor decisión medida | Efectivo externo | VAN económico | Cobertura |
+|---|---|---|---|---|---|
+| C con transferencias tempranas | Precios 5 % más bajos, a fines de 2028 | Atrasar los pollos nuevos, achicar las cerdas 25 % y adelantar cerdos y chacinados | USD 293.227 | USD 4.707 | 38,1 % |
+| A | Precios 5 % más bajos | Seguir sin cambios | USD 99.048 | USD 76.856 | 36,2 % |
+| A | Caña curada a USD 5, en 2028 | Seguir con el respaldo de B | USD 154.246 | USD 31.529 | 37,6 % |
+| A | Caña curada a USD 5, en 2028 | Sin respaldo: pollos al 75 % y un año después, cerdas al 66 % y un año después | USD 103.984 | USD 1.056 | 33,3 % |
+| B con contratación limitada | Caña curada a USD 5, en 2028 | Ninguna de las continuaciones medidas entra en USD 200.000 | USD 246.405 | USD 15.945 | 40,6 % |
 
 ## 15. Inversiones, equipos y capital de trabajo
 
@@ -483,11 +476,11 @@ Costo laboral formal por jornal, con cargas de ley de 2027 (confirmar con un con
 | Presupuesto sin comprometer | USD 3.003 | USD 19.691 | USD 83.399 |
 | Reserva operativa en régimen | USD 50.939 | USD 75.429 | USD 83.410 |
 
-Principales partidas de inversión de A en 20 años, con capital de trabajo: pollos parrilleros, módulo comercial (USD 63.998), tilapia en estanques del bajo (USD 49.959), cerdos de ciclo completo en el segundo sitio de granjas (USD 36.976), segundo sitio de granjas para cerdos: plataforma, camino, agua, cerco y energía (USD 30.000), sala de despiece, chacinados y faena de aves con permisos (USD 23.000), reservorio de riego de 6.000 m3 en el bajo, cargado en la época de lluvias (USD 20.000), cerdos de ciclo completo con vientres propios (USD 19.064), planta de preservado y secado de caña (USD 17.250), locales propios: adecuación y equipamiento (USD 16.200), cosecha de lluvia de los techos de galpones con cisterna de 2.000 m3 (USD 13.400), acondicionamiento del sitio de granjas: plataformas, agua, energía y cerco (USD 12.000) y chorizo artesanal parrillero (USD 10.911).
+Principales partidas de inversión de A de 2027 a 2051, con capital de trabajo: pollos parrilleros, módulo comercial (USD 63.998), tilapia en estanques del bajo (USD 49.959), cerdos de ciclo completo en el segundo sitio de granjas (USD 36.976), segundo sitio de granjas para cerdos: plataforma, camino, agua, cerco y energía (USD 30.000), sala de despiece, chacinados y faena de aves con permisos (USD 23.000), reservorio de riego de 6.000 m3 en el bajo, cargado en la época de lluvias (USD 20.000), cerdos de ciclo completo con vientres propios (USD 19.064), planta de preservado y secado de caña (USD 17.250), locales propios: adecuación y equipamiento (USD 16.200), cosecha de lluvia de los techos de galpones con cisterna de 2.000 m3 (USD 13.400), acondicionamiento del sitio de granjas: plataformas, agua, energía y cerco (USD 12.000) y chorizo artesanal parrillero (USD 10.911).
 
-Principales partidas de inversión de B en 20 años, con capital de trabajo: cerdos de ciclo completo en el segundo sitio de granjas (USD 92.439), pollos parrilleros, módulo comercial (USD 85.332), tilapia en estanques del bajo (USD 49.959), cerdos de ciclo completo con vientres propios (USD 49.545), locales propios: adecuación y equipamiento (USD 32.400), segundo sitio de granjas para cerdos: plataforma, camino, agua, cerco y energía (USD 30.000), sala de despiece, chacinados y faena de aves con permisos (USD 23.000), reservorio de riego de 6.000 m3 en el bajo, cargado en la época de lluvias (USD 20.000), segundo reservorio de 6.000 m3 (USD 20.000), planta de preservado y secado de caña (USD 17.250), cosecha de lluvia de los techos de galpones con cisterna de 2.000 m3 (USD 13.400) y acondicionamiento del sitio de granjas: plataformas, agua, energía y cerco (USD 12.000).
+Principales partidas de inversión de B de 2027 a 2051, con capital de trabajo: cerdos de ciclo completo en el segundo sitio de granjas (USD 92.439), pollos parrilleros, módulo comercial (USD 85.332), tilapia en estanques del bajo (USD 49.959), cerdos de ciclo completo con vientres propios (USD 49.545), locales propios: adecuación y equipamiento (USD 32.400), segundo sitio de granjas para cerdos: plataforma, camino, agua, cerco y energía (USD 30.000), sala de despiece, chacinados y faena de aves con permisos (USD 23.000), reservorio de riego de 6.000 m3 en el bajo, cargado en la época de lluvias (USD 20.000), segundo reservorio de 6.000 m3 (USD 20.000), planta de preservado y secado de caña (USD 17.250), cosecha de lluvia de los techos de galpones con cisterna de 2.000 m3 (USD 13.400) y acondicionamiento del sitio de granjas: plataformas, agua, energía y cerco (USD 12.000).
 
-Principales partidas de inversión de C en 20 años, con capital de trabajo: pollos parrilleros, módulo comercial (USD 106.665), cerdos de ciclo completo en el segundo sitio de granjas (USD 92.439), tilapia en estanques del bajo (USD 49.959), cerdos de ciclo completo con vientres propios (USD 49.545), locales propios: adecuación y equipamiento (USD 32.400), segundo sitio de granjas para cerdos: plataforma, camino, agua, cerco y energía (USD 30.000), sala de despiece, chacinados y faena de aves con permisos (USD 23.000), reservorio de riego de 6.000 m3 en el bajo, cargado en la época de lluvias (USD 20.000), segundo reservorio de 6.000 m3 (USD 20.000), planta de preservado y secado de caña (USD 17.250), cosecha de lluvia de los techos de galpones con cisterna de 2.000 m3 (USD 13.400) y acondicionamiento del sitio de granjas: plataformas, agua, energía y cerco (USD 12.000).
+Principales partidas de inversión de C de 2027 a 2051, con capital de trabajo: pollos parrilleros, módulo comercial (USD 106.665), cerdos de ciclo completo en el segundo sitio de granjas (USD 92.439), tilapia en estanques del bajo (USD 49.959), cerdos de ciclo completo con vientres propios (USD 49.545), locales propios: adecuación y equipamiento (USD 32.400), segundo sitio de granjas para cerdos: plataforma, camino, agua, cerco y energía (USD 30.000), sala de despiece, chacinados y faena de aves con permisos (USD 23.000), reservorio de riego de 6.000 m3 en el bajo, cargado en la época de lluvias (USD 20.000), segundo reservorio de 6.000 m3 (USD 20.000), planta de preservado y secado de caña (USD 17.250), cosecha de lluvia de los techos de galpones con cisterna de 2.000 m3 (USD 13.400) y acondicionamiento del sitio de granjas: plataformas, agua, energía y cerco (USD 12.000).
 
 ## 16. Rentabilidad
 
@@ -565,7 +558,39 @@ La Orden aporta solo el déficit de la caja mensual y lo necesario para mantener
 
 Ninguna propuesta llega al 60 % del gasto. La brecha en régimen es USD 60.223 en A, USD 27.136 en B y USD 26.169 en C.
 
-## 19. Cronograma
+## 19. Empleo
+
+| Indicador | A | B | C |
+|---|---|---|---|
+| Empleo remunerado (puestos) | 19,1 | 28,1 | 30,5 |
+| Productivos contratados | 13,1 | 19,1 | 21,5 |
+| Especializados de transformación | 3,2 | 3,1 | 3,1 |
+| Comerciales | 6,0 | 9,0 | 9,0 |
+| Personas permanentes | 11,2 | 17,9 | 20,3 |
+| Personas estacionales | 4,5 | 2,9 | 2,9 |
+| Pico de jornales contratados por mes | 330 | 486 | 536 |
+| Personas en el pico | 15,8 | 23,3 | 25,7 |
+| Meses con más de 400 jornales | 0 | 82 | 132 |
+
+Ninguna automatización tiene como fin principal sustituir trabajadores. La tecnología ayuda al trabajo: ventiladores, planta de alimento y frío.
+
+Costo laboral formal por jornal, con cargas de ley de 2027 (confirmar con un contador laboral):
+
+| Caso | USD por jornal |
+|---|---|
+| Jornal actual, sin cargas | 20,00 |
+| Estacional formal a USD 20 por día | 26,93 |
+| Permanente formal a USD 20 por día, desde el segundo año | 28,60 |
+| Permanente a tiempo completo con el piso del salario básico de 2027 (USD 500) | 32,92 |
+
+| VAN económico con jornal contratado de | A | B | C |
+|---|---|---|---|
+| USD 20 | USD 145.159 | USD 109.111 | USD 103.346 |
+| USD 25 | USD 102.270 | USD 49.595 | USD 36.688 |
+| USD 27 | USD 85.114 | USD 25.788 | USD 10.024 |
+| USD 32 | USD 42.225 | −USD 33.728 | −USD 56.635 |
+
+## 20. Cronograma
 
 ### Propuesta A
 
@@ -725,7 +750,122 @@ Hitos: máximo déficit de caja en noviembre de 2037, primer flujo anual positiv
 
 Hitos: máximo déficit de caja en noviembre de 2038, primer flujo anual positivo en 2033, primer excedente transferible en 2041, plena producción en 2042, primera transferencia al seminario en 2039, transferencias todos los años desde en 2039 y maduración de las transferencias en 2042.
 
-## 20. Escenarios adversos
+## 21. Plan ejecutable y decisiones condicionadas
+
+### Propuesta A · Eficiencia económica
+
+| Etapa | Años | Empiezan | Obras | Inversión | Aporte externo | Aporte acumulado | Transferencias |
+|---|---|---|---|---|---|---|---|
+| Arranque | 2027-2027 | arroz, café, frutales, gallinas ponedoras, huerta, legumbres, miel, maní de invierno, maíz y plátano | despulpadora de café, bodega y silos, extractor apícola, molino chico, cabezal de riego y vivero | USD 19.031 | USD 26.019 | USD 26.019 | USD 0 |
+| Plantaciones, agua y primeras obras | 2028-2031 | cacao, guadua del bajo, guadua de laderas fuertes y guadua de riberas | albarrada, pozo 2 y pozo 3 | USD 41.519 | USD 62.735 | USD 88.754 | USD 0 |
+| Preservado de caña y primeras transferencias | 2032-2036 | maíz del borde del bajo, preservado de caña y tilapia | planta de preservado, primer reservorio y cosecha de lluvia de los techos | USD 66.245 | USD 1.071 | USD 89.825 | USD 64.751 |
+| Carnes y transformación | 2037-2041 | cerdas madres, cerdos del segundo sitio, chorizo parrillero, maní tostado y pollos | camino al sitio de granjas, planta de balanceado, pruebas comercial y productiva, sala de despiece y chacinados, faena avícola básica, sitio de granjas, segundo sitio porcino y tostadora de maní | USD 290.711 | USD 7.172 | USD 96.997 | USD 203.142 |
+| Régimen | 2042-2051 | ninguna | ninguna | USD 118.067 | USD 0 | USD 96.997 | USD 1.387.747 |
+
+| Cuándo | Decisión | Responsable | Depende de | Inversión que habilita | Condición | Si se cumple | Si no se cumple |
+|---|---|---|---|---|---|---|---|
+| Enero a junio de 2027 | Obra avícola y granja porcina comercial | Padre administrador con veterinario autorizado | Respuesta de Agrocalidad; Autorización del desmonte; Verificación territorial y térmica del diseño avícola | USD 48.705 | Respuesta escrita de Agrocalidad sobre distancias y autorización del desmonte del sitio sur-sudeste. | Se mantiene el sitio y el calendario de las carnes. | Se busca otro sitio con los mismos módulos. Las carnes se corren hasta tenerlo y el resto del plan sigue. |
+| Antes de julio de 2028 | Pozos 2 y 3 y superficie regada | Padre administrador | Licencia de uso del agua | USD 20.000 | Licencia de uso del agua para los pozos nuevos. El agua está comprobada. | Se construyen los pozos en el año del plan. | Más reservorio o menos superficie regada hasta tener la licencia. El cacao con riego se reduce primero. |
+| Junio de 2027 | Estanques de tilapia (2 ha) | Encargado de granja | Infiltración del bajo | USD 57.918 | Infiltración del bajo de 2,5 mm por día o menos durante una semana de seca. | Estanques sin revestir. | Revestimiento o menos superficie de estanques. La superficie aprobada de 2 ha no se amplía. |
+| Diciembre de 2028 | Expansión de la guadua | Superior de la Orden con el padre administrador | Prendimiento de la guadua; Comprador de caña; Inventario del guadual existente | USD 2.625 | Prendimiento de la primera plantación medido por matas y carta de intención de un comprador profesional de caña antes de enero de 2028. | Se completa la plantación del plan en riberas, laderas fuertes y bajo. | Se replanta lo perdido y la expansión se detiene sin carta de intención. El caso sin comprador deja a todas las propuestas fuera de su presupuesto. |
+| Antes de septiembre de 2031 | Planta de preservado de caña | Superior de la Orden con el padre administrador | Comprador de caña | USD 31.072 | Contrato escrito de volumen, precio y calidad y cañas maduras suficientes para ese volumen. | Se construye la planta con personal contratado especializado. | La caña se vende rolliza o curada en origen y se posterga la planta. |
+| Cada sección del galpón | Método constructivo del galpón | Padre administrador | Presupuesto de galpones; Verificación territorial y térmica del diseño avícola | no corresponde | Cálculo estructural NEC-SE-GUADÚA firmado, cotización de la caña y prueba de preservado aprobada. | Sección de caña guadua con el presupuesto del plan. | Sección convencional solo si la caja acumulada conserva un mes de reserva. Con todo el galpón convencional el plan fijo pide USD 109.922 y pasa el presupuesto: se atrasan secciones hasta que la caja las pague. |
+| Antes de julio de 2036 | Pollos de engorde | Responsable comercial con el padre administrador | Pruebas comerciales con lotes propios en comercios e instituciones; Locales propios y mayoristas | USD 102.763 | Precio, volumen y plazo de pago relevados por escrito en comercios e instituciones, y caja con un mes de reserva después de pagar la obra. | Primer bloque de galpón y ampliación por secciones con lotes vendidos y cobrados. | Se atrasa un año y se vuelve a medir. Con precios 5 % más bajos A sigue dentro del presupuesto sin cambios. |
+| Antes de julio de 2037 | Cerdas madres y chacinados | Padre administrador | Pruebas comerciales con lotes propios en comercios e instituciones; Personal para contratar por oficio | USD 113.309 | Habilitación sanitaria de la sala, contratación de personal especializado de chacinados y venta de lechones o carne probada. | Se incorporan las madres del plan. | Se achican las madres y se posterga la sala de chacinados. |
+| Desde 2027 | Contratación | Padre administrador | Personal para contratar por oficio | no corresponde | Personal registrado por oficio para el calendario de cada etapa: hasta 330 jornales contratados por mes y unas 15,8 personas en el mes de mayor trabajo, a USD 20 por jornal. | Se contrata según el plan anual. | El plan entra en 400 jornales por mes. |
+| Cada diciembre | Transferencias al seminario | Superior de la Orden | ninguna validación previa | no corresponde | Caja de la explotación por encima de la reserva de un mes de egresos, del fondo de reposición y de los déficits que todavía vengan. | Se transfiere el excedente. | No se transfiere ese año. La reserva y el fondo se arman con fondos propios. |
+| Cada año | Aportes de la Orden | Superior de la Orden | ninguna validación previa | no corresponde | Déficit de caja comprobado contra el plan y efectivo externo acumulado por debajo de USD 100.000. | Se aporta solo el déficit del mes y la reserva de un mes. | Si una ampliación llevaría el acumulado por encima del presupuesto, la ampliación se posterga. El presupuesto no se supera. |
+
+### Propuesta B · Mayor cobertura institucional
+
+| Etapa | Años | Empiezan | Obras | Inversión | Aporte externo | Aporte acumulado | Transferencias |
+|---|---|---|---|---|---|---|---|
+| Arranque | 2027-2027 | arroz, café, gallinas ponedoras, huerta, legumbres, miel, maíz y plátano | despulpadora de café, bodega y silos, extractor apícola, molino chico, cabezal de riego y vivero | USD 18.067 | USD 26.357 | USD 26.357 | USD 0 |
+| Plantaciones, agua y primeras obras | 2028-2031 | cacao, frutales, guadua del bajo, guadua de laderas fuertes y guadua de riberas | albarrada, pozo 2, pozo 3, primer reservorio y cosecha de lluvia de los techos | USD 78.727 | USD 115.400 | USD 141.757 | USD 0 |
+| Preservado de caña y primeras transferencias | 2032-2036 | preservado de caña y tilapia | planta de preservado y segundo reservorio | USD 56.626 | USD 883 | USD 142.641 | USD 0 |
+| Carnes y transformación | 2037-2041 | cerdas madres, cerdos del segundo sitio, chorizo parrillero y pollos | camino al sitio de granjas, planta de balanceado, pruebas comercial y productiva, sala de despiece y chacinados, faena avícola básica, sitio de granjas y segundo sitio porcino | USD 413.152 | USD 37.668 | USD 180.309 | USD 92.742 |
+| Régimen | 2042-2051 | ninguna | ninguna | USD 162.792 | USD 0 | USD 180.309 | USD 1.717.104 |
+
+| Cuándo | Decisión | Responsable | Depende de | Inversión que habilita | Condición | Si se cumple | Si no se cumple |
+|---|---|---|---|---|---|---|---|
+| Enero a junio de 2027 | Obra avícola y granja porcina comercial | Padre administrador con veterinario autorizado | Respuesta de Agrocalidad; Autorización del desmonte; Verificación territorial y térmica del diseño avícola | USD 48.705 | Respuesta escrita de Agrocalidad sobre distancias y autorización del desmonte del sitio sur-sudeste. | Se mantiene el sitio y el calendario de las carnes. | Se busca otro sitio con los mismos módulos. Las carnes se corren hasta tenerlo y el resto del plan sigue. |
+| Antes de julio de 2028 | Pozos 2 y 3 y superficie regada | Padre administrador | Licencia de uso del agua | USD 20.000 | Licencia de uso del agua para los pozos nuevos. El agua está comprobada. | Se construyen los pozos en el año del plan. | Más reservorio o menos superficie regada hasta tener la licencia. El cacao con riego se reduce primero. |
+| Junio de 2027 | Estanques de tilapia (2 ha) | Encargado de granja | Infiltración del bajo | USD 57.918 | Infiltración del bajo de 2,5 mm por día o menos durante una semana de seca. | Estanques sin revestir. | Revestimiento o menos superficie de estanques. La superficie aprobada de 2 ha no se amplía. |
+| Diciembre de 2028 | Expansión de la guadua | Superior de la Orden con el padre administrador | Prendimiento de la guadua; Comprador de caña; Inventario del guadual existente | USD 2.625 | Prendimiento de la primera plantación medido por matas y carta de intención de un comprador profesional de caña antes de enero de 2028. | Se completa la plantación del plan en riberas, laderas fuertes y bajo. | Se replanta lo perdido y la expansión se detiene sin carta de intención. El caso sin comprador deja a todas las propuestas fuera de su presupuesto. |
+| Antes de septiembre de 2031 | Planta de preservado de caña | Superior de la Orden con el padre administrador | Comprador de caña | USD 31.072 | Contrato escrito de volumen, precio y calidad y cañas maduras suficientes para ese volumen. | Se construye la planta con personal contratado especializado. | La caña se vende rolliza o curada en origen y se posterga la planta. |
+| Cada sección del galpón | Método constructivo del galpón | Padre administrador | Presupuesto de galpones; Verificación territorial y térmica del diseño avícola | no corresponde | Cálculo estructural NEC-SE-GUADÚA firmado, cotización de la caña y prueba de preservado aprobada. | Sección de caña guadua con el presupuesto del plan. | Sección convencional solo si la caja acumulada conserva un mes de reserva. Con todo el galpón convencional el plan fijo pide USD 261.080 y pasa el presupuesto: se atrasan secciones hasta que la caja las pague. |
+| Antes de julio de 2036 | Pollos de engorde | Responsable comercial con el padre administrador | Pruebas comerciales con lotes propios en comercios e instituciones; Locales propios y mayoristas | USD 131.443 | Precio, volumen y plazo de pago relevados por escrito en comercios e instituciones, y caja con un mes de reserva después de pagar la obra. | Primer bloque de galpón y ampliación por secciones con lotes vendidos y cobrados. | Se atrasa un año y se vuelve a medir. Con precios 5 % más bajos B sigue dentro del presupuesto sin cambios. |
+| Antes de julio de 2036 | Cerdas madres y chacinados | Padre administrador | Pruebas comerciales con lotes propios en comercios e instituciones; Personal para contratar por oficio | USD 235.064 | Habilitación sanitaria de la sala, contratación de personal especializado de chacinados y venta de lechones o carne probada. | Se incorporan las madres del plan. | Se achican las madres y se posterga la sala de chacinados. |
+| Desde 2027 | Contratación | Padre administrador | Personal para contratar por oficio | no corresponde | Personal registrado por oficio para el calendario de cada etapa: hasta 486 jornales contratados por mes y unas 23,3 personas en el mes de mayor trabajo, a USD 20 por jornal. | Se contrata según el plan anual. | Si en la zona no se consiguen más de 400 jornales por mes, se aplica la variante B con contratación limitada (50,2 % de cobertura). |
+| Cada diciembre | Transferencias al seminario | Superior de la Orden | ninguna validación previa | no corresponde | Caja de la explotación por encima de la reserva de un mes de egresos, del fondo de reposición y de los déficits que todavía vengan. | Se transfiere el excedente. | No se transfiere ese año. La reserva y el fondo se arman con fondos propios. |
+| Cada año | Aportes de la Orden | Superior de la Orden | ninguna validación previa | no corresponde | Déficit de caja comprobado contra el plan y efectivo externo acumulado por debajo de USD 200.000. | Se aporta solo el déficit del mes y la reserva de un mes. | Si una ampliación llevaría el acumulado por encima del presupuesto, la ampliación se posterga. El presupuesto no se supera. |
+
+### Propuesta C · Máxima cobertura y empleo
+
+| Etapa | Años | Empiezan | Obras | Inversión | Aporte externo | Aporte acumulado | Transferencias |
+|---|---|---|---|---|---|---|---|
+| Arranque | 2027-2027 | arroz, café, gallinas ponedoras, huerta, legumbres, miel, maíz y plátano | despulpadora de café, bodega y silos, extractor apícola, molino chico, cabezal de riego y vivero | USD 18.067 | USD 26.357 | USD 26.357 | USD 0 |
+| Plantaciones, agua y primeras obras | 2028-2031 | cacao, frutales, guadua del bajo, guadua de laderas fuertes y guadua de riberas | albarrada, pozo 2, pozo 3, primer reservorio y cosecha de lluvia de los techos | USD 78.727 | USD 115.400 | USD 141.757 | USD 0 |
+| Preservado de caña y primeras transferencias | 2032-2036 | preservado de caña y tilapia | planta de preservado y segundo reservorio | USD 56.626 | USD 883 | USD 142.641 | USD 0 |
+| Carnes y transformación | 2037-2041 | cerdas madres, cerdos del segundo sitio, chorizo parrillero y pollos | camino al sitio de granjas, planta de balanceado, pruebas comercial y productiva, sala de despiece y chacinados, faena avícola básica, sitio de granjas y segundo sitio porcino | USD 434.485 | USD 73.960 | USD 216.601 | USD 91.467 |
+| Régimen | 2042-2051 | ninguna | ninguna | USD 175.592 | USD 0 | USD 216.601 | USD 1.726.773 |
+
+| Cuándo | Decisión | Responsable | Depende de | Inversión que habilita | Condición | Si se cumple | Si no se cumple |
+|---|---|---|---|---|---|---|---|
+| Enero a junio de 2027 | Obra avícola y granja porcina comercial | Padre administrador con veterinario autorizado | Respuesta de Agrocalidad; Autorización del desmonte; Verificación territorial y térmica del diseño avícola | USD 48.705 | Respuesta escrita de Agrocalidad sobre distancias y autorización del desmonte del sitio sur-sudeste. | Se mantiene el sitio y el calendario de las carnes. | Se busca otro sitio con los mismos módulos. Las carnes se corren hasta tenerlo y el resto del plan sigue. |
+| Antes de julio de 2028 | Pozos 2 y 3 y superficie regada | Padre administrador | Licencia de uso del agua | USD 20.000 | Licencia de uso del agua para los pozos nuevos. El agua está comprobada. | Se construyen los pozos en el año del plan. | Más reservorio o menos superficie regada hasta tener la licencia. El cacao con riego se reduce primero. |
+| Junio de 2027 | Estanques de tilapia (2 ha) | Encargado de granja | Infiltración del bajo | USD 57.918 | Infiltración del bajo de 2,5 mm por día o menos durante una semana de seca. | Estanques sin revestir. | Revestimiento o menos superficie de estanques. La superficie aprobada de 2 ha no se amplía. |
+| Diciembre de 2028 | Expansión de la guadua | Superior de la Orden con el padre administrador | Prendimiento de la guadua; Comprador de caña; Inventario del guadual existente | USD 2.625 | Prendimiento de la primera plantación medido por matas y carta de intención de un comprador profesional de caña antes de enero de 2028. | Se completa la plantación del plan en riberas, laderas fuertes y bajo. | Se replanta lo perdido y la expansión se detiene sin carta de intención. El caso sin comprador deja a todas las propuestas fuera de su presupuesto. |
+| Antes de septiembre de 2031 | Planta de preservado de caña | Superior de la Orden con el padre administrador | Comprador de caña | USD 31.072 | Contrato escrito de volumen, precio y calidad y cañas maduras suficientes para ese volumen. | Se construye la planta con personal contratado especializado. | La caña se vende rolliza o curada en origen y se posterga la planta. |
+| Cada sección del galpón | Método constructivo del galpón | Padre administrador | Presupuesto de galpones; Verificación territorial y térmica del diseño avícola | no corresponde | Cálculo estructural NEC-SE-GUADÚA firmado, cotización de la caña y prueba de preservado aprobada. | Sección de caña guadua con el presupuesto del plan. | Sección convencional solo si la caja acumulada conserva un mes de reserva. Con todo el galpón convencional el plan fijo pide USD 318.328 y pasa el presupuesto: se atrasan secciones hasta que la caja las pague. |
+| Antes de julio de 2036 | Pollos de engorde | Responsable comercial con el padre administrador | Pruebas comerciales con lotes propios en comercios e instituciones; Locales propios y mayoristas | USD 160.121 | Precio, volumen y plazo de pago relevados por escrito en comercios e instituciones, y caja con un mes de reserva después de pagar la obra. | Primer bloque de galpón y ampliación por secciones con lotes vendidos y cobrados. | Se atrasa un año y se vuelve a medir. Con precios 5 % más bajos C sigue dentro del presupuesto sin cambios, con VAN económico negativo. |
+| Antes de julio de 2036 | Cerdas madres y chacinados | Padre administrador | Pruebas comerciales con lotes propios en comercios e instituciones; Personal para contratar por oficio | USD 235.064 | Habilitación sanitaria de la sala, contratación de personal especializado de chacinados y venta de lechones o carne probada. | Se incorporan las madres del plan. | Se achican las madres y se posterga la sala de chacinados. |
+| Desde 2027 | Contratación | Padre administrador | Personal para contratar por oficio | no corresponde | Personal registrado por oficio para el calendario de cada etapa: hasta 536 jornales contratados por mes y unas 25,7 personas en el mes de mayor trabajo, a USD 20 por jornal. | Se contrata según el plan anual. | Si en la zona no se consiguen más de 400 jornales por mes, se aplica la variante C con contratación limitada (50,2 % de cobertura). |
+| Cada diciembre | Transferencias al seminario | Superior de la Orden | ninguna validación previa | no corresponde | Caja de la explotación por encima de la reserva de un mes de egresos, del fondo de reposición y de los déficits que todavía vengan. | Se transfiere el excedente. | No se transfiere ese año. La reserva y el fondo se arman con fondos propios. |
+| Cada año | Aportes de la Orden | Superior de la Orden | ninguna validación previa | no corresponde | Déficit de caja comprobado contra el plan y efectivo externo acumulado por debajo de USD 300.000. | Se aporta solo el déficit del mes y la reserva de un mes. | Si una ampliación llevaría el acumulado por encima del presupuesto, la ampliación se posterga. El presupuesto no se supera. |
+
+Responsables: el Superior de la Orden con dos padres decide en cada punto de decisión; el padre administrador lleva trámites, compras y cotizaciones; el encargado de granja lleva la producción y las pruebas; el responsable comercial lleva la red y las pruebas comerciales; un veterinario autorizado acompaña la sanidad.
+
+### Plan de 2027
+
+| Trimestre | Tarea | Responsable | Validación |
+|---|---|---|---|
+| T1 | Consulta preliminar a Agrocalidad sobre el sitio avícola y el segundo sitio porcino, para las carnes de 2037 | Padre administrador con veterinario autorizado | V4 |
+| T1 | Inventario del guadual existente cerca de Lepanto | Encargado de granja | V8 |
+| T1 | Inventario de aguacates, naranjos y limoneros existentes | Encargado de granja | V11 |
+| T1 | Registro de personas disponibles por oficio para el calendario de contratación | Padre administrador | V14 |
+| T1 | Trámite de agua para los pozos y el riego | Padre administrador |  |
+| T1 | Siembra de 1,6 ha de maíz, 0,25 ha de arroz, 0,45 ha de legumbres, 0,3 ha de plátano, 0,15 ha de huerta, 0,5 ha de café, 0,5 ha de frutales y 1,75 ha de maní de invierno | Encargado de cultivos |  |
+| T1 | Compra de 10 colmenas y 100 gallinas para el gallinero existente | Encargado de granja |  |
+| T2 | Obras de 2027: bodega y silos, molino de martillos y mezcladora chicos, despulpadora y marquesina de secado de café, extractor apícola, vivero bajo sombra y conducción y cabezal de riego | Contratista con la cuadrilla |  |
+| T2 | Prueba de infiltración del bajo | Encargado de granja | V2 |
+| T2 | Chusquines de guadua en el vivero para la plantación de 2028 | Trabajadores de la Orden |  |
+| T3 | Reunión con el comprador potencial de caña y gestión de la carta de intención | Superior de la Orden con el padre administrador | V12 |
+| T3 | Preparación de riberas, laderas fuertes y bajo para la plantación de guadua y parcelas de control de prendimiento | Trabajadores de la Orden | V13 |
+| T4 | Venta en origen de huevos, miel, maní en cáscara y maíz | Padre administrador |  |
+| T4 | Revisión de la Orden en enero de 2028 antes de plantar la guadua y de cavar los estanques: carta de intención del comprador de caña y prueba de infiltración del bajo | Superior con dos padres |  |
+
+## 22. Validaciones pendientes
+
+| Código | Validación | Cuándo | Qué condiciona | Si sale mal |
+|---|---|---|---|---|
+| V1 | Pruebas comerciales con lotes propios en comercios e instituciones | relevamiento de precios en 2035 y 2036; pruebas con los primeros lotes de 2037 | Ampliación de pollos y cerdos, primer local propio en Jipijapa y ritmo de la red comercial | Se frena la ampliación de las carnes y la red queda en los clientes que compran |
+| V2 | Infiltración del bajo | junio de 2027 | Estanques de tilapia | Revestimiento o menos superficie de estanques |
+| V4 | Respuesta de Agrocalidad | consulta preliminar en el primer semestre de 2027; trámite formal en 2035 y 2036 | Toda la obra avícola de 2037 y la granja porcina comercial | Traslado del diseño a otro sitio con los mismos módulos |
+| V5 | Presupuesto de galpones | 2035 y 2036, antes de la obra de 2037 | Elección entre construcción convencional y caña guadua para cada sección | Sección convencional solo si la caja la paga con un mes de reserva; si no, se atrasa |
+| V6 | Verificación territorial y térmica del diseño avícola | enero de 2027 en adelante | Replanteo de galpones y densidad de cada mes | Décima sección o menor densidad |
+| V7 | Autorización del desmonte | 2036, antes de la obra del sitio y del camino | Terrazas y camino del sitio avícola | Búsqueda de otro sitio sin bosque |
+| V8 | Inventario del guadual existente | enero de 2027 | Galpones de caña antes de 2031 | Compra de caña o construcción convencional |
+| V9 | Locales propios y mayoristas | 2036, antes del primer local | Apertura de locales, ventas a mayoristas y ventas de legumbres y maní en cáscara | Sin local, la venta sigue a comercios e instituciones con menor margen; sin mayorista, menos lotes de pollo en los años de crecimiento |
+| V11 | Inventario de frutales existentes | enero de 2027 | Cantidad de plantas nuevas de cada especie y fecha de la primera cosecha | Sin efecto: el plan ya compra todas las plantas |
+| V12 | Comprador de caña | antes de enero de 2028 la carta; antes de la planta el contrato | Expansión de la guadua y planta de preservado | Se detiene la expansión de la guadua y la caña se vende rolliza o curada en origen; la explotación se reevalúa |
+| V13 | Prendimiento de la guadua | julio de 2027 a diciembre de 2028 | Ritmo de la plantación de guadua y reposición de matas | Replante de lo perdido antes de ampliar; menos caña para la planta |
+| V14 | Personal para contratar por oficio | primer semestre de 2027 | Calendario de contratación de cada etapa | Contratación en localidades vecinas o variante de la misma propuesta con contratación limitada |
+| V15 | Rendimientos observados | desde 2027 en cada actividad | Cada ampliación de la escala | La ampliación se posterga hasta alcanzar el rendimiento del plan |
+
+También quedan pendientes la composición del gasto de USD 450 por residente, los sueldos actuales de los siete trabajadores de la Orden, la capacitación posible en transformación y la aptitud de la vegetación secundaria.
+
+## 23. Escenarios adversos
 
 Plan fijo, sin adaptaciones. Dentro del tope significa que el efectivo externo con un mes de reserva no pasa el presupuesto de la propuesta y que el plan cumple todas las restricciones físicas. Rentable significa VAN económico positivo con el trabajo de la Orden valuado a USD 20 por jornal.
 
@@ -777,147 +917,31 @@ Plan fijo, sin adaptaciones. Dentro del tope significa que el efectivo externo c
 
 A30 con respaldo financiero: con USD 200.000 autorizados resiste 10 de 11 escenarios simples y 3 de 8 combinaciones.
 
-## 21. Plan ejecutable y decisiones condicionadas
+## 24. Limitaciones
 
-### Propuesta A · A30 · mayor VAN económico
+- La viabilidad de las tres propuestas depende de vender la caña. Sin comprador ninguna es rentable y todas pasan su presupuesto. El comprador de hasta 17.000 cañas es potencial: no hay contrato.
 
-| Etapa | Años | Empiezan | Obras | Inversión | Aporte externo | Aporte acumulado | Transferencias |
-|---|---|---|---|---|---|---|---|
-| Arranque | 2027-2027 | arroz, café, frutales, gallinas ponedoras, huerta, legumbres, miel, maní de invierno, maíz y plátano | despulpadora de café, bodega y silos, extractor apícola, molino chico, cabezal de riego y vivero | USD 19.031 | USD 26.019 | USD 26.019 | USD 0 |
-| Plantaciones, agua y primeras obras | 2028-2031 | cacao, guadua del bajo, guadua de laderas fuertes y guadua de riberas | albarrada, pozo 2 y pozo 3 | USD 41.519 | USD 62.735 | USD 88.754 | USD 0 |
-| Preservado de caña y primeras transferencias | 2032-2036 | maíz del borde del bajo, preservado de caña y tilapia | planta de preservado, primer reservorio y cosecha de lluvia de los techos | USD 66.245 | USD 1.071 | USD 89.825 | USD 64.751 |
-| Carnes y transformación | 2037-2041 | cerdas madres, cerdos del segundo sitio, chorizo parrillero, maní tostado y pollos | camino al sitio de granjas, planta de balanceado, pruebas comercial y productiva, sala de despiece y chacinados, faena avícola básica, sitio de granjas, segundo sitio porcino y tostadora de maní | USD 290.711 | USD 7.172 | USD 96.997 | USD 203.142 |
-| Régimen | 2042-2051 | ninguna | ninguna | USD 118.067 | USD 0 | USD 96.997 | USD 1.387.747 |
+- La caña curada se valora a USD 7, el precio relevado por la Orden. Con USD 5 el VAN económico de A baja a USD 31.529 y el de B y C queda negativo.
 
-| Cuándo | Decisión | Condición | Si se cumple | Si no se cumple |
-|---|---|---|---|---|
-| Enero a junio de 2027 | Obra avícola y granja porcina comercial | Respuesta escrita de Agrocalidad sobre distancias y autorización del desmonte del sitio sur-sudeste. | Se mantiene el sitio y el calendario de las carnes. | Se busca otro sitio con los mismos módulos. Las carnes se corren hasta tenerlo y el resto del plan sigue. |
-| Diciembre de 2028 | Pozos 2 y 3 y superficie regada | Licencia de uso del agua para los pozos nuevos. El agua está comprobada. | Se construyen los pozos en el año del plan. | Más reservorio o menos superficie regada hasta tener la licencia. El cacao con riego se reduce primero. |
-| Junio de 2027 | Estanques de tilapia (2 ha) | Infiltración del bajo de 2,5 mm por día o menos durante una semana de seca. | Estanques sin revestir. | Revestimiento o menos superficie de estanques. La superficie aprobada de 2 ha no se amplía. |
-| Diciembre de 2028 | Expansión de la guadua | Prendimiento de la primera plantación medido por matas y carta de intención de un comprador profesional de caña antes de enero de 2028. | Se completa la plantación del plan en riberas, laderas fuertes y bajo. | Se replanta lo perdido y la expansión se detiene sin carta de intención. El caso sin comprador deja a todas las propuestas fuera de su presupuesto. |
-| Antes de 2032 | Planta de preservado de caña | Contrato escrito de volumen, precio y calidad y cañas maduras suficientes para ese volumen. | Se construye la planta con personal contratado especializado. | La caña se vende rolliza o curada en origen y se posterga la planta. |
-| Cada sección del galpón | Método constructivo del galpón | Cálculo estructural NEC-SE-GUADÚA firmado, cotización de la caña y prueba de preservado aprobada. | Sección de caña guadua con el presupuesto del plan. | Sección convencional solo si la caja acumulada conserva un mes de reserva. Con todo el galpón convencional el plan fijo pide USD 109.922 y pasa el presupuesto: se atrasan secciones hasta que la caja las pague. |
-| Antes de 2037 | Pollos de engorde | Precio, volumen y plazo de pago relevados por escrito en comercios e instituciones, y caja con un mes de reserva después de pagar la obra. | Primer bloque de galpón y ampliación por secciones con lotes vendidos y cobrados. | Se atrasa un año y se vuelve a medir. Con precios 5 % más bajos A sigue dentro del presupuesto sin cambios. |
-| Antes de 2037 | Cerdas madres y chacinados | Habilitación sanitaria de la sala, contratación de personal especializado de chacinados y venta de lechones o carne probada. | Se incorporan las madres del plan. | Se achican las madres y se posterga la sala de chacinados. |
-| Desde 2027 | Contratación | Contratación formal decidida por la Orden y personal disponible en la zona: hasta 330 jornales contratados por mes y unas 15,8 personas en el pico. | Se contrata según el plan anual. | El plan entra en 400 jornales por mes. |
-| Cada diciembre | Transferencias al seminario | Caja de la explotación por encima de la reserva de un mes de egresos, del fondo de reposición y de los déficits que todavía vengan. | Se transfiere el excedente. | No se transfiere ese año. La reserva y el fondo se arman con fondos propios. |
-| Cada año | Aportes de la Orden | Déficit de caja comprobado contra el plan y efectivo externo acumulado por debajo de USD 100.000. | Se aporta solo el déficit del mes y la reserva de un mes. | Si una ampliación llevaría el acumulado por encima del presupuesto, la ampliación se posterga. El presupuesto no se supera. |
+- El galpón se proyecta de caña guadua condicionado. Con todo el galpón convencional el plan fijo pide USD 109.922 en A, USD 261.080 en B y USD 318.328 en C: las tres pasan su presupuesto y deben atrasar secciones.
 
-### Propuesta B · B30 cobertura
+- El jornal contratado es de USD 20 por día. Si costara USD 32, el VAN económico de A quedaría en USD 42.225, el de B en −USD 33.728 y el de C en −USD 56.635.
 
-| Etapa | Años | Empiezan | Obras | Inversión | Aporte externo | Aporte acumulado | Transferencias |
-|---|---|---|---|---|---|---|---|
-| Arranque | 2027-2027 | arroz, café, gallinas ponedoras, huerta, legumbres, miel, maíz y plátano | despulpadora de café, bodega y silos, extractor apícola, molino chico, cabezal de riego y vivero | USD 18.067 | USD 26.357 | USD 26.357 | USD 0 |
-| Plantaciones, agua y primeras obras | 2028-2031 | cacao, frutales, guadua del bajo, guadua de laderas fuertes y guadua de riberas | albarrada, pozo 2, pozo 3, primer reservorio y cosecha de lluvia de los techos | USD 78.727 | USD 115.400 | USD 141.757 | USD 0 |
-| Preservado de caña y primeras transferencias | 2032-2036 | preservado de caña y tilapia | planta de preservado y segundo reservorio | USD 56.626 | USD 883 | USD 142.641 | USD 0 |
-| Carnes y transformación | 2037-2041 | cerdas madres, cerdos del segundo sitio, chorizo parrillero y pollos | camino al sitio de granjas, planta de balanceado, pruebas comercial y productiva, sala de despiece y chacinados, faena avícola básica, sitio de granjas y segundo sitio porcino | USD 413.152 | USD 37.668 | USD 180.309 | USD 92.742 |
-| Régimen | 2042-2051 | ninguna | ninguna | USD 162.792 | USD 0 | USD 180.309 | USD 1.717.104 |
+- B y C llegan a 486 y 536 jornales contratados en el mes de mayor trabajo. La contratación se programa por etapas.
 
-| Cuándo | Decisión | Condición | Si se cumple | Si no se cumple |
-|---|---|---|---|---|
-| Enero a junio de 2027 | Obra avícola y granja porcina comercial | Respuesta escrita de Agrocalidad sobre distancias y autorización del desmonte del sitio sur-sudeste. | Se mantiene el sitio y el calendario de las carnes. | Se busca otro sitio con los mismos módulos. Las carnes se corren hasta tenerlo y el resto del plan sigue. |
-| Diciembre de 2028 | Pozos 2 y 3 y superficie regada | Licencia de uso del agua para los pozos nuevos. El agua está comprobada. | Se construyen los pozos en el año del plan. | Más reservorio o menos superficie regada hasta tener la licencia. El cacao con riego se reduce primero. |
-| Junio de 2027 | Estanques de tilapia (2 ha) | Infiltración del bajo de 2,5 mm por día o menos durante una semana de seca. | Estanques sin revestir. | Revestimiento o menos superficie de estanques. La superficie aprobada de 2 ha no se amplía. |
-| Diciembre de 2028 | Expansión de la guadua | Prendimiento de la primera plantación medido por matas y carta de intención de un comprador profesional de caña antes de enero de 2028. | Se completa la plantación del plan en riberas, laderas fuertes y bajo. | Se replanta lo perdido y la expansión se detiene sin carta de intención. El caso sin comprador deja a todas las propuestas fuera de su presupuesto. |
-| Antes de 2032 | Planta de preservado de caña | Contrato escrito de volumen, precio y calidad y cañas maduras suficientes para ese volumen. | Se construye la planta con personal contratado especializado. | La caña se vende rolliza o curada en origen y se posterga la planta. |
-| Cada sección del galpón | Método constructivo del galpón | Cálculo estructural NEC-SE-GUADÚA firmado, cotización de la caña y prueba de preservado aprobada. | Sección de caña guadua con el presupuesto del plan. | Sección convencional solo si la caja acumulada conserva un mes de reserva. Con todo el galpón convencional el plan fijo pide USD 261.080 y pasa el presupuesto: se atrasan secciones hasta que la caja las pague. |
-| Antes de 2037 | Pollos de engorde | Precio, volumen y plazo de pago relevados por escrito en comercios e instituciones, y caja con un mes de reserva después de pagar la obra. | Primer bloque de galpón y ampliación por secciones con lotes vendidos y cobrados. | Se atrasa un año y se vuelve a medir. Con precios 5 % más bajos A sigue dentro del presupuesto sin cambios. |
-| Antes de 2037 | Cerdas madres y chacinados | Habilitación sanitaria de la sala, contratación de personal especializado de chacinados y venta de lechones o carne probada. | Se incorporan las madres del plan. | Se achican las madres y se posterga la sala de chacinados. |
-| Desde 2027 | Contratación | Contratación formal decidida por la Orden y personal disponible en la zona: hasta 486 jornales contratados por mes y unas 23,3 personas en el pico. | Se contrata según el plan anual. | Si no se consigue más de 400 jornales por mes, la alternativa medida es B29 cobertura alta (50,2 %). |
-| Cada diciembre | Transferencias al seminario | Caja de la explotación por encima de la reserva de un mes de egresos, del fondo de reposición y de los déficits que todavía vengan. | Se transfiere el excedente. | No se transfiere ese año. La reserva y el fondo se arman con fondos propios. |
-| Cada año | Aportes de la Orden | Déficit de caja comprobado contra el plan y efectivo externo acumulado por debajo de USD 200.000. | Se aporta solo el déficit del mes y la reserva de un mes. | Si una ampliación llevaría el acumulado por encima del presupuesto, la ampliación se posterga. El presupuesto no se supera. |
+- Los rendimientos, precios y costos son supuestos documentados. No se pueden garantizar resultados antes de las validaciones.
 
-### Propuesta C · Cobertura máxima
+- Ninguna propuesta alcanza el 60 % del gasto con las restricciones vigentes. El máximo defendible es 53,0 %.
 
-| Etapa | Años | Empiezan | Obras | Inversión | Aporte externo | Aporte acumulado | Transferencias |
-|---|---|---|---|---|---|---|---|
-| Arranque | 2027-2027 | arroz, café, gallinas ponedoras, huerta, legumbres, miel, maíz y plátano | despulpadora de café, bodega y silos, extractor apícola, molino chico, cabezal de riego y vivero | USD 18.067 | USD 26.357 | USD 26.357 | USD 0 |
-| Plantaciones, agua y primeras obras | 2028-2031 | cacao, frutales, guadua del bajo, guadua de laderas fuertes y guadua de riberas | albarrada, pozo 2, pozo 3, primer reservorio y cosecha de lluvia de los techos | USD 78.727 | USD 115.400 | USD 141.757 | USD 0 |
-| Preservado de caña y primeras transferencias | 2032-2036 | preservado de caña y tilapia | planta de preservado y segundo reservorio | USD 56.626 | USD 883 | USD 142.641 | USD 0 |
-| Carnes y transformación | 2037-2041 | cerdas madres, cerdos del segundo sitio, chorizo parrillero y pollos | camino al sitio de granjas, planta de balanceado, pruebas comercial y productiva, sala de despiece y chacinados, faena avícola básica, sitio de granjas y segundo sitio porcino | USD 434.485 | USD 73.960 | USD 216.601 | USD 91.467 |
-| Régimen | 2042-2051 | ninguna | ninguna | USD 175.592 | USD 0 | USD 216.601 | USD 1.726.773 |
+- El trabajo de las 7 personas de la Orden no se paga en la caja de la explotación. Se valora a USD 20 por jornal en el VAN económico. La composición de los USD 450 por residente todavía no fue informada.
 
-| Cuándo | Decisión | Condición | Si se cumple | Si no se cumple |
-|---|---|---|---|---|
-| Enero a junio de 2027 | Obra avícola y granja porcina comercial | Respuesta escrita de Agrocalidad sobre distancias y autorización del desmonte del sitio sur-sudeste. | Se mantiene el sitio y el calendario de las carnes. | Se busca otro sitio con los mismos módulos. Las carnes se corren hasta tenerlo y el resto del plan sigue. |
-| Diciembre de 2028 | Pozos 2 y 3 y superficie regada | Licencia de uso del agua para los pozos nuevos. El agua está comprobada. | Se construyen los pozos en el año del plan. | Más reservorio o menos superficie regada hasta tener la licencia. El cacao con riego se reduce primero. |
-| Junio de 2027 | Estanques de tilapia (2 ha) | Infiltración del bajo de 2,5 mm por día o menos durante una semana de seca. | Estanques sin revestir. | Revestimiento o menos superficie de estanques. La superficie aprobada de 2 ha no se amplía. |
-| Diciembre de 2028 | Expansión de la guadua | Prendimiento de la primera plantación medido por matas y carta de intención de un comprador profesional de caña antes de enero de 2028. | Se completa la plantación del plan en riberas, laderas fuertes y bajo. | Se replanta lo perdido y la expansión se detiene sin carta de intención. El caso sin comprador deja a todas las propuestas fuera de su presupuesto. |
-| Antes de 2032 | Planta de preservado de caña | Contrato escrito de volumen, precio y calidad y cañas maduras suficientes para ese volumen. | Se construye la planta con personal contratado especializado. | La caña se vende rolliza o curada en origen y se posterga la planta. |
-| Cada sección del galpón | Método constructivo del galpón | Cálculo estructural NEC-SE-GUADÚA firmado, cotización de la caña y prueba de preservado aprobada. | Sección de caña guadua con el presupuesto del plan. | Sección convencional solo si la caja acumulada conserva un mes de reserva. Con todo el galpón convencional el plan fijo pide USD 318.328 y pasa el presupuesto: se atrasan secciones hasta que la caja las pague. |
-| Antes de 2037 | Pollos de engorde | Precio, volumen y plazo de pago relevados por escrito en comercios e instituciones, y caja con un mes de reserva después de pagar la obra. | Primer bloque de galpón y ampliación por secciones con lotes vendidos y cobrados. | Se atrasa un año y se vuelve a medir. Con precios 5 % más bajos A sigue dentro del presupuesto sin cambios. |
-| Antes de 2037 | Cerdas madres y chacinados | Habilitación sanitaria de la sala, contratación de personal especializado de chacinados y venta de lechones o carne probada. | Se incorporan las madres del plan. | Se achican las madres y se posterga la sala de chacinados. |
-| Desde 2027 | Contratación | Contratación formal decidida por la Orden y personal disponible en la zona: hasta 536 jornales contratados por mes y unas 25,7 personas en el pico. | Se contrata según el plan anual. | Si no se consigue más de 400 jornales por mes, la alternativa medida es C29 cobertura (50,2 %). |
-| Cada diciembre | Transferencias al seminario | Caja de la explotación por encima de la reserva de un mes de egresos, del fondo de reposición y de los déficits que todavía vengan. | Se transfiere el excedente. | No se transfiere ese año. La reserva y el fondo se arman con fondos propios. |
-| Cada año | Aportes de la Orden | Déficit de caja comprobado contra el plan y efectivo externo acumulado por debajo de USD 300.000. | Se aporta solo el déficit del mes y la reserva de un mes. | Si una ampliación llevaría el acumulado por encima del presupuesto, la ampliación se posterga. El presupuesto no se supera. |
+- El ahorro alimentario no es dinero disponible. La cobertura institucional suma transferencias y autoconsumo.
 
-Responsables: el Superior de la Orden con dos padres decide en cada punto de decisión; el padre administrador lleva trámites, compras y cotizaciones; el encargado de granja lleva la producción y las pruebas; el responsable comercial lleva la red y las pruebas comerciales; un veterinario autorizado acompaña la sanidad.
+- Antes de la red comercial de 2037 quedan sobrantes sin canal de venta: plátano, legumbres y la primera tilapia. La planta de preservado procesa miles enteros de cañas y deja hasta 227 cañas por año en la mata. El modelo no les asigna ingreso: van a compost, a los animales o a donación. El resultado económico no los cuenta.
 
-### Plan de 2027
+## 25. Oportunidades futuras
 
-| Trimestre | Tarea | Responsable | Validación |
-|---|---|---|---|
-| T1 | Consulta preliminar a Agrocalidad sobre el sitio avícola y el segundo sitio porcino, para las carnes de 2037 | Padre administrador con veterinario autorizado | V4 |
-| T1 | Inventario del guadual existente cerca de Lepanto | Encargado de granja | V8 |
-| T1 | Inventario de aguacates, naranjos y limoneros existentes | Encargado de granja | V11 |
-| T1 | Consulta a un contador laboral sobre contratación formal y registro de personas disponibles por oficio | Padre administrador | V14 |
-| T1 | Trámite de agua para los pozos y el riego | Padre administrador |  |
-| T1 | Siembra de 1,6 ha de maíz, 0,25 ha de arroz, 0,45 ha de legumbres, 0,3 ha de plátano, 0,15 ha de huerta, 0,5 ha de café, 0,5 ha de frutales y 1,75 ha de maní de invierno | Encargado de cultivos |  |
-| T1 | Compra de 10 colmenas y 100 gallinas para el gallinero existente | Encargado de granja |  |
-| T2 | Obras de 2027: bodega y silos, molino de martillos y mezcladora chicos, despulpadora y marquesina de secado de café, extractor apícola, vivero bajo sombra y conducción y cabezal de riego | Contratista con la cuadrilla |  |
-| T2 | Prueba de infiltración del bajo | Encargado de granja | V2 |
-| T2 | Chusquines de guadua en el vivero para la plantación de 2028 | Trabajadores de la Orden |  |
-| T3 | Reunión con el comprador potencial de caña y gestión de la carta de intención | Superior de la Orden con el padre administrador | V12 |
-| T3 | Preparación de riberas, laderas fuertes y bajo para la plantación de guadua y parcelas de control de prendimiento | Trabajadores de la Orden | V13 |
-| T4 | Venta en origen de huevos, miel, maní en cáscara y maíz | Padre administrador |  |
-| T4 | Revisión de la Orden en enero de 2028 antes de plantar la guadua y de construir los pozos: carta de intención y prueba de infiltración | Superior con dos padres |  |
-
-## 22. Validaciones pendientes
-
-| Código | Validación | Cuándo | Qué condiciona | Si sale mal |
-|---|---|---|---|---|
-| V1 | Pruebas comerciales con lotes propios en comercios e instituciones | relevamiento de precios en 2035 y 2036; pruebas con los primeros lotes de 2037 | Ampliación de pollos y cerdos, primer local propio en Jipijapa y ritmo de la red comercial | Se frena la ampliación de las carnes y la red queda en los clientes que compran |
-| V2 | Infiltración del bajo | junio de 2027 | Estanques de tilapia | Revestimiento o menos superficie de estanques |
-| V4 | Respuesta de Agrocalidad | consulta preliminar en el primer semestre de 2027; trámite formal en 2035 y 2036 | Toda la obra avícola de 2037 y la granja porcina comercial | Traslado del diseño a otro sitio con los mismos módulos |
-| V5 | Presupuesto de galpones | 2035 y 2036, antes de la obra de 2037 | Elección entre construcción convencional y caña guadua para cada sección | Sección convencional solo si la caja la paga con un mes de reserva; si no, se atrasa |
-| V6 | Verificación territorial y térmica del diseño avícola | enero de 2027 en adelante | Replanteo de galpones y densidad de cada mes | Décima sección o menor densidad |
-| V7 | Autorización del desmonte | 2036, antes de la obra del sitio y del camino | Terrazas y camino del sitio avícola | Búsqueda de otro sitio sin bosque |
-| V8 | Inventario del guadual existente | enero de 2027 | Galpones de caña antes de 2031 | Compra de caña o construcción convencional |
-| V9 | Locales propios y mayoristas | 2036, antes del primer local | Apertura de locales, ventas a mayoristas y ventas de legumbres y maní en cáscara | Sin local, la venta sigue a comercios e instituciones con menor margen; sin mayorista, menos lotes de pollo en los años de crecimiento |
-| V10 | Análisis del suero y prueba de consumo | solo si en el futuro se incorpora una quesería: ninguna propuesta definitiva la tiene | Uso del suero en la ración | Se baja la inclusión o el suero va a la compostera; el modelo vuelve a la dieta aprobada |
-| V11 | Inventario de frutales existentes | enero de 2027 | Cantidad de plantas nuevas de cada especie y fecha de la primera cosecha | Sin efecto: el plan ya compra todas las plantas |
-| V12 | Comprador de caña | antes de enero de 2028 la carta; antes de la planta el contrato | Expansión de la guadua y planta de preservado | Se detiene la expansión de la guadua y la caña se vende rolliza o curada en origen; la explotación se reevalúa |
-| V13 | Prendimiento de la guadua | julio de 2027 a diciembre de 2028 | Ritmo de la plantación de guadua y reposición de matas | Replante de lo perdido antes de ampliar; menos caña para la planta |
-| V14 | Contratación disponible y costo laboral formal | primer semestre de 2027 | Escala de las carnes y de la transformación; elección entre B y C y sus alternativas de 400 jornales | Se pasa a la alternativa de 400 jornales por mes o se reduce la escala de las carnes |
-| V15 | Rendimientos observados | desde 2027 en cada actividad | Cada ampliación de la escala | La ampliación se posterga hasta alcanzar el rendimiento del plan |
-
-También quedan pendientes la composición del gasto de USD 450 por residente, los sueldos actuales de los siete trabajadores de la Orden, la capacitación posible en transformación y la aptitud de la vegetación secundaria.
-
-## 23. Alternativas medidas fuera de la selección
-
-- **A30 con respaldo financiero.** Presupuesto de USD 200.000 y USD 300.000. Efectivo externo USD 96.997, VAN económico USD 145.159, cobertura 44,0 %, 19,1 puestos. A favor: Conserva el mayor VAN económico medido y las transferencias sostenidas desde 2038. Deja capital autorizado sin aportar para cubrir escenarios adversos. Con caña a USD 5 sigue completa y rentable usando el respaldo. En contra: La cobertura queda en 44,0 % y el empleo en 19,1 puestos. El capital de respaldo queda inmovilizado como compromiso de la Orden. El respaldo no se aporta por defecto. Se usa solo si en un punto de decisión seguir con el plan tiene más VAN económico que adaptarlo, con lo ya invertido como costo hundido.
-
-- **C29 temprana.** Presupuesto de USD 300.000. Efectivo externo USD 296.812, VAN económico USD 133.429, cobertura 46,5 %, 20,0 puestos. A favor: Transfiere desde 2029 y sostiene las transferencias desde 2032. Tiene el mayor beneficio institucional neto medido y más autoconsumo por la quesería. En contra: Compromete USD 215.082 en 2027, antes de conocer precios, caña y contratación. Con precios 5 % más bajos pasa el tope de USD 300.000 y su VAN económico queda negativo. Si se elige y después los precios bajan, la mejor continuación medida queda en USD 4.707 de VAN económico. Se documenta como alternativa para una Orden que priorice transferencias tempranas y acepte más riesgo.
-
-- **C29 cobertura.** Presupuesto de USD 300.000. Efectivo externo USD 203.377, VAN económico USD 133.506, cobertura 50,2 %, 25,2 puestos. A favor: Llega a 50,2 % de cobertura con hasta 395 jornales contratados por mes. Conserva USD 133.506 de VAN económico y resiste 9 de los 11 escenarios simples dentro de USD 300.000. En contra: Necesita USD 203.377 y la quesería depende de vender queso y de la ladera para pasturas. Cubre 2,8 puntos menos que la cobertura máxima. Es el respaldo natural de B y C si la contratación no pasa de 400 jornales por mes.
-
-- **B29 cobertura.** Presupuesto de USD 200.000. Efectivo externo USD 162.632, VAN económico USD 134.820, cobertura 48,8 %, 23,5 puestos. A favor: 48,8 % de cobertura con USD 134.820 de VAN económico. En contra: Pide hasta 360 jornales contratados por mes. Frontera de cobertura.
-
-- **B29 cobertura alta.** Presupuesto de USD 200.000. Efectivo externo USD 175.707, VAN económico USD 120.712, cobertura 50,2 %, 25,0 puestos. A favor: 50,2 % de cobertura dentro de 400 jornales contratados por mes. En contra: Con caña a USD 5 no se encontró una continuación dentro de USD 200.000. Frontera de cobertura.
-
-- **A30 cobertura.** Presupuesto de USD 100.000. Efectivo externo USD 99.110, VAN económico USD 139.323, cobertura 44,3 %, 21,6 puestos. A favor: Suma 0,3 puntos de cobertura y 2,5 puestos sobre A30. En contra: Cuesta USD 5.836 de VAN económico y deja USD 890 de holgura. Frontera de cobertura.
-
-| Elección inicial | Lo que se aprende | Mejor decisión medida | Efectivo externo | VAN económico | Cobertura |
-|---|---|---|---|---|---|
-| C29 temprana | Precios 5 % más bajos, a fines de 2028 | Atrasar los pollos nuevos, achicar las cerdas 25 % y adelantar cerdos y chacinados | USD 293.227 | USD 4.707 | 38,1 % |
-| A30 | Precios 5 % más bajos | Seguir sin cambios | USD 99.048 | USD 76.856 | 36,2 % |
-| A30 | Caña curada a USD 5, en 2028 | Seguir con el respaldo de B | USD 154.246 | USD 31.529 | 37,6 % |
-| A30 | Caña curada a USD 5, en 2028 | Sin respaldo: pollos al 75 % y un año después, cerdas al 66 % y un año después | USD 103.984 | USD 1.056 | 33,3 % |
-| B29 cobertura alta | Caña curada a USD 5, en 2028 | No se encontró una continuación dentro de USD 200.000 después de 7 ajustes | USD 246.405 | USD 15.945 | 40,6 % |
-
-## 24. Oportunidades futuras
-
-Estas mejoras no se suman a las proyecciones ni se optimizaron.
+Estas mejoras no se suman a las proyecciones.
 
 - **Productividad de la guadua.** Cada 10 % de caña por hectárea por encima del plan mejora la caja de la planta de preservado. El escenario de 20 % menos de caña muestra la sensibilidad en sentido contrario.
 
@@ -925,9 +949,9 @@ Estas mejoras no se suman a las proyecciones ni se optimizaron.
 
 - **Superficies que resulten aptas.** Si parte de las 8,9 ha libres de vegetación secundaria admite frutales, maní o pasturas sin tocar el bosque y con autorización ambiental, se libera la restricción principal del 60 %.
 
-- **Conversión alimenticia de pollos y cerdos.** En la iteración 28 cada 1 % menos de alimento por kilo de carne valía unos USD 13.000 de VAN económico en las estructuras de B y C. Se mide en los primeros lotes.
+- **Conversión alimenticia de pollos y cerdos.** Cada 1 % menos de alimento por kilo de carne vale unos USD 13.000 de VAN económico en las estructuras de B y C. Se mide en los primeros lotes.
 
-- **Mortalidad de pollos.** Cada punto más de supervivencia valía unos USD 18.000 de VAN económico en las estructuras de B y C. Se mide en los primeros lotes.
+- **Mortalidad de pollos.** Cada punto más de supervivencia vale unos USD 18.000 de VAN económico en las estructuras de B y C. Se mide en los primeros lotes.
 
 - **Mejoras comerciales.** Con precios 5 % más altos B y C pasan el 60 % de cobertura y A llega a 51,3 %. No se incorpora: los precios de la plataforma son los relevados.
 
@@ -958,41 +982,17 @@ Estas mejoras no se suman a las proyecciones ni se optimizaron.
 | Frutales +50 %, maní, lechería y quesería | USD 297.896 | USD 89.374 | 58,5 % | 628 |
 | Frutales al doble, maní, lechería, quesería, cacao +50 % y plátano +50 % | USD 327.422 | USD 82.892 | 60,0 % | 646 |
 
-## 25. Limitaciones
-
-- La viabilidad de las tres propuestas depende de vender la caña. Sin comprador ninguna es rentable y todas pasan su presupuesto. El comprador de hasta 17.000 cañas es potencial: no hay contrato.
-
-- La caña curada se valora a USD 7, el precio relevado por la Orden. Con USD 5 el VAN económico de A baja a USD 31.529 y el de B y C queda negativo.
-
-- El galpón se proyecta de caña guadua condicionado. Con todo el galpón convencional el plan fijo pide USD 109.922 en A, USD 261.080 en B y USD 318.328 en C: las tres pasan su presupuesto y deben atrasar secciones.
-
-- El jornal contratado es de USD 20 por día sin cargas sociales. Con contratación formal cuesta entre USD 27 y 33 y el VAN económico cae: con USD 32, A queda en USD 42.225, B en −USD 33.728 y C en −USD 56.635.
-
-- B y C necesitan hasta 486 y 536 jornales contratados por mes. No está verificado que la zona ofrezca ese personal.
-
-- Los rendimientos, precios y costos son supuestos documentados. No se pueden garantizar resultados antes de las validaciones.
-
-- Ninguna propuesta alcanza el 60 % del gasto con las restricciones vigentes. El máximo defendible es 53,0 %.
-
-- El trabajo de las 7 personas de la Orden no se paga en la caja de la explotación. Se valora a USD 20 por jornal en el VAN económico. La composición de los USD 450 por residente todavía no fue informada.
-
-- El ahorro alimentario no es dinero disponible. La cobertura institucional suma transferencias y autoconsumo.
-
-- Antes de la red comercial de 2037 quedan sobrantes sin canal de venta: plátano, legumbres y la primera tilapia. La planta de preservado procesa miles enteros de cañas y deja hasta 227 cañas por año en la mata. El modelo no les asigna ingreso: van a compost, a los animales o a donación. El resultado económico no los cuenta.
-
 ## 26. Metodología y fuentes
 
-- Un modelo de optimización entero mixto y una búsqueda local con reglas biológicas eligieron la escala y el año de cada actividad, obra e instalación entre 2027 y 2045, con restricciones de tierra, trabajo mensual, agua mensual, mercado, producción propia y efectivo.
-
-- Las tres configuraciones salen del laboratorio cerrado el 14/12/2026. La consolidación no cambió ninguna: las midió de nuevo con el motor corregido y verificó que reproducen la tabla aprobada.
+- El modelo simula cada propuesta mes a mes de 2027 a 2051. La escala y el año de cada actividad, obra e instalación surgen de un modelo de programación entera mixta con reglas biológicas, con restricciones de tierra, trabajo mensual, agua mensual, mercado, producción propia y efectivo. Las decisiones de inversión llegan hasta 2045 y de 2046 a 2051 la explotación sigue en régimen.
 
 - El efectivo externo son los aportes de la Orden que cubren el déficit de la caja mensual acumulada, con capital de trabajo y un mes de reserva de egresos operativos.
 
-- Los controles automáticos verifican la tabla aprobada, los presupuestos, la cobertura, el empleo, las fuentes y usos, la caja mensual, los balances físicos, el agua, las reglas biológicas y la coincidencia entre el modelo, la planilla y la plataforma.
+- Los controles automáticos verifican los indicadores de las tres propuestas, los presupuestos, la cobertura, el empleo, las fuentes y usos, la caja mensual, los balances físicos, el agua, las reglas biológicas y la coincidencia entre el modelo, la planilla y la plataforma.
 
 | Fuente | Tipo | Fecha |
 |---|---|---|
-| Modelo de optimización y simulación del proyecto (Python): motor del laboratorio y medición del proyecto definitivo, versión 30 | modelo | 2026-12-14 |
+| Modelo de simulación del proyecto (Python): producción, trabajo, agua, comercialización y caja mensual de 2027 a 2051 | modelo | 2026-12-14 |
 | SSEE modelo financiero v13_2.xlsx | planilla | 2026-12-14 |
 | Aviagen, Ross Broiler Management Handbook 2025 | referencia técnica | 2025 |
 | Aviagen, Ross 308 Broiler Performance Objectives 2022 | referencia técnica | 2022 |
@@ -1005,20 +1005,3 @@ Estas mejoras no se suman a las proyecciones ni se optimizaron.
 | Levantamiento topográfico del bloque norte (2025) y relieve del bloque sur leído en FinnApp Agro | medido y estimado | 2025-2026 |
 | Sentinel-2 procesado en FinnApp Agro: color real, NDVI, NDMI y NDWI | medido | 2024-2026 |
 | Fotos de campo de la Orden del 7 y del 9 de diciembre de 2026 | relevado | 2026-12-07 |
-
-### Correcciones de la consolidación
-
-| Inconsistencia | Dónde | Tratamiento | Estado |
-|---|---|---|---|
-| Exportación mensual sin calendario constructivo ni disponibilidad de la Orden | exporta_impl.py: repartía la inversión de cada año de enero a marzo y valuaba los jornales con la disponibilidad nominal de la Orden | exporta30.py reparte la inversión con el calendario constructivo del modelo y descuenta los siete trabajadores de la Orden y la transformación contratada; la caja mensual reproduce la del modelo con menos de USD 1 por mes | corregida |
-| Horizonte de decisión de 14 años en los módulos derivados | Módulos de flujos físicos y de fichas por actividad con planes de 19 años de decisión | Los módulos derivados usan los 19 años de decisión de los planes y recortan los niveles al horizonte de evaluación de 25 años | corregida |
-| Sobrantes sin canal de venta | Planes definitivos: plátano, legumbres y la primera tilapia antes de la red comercial de 2037; caña que excede los miles enteros de la planta de preservado; unos 48 kg de chorizo por año en A | Se publican como sobrante con destino explícito (compost, alimento de los animales, donación o caña que queda en la mata) y sin valor económico. Las configuraciones aprobadas no cambian y el resultado no los cuenta como ingreso | documentada |
-| Cascada del régimen sin el crédito a clientes | Cascada de la facturación al aporte de las versiones anteriores | Con la red comercial desde 2037 el crédito a clientes crece en 2042. La cascada lo descuenta y coincide con el flujo de caja del modelo | corregida |
-| Fuentes y usos sin la reserva operativa | Fuentes y usos de las versiones anteriores: aportes justo a tiempo para que la caja no sea negativa | Los aportes mantienen un mes de egresos operativos como reserva y las transferencias salen cada diciembre según la política aprobada. La suma de aportes es el efectivo externo | corregida |
-| Desembolsos de 2027 por partida y no por caja | Plan de ejecución 2027 de las versiones anteriores | Los desembolsos por trimestre salen de la caja mensual con el calendario constructivo. Incluyen el pago en la seca de 2027 de la albarrada de 2028 | corregida |
-| Descuento de la guadua en otro trimestre que la obra | Caja mensual del modelo con el calendario constructivo | Cada sección del galpón se paga a costo convencional en la seca anterior y el descuento de la guadua entra en el primer trimestre de su año. En 2039 la inversión por caja queda negativa en algunos meses. El efecto adelanta pagos y sube el efectivo externo: es prudente. El total de los 20 años coincide con el plan | documentada |
-| Efectivo externo sin reserva operativa | Versiones anteriores a la 30: máximo déficit de la caja mensual acumulada | Desde la versión 30 el efectivo externo incluye un mes de reserva de egresos operativos y sigue la política de transferencias aprobada. La diferencia con el déficit simple se informa en cada propuesta | cambio de método documentado |
-
-### Historial
-
-La versión 19 del 12/12/2026 se conserva en la rama version-antes-v30 del repositorio y en las descargas. El archivo completo del laboratorio, con sus 103 configuraciones registradas, está en modelo/laboratorio. Las cifras de esas versiones no son vigentes.

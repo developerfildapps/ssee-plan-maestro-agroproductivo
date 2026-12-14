@@ -57,7 +57,7 @@ class Capa:
                 for c in s.M[p]['precios']:
                     locs = ['FIN'] if c == 'ORI' else list(C17.LID)
                     for l in locs:
-                        if c == 'ORI': cap = np.inf
+                        if c == 'ORI': cap = (C17.P.get('cap_ori') or {}).get(p, np.inf)
                         elif c == 'LOC': cap = C17.capacidad(p, c, l, s.pc, 99)
                         else: cap = C17.capacidad(p, c, l, s.pc, y)
                         if cap <= 1e-9: continue

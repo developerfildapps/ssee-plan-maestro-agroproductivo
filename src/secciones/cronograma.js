@@ -3,7 +3,7 @@ import { IMPLCOL } from '../charts.js';
 import { IMPLS, selectorComparacion } from './comun.js';
 
 const VISTAS = [['90', 'Primeros 90 días', 2027, 2027.25], ['180', 'Primeros 180 días', 2027, 2027.5], ['2027', 'Año 2027', 2027, 2028], ['3', 'Primeros tres años', 2027, 2030], ['5', 'Primeros cinco años', 2027, 2032], ['10', 'Primeros diez años', 2027, 2037], ['todo', 'Horizonte completo', 2027, 2047]];
-const ORDEN = ['Plan 2027 por trimestre', 'Validaciones y permisos', 'Obras e instalaciones', 'Agua', 'Pollos', 'Cerdos', 'Agroindustria', 'Lechería', 'Tilapia', 'Guadua', 'Cultivos', 'Comercialización', 'Hitos financieros'];
+const ORDEN = ['Plan 2027 por trimestre', 'Validaciones y permisos', 'Obras e instalaciones', 'Agua', 'Pollos', 'Cerdos', 'Agroindustria', 'Tilapia', 'Guadua', 'Cultivos', 'Comercialización', 'Hitos financieros'];
 let vista = '5', escala = 'auto', modo = 'una', sel = null;
 
 export function render(main, { D, q }) {
@@ -63,7 +63,7 @@ export function render(main, { D, q }) {
   };
   sv.addEventListener('change', () => { vista = sv.value; pinta(); }); se.addEventListener('change', () => { escala = se.value; pinta(); }); sm.addEventListener('change', () => { modo = sm.value; pinta(); });
   pinta();
-  main.append(nota('Barra llena: desde el inicio hasta la plena escala. Barra fina: actividad en régimen. Bloque: desembolso de la obra. En 2027 ocupa el trimestre del plan de ejecución; desde 2028 el primer trimestre del año, igual que en la caja mensual. Rombo: hito financiero. Rayado: validación o permiso. En el modo comparar, cada propuesta tiene su color.'));
+  main.append(nota('Barra llena: desde el inicio hasta la plena escala. Barra fina: actividad en régimen. Bloque: construcción y pago de la obra. En 2027 ocupa el trimestre del plan de ejecución; desde 2028 se ubica en los meses del calendario constructivo, en general la estación seca anterior al año en que la obra entra en servicio, igual que en la caja mensual. Las reposiciones se pagan de julio a octubre de su año. Rombo: hito financiero. Rayado: validación o permiso. En el modo comparar, cada propuesta tiene su color.'));
 }
 export function actualiza(st, p, ctx) { ctx.main.innerHTML = ''; render(ctx.main, ctx); }
 
@@ -75,7 +75,7 @@ function detalle(el, D, id, f, impls) {
     const dep = t.tipo === 'actividad' ? D.instalaciones.filter(x => x.req && x.req.includes(t.id) && x.anios[i]).map(x => `${x.n} (${x.anios[i]})`).join('; ') : t.tipo === 'obra' ? (t.req || []).map(a => (D.actividades.find(y => y.a === a) || {}).n).filter(Boolean).join('; ') : t.condiciona || '';
     const y = Math.floor(t.inicio), FA = D.impl[i].fuentes.anual, ky = y - 2027;
     const finan = !t.inversion ? 'sin inversión' : (FA.aporte[ky] || 0) > 0.5 ? `cobros del año y aportes de la Orden: ${usd(FA.aporte[ky])} en ${y}` : 'cobros y caja acumulada de la explotación, sin aportes ese año';
-    const dur = t.tipo === 'actividad' ? `${t.pleno - t.inicio + 1} año${t.pleno - t.inicio ? 's' : ''} hasta la plena escala` : t.tipo === 'validacion' ? `${Math.round((t.fin - t.inicio) * 12)} meses` : t.tipo === 'obra' ? (Math.floor(t.inicio) === 2027 ? 'trimestre del plan de 2027' : 'desembolso en el primer trimestre') : 'un momento';
+    const dur = t.tipo === 'actividad' ? `${t.pleno - t.inicio + 1} año${t.pleno - t.inicio ? 's' : ''} hasta la plena escala` : t.tipo === 'validacion' ? `${Math.round((t.fin - t.inicio) * 12)} meses` : t.tipo === 'obra' ? (Math.floor(t.inicio) === 2027 ? 'trimestre del plan de 2027' : `construcción y pago de ${MES3[Math.round((t.inicio_t - Math.floor(t.inicio_t)) * 12) % 12]} de ${Math.floor(t.inicio_t)} a ${MES3[(Math.round((t.fin_t - Math.floor(t.fin_t)) * 12) + 11) % 12]} de ${Math.round((t.fin_t - Math.floor(t.fin_t)) * 12) === 0 ? Math.floor(t.fin_t) - 1 : Math.floor(t.fin_t)}; en servicio desde ${t.servicio || t.inicio}`) : 'un momento';
     const cap = t.tipo === 'actividad' ? `${fmt(t.final, 2)} ${t.unidad}` + (t.ampliaciones && t.ampliaciones.length ? `; ampliaciones en ${t.ampliaciones.map(a => a.anio).join(', ')}` : '') : '';
     return [i, t.tipo === 'hito' ? t.detalle : t.tipo === 'actividad' ? `${t.inicio} a ${t.pleno}` : t.tipo === 'validacion' ? `${f.n}` : String(t.inicio), dur, t.inversion ? usd(t.inversion) : 'sin inversión', cap || t.estado || '', dep || 'sin dependencia', finan];
   });

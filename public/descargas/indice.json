@@ -1,128 +1,51 @@
 [
  {
-  "archivo": "SSEE modelo financiero v30.xlsx",
-  "titulo": "Modelo financiero v30, proyecto definitivo",
-  "formato": "Excel · 262 KB",
-  "tamano": 267779,
-  "desc": "Las tres propuestas definitivas de USD 100.000, USD 200.000 y USD 300.000: tabla aprobada, transferencias anuales, VAN económico con el jornal editable, robustez con 27 escenarios, alternativas fuera de la selección, plan ejecutable, empleo y oportunidades, más caja, cascada con crédito a clientes, inversiones, destino de la producción y fuentes y usos con reserva de un mes."
+  "archivo": "SSEE plan maestro.docx",
+  "titulo": "Plan maestro",
+  "formato": "Word · 42 KB",
+  "tamano": 42854,
+  "desc": "Documento del proyecto: propósito, predio y diagnóstico, agua, infraestructura, actividades, comercialización, comparación de las tres propuestas, inversión, rentabilidad, transferencias y cobertura, empleo, cronograma, plan ejecutable, validaciones, riesgos y metodología."
  },
  {
-  "archivo": "SSEE plan maestro v30 consolidado.docx",
-  "titulo": "Documento consolidado v30",
-  "formato": "Word · 43 KB",
-  "tamano": 43991,
-  "desc": "Proyecto definitivo del 14/12/2026: resumen, caracterización, diagnóstico, comparación de las tres propuestas, desarrollo por actividad, capital, transferencias y cobertura, empleo, escenarios adversos, decisiones condicionadas, validaciones, correcciones, limitaciones y oportunidades."
+  "archivo": "SSEE plan maestro.md",
+  "titulo": "Plan maestro, texto",
+  "formato": "Markdown · 93 KB",
+  "tamano": 95050,
+  "desc": "El mismo documento en texto plano."
  },
  {
-  "archivo": "SSEE plan maestro v30 consolidado.md",
-  "titulo": "Documento consolidado v30, texto",
-  "formato": "Markdown · 92 KB",
-  "tamano": 94349,
-  "desc": "El mismo documento en Markdown."
- },
- {
-  "archivo": "SSEE modelo python v30.zip",
-  "titulo": "Código del modelo v30",
-  "formato": "ZIP · 6,7 MB",
-  "tamano": 6996520,
-  "desc": "Motor del laboratorio con sus pruebas de regresión y el archivo de las iteraciones 21 a 30, scripts de medición y exportación del proyecto definitivo, corridas publicadas y armado de los datos, la planilla, el documento y la presentación. Incluye las corridas de la versión 19."
- },
- {
-  "archivo": "SSEE modelo financiero v19.xlsx",
-  "titulo": "Modelo financiero v19 (historial)",
-  "formato": "Excel · 237 KB",
-  "tamano": 242927,
-  "desc": "Versión 19 del 12/12/2026, anterior al proyecto definitivo. Tres propuestas con tope estricto de efectivo externo: VAN monetario y económico con fórmulas y el jornal de la Orden editable, comparación con la versión 18, frontera, trabajo por actividad, escenarios adversos con plan fijo y política adaptativa, más las hojas de caja, cascada, inversiones y fuentes y usos."
- },
- {
-  "archivo": "SSEE plan maestro v19 consolidado.docx",
-  "titulo": "Documento consolidado v19 (historial)",
-  "formato": "Word · 82 KB",
-  "tamano": 83749,
-  "desc": "Versión 19 del 12/12/2026, anterior al proyecto definitivo. Refinamiento económico del 12/12/2026: selección, comparación con la versión 18, auditoría del VAN, frontera, trabajo, aporte al seminario, escenarios adversos, construcción, maíz, rodeo, caña, inconsistencias, búsqueda, decisiones y limitaciones. El documento de la versión 18 queda como anexo."
- },
- {
-  "archivo": "SSEE plan maestro v19 consolidado.md",
-  "titulo": "Documento consolidado v19, texto (historial)",
-  "formato": "Markdown · 173 KB",
-  "tamano": 177581,
-  "desc": "Versión 19 del 12/12/2026, anterior al proyecto definitivo. El mismo documento en Markdown."
- },
- {
-  "archivo": "SSEE modelo python v19.zip",
-  "titulo": "Código del modelo v19 (historial)",
-  "formato": "ZIP · 2,7 MB",
-  "tamano": 2816174,
-  "desc": "Versión 19 del 12/12/2026, anterior al proyecto definitivo. Scripts Python del modelo: optimizador con la red comercial y precio sombra del jornal, simulación mensual, búsqueda local con reglas biológicas y pisos aprobados, métricas, estrés con política adaptativa, frontera y armado de los datos de la plataforma."
- },
- {
-  "archivo": "SSEE modelo financiero v18.xlsx",
-  "titulo": "Modelo financiero v18 (historial)",
-  "desc": "Versión 18 del 12/12/2026, anterior al refinamiento económico. Tres propuestas con tope estricto de efectivo externo: cumplimiento del tope, comparación, valor de cada tramo de capital, caja mensual acumulada, robustez y aporte por actividad, más las hojas de caja, cascada, inversiones y fuentes y usos de cada propuesta.",
+  "archivo": "SSEE modelo financiero.xlsx",
+  "titulo": "Modelo financiero",
   "formato": "Excel · 207 KB",
-  "tamano": 212266
+  "tamano": 211754,
+  "desc": "Las tres propuestas con fórmulas: indicadores, transferencias, VAN económico con el jornal editable, escenarios adversos, alternativas, plan por etapas, empleo, caja mensual, inversiones, destino de la producción y fuentes y usos del dinero."
  },
  {
-  "archivo": "SSEE plan maestro v18 consolidado.docx",
-  "titulo": "Documento consolidado v18 (historial)",
-  "desc": "Versión 18 del 12/12/2026, anterior al refinamiento económico. Reoptimización del 12/12/2026: resumen, cumplimiento de los topes, comparación con la versión comercial, auditoría del deterioro, crecimiento de cada propuesta, aporte por actividad, robustez, matriz de decisiones y limitaciones. El documento de la versión comercial queda como anexo.",
-  "formato": "Word · 57 KB",
-  "tamano": 57944
+  "archivo": "SSEE modelo python.zip",
+  "titulo": "Código del modelo",
+  "formato": "ZIP · 1,3 MB",
+  "tamano": 1354833,
+  "desc": "Scripts Python que simulan la explotación, miden las tres propuestas y generan los datos de la plataforma, la planilla y el documento, con sus pruebas."
  },
  {
-  "archivo": "SSEE plan maestro v18 consolidado.md",
-  "titulo": "Documento consolidado v18, texto (historial)",
-  "desc": "Versión 18 del 12/12/2026, anterior al refinamiento económico. El mismo documento en Markdown.",
-  "formato": "Markdown · 107 KB",
-  "tamano": 109766
- },
- {
-  "archivo": "SSEE modelo python v18.zip",
-  "titulo": "Código del modelo v18 (historial)",
-  "desc": "Versión 18 del 12/12/2026, anterior al refinamiento económico. Scripts Python del modelo: optimizador con la red comercial, simulación mensual, búsqueda local, métricas, estrés, corridas auxiliares y armado de los datos de la plataforma.",
-  "formato": "ZIP · 1,6 MB",
-  "tamano": 1719807
- },
- {
-  "archivo": "SSEE consulta Agrocalidad v13_2.docx",
-  "titulo": "Consulta a Agrocalidad",
-  "desc": "Texto de la consulta previa sobre el sitio avícola y el segundo sitio porcino, para completar y firmar.",
-  "formato": "Word · 11 KB",
-  "tamano": 11613
- },
- {
-  "archivo": "SSEE capas geo v13_2.zip",
+  "archivo": "SSEE capas geo.zip",
   "titulo": "Capas geográficas",
-  "desc": "Lindero, uso del suelo, curvas de nivel, galpones, zonas de búsqueda y de olor, puntos de referencia y teca en GeoJSON (WGS 84).",
-  "formato": "ZIP · 62 KB",
-  "tamano": 63957
+  "formato": "ZIP · 61 KB",
+  "tamano": 62485,
+  "desc": "Lindero, unidades de terreno, curvas de nivel, sitio de granjas, galpones, zonas de búsqueda, puntos de referencia y observaciones en GeoJSON."
  },
  {
-  "archivo": "SSEE modelo financiero v13_2.xlsx",
-  "titulo": "Modelo financiero v13.2 (historial)",
-  "desc": "Versión del 11/12/2026, anterior a la reoptimización. Tres implementaciones con cascada del régimen, caja anual y mensual, fuentes y usos del dinero, economía por actividad, flujo a 25 años, inversiones, unidad avícola, caña guadua, huerta y frutales por especie, suero en la ración porcina, variantes, estrés, análisis causal, plan 2027 y matriz de la auditoría de cierre. Coberturas, caja, acumulados, efectivo externo y VAN con fórmulas.",
-  "formato": "Excel · 198 KB",
-  "tamano": 202390
+  "archivo": "SSEE consulta Agrocalidad.docx",
+  "titulo": "Consulta a Agrocalidad",
+  "formato": "Word · 11 KB",
+  "tamano": 11594,
+  "desc": "Texto para firmar de la consulta previa sobre el sitio avícola y el segundo sitio porcino. Describe la capacidad máxima del sitio."
  },
  {
-  "archivo": "SSEE plan maestro v13_2 consolidado.docx",
-  "titulo": "Documento consolidado v13.2 (historial)",
-  "desc": "Versión del 11/12/2026, anterior a la reoptimización. Resultado de la versión 13.2 después de la auditoría de cierre: indicadores antes y después, hallazgos, cuánto aporta la Orden y cuándo, diferencias entre implementaciones, unidad avícola, normativa, estrés, plan 2027, validaciones y limitaciones.",
-  "formato": "Word · 43 KB",
-  "tamano": 43926
- },
- {
-  "archivo": "SSEE plan maestro v13_2 consolidado.md",
-  "titulo": "Documento consolidado v13.2, texto (historial)",
-  "desc": "Versión del 11/12/2026, anterior a la reoptimización. El mismo documento en Markdown.",
-  "formato": "Markdown · 76 KB",
-  "tamano": 78326
- },
- {
-  "archivo": "SSEE modelo python v13_2.zip",
-  "titulo": "Código del modelo (historial)",
-  "desc": "Versión del 11/12/2026, anterior a la reoptimización. Scripts Python del modelo de optimización y simulación, la exportación de datos y la planilla, con las listas de corridas de la versión 13.2, con los flujos físicos, la economía por actividad, las fuentes y usos y el control independiente de la auditoría de cierre.",
-  "formato": "ZIP · 815 KB",
-  "tamano": 834062
+  "archivo": "SSEE consulta Agrocalidad.md",
+  "titulo": "Consulta a Agrocalidad, texto",
+  "formato": "Markdown · 3 KB",
+  "tamano": 3469,
+  "desc": "La misma consulta en texto plano."
  }
 ]

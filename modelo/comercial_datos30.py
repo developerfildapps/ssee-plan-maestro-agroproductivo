@@ -23,7 +23,7 @@ W = {i: json.load(open(V18B + 'web/%s.json' % r)) for i, r in IMPL.items()}
 RUNS = {os.path.basename(f)[:-5]: json.load(open(f)) for f in glob.glob(V18B + 'r/*.json')}
 OLD = json.load(open('/home/claude/dest/bak/proyecto_antes_reopt.json'))      # plataforma publicada antes de la reoptimización (versión comercial)
 OLDC = {f['n']: f['despues'] for f in OLD['comercial']['impl']['C']['antes']}   # indicadores de la implementación recomendada de la versión comercial
-REG = list(range(15, 20))                                   # 2042 a 2046 en las exportaciones (20 años)
+REG = list(range(15, 25))                                   # régimen 2042-2051 (horizonte de 25 años)
 NOMP = {p: PROD[p].get('n', p) for p in PROD}
 UNI = dict(kg='kg', cubeta='cubeta de 30', lb='libra', qq='quintal', caña='caña', cabeza='cabeza', USD='USD de animal en pie', L='litro')
 r2 = lambda x: round(float(x), 2)
@@ -112,7 +112,7 @@ for L in C.LOCS:
         can = {c: prom([sum(v for k, (q, v, pr) in A_[y]['x'].items() if k.split('|')[1] == c and k.split('|')[2] == l) for y in REG]) for c in C.CANALES}
         cli = {c: prom([A_[y]['clientes'].get(f'{c}|{l}', 0.0) for y in REG]) for c in ('MIN', 'INS', 'MAY')}
         pri = {}
-        for y in range(20):
+        for y in range(25):
             for k in A_[y]['x']:
                 p_, c_, l_ = k.split('|')
                 if l_ == l and c_ not in pri: pri[c_] = 2027 + y
@@ -188,8 +188,8 @@ def personal(i):
     A_ = W[i]['comercial']['anios']; S = P['sal']
     roles = [('responsable', 'Responsable comercial', S['responsable']), ('vendedores', 'Vendedores a comercios e instituciones', S['vendedor']), ('administrativos', 'Facturación y cobranza', S['administrativo']),
              ('choferes', 'Choferes', S['chofer']), ('ayudantes', 'Ayudantes de carga y descarga', S['ayudante']), ('encargados', 'Encargados de local', S['encargado']), ('vendedores_local', 'Vendedores de local', S['vend_local'])]
-    return dict(roles=[dict(k=k, n=n, sueldo=s, costo_anual=r0(C.costo_anual(s)), serie=[A_[y]['personal'].get(k, 0) for y in range(20)]) for k, n, s in roles],
-                fte=[A_[y]['fte'] for y in range(20)])
+    return dict(roles=[dict(k=k, n=n, sueldo=s, costo_anual=r0(C.costo_anual(s)), serie=[A_[y]['personal'].get(k, 0) for y in range(25)]) for k, n, s in roles],
+                fte=[A_[y]['fte'] for y in range(25)])
 
 # ------------------------------------------------------------------ evaluación de locales por localidad (implementación C)
 def eval_locales(i='C'):
@@ -241,7 +241,7 @@ def sin_vender_run(n, esc):
     estado30.prepara(V18B + 'r/%s.json' % n)            # versión 30: el escenario de la corrida, con sus canales
     pl = RUNS[n]['plan']; d = S6.simular(pl, detalle=True)
     out = {}
-    for y in range(15, 20):
+    for y in range(15, 25):
         for p, v in d['com'][y]['sin_vender'].items():
             if v > 0.5: out[p] = out.get(p, 0.0) + v / 5
     val = sum(v * (M[p]['precios'].get('MAY') or M[p]['precios'].get('MIN') or M[p]['precios'].get('LOC') or M[p]['precios'].get('ORI'))['pueblo'] for p, v in out.items() if p in M)
@@ -253,13 +253,13 @@ EST = [(f'E_{REC}_may', 'Solo mayoristas y distribuidores', dict(canales=['MAY']
        (f'E_{REC}_ins', 'Solo institucional y gastronómico', dict(canales=['INS'])), (f'E_{REC}_loc', 'Solo locales propios', dict(canales=['LOC'])),
        (f'E_{REC}_min_ins', 'Comercios e instituciones', dict(canales=['MIN', 'INS'])), (f'E_{REC}_sinloc', 'Comercios, instituciones y mayoristas, sin locales', dict(canales=['MIN', 'INS', 'MAY'])),
        (f'E_{REC}_sinmay', 'Comercios, instituciones y locales, sin mayoristas', dict(canales=['MIN', 'INS', 'LOC'])),
-       (IMPL[REC], 'Estrategia integrada: la mezcla de canales que eligió la optimización', {})]
+       (IMPL[REC], 'Estrategia integrada: la mezcla de canales de la propuesta', {})]
 estrategias = []
 for n, t, esc in EST:
     e = resumen_run(n)
     if e is None: continue
     e.update(id=n, n=t, canales=esc.get('canales', ['MAY', 'MIN', 'INS', 'LOC']) + ['ORI']); e.update(sin_vender_run(n, esc)); estrategias.append(e)
-LOCV = [(f'L_{REC}_0', 'Ningún local', {}), (IMPL[REC], 'Red elegida por la optimización: Jipijapa desde 2037', {}),
+LOCV = [(f'L_{REC}_0', 'Ningún local', {}), (IMPL[REC], 'Red de la propuesta: Jipijapa desde 2037', {}),
         (f'L_{REC}_jip_paj', 'Jipijapa y Paján desde 2037', {}), (f'L_{REC}_jip_paj_ppg', 'Jipijapa, Paján y Pedro Pablo Gómez desde 2037', {}),
         (f'L_{REC}_cuatro', 'Cuatro locales desde 2037: Jipijapa, Paján, Pedro Pablo Gómez y Puerto López', {})]
 locales_comp = []
@@ -269,7 +269,7 @@ for n, t, esc in LOCV:
     e.update(id=n, n=t); e.update(sin_vender_run(n, esc)); locales_comp.append(e)
 SENS = [(IMPL[REC], 'Hipótesis central', {}), (f'S_part50_{REC}', 'Participación alcanzable a la mitad', dict(f_part=0.5)), (f'S_part150_{REC}', 'Participación alcanzable 50 % más alta', dict(f_part=1.5)),
         (f'S_dem75_{REC}', 'Consumo por persona 25 % más bajo', dict(f_dem=0.75)), (f'S_dem75sm_{REC}', 'Consumo 25 % más bajo y sin mayoristas', dict(f_dem=0.75, mayorista=False)),
-        (f'S_ref_{REC}', 'Precios de ciudad en todas las localidades', {}), (f'S_p85_{REC}', 'Precios de carnes, huevo, queso y tilapia 15 % más bajos', dict(f_precio=0.85)), (f'S_p105_{REC}', 'Esos precios 5 % más altos', dict(f_precio=1.05))]
+        (f'S_ref_{REC}', 'Precios de ciudad en todas las localidades', {}), (f'S_p85_{REC}', 'Precios de carnes, huevo y tilapia 15 % más bajos', dict(f_precio=0.85)), (f'S_p105_{REC}', 'Esos precios 5 % más altos', dict(f_precio=1.05))]
 sens = []
 for n, t, esc in SENS:
     e = resumen_run(n)
@@ -387,7 +387,7 @@ def hoja_ruta(i='C'):
 
 datos = dict(
     canales=[dict(id=c, n=C.NOMBRE_CANAL[c], dias=P['dias'][c], incobrable=P['incobrable'][c], merma=P['merma'][c]) for c in C.CANALES],
-    localidades=locs, matriz=matriz, fuentes=[list(x) for x in C.FUENTES], hipotesis=[list(x) for x in C.HIPOTESIS],
+    localidades=locs, matriz=matriz, fuentes=[[{'Camión liviano': 'Camión liviano, para comparar con el flete'}.get(x[0], x[0]), *x[1:]] for x in C.FUENTES], hipotesis=[[{'Furgón isotérmico con equipo de frío': 'Vehículo propio de comparación: furgón isotérmico', 'Costo por km del camión propio': 'Costo por km de un vehículo propio, para comparar con el flete'}.get(x[0], x[0]), *x[1:]] for x in C.HIPOTESIS],
     param=dict(cli_vend=P['cli_vend'], cli_adm=P['cli_adm'], frec=P['frec'], cap_kg=P['cap_kg'], usd_km=P['usd_km'], flete_km=P['flete_km'], camion=P['camion'], camion_vida=P['camion_vida'],
                local_m2=P['local_m2'], local_inv=P['local_inv'], local_max=P['local_max'], local_vend_usd=P['local_vend_usd'], s_trad=C.S_TRAD, tasa=C.TASA, ticket=P['ticket'], rampa=P['rampa'],
                dias=P['dias'], incobrable=P['incobrable'], merma=P['merma'], sal=P['sal'], local_desde=2027 + P['local_desde']),

@@ -31,7 +31,7 @@ export const div = (cls, html) => h('div', { class: cls, html });
 
 // ---------------------------------------------------------------- estado global
 export const state = { impl: 'A', anio: 2037, comp: ['A', 'B', 'C'], ref: 'A' };
-// implementaciones publicadas: la opción sin límite de efectivo externo quedó retirada el 11/12/2026
+// propuestas publicadas
 export const PUBLICADAS = 'ABC';
 const subs = new Set();
 export const onState = f => (subs.add(f), () => subs.delete(f));
@@ -44,7 +44,7 @@ export function leerURL() {
   const [ruta, qs] = (location.hash.replace(/^#\/?/, '') || 'inicio').split('?');
   const q = new URLSearchParams(qs || '');
   if (q.get('i') && PUBLICADAS.includes(q.get('i'))) state.impl = q.get('i');
-  if (q.get('y') && +q.get('y') >= 2027 && +q.get('y') <= 2046) state.anio = +q.get('y');
+  if (q.get('y') && +q.get('y') >= 2027 && +q.get('y') <= 2051) state.anio = +q.get('y');
   if (q.get('c')) state.comp = q.get('c').split('').filter(c => PUBLICADAS.includes(c)); if (state.comp.length < 2) state.comp = PUBLICADAS.split('');
   if (q.get('r') && PUBLICADAS.includes(q.get('r'))) state.ref = q.get('r');
   const partes = ruta.split('/');

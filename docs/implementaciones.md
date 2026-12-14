@@ -4,9 +4,9 @@ Versión 30 del 14/12/2026. Siete trabajadores de la Orden, jornal contratado de
 
 | Propuesta | Presupuesto | Efectivo externo | VAN económico | Transferencia anual | Autoconsumo anual | Cobertura institucional | Empleo remunerado | Transferencias desde |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| A · A30 · mayor VAN económico | USD 100.000 | USD 96.997 | USD 145.159 | USD 138.775 | USD 26.723 | 44,0 % | 19,1 | 2038 |
-| B · B30 cobertura | USD 200.000 | USD 180.309 | USD 109.111 | USD 171.710 | USD 26.874 | 52,8 % | 28,1 | 2039 |
-| C · Cobertura máxima | USD 300.000 | USD 216.601 | USD 103.346 | USD 172.677 | USD 26.874 | 53,0 % | 30,5 | 2039 |
+| A · Eficiencia económica | USD 100.000 | USD 96.997 | USD 145.159 | USD 138.775 | USD 26.723 | 44,0 % | 19,1 | 2038 |
+| B · Mayor cobertura institucional | USD 200.000 | USD 180.309 | USD 109.111 | USD 171.710 | USD 26.874 | 52,8 % | 28,1 | 2039 |
+| C · Máxima cobertura y empleo | USD 300.000 | USD 216.601 | USD 103.346 | USD 172.677 | USD 26.874 | 53,0 % | 30,5 | 2039 |
 
 ## Lo que muestra la comparación
 
@@ -22,20 +22,20 @@ Versión 30 del 14/12/2026. Siete trabajadores de la Orden, jornal contratado de
 
 | Configuración | Efectivo externo | VAN económico | Cobertura | Empleo |
 | --- | --- | --- | --- | --- |
-| A30 con respaldo financiero | USD 96.997 | USD 145.159 | 44,0 % | 19,1 |
-| C29 temprana | USD 296.812 | USD 133.429 | 46,5 % | 20,0 |
-| C29 cobertura | USD 203.377 | USD 133.506 | 50,2 % | 25,2 |
-| B29 cobertura | USD 162.632 | USD 134.820 | 48,8 % | 23,5 |
-| B29 cobertura alta | USD 175.707 | USD 120.712 | 50,2 % | 25,0 |
-| A30 cobertura | USD 99.110 | USD 139.323 | 44,3 % | 21,6 |
+| A con respaldo financiero | USD 96.997 | USD 145.159 | 44,0 % | 19,1 |
+| C con transferencias tempranas | USD 296.812 | USD 133.429 | 46,5 % | 20,0 |
+| C con contratación limitada | USD 203.377 | USD 133.506 | 50,2 % | 25,2 |
+| B con menos contratación | USD 162.632 | USD 134.820 | 48,8 % | 23,5 |
+| B con contratación limitada | USD 175.707 | USD 120.712 | 50,2 % | 25,0 |
+| A con más cobertura | USD 99.110 | USD 139.323 | 44,3 % | 21,6 |
 
 ## Limitaciones
 
 - La viabilidad de las tres propuestas depende de vender la caña. Sin comprador ninguna es rentable y todas pasan su presupuesto. El comprador de hasta 17.000 cañas es potencial: no hay contrato.
 - La caña curada se valora a USD 7, el precio relevado por la Orden. Con USD 5 el VAN económico de A baja a USD 31.529 y el de B y C queda negativo.
 - El galpón se proyecta de caña guadua condicionado. Con todo el galpón convencional el plan fijo pide USD 109.922 en A, USD 261.080 en B y USD 318.328 en C: las tres pasan su presupuesto y deben atrasar secciones.
-- El jornal contratado es de USD 20 por día sin cargas sociales. Con contratación formal cuesta entre USD 27 y 33 y el VAN económico cae: con USD 32, A queda en USD 42.225, B en −USD 33.728 y C en −USD 56.635.
-- B y C necesitan hasta 486 y 536 jornales contratados por mes. No está verificado que la zona ofrezca ese personal.
+- El jornal contratado es de USD 20 por día. Si costara USD 32, el VAN económico de A quedaría en USD 42.225, el de B en −USD 33.728 y el de C en −USD 56.635.
+- B y C llegan a 486 y 536 jornales contratados en el mes de mayor trabajo. La contratación se programa por etapas.
 - Los rendimientos, precios y costos son supuestos documentados. No se pueden garantizar resultados antes de las validaciones.
 - Ninguna propuesta alcanza el 60 % del gasto con las restricciones vigentes. El máximo defendible es 53,0 %.
 - El trabajo de las 7 personas de la Orden no se paga en la caja de la explotación. Se valora a USD 20 por jornal en el VAN económico. La composición de los USD 450 por residente todavía no fue informada.

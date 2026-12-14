@@ -21,9 +21,9 @@ function crearMapa(el, i, conControles) {
   const lim = L.geoJSON(G.limite, { style: { color: '#ffef9a', weight: 3, fill: false }, interactive: false }).addTo(map);
   map.fitBounds(lim.getBounds(), { padding: [10, 10] });
   const capas = {};
-  capas.uso = L.geoJSON(G.uso_v5, { style: f => ({ color: f.properties.color, weight: 1, fillOpacity: .35 }), onEachFeature: (f, l) => l.on('click', e => {
+  capas.uso = L.geoJSON(G.unidades, { style: f => ({ color: f.properties.color, weight: 1, fillOpacity: .35 }), onEachFeature: (f, l) => l.on('click', e => {
     const p = f.properties, u = USO132(D, i, p.id);
-    L.popup().setLatLng(e.latlng).setContent(`<h4>${p.nombre}</h4><b>${fmt(p.ha, 2)} ha</b> del relevamiento<br><b>Versión ${D.meta.version}, propuesta ${i}:</b> ${u.length ? u.map(x => `${x.n} (${fmt(x.ha, 2)} ha)`).join('; ') : (['VAL', 'PRO', 'RIB'].includes(p.id) ? 'protección' : p.id === 'BOS' ? 'conservación, apiario y sitios de granjas' : 'sin actividad del modelo')}<br><span style="color:#5f5c54">Versión 5.1 (histórico): ${p.uso}</span>`).openOn(map);
+    L.popup().setLatLng(e.latlng).setContent(`<h4>${p.nombre}</h4><b>${fmt(p.ha, 2)} ha</b> del relevamiento<br><b>Uso en la propuesta ${i}:</b> ${u.length ? u.map(x => `${x.n} (${fmt(x.ha, 2)} ha)`).join('; ') : (['VAL', 'PRO', 'RIB'].includes(p.id) ? 'protección' : p.id === 'BOS' ? 'conservación, apiario y sitios de granjas' : 'sin uso productivo')}`).openOn(map);
   }) });
   capas.curvas = L.geoJSON(G.curvas, { style: f => ({ color: '#f6f1e7', weight: f.properties.z % 10 === 0 ? 1.2 : .5, opacity: .8 }), interactive: false });
   capas.sitio = L.geoJSON(G.sitio_sse, { style: f => ({ color: '#f59e0b', weight: 1.5, dashArray: f.properties.ha < 1 ? '4 4' : null, fillOpacity: .1 }) }).bindTooltip(l => `${l.feature.properties.nombre}: ${fmt(l.feature.properties.ha, 2)} ha (estimado)`);
@@ -39,9 +39,7 @@ function crearMapa(el, i, conControles) {
     .bindPopup(l => `<h4>${l.feature.properties.nombre}</h4>${l.feature.properties.subtipo}<br>${l.feature.properties.nota}`);
   capas.fotos = L.layerGroup(G.fotos.filter(f => f.coord).map(f => L.circleMarker([f.coord[1], f.coord[0]], { radius: 7, color: '#fff', weight: 2, fillColor: '#b8913a', fillOpacity: 1 })
     .bindPopup(`<h4>${f.titulo}</h4>${f.fecha.split('-').reverse().join('/')} ${f.hora || ''}<img src="${f.min}" alt="${f.titulo}"><br><a href="#" data-foto="${f.id}">Ver grande</a>`)));
-  capas.infra51 = L.geoJSON({ type: 'FeatureCollection', features: G.puntos.features.filter(f => f.properties.tipo === 'infra_v51') }, { pointToLayer: (f, ll) => L.circleMarker(ll, { radius: 5, color: '#78716c', fillColor: '#d6d3d1', fillOpacity: 1, dashArray: '2 2' }) })
-    .bindPopup(l => `<h4>${l.feature.properties.nombre}</h4><i>${l.feature.properties.estado}</i><br>${l.feature.properties.nota}`);
-  capas.teca = L.geoJSON(G.teca, { style: { color: '#f59e0b', weight: 4, dashArray: '8 6' } }).bindTooltip('Teca en línea sobre el lindero (propuesta histórica v5.1)');
+  capas.teca = L.geoJSON(G.teca, { style: { color: '#f59e0b', weight: 4, dashArray: '8 6' } }).bindTooltip('Teca en línea sobre el lindero, con ingreso por raleo y corta final');
   capas.img = {};
   IMG.forEach(([f, n, b]) => { capas.img[f] = L.imageOverlay('data/img/' + f, G.lim[b], { opacity: .75 }); });
   ['uso', 'sitio', 'galpones', 'zonas', 'ref', 'fotos'].forEach(k => capas[k].addTo(map));
@@ -66,11 +64,10 @@ function controles(m, cont) {
   cont.append(h('h4', {}, 'Mapa base'));
   const bs = h('select', { 'aria-label': 'Mapa base' }, h('option', { value: 'sat' }, 'Imagen satelital'), h('option', { value: 'osm' }, 'OpenStreetMap'), h('option', { value: 'no' }, 'Sin mapa base'));
   bs.addEventListener('change', () => { Object.values(m.base).forEach(l => m.map.removeLayer(l)); if (m.base[bs.value]) m.base[bs.value].addTo(m.map); }); cont.append(bs);
-  cont.append(h('h4', {}, 'Proyecto (versión ' + D.meta.version + ')'),
-    chk('Galpones por año e propuesta', c.galpones, true), chk('Sitio sur-sudeste (pendiente hasta 25 % y 20 %)', c.sitio, true), chk('Prolongaciones de 12 × 30 m evaluadas', c.prolong, false),
-    chk('Variante de 72, 99 y 99 m', c.variante, false), chk('Zona de búsqueda del segundo sitio y distancias por olor', c.zonas, true), chk('Uso del suelo por unidad', c.uso, true));
-  cont.append(h('h4', {}, 'Relevamiento'), chk('Puntos de referencia', c.ref, true), chk('Fotos georreferenciadas', c.fotos, true), chk('Observaciones de campo', c.obs, false), chk('Curvas de nivel cada 2 m', c.curvas, false),
-    chk('Propuestas de la versión 5.1 (histórico)', c.infra51, false), chk('Teca en el lindero (histórico)', c.teca, false));
+  cont.append(h('h4', {}, 'Proyecto'),
+    chk('Galpones por año y propuesta', c.galpones, true), chk('Sitio sur-sudeste (pendiente hasta 25 % y 20 %)', c.sitio, true), chk('Prolongaciones de 12 × 30 m evaluadas', c.prolong, false),
+    chk('Variante de galpones de 72, 99 y 99 m evaluada', c.variante, false), chk('Zona de búsqueda del segundo sitio y distancias por olor', c.zonas, true), chk('Unidades de terreno y su uso', c.uso, true), chk('Teca en el lindero', c.teca, false));
+  cont.append(h('h4', {}, 'Relevamiento'), chk('Puntos de referencia', c.ref, true), chk('Fotos georreferenciadas', c.fotos, true), chk('Observaciones de campo', c.obs, false), chk('Curvas de nivel cada 2 m', c.curvas, false));
   cont.append(h('h4', {}, 'Imágenes satelitales e índices'));
   IMG.forEach(([f, n]) => {
     const cb = h('input', { type: 'checkbox' }), op = h('input', { type: 'range', min: 0, max: 1, step: .05, value: .75, 'aria-label': 'Opacidad ' + n });
@@ -118,7 +115,7 @@ export async function render(main, ctx) {
   const sa = h('select', { 'aria-label': 'Ubicar una actividad' }, h('option', { value: '' }, 'Ubicar una actividad…'), ...D.actividades.map(a => h('option', { value: a.a }, a.n)));
   sa.addEventListener('change', () => {
     const a = D.actividades.find(x => x.a === sa.value); if (!a) return; const ids = a.poligonos || [];
-    const fs = G.uso_v5.features.filter(f => ids.includes(f.properties.id)); let target = fs.length ? L.geoJSON({ type: 'FeatureCollection', features: fs }) : null;
+    const fs = G.unidades.features.filter(f => ids.includes(f.properties.id)); let target = fs.length ? L.geoJSON({ type: 'FeatureCollection', features: fs }) : null;
     if (a.clase === 'GRJ') target = L.geoJSON(G.sitio_sse); if (a.clase === 'GR2') target = L.geoJSON(G.zonas.features[0]);
     if (target) { m.map.fitBounds(target.getBounds(), { padding: [30, 30] }); const hl = target.setStyle({ color: '#facc15', weight: 4, fill: false }).addTo(m.map); setTimeout(() => m.map.removeLayer(hl), 4000); }
     const p = a.por_impl[state.impl]; L.popup().setLatLng(m.map.getCenter()).setContent(`<h4>${a.n}</h4>${a.clase_n}. ${p ? `Escala máxima ${fmt(p.escala)} ${p.unidad_fisica}; ${fmt(p.superficie, 2)} ha en régimen; inicio previsto en ${p.inicio}.` : `No integra la propuesta ${state.impl}.`}<br><a href="${enlace('actividades', a.a)}">Abrir la ficha</a>`).openOn(m.map);

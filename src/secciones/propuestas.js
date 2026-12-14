@@ -1,4 +1,4 @@
-// Versión 30: plan ejecutable de cada propuesta definitiva. Etapas, inversiones, personal, infraestructura, actividades,
+// plan ejecutable de cada propuesta definitiva. Etapas, inversiones, personal, infraestructura, actividades,
 // decisiones condicionadas, crecimiento físico y economía por actividad. Las cifras salen de D.definitivo y de D.impl.
 import { h, fmt, usd, usdS, pct, state, setState, seccion, nota, tabla, enlace } from '../util.js';
 import { grafico, ejeUSD, IMPLCOL } from '../charts.js';
@@ -7,7 +7,7 @@ import { IMPLS, tag } from './comun.js';
 const lista = xs => xs && xs.length ? xs.join(', ') : 'ninguna';
 export function render(main, { D }) {
   const F = D.definitivo, i = state.impl, P = F.props[i], m = P.m, im = D.impl[i], anios = D.meta.anios, PL = F.planes[i];
-  main.append(h('div', { class: 'eyebrow' }, `Plan ejecutable · versión ${D.meta.version}`), h('h1', {}, h('span', {}, tag(i), ' ', P.nombre)));
+  main.append(h('div', { class: 'eyebrow' }, 'Plan de cada propuesta'), h('h1', {}, h('span', {}, tag(i), ' ', P.nombre)));
   main.append(h('div', { class: 'fila', role: 'group', 'aria-label': 'Propuesta' }, ...IMPLS.map(x => h('button', { class: 'btn' + (x === i ? '' : ' sec'), onclick: () => setState({ impl: x }) }, `${x} · ${F.props[x].nombre}`))));
   main.append(h('p', { class: 'lede' }, `Presupuesto máximo de ${usd(P.presupuesto)}. Necesita ${usd(m.ext)} de efectivo externo con un mes de reserva y deja ${usd(m.holgura)} sin comprometer. Transfiere ${usd(m.treg)} por año en régimen y la casa ahorra ${usd(m.evit)} en comida propia: ${pct(m.cobT)} del gasto. Emplea ${fmt(m.emp, 1)} puestos remunerados.`));
 
@@ -29,22 +29,22 @@ export function render(main, { D }) {
       ['Producción', 'Siete trabajadores permanentes de la Orden', '7 personas a tiempo completo'],
       ['Producción contratada', 'Jornaleros permanentes y estacionales', `${fmt(m.perm_reg, 1)} permanentes y ${fmt(m.estac_reg, 1)} estacionales; ${fmt(m.emp_prod, 1)} puestos equivalentes`],
       ['Transformación', 'Personal contratado especializado: chacinados, preservado y maní', `${fmt(m.ind, 1)} puestos equivalentes, dentro de los productivos`],
-      ['Comercialización', 'Responsable comercial, vendedores, chofer, ayudante y personal de locales', `${fmt(m.emp_com, 1)} puestos con cargas de ley`],
+      ['Comercialización', 'Responsable comercial, vendedores, administración comercial, encargados y vendedores de locales; el reparto va con flete contratado', `${fmt(m.emp_com, 1)} puestos con cargas de ley`],
       ['Sanidad', 'Veterinario autorizado, por servicio', 'Según calendario sanitario'],
       ['Obras', 'Contratistas, dentro del costo de cada obra', 'Por obra']]),
-    nota(`Pico de contratación: ${fmt(m.hpico)} jornales por mes, unas ${fmt(m.pers_pico, 1)} personas, en ${m.anio_pico}. ${m.hpico > 400 ? `Pasa los 400 jornales por mes durante ${m.meses_400} meses: la disponibilidad de personal es una validación previa.` : 'Entra en 400 jornales por mes.'}`)));
+    nota(`Pico de contratación: ${fmt(m.hpico)} jornales por mes, unas ${fmt(m.pers_pico, 1)} personas, en ${m.anio_pico}. ${m.hpico > 400 ? `Pasa los 400 jornales por mes durante ${m.meses_400} meses: la contratación se programa por etapas con el registro de personas por oficio.` : 'Entra en 400 jornales por mes.'}`)));
 
   // ---------------------------------------------------------------- decisiones condicionadas
   main.append(seccion('Decisiones condicionadas', 'Cada inversión espera su condición. Si la condición no se cumple, la tabla dice qué se hace en su lugar.',
-    tabla(['Cuándo', 'Decisión', 'Condición', 'Si se cumple', 'Si no se cumple'], PL.decisiones.map(d => [d.cuando, d.decision, d.condicion, d.si, d.no]), { cls: 'densa' }),
+    tabla(['Cuándo', 'Decisión', 'Responsable', 'Depende de', 'Inversión que habilita, 2027 a 2051', 'Condición', 'Si se cumple', 'Si no se cumple'], PL.decisiones.map(d => [d.cuando, d.decision, d.resp || '', (d.depende || []).join('; ') || 'ninguna validación previa', d.capital == null ? 'no corresponde' : usd(d.capital), d.condicion, d.si, d.no]), { cls: 'densa' }),
     h('p', {}, h('a', { href: enlace('riesgos') }, 'Ver las validaciones pendientes →'))));
 
   // ---------------------------------------------------------------- inversiones
   const el0 = h('div', { class: 'chart' });
   main.append(seccion('Inversión, aportes y caja por año', 'Inversión y reposición, aporte externo de la Orden, flujo de caja de la explotación y transferencia al seminario.', el0));
   grafico(el0, { aria: 'Inversión, aportes, caja y transferencias', legend: {}, xAxis: { type: 'category', data: anios }, yAxis: ejeUSD(), series: [
-    { name: 'Inversión y reposición', type: 'bar', data: P.serie.inversion.slice(0, 20), color: '#8b5e3c' }, { name: 'Aporte externo', type: 'bar', data: P.serie.aporte_ext.slice(0, 20), color: '#9b3b2f' },
-    { name: 'Flujo de caja de la explotación', type: 'line', data: P.serie.caja.slice(0, 20), color: '#1f3d2b' }, { name: 'Transferencia', type: 'line', data: P.serie.transf.slice(0, 20), color: '#b8913a' }] });
+    { name: 'Inversión y reposición', type: 'bar', data: P.serie.inversion, color: '#8b5e3c' }, { name: 'Aporte externo', type: 'bar', data: P.serie.aporte_ext, color: '#9b3b2f' },
+    { name: 'Flujo de caja de la explotación', type: 'line', data: P.serie.caja, color: '#1f3d2b' }, { name: 'Transferencia', type: 'line', data: P.serie.transf, color: '#b8913a' }] });
 
   // ---------------------------------------------------------------- crecimiento físico
   const f = im.fisico, g1 = h('div', { class: 'chart' }), g2 = h('div', { class: 'chart' }), g3 = h('div', { class: 'chart' });
@@ -63,7 +63,7 @@ export function render(main, { D }) {
   const EA = Object.entries(im.econ_act).sort((a, b) => (b[1].reg.aporte || 0) - (a[1].reg.aporte || 0));
   const nombre = a => (D.actividades.find(x => x.a === a) || {}).n || a;
   main.append(seccion('Aporte de cada actividad', 'Régimen 2042 a 2051. El aporte suma la facturación y el ahorro alimentario y descuenta el costo directo. La estructura, la red comercial y la mano de obra general se cargan aparte.',
-    tabla(['Actividad', 'Facturación', 'Ahorro', 'Costo directo', 'Margen', 'Aporte', 'Jornales', 'Inversión 20 años', 'Inicio', 'Plena'],
+    tabla(['Actividad', 'Facturación', 'Ahorro', 'Costo directo', 'Margen', 'Aporte', 'Jornales', 'Inversión 2027 a 2051', 'Inicio', 'Plena'],
       EA.map(([a, e]) => [nombre(a), usd(e.reg.facturacion), usd(e.reg.ahorro), usd(e.reg.costo_directo), usd(e.reg.margen), usd(e.reg.aporte), fmt(e.reg.jornales), usd(e.anual.inversion ? e.anual.inversion.reduce((s, v) => s + v, 0) : 0), e.inicio || 'no aplica', e.pleno || 'no aplica']),
       { num: [1, 2, 3, 4, 5, 6, 7], cls: 'densa' })));
 

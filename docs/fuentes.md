@@ -2,7 +2,7 @@
 
 | Fuente | Tipo | Fecha | Ubicación |
 | --- | --- | --- | --- |
-| Modelo de optimización y simulación del proyecto (Python): motor del laboratorio y medición del proyecto definitivo, versión 30 | modelo | 2026-12-14 | modelo/laboratorio, modelo/corridas/v30, modelo/sistema6.py, modelo/v13.py |
+| Modelo de simulación del proyecto (Python): producción, trabajo, agua, comercialización y caja mensual de 2027 a 2051 | modelo | 2026-12-14 | Código del modelo, en la biblioteca |
 | SSEE modelo financiero v13_2.xlsx | planilla | 2026-12-14 | descargas/SSEE modelo financiero v13_2.xlsx |
 | Aviagen, Ross Broiler Management Handbook 2025 | referencia técnica | 2025 | https://aviagen.com/assets/Tech_Center/Ross_Broiler/Aviagen-ROSS-Broiler-Handbook-EN.pdf |
 | Aviagen, Ross 308 Broiler Performance Objectives 2022 | referencia técnica | 2022 | https://aa-na.aviagen.com/assets/Tech_Center/Ross_Broiler/RossxRoss308-BroilerPerformanceObjectives2022-EN.pdf |
