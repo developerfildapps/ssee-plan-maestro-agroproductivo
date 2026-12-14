@@ -9,15 +9,16 @@ import { $, $$, h, esc, state, setState, onState, leerURL, fijarRuta, escribirUR
 import { liberar } from './charts.js';
 
 const NAV = [
-  ['El proyecto', [['inicio', 'Inicio'], ['proposito', 'Propósito'], ['propuestas', 'Propuestas vigentes'], ['refinamiento', 'Refinamiento económico'], ['comparador', 'Comparador de propuestas']]],
-  ['El lugar', [['territorio', 'Territorio'], ['mapa', 'Mapa interactivo']]],
-  ['La producción', [['sistema', 'Sistema productivo'], ['destino', 'Destino de la producción'], ['huerta', 'Huerta y frutales'], ['suero', 'Suero en la ración porcina'], ['actividades', 'Actividades'], ['avicola', 'Diseño avícola'], ['infraestructura', 'Agroindustria e infraestructura'], ['agua', 'Agua y sustentabilidad'], ['comercializacion', 'Comercialización'], ['trabajo', 'Trabajo humano']]],
+  ['El proyecto', [['inicio', 'Resumen ejecutivo'], ['proposito', 'Propósito'], ['definitivo', 'Proyecto definitivo'], ['propuestas', 'Planes por propuesta'], ['transferencias', 'Transferencias y cobertura'], ['comparador', 'Comparador de propuestas']]],
+  ['El lugar', [['territorio', 'Territorio y diagnóstico'], ['mapa', 'Mapa interactivo']]],
+  ['La producción', [['sistema', 'Sistema productivo'], ['destino', 'Destino y autoconsumo'], ['huerta', 'Huerta y frutales'], ['suero', 'Suero en la ración porcina'], ['actividades', 'Actividades'], ['avicola', 'Diseño avícola'], ['infraestructura', 'Agroindustria e infraestructura'], ['agua', 'Agua y sustentabilidad'], ['comercializacion', 'Comercialización'], ['trabajo', 'Trabajo humano y empleo']]],
   ['Los números', [['seminario', 'Evolución del seminario'], ['economia', 'Economía y rentabilidad'], ['inversiones', 'Inversiones y financiación']]],
-  ['La ejecución', [['cronograma', 'Cronograma'], ['riesgos', 'Riesgos y validaciones'], ['ejecucion', 'Plan de ejecución 2027']]],
-  ['Para mostrar y consultar', [['presentacion', 'Presentación ejecutiva'], ['documentacion', 'Documentación y fuentes']]]
+  ['La ejecución', [['cronograma', 'Cronograma'], ['ejecucion', 'Plan de ejecución 2027'], ['riesgos', 'Riesgos y validaciones']]],
+  ['Para mostrar y consultar', [['presentacion', 'Presentación ejecutiva'], ['documentacion', 'Documentación y fuentes'], ['historial', 'Propuestas de la versión 19'], ['refinamiento', 'Refinamiento de la versión 19']]]
 ];
 const MODS = {
   inicio: () => import('./secciones/inicio.js'), proposito: () => import('./secciones/inicio.js'), comparador: () => import('./secciones/comparador.js'), propuestas: () => import('./secciones/propuestas.js'), refinamiento: () => import('./secciones/refinamiento.js'),
+  definitivo: () => import('./secciones/definitivo.js'), transferencias: () => import('./secciones/transferencias.js'), historial: () => import('./secciones/historial.js'),
   territorio: () => import('./secciones/territorio.js'), mapa: () => import('./secciones/mapa.js'), sistema: () => import('./secciones/sistema.js'),
   destino: () => import('./secciones/destino.js'), huerta: () => import('./secciones/huerta.js'), suero: () => import('./secciones/suero.js'), actividades: () => import('./secciones/actividades.js'), avicola: () => import('./secciones/avicola.js'), infraestructura: () => import('./secciones/infraestructura.js'),
   agua: () => import('./secciones/agua.js'), comercializacion: () => import('./secciones/comercial.js'), trabajo: () => import('./secciones/trabajo.js'),
@@ -91,7 +92,7 @@ function armarBuscador() {
   D.validaciones.forEach(v => idx.push({ t: v.n, d: 'Validación · ' + v.cuando, ir: () => ir('riesgos', '', { v: v.id }) }));
   D.fuentes.forEach(f => idx.push({ t: f.t, d: 'Fuente · ' + f.tipo, ir: () => ir('documentacion') }));
   Object.values(D.agro.especies).forEach(e => idx.push({ t: e.n, d: e.g === 'huerta' ? 'Especie de la huerta' : 'Especie frutal', ir: () => ir('huerta') }));
-  [['Efectivo externo', 'comparador'], ['Densidad de pollos', 'avicola'], ['Agrocalidad', 'avicola'], ['Resolución 0286', 'avicola'], ['Resolución 0287', 'avicola'], ['Tilapia y estanques', 'agua'], ['Balance de agua', 'agua'],
+  [['Efectivo externo', 'definitivo'], ['Transferencias al seminario', 'transferencias'], ['Cobertura institucional', 'transferencias'], ['Autoconsumo', 'transferencias'], ['Alternativas fuera de la selección', 'definitivo'], ['Oportunidades futuras', 'definitivo'], ['Limitaciones', 'definitivo'], ['Decisiones condicionadas', 'propuestas'], ['Etapas del plan', 'propuestas'], ['Escenarios adversos', 'riesgos'], ['Costo laboral formal', 'trabajo'], ['Densidad de pollos', 'avicola'], ['Agrocalidad', 'avicola'], ['Resolución 0286', 'avicola'], ['Resolución 0287', 'avicola'], ['Tilapia y estanques', 'agua'], ['Balance de agua', 'agua'],
    ['Red comercial', 'comercializacion'], ['Matriz de precios', 'comercializacion'], ['Locales propios', 'comercializacion'], ['Logística y camión', 'comercializacion'], ['Consumo por persona y mercado potencial', 'comercializacion'], ['Gasto del seminario', 'seminario'], ['Destino de la producción', 'destino'], ['Leche, queso y terneros', 'destino'], ['Mermas y subproductos', 'destino'], ['Ventas condicionadas', 'destino'], ['Seminaristas, ingresos y egresos', 'seminario'], ['Cálculo A y cálculo B', 'seminario'], ['Puestos de trabajo', 'trabajo'], ['Caja mensual', 'economia'], ['Gantt', 'cronograma'], ['Estrés de precios', 'riesgos'], ['Vista 3D del relieve', 'mapa'], ['Fotos de campo', 'territorio'], ['Guadua', 'avicola'], ['Inconsistencias corregidas', 'documentacion'], ['Calendario de siembra', 'huerta'], ['Mapa de sectores de la huerta', 'huerta'], ['Precios por especie', 'huerta'], ['Árboles frutales existentes', 'huerta'], ['Suero de queso', 'suero'], ['Ración porcina con suero', 'suero'], ['Bioseguridad del suero', 'suero']]
     .forEach(([t, s]) => idx.push({ t, d: 'Tema', ir: () => ir(s) }));
   const inp = $('#buscar'), res = $('#buscar-res'); let sel = -1, lista = [];

@@ -1,0 +1,118 @@
+{
+"base": {
+"ext": 207297,
+"e20": 140316,
+"vancj": 686887,
+"aporte": 262589,
+"cob": 0.698,
+"sost": 2041,
+"fallas": [],
+"rep": []
+},
+"vacas_10": {
+"ext": 254921,
+"e20": 80512,
+"vancj": 662267,
+"aporte": 253401,
+"cob": 0.674,
+"sost": 2041,
+"fallas": [
+"leche",
+"aprendizaje_QUE_2033"
+],
+"rep": [
+"vacas",
+"balance_leche_QUE_2027",
+"balance_leche_QUE_2028",
+"balance_leche_QUE_2029",
+"balance_leche_QUE_2030"
+]
+},
+"vacas_2a_tanda_2029": {
+"ext": 235054,
+"e20": 130427,
+"vancj": 662534,
+"aporte": 262973,
+"cob": 0.699,
+"sost": 2041,
+"fallas": [
+"leche"
+],
+"rep": [
+"vacas",
+"balance_leche_QUE_2027",
+"balance_leche_QUE_2028",
+"balance_leche_QUE_2029",
+"balance_leche_QUE_2031"
+]
+},
+"vacas_2a_tanda_2031": {
+"ext": 271695,
+"e20": 110006,
+"vancj": 641671,
+"aporte": 262945,
+"cob": 0.699,
+"sost": 2041,
+"fallas": [
+"leche",
+"aprendizaje_QUE_2033"
+],
+"rep": [
+"vacas",
+"balance_leche_QUE_2027",
+"balance_leche_QUE_2028",
+"balance_leche_QUE_2029",
+"balance_leche_QUE_2030"
+]
+},
+"tilapia_2034": {
+"ext": 206159,
+"e20": 121534,
+"vancj": 664546,
+"aporte": 262405,
+"cob": 0.698,
+"sost": 2041,
+"fallas": [],
+"rep": []
+},
+"chorizo_80": {
+"ext": 224199,
+"e20": 118284,
+"vancj": 650585,
+"aporte": 257686,
+"cob": 0.685,
+"sost": 2041,
+"fallas": [],
+"rep": []
+},
+"cerdos_inicio_60": {
+"ext": 207212,
+"e20": 143284,
+"vancj": 688606,
+"aporte": 262958,
+"cob": 0.699,
+"sost": 2041,
+"fallas": [],
+"rep": []
+},
+"queso_inicio_50": {
+"ext": 208019,
+"e20": 140345,
+"vancj": 686362,
+"aporte": 262589,
+"cob": 0.698,
+"sost": 2041,
+"fallas": [],
+"rep": []
+},
+"instituciones_15_dias": {
+"ext": 207297,
+"e20": 142988,
+"vancj": 689558,
+"aporte": 262589,
+"cob": 0.698,
+"sost": 2041,
+"fallas": [],
+"rep": []
+}
+}

@@ -1,0 +1,11 @@
+agua_seca_B_nueva_original PASA
+agua_seca_C_ref_original PASA
+C_ref_reparada_sin_fallas PASA
+propagacion_guadua_2027 PASA
+aprendizaje_pollos_corridos FALLA
+cerdas_triple_mas_compradas PASA
+vacas_retencion PASA
+queso_medio_anio_2027 ERROR ValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()
+caja_reproducida_A23 PASA
+A23_sin_fallas PASA
+reparacion_parcial_de_balance PASA

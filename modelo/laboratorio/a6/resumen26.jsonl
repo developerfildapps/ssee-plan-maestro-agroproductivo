@@ -1,0 +1,2 @@
+{"plan": "B26.json", "estres": {}, "ext": 164217, "e20": 110867, "e25": -68338, "vancj": 670237, "aporte": 247387, "cob": 0.6576, "sost": 2038, "orden_pers": 25.0, "pagos_agro": 0.92, "pagos_agroind": 0.11, "pagos_com": 8.0, "valor_jornal": 42.5, "fallas": []}
+{"plan": "C26.json", "estres": {}, "ext": 226755, "e20": 137241, "e25": -36037, "vancj": 671780, "aporte": 254187, "cob": 0.6757, "sost": 2037, "orden_pers": 25.0, "pagos_agro": 1.62, "pagos_agroind": 0.23, "pagos_com": 8.0, "valor_jornal": 42.7, "fallas": []}

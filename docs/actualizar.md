@@ -4,6 +4,16 @@ La plataforma lee un solo archivo de datos: `public/data/proyecto.json`. Ninguna
 
 ## Cadena de cálculo
 
+### Versión 30 (proyecto definitivo)
+
+1. `modelo/laboratorio/` guarda el motor del laboratorio (`motor.py`, `a7/lab7.py`, `a9/lib9.py`) con el que se armaron las configuraciones A30, B30 y C30 y sus pruebas de regresión en `pruebas/regresion.py`. Los planes definitivos están en `modelo/corridas/v30/base/r/`.
+2. `modelo/corridas/v30/scripts/medir30.py` mide cada plan con el estado del laboratorio y escribe la corrida en el formato de la plataforma. `corridas30.sh` y `com30.sh` arman las variantes de construcción, los precios y las estrategias comerciales; `swap30.py` aísla el efecto de cada grupo de actividades.
+3. `exporta30.py` separa la caja mensual con el calendario real de obra y la regla de trabajo de siete personas de la Orden más el personal especializado, y comprueba que reproduce la caja del modelo con una diferencia menor de USD 0,5 por mes. `analisis30.py` calcula los flujos físicos y la economía por actividad.
+4. `definitivo30.py` reúne la tabla aprobada, las transferencias, la robustez, las alternativas, los planes por etapa, las decisiones condicionadas, las oportunidades y las limitaciones. Falla si la tabla aprobada no se reproduce.
+5. `modelo/comercial_datos30.py` y `modelo/construye_datos30.py` escriben `public/data/proyecto.json`. Se corren desde `/home/claude/v6` con `PYTHONPATH=/home/claude/v6`.
+6. `python3 scripts/genera_docs.py` actualiza `CHANGELOG.md` y `docs/`. `modelo/excel30.py` arma la planilla, que se recalcula con LibreOffice, y `modelo/doc30.py` el documento consolidado, que se convierte a Word con pandoc y la plantilla de la versión 19. `modelo/corridas/v30/scripts/presentacion30.py` arma las láminas.
+7. `npm test`, `npm run test:planillas`, `python3 modelo/laboratorio/pruebas/regresion.py` y `python3 tests/navegador/auditoria_ui.py` controlan datos, planilla, motor e interfaz.
+
 ### Versión 19 (refinamiento económico)
 
 1. `modelo/corridas/v19/ls19.py` parte de la propuesta de la versión 18 corregida (reglas biológicas, pisos aprobados y galpón de guadua condicionado) y busca el calendario con el VAN económico como objetivo. `run19.py` resuelve el optimizador con el jornal de la Orden como precio sombra.

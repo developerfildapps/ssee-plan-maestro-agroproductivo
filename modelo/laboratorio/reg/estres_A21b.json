@@ -1,0 +1,140 @@
+{
+ "central": {
+  "ext": 85438.7,
+  "e20": 129165.1,
+  "e25": 57139.9,
+  "van_cj": 284125.9,
+  "aporte": 104815.0,
+  "cob": 0.3,
+  "sost60": null,
+  "emp": 1.0,
+  "fallas": [],
+  "error": null
+ },
+ "jornal25": {
+  "ext": 85438.7,
+  "e20": 128948.1,
+  "e25": 56922.9,
+  "van_cj": 283908.8,
+  "aporte": 104806.5,
+  "cob": 0.3,
+  "sost60": null,
+  "emp": 1.0,
+  "fallas": [],
+  "error": null
+ },
+ "cana5": {
+  "ext": 85938.7,
+  "e20": 13163.8,
+  "e25": -58861.5,
+  "van_cj": 168124.5,
+  "aporte": 80815.0,
+  "cob": 0.2,
+  "sost60": null,
+  "emp": 1.0,
+  "fallas": [],
+  "error": null
+ },
+ "sin_cana": {
+  "ext": 269384.1,
+  "e20": -276839.7,
+  "e25": -348864.9,
+  "van_cj": -121879.0,
+  "aporte": 20815.0,
+  "cob": 0.1,
+  "sost60": null,
+  "emp": 1.0,
+  "fallas": [
+   "tope"
+  ],
+  "error": null
+ },
+ "precio95": {
+  "ext": 85806.8,
+  "e20": 124872.7,
+  "e25": 52847.5,
+  "van_cj": 279833.5,
+  "aporte": 102809.2,
+  "cob": 0.3,
+  "sost60": null,
+  "emp": 1.0,
+  "fallas": [],
+  "error": null
+ },
+ "precio90": {
+  "ext": 86175.0,
+  "e20": 120580.4,
+  "e25": 48555.1,
+  "van_cj": 275541.1,
+  "aporte": 100803.5,
+  "cob": 0.3,
+  "sost60": null,
+  "emp": 1.0,
+  "fallas": [],
+  "error": null
+ },
+ "volumen75": {
+  "ext": 85438.7,
+  "e20": 128979.0,
+  "e25": 56953.8,
+  "van_cj": 283939.7,
+  "aporte": 104714.4,
+  "cob": 0.3,
+  "sost60": null,
+  "emp": 1.0,
+  "fallas": [],
+  "error": null
+ },
+ "orden70": {
+  "ext": 85438.7,
+  "e20": 129165.1,
+  "e25": 57139.9,
+  "van_cj": 284125.9,
+  "aporte": 104815.0,
+  "cob": 0.3,
+  "sost60": null,
+  "emp": 1.0,
+  "fallas": [],
+  "error": null
+ },
+ "inversion120": {
+  "ext": 101543.7,
+  "e20": 107565.1,
+  "e25": 35539.9,
+  "van_cj": 262525.9,
+  "aporte": 103727.0,
+  "cob": 0.3,
+  "sost60": null,
+  "emp": 1.0,
+  "fallas": [
+   "tope"
+  ],
+  "error": null
+ },
+ "costos110": {
+  "ext": 85870.5,
+  "e20": 122913.3,
+  "e25": 50888.1,
+  "van_cj": 277874.1,
+  "aporte": 102282.4,
+  "cob": 0.3,
+  "sost60": null,
+  "emp": 1.0,
+  "fallas": [],
+  "error": null
+ },
+ "combinado": {
+  "ext": 102343.7,
+  "e20": 96956.1,
+  "e25": 24930.9,
+  "van_cj": 251916.9,
+  "aporte": 99188.6,
+  "cob": 0.3,
+  "sost60": null,
+  "emp": 1.0,
+  "fallas": [
+   "tope"
+  ],
+  "error": null
+ }
+}

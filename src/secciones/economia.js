@@ -7,13 +7,13 @@ export function render(main, { D }) {
   const i = state.impl, d = D.impl[i], r = d.resumen, A = d.anual, anios = D.meta.anios;
   main.append(h('div', { class: 'eyebrow' }, 'Economía y rentabilidad'), h('h1', {}, `Los números de la propuesta ${i}`));
   main.append(h('p', { class: 'lede' }, 'Facturación → costos → excedente operativo → inversiones y reposiciones → flujo monetario → ahorro alimentario → aporte económico. El flujo monetario ya descuenta lo que se reinvierte: es el dinero que puede ir al seminario.'));
-  main.append(h('div', { class: 'kpis' }, ...[[usd(r.ventas), 'Facturación en régimen', 'ventas'], [usd(r.caja), 'Flujo monetario', 'caja'], [usd(r.aporte), 'Aporte económico', 'aporte'], [usd(r.econ), 'Resultado con todo el trabajo valuado'],
-    [usd(r.van), 'Valor actual del aporte al 10 %'], [r.tir ? pct(r.tir, 1) : 'no tiene', 'Tasa interna de la caja'], [r.primer_transferible, 'Primer excedente transferible'], [usd(r.ext), 'Efectivo externo máximo', 'ext']]
+  main.append(h('div', { class: 'kpis' }, ...[[usd(r.ventas), 'Facturación en régimen', 'ventas'], [usd(r.caja), 'Flujo monetario', 'caja'], [usd(r.aporte), 'Aporte económico', 'aporte'], [usd(r.e20), 'VAN económico', 'e20'],
+    [usd(r.vancj), 'VAN monetario de la explotación'], [r.tir ? pct(r.tir, 1) : 'no tiene', 'Tasa interna de la caja'], [usd(r.treg), 'Transferencia anual', 'treg'], [usd(r.ext), 'Efectivo externo', 'ext']]
     .map(([v, l, k]) => h('div', { class: 'kpi' }, h('div', { class: 'kpi-v' }, v), h('div', { class: 'kpi-l' }, l, k ? info(D, k) : null)))));
   const c = d.cascada, el0 = h('div', { class: 'chart' });
   main.append(seccion('Cascada del régimen', `Valores anuales en régimen: ${D.meta.regimen}.`, el0));
   cascada(el0, [{ n: 'Facturación', v: c.ventas, tipo: 'total' }, { n: 'Costos', v: -c.costos }, { n: 'Mano de obra contratada', v: -c.mano_obra }, { n: 'Estructura y coordinación', v: -c.estructura }, { n: 'Inversión', v: -c.inversion }, { n: 'Reposiciones', v: -c.reposicion }, { n: 'Flujo monetario', v: c.caja, tipo: 'total' }, { n: 'Ahorro alimentario', v: c.evitado }, { n: 'Aporte', v: c.aporte, tipo: 'total' }], 'Cascada del régimen');
-  main.append(nota('El ahorro alimentario no se puede gastar: es comida propia que la casa no compra. La contabilidad económica descuenta además el trabajo de la Orden a USD 25 por jornal.'));
+  main.append(nota('El ahorro alimentario no se puede gastar: es comida propia que la casa no compra. El VAN económico descuenta además el trabajo de las siete personas de la Orden valuado a USD 20 por jornal. La transferencia al seminario es menor que el flujo monetario porque la explotación guarda la reserva y el fondo de reposición.'));
   // anual
   const el1 = h('div', { class: 'chart alto' });
   main.append(seccion('Año por año', null, el1));
@@ -27,7 +27,7 @@ export function render(main, { D }) {
   grafico(el2, { aria: 'Ventas por línea y año', xAxis: { type: 'category', data: anios }, yAxis: ejeUSD(), series: Object.entries(d.ventas_grupo).map(([g, v]) => ({ name: GN[g] || g, type: 'bar', stack: 'v', data: v })) });
   // caja mensual
   const el3 = h('div', { class: 'chart' });
-  main.append(seccion('Caja mensual acumulada', `El punto más bajo, ${usd(-r.ext)} en ${mesTxt(r.mes_ext)}, es el efectivo externo.`, el3));
+  main.append(seccion('Caja mensual acumulada', `El punto más bajo es ${usd(-r.ext_sin_reserva)} en ${mesTxt(r.mes_ext)}. Con un mes de reserva de egresos operativos, el efectivo externo es ${usd(r.ext)}.`, el3));
   grafico(el3, { aria: 'Caja acumulada mensual', xAxis: { type: 'category', data: Array.from({ length: 240 }, (_, k) => mesCorto(k + 1)) }, yAxis: ejeUSD(), dataZoom: [{ type: 'inside', start: 0, end: 45 }, { type: 'slider', start: 0, end: 45, height: 18 }],
     series: [{ name: 'Caja acumulada', type: 'line', symbol: 'none', areaStyle: { opacity: .12 }, color: IMPLCOL[i], data: d.mensual.acumulado }, { name: 'Caja del mes', type: 'bar', data: d.mensual.total, color: '#b9b2a2' }] });
   // por actividad
@@ -37,22 +37,23 @@ export function render(main, { D }) {
   // comparación de las propuestas
   main.append(seccion('Las tres propuestas', null, tabla(['Indicador', ...IMPLS.map(x => `${x} · ${D.impl[x].corto}`)], [
     ['Facturación', ...IMPLS.map(x => usd(D.impl[x].resumen.ventas))], ['Flujo monetario', ...IMPLS.map(x => usd(D.impl[x].resumen.caja))], ['Ahorro alimentario', ...IMPLS.map(x => usd(D.impl[x].resumen.evitado))],
-    ['Aporte', ...IMPLS.map(x => usd(D.impl[x].resumen.aporte))], ['Resultado económico', ...IMPLS.map(x => usd(D.impl[x].resumen.econ))], ['Valor actual del aporte', ...IMPLS.map(x => usd(D.impl[x].resumen.van))],
+    ['Aporte económico', ...IMPLS.map(x => usd(D.impl[x].resumen.aporte))], ['Transferencia anual', ...IMPLS.map(x => usd(D.impl[x].resumen.treg))], ['Cobertura institucional', ...IMPLS.map(x => pct(D.impl[x].resumen.cobT))],
+    ['VAN económico', ...IMPLS.map(x => usd(D.impl[x].resumen.e20))], ['VAN monetario de la explotación', ...IMPLS.map(x => usd(D.impl[x].resumen.vancj))], ['Valor actual del aporte económico', ...IMPLS.map(x => usd(D.impl[x].resumen.van))],
     ['Tasa interna', ...IMPLS.map(x => D.impl[x].resumen.tir ? pct(D.impl[x].resumen.tir) : 'no tiene')], ['Aporte acumulado a 10 años', ...IMPLS.map(x => usd(D.impl[x].resumen.ac10))], ['Efectivo externo', ...IMPLS.map(x => usd(D.impl[x].resumen.ext))]], { num: [1, 2, 3, 4] })));
   simulador(main, D);
 }
 
 function simulador(main, D) {
   const PRODS = [['pollo', 'Precio del pollo'], ['cerdo', 'Precio del cerdo'], ['chac', 'Precio de los chacinados'], ['queso', 'Precio del queso'], ['tilapia', 'Precio de la tilapia'], ['canap', 'Precio de la caña preservada'], ['huevo', 'Precio del huevo']];
-  const v = { pollo: 100, cerdo: 100, chac: 100, queso: 100, tilapia: 100, canap: 100, huevo: 100, maiz: 100, jornal: 25, pago: false };
+  const v = { pollo: 100, cerdo: 100, chac: 100, queso: 100, tilapia: 100, canap: 100, huevo: 100, maiz: 100, jornal: 20, pago: false };
   const box = h('div', { class: 'grid g4' }), out = h('div'), ins = {};
   const add = (k, t, a, b, s, suf) => { const o = h('output', {}, fmt(v[k]) + suf), r = h('input', { type: 'range', min: a, max: b, step: s, value: v[k], 'aria-label': t }); ins[k] = [r, o, suf];
     r.addEventListener('input', () => { v[k] = +r.value; o.textContent = fmt(v[k]) + suf; calc(); }); box.append(h('label', { class: 'ctrl' }, h('span', {}, t, ' ', o), r)); };
   PRODS.forEach(([k, t]) => add(k, t, 70, 130, 1, ' %')); add('maiz', 'Precio del maíz comprado', 70, 150, 1, ' %'); add('jornal', 'Valor del jornal', 15, 40, 1, ' USD');
   const pago = h('input', { type: 'checkbox' }); pago.addEventListener('change', () => { v.pago = pago.checked; calc(); });
   box.append(h('label', { class: 'chip' }, pago, 'Pagar todo el trabajo de la Orden'));
-  const reset = h('button', { class: 'btn sec', onclick: () => { Object.assign(v, { pollo: 100, cerdo: 100, chac: 100, queso: 100, tilapia: 100, canap: 100, huevo: 100, maiz: 100, jornal: 25, pago: false }); pago.checked = false; Object.entries(ins).forEach(([k, [r, o, suf]]) => { r.value = v[k]; o.textContent = fmt(v[k]) + suf; }); calc(); } }, 'Restaurar');
-  main.append(seccion('Simulador económico con el proyecto fijo', `Sensibilidad lineal del aporte de régimen con el plan de cada propuesta sin cambios. Cada control mueve el precio de su producto en todos sus canales de venta, neto de incobrables, y en el valor del consumo propio. Con la red comercial la corrida del modelo pierde menos que este cálculo lineal, porque reacomoda canales y locales: con las carnes 5 % más baratas la recomendada pierde ${usd(Math.abs(D.sens[D.meta.recomendada].control_p95.modelo))} por año y el cálculo lineal da ${usd(Math.abs(D.sens[D.meta.recomendada].control_p95.lineal))}. El maíz comprado se mueve con su precio. La corrida de estrés del modelo con precios −5 % baja solo el precio local de carnes, queso, tilapia y huevo y el de los chacinados: con esa misma definición, el cálculo lineal difiere del modelo en ${usd(Math.max(...IMPLS.map(i => Math.abs(D.sens[i].control_p95.modelo - D.sens[i].control_p95.lineal))), 2)} como máximo.`, box, reset, out));
+  const reset = h('button', { class: 'btn sec', onclick: () => { Object.assign(v, { pollo: 100, cerdo: 100, chac: 100, queso: 100, tilapia: 100, canap: 100, huevo: 100, maiz: 100, jornal: 20, pago: false }); pago.checked = false; Object.entries(ins).forEach(([k, [r, o, suf]]) => { r.value = v[k]; o.textContent = fmt(v[k]) + suf; }); calc(); } }, 'Restaurar');
+  main.append(seccion('Simulador económico con el proyecto fijo', `Sensibilidad lineal del aporte de régimen con el plan de cada propuesta sin cambios. Cada control mueve el precio de su producto en todos sus canales de venta, neto de incobrables, y en el valor del consumo propio. Con la red comercial la corrida del modelo pierde menos que este cálculo lineal. La red reacomoda canales y locales: con las carnes 5 % más baratas la propuesta seleccionada pierde ${usd(Math.abs(D.sens[state.impl].control_p95.modelo))} por año y el cálculo lineal da ${usd(Math.abs(D.sens[state.impl].control_p95.lineal))}. El maíz comprado se mueve con su precio. La corrida de estrés del modelo con precios −5 % baja solo el precio local de carnes, queso, tilapia y huevo y el de los chacinados: con esa misma definición, el cálculo lineal difiere del modelo en ${usd(Math.max(...IMPLS.map(i => Math.abs(D.sens[i].control_p95.modelo - D.sens[i].control_p95.lineal))), 2)} como máximo.`, box, reset, out));
   IMPLS.filter(i => D.sens[i].aviso).forEach(i => main.append(nota(D.sens[i].aviso, 'alerta')));
   const calc = () => {
     const filas = IMPLS.map(i => {
@@ -74,6 +75,8 @@ function simulador(main, D) {
     out.append(nota('El aporte se calcula en el navegador con relaciones exactas para un plan fijo. El efectivo externo y el año del 60 % solo se muestran cuando la combinación coincide con una corrida del modelo: precios de carnes, queso, tilapia y huevo movidos juntos a −15, −10, −5, 0 o +5 %. Esas corridas bajan solo el precio local; el aporte de la tabla baja además la venta a otros destinos y el consumo propio. Si el precio cambia mucho, el plan óptimo también cambiaría: esto no es una reoptimización.'));
   };
   calc();
-  const est = D.estres;
-  main.append(seccion('Escenarios precalculados sobre la recomendada', `Corridas del modelo con el plan de la propuesta ${D.meta.recomendada} fijo, un cambio por vez.`, tabla(['Cambio', 'Aporte', 'Cobertura', 'Efectivo externo', 'Año del 60 %'], [['Sin cambios', usd(D.impl[D.meta.recomendada].resumen.aporte), pct(D.impl[D.meta.recomendada].resumen.cobertura), usd(D.impl[D.meta.recomendada].resumen.ext), D.impl[D.meta.recomendada].resumen.anio60 || 'no llega'], ...est.map(e => [e.cambio, usd(e.aporte), pct(e.aporte / D.meta.gasto), usd(e.ext), e.anio60 || 'no llega'])], { num: [1, 2, 3] })));
+  const i0 = state.impl, F0 = D.definitivo.robustez.filas[i0];
+  main.append(seccion(`Escenarios precalculados de la propuesta ${i0}`, 'Corridas del modelo con el plan fijo y un cambio por vez. La tabla completa con combinaciones y escenarios laborales está en Riesgos y validaciones.',
+    tabla(['Cambio', 'Efectivo externo', 'Dentro del presupuesto', 'VAN económico', 'Transferencia anual', 'Cobertura institucional'],
+      D.definitivo.robustez.escenarios.filter(e => (e.tipo === 'simple' || e.tipo === 'central') && F0[e.id]).map(e => [e.n, usd(F0[e.id].ext), F0[e.id].dentro ? 'sí' : 'no', usd(F0[e.id].e20), usd(F0[e.id].treg), pct(F0[e.id].cobT)]), { num: [1, 3, 4, 5] })));
 }

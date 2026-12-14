@@ -1,0 +1,43 @@
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["cer", "sh", -1], "ext": 101378, "e20": 109499, "cob": 0.3653, "vaT": 253830, "fallas": ["contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["cer", "sh", 1], "ext": 110993, "e20": 101078, "cob": 0.3475, "vaT": 250488, "fallas": ["contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["chac", "sh", -1], "ext": 96782, "e20": 104895, "cob": 0.3631, "vaT": 247387, "fallas": ["contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["chac", "sh", 1], "ext": 97788, "e20": 100263, "cob": 0.365, "vaT": 241834, "fallas": ["contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["poc", "sh", -1], "ext": 133664, "e20": 57750, "cob": 0.3284, "vaT": 209518, "fallas": ["contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["poc", "sh", 1], "ext": 106538, "e20": 105631, "cob": 0.3822, "vaT": 258835, "fallas": ["contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["lech", "sh", -1], "ext": 97800, "e20": 106495, "cob": 0.3672, "vaT": 250178, "fallas": ["contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["lech", "sh", 1], "ext": 97800, "e20": 106495, "cob": 0.3672, "vaT": 250178, "fallas": ["contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["queso", "sh", -1], "ext": 97800, "e20": 106495, "cob": 0.3672, "vaT": 250178, "fallas": ["contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["queso", "sh", 1], "ext": 97800, "e20": 106495, "cob": 0.3672, "vaT": 250178, "fallas": ["contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["til", "sh", -1], "ext": 101841, "e20": 102634, "cob": 0.3666, "vaT": 248506, "fallas": ["contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["til", "sh", 1], "ext": 117090, "e20": 107367, "cob": 0.3765, "vaT": 257777, "fallas": ["contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["pre", "sh", -1], "ext": 97800, "e20": 105359, "cob": 0.3672, "vaT": 250178, "fallas": ["contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["pre", "sh", 1], "ext": 127043, "e20": 69923, "cob": 0.3672, "vaT": 226515, "fallas": ["contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["mani", "sh", -1], "ext": 97134, "e20": 105176, "cob": 0.3672, "vaT": 248507, "fallas": ["contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["mani", "sh", 1], "ext": 101392, "e20": 104891, "cob": 0.367, "vaT": 249642, "fallas": ["contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["loc", "sh", 1], "ext": 101726, "e20": 70808, "cob": 0.3274, "vaT": 214810, "fallas": ["contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["loc", "sh", -1], "ext": 111128, "e20": 107189, "cob": 0.385, "vaT": 252307, "fallas": ["contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["cer", "sc", 0.9], "ext": 97746, "e20": 104214, "cob": 0.3613, "vaT": 249609, "fallas": ["cerdo", "contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["cer", "sc", 1.1], "ext": 97886, "e20": 107320, "cob": 0.3706, "vaT": 249297, "fallas": ["contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["cria", "sc", 0.9], "ext": 97716, "e20": 103682, "cob": 0.3603, "vaT": 254615, "fallas": ["cerdo", "contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["cria", "sc", 1.1], "ext": 97897, "e20": 106543, "cob": 0.3695, "vaT": 247739, "fallas": ["contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["chac", "sc", 0.9], "ext": 97843, "e20": 104577, "cob": 0.3655, "vaT": 246088, "fallas": ["contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["chac", "sc", 1.1], "ext": 97795, "e20": 106548, "cob": 0.3673, "vaT": 253442, "fallas": ["cerdo", "contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["poc", "sc", 0.9], "ext": 116881, "e20": 97211, "cob": 0.3579, "vaT": 250911, "fallas": ["contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["poc", "sc", 1.1], "ext": 98065, "e20": 113162, "cob": 0.3708, "vaT": 256566, "fallas": ["contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["lech", "sc", 0.9], "ext": 97800, "e20": 106495, "cob": 0.3672, "vaT": 250178, "fallas": ["contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["lech", "sc", 1.1], "ext": 97800, "e20": 106495, "cob": 0.3672, "vaT": 250178, "fallas": ["contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["pre", "sc", 0.9], "ext": 155767, "e20": 20485, "cob": 0.3184, "vaT": 183465, "fallas": ["contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["mani", "sc", 1.25], "ext": 100146, "e20": 105188, "cob": 0.3706, "vaT": 249567, "fallas": ["manic", "contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["L1", "JIP", -1], "ext": 105363, "e20": 95461, "cob": 0.3672, "vaT": 240705, "fallas": ["contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["L1", "JIP", 1], "ext": 103300, "e20": 93569, "cob": 0.3603, "vaT": 238114, "fallas": ["contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["L1", "PAJ", -1], "ext": 107318, "e20": 118223, "cob": 0.385, "vaT": 264064, "fallas": ["contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["L1", "PAJ", 1], "ext": 97800, "e20": 82457, "cob": 0.334, "vaT": 226017, "fallas": ["contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["sw", "MNI>FRU", 0.25], "ext": 112566, "e20": 113446, "cob": 0.3808, "vaT": 266555, "fallas": ["contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["sw", "MNI>PLA", 0.25], "ext": 99852, "e20": 105134, "cob": 0.3682, "vaT": 250779, "fallas": ["contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["gul", "sh", 1], "ext": 105298, "e20": 94831, "cob": 0.3672, "vaT": 236283, "fallas": ["contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["gub", "sh", 1], "ext": 107368, "e20": 93452, "cob": 0.3672, "vaT": 238917, "fallas": ["contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["gur", "sh", 1], "ext": 105970, "e20": 94505, "cob": 0.3672, "vaT": 238917, "fallas": ["contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["cria", "sh", 1], "ext": 111299, "e20": 100555, "cob": 0.357, "vaT": 251971, "fallas": ["contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["cria", "sh", -1], "ext": 106149, "e20": 106622, "cob": 0.3657, "vaT": 251656, "fallas": ["contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["queso", "sc", 0.9], "ext": 97800, "e20": 106495, "cob": 0.3672, "vaT": 250178, "fallas": ["contratacion"]}
+{"base": {"ext": 97800, "e20": 106495, "cob": 0.3672}, "mv": ["hue", "sc", 0.5], "ext": 97800, "e20": 106495, "cob": 0.3672, "vaT": 250178, "fallas": ["contratacion"]}

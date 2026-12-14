@@ -1,0 +1,13 @@
+central {'ext': 199635.7, 'e20': 142277.0, 'e25': -41006.1, 'van_cj': 691058.7, 'aporte': 262588.6, 'cob': 0.7, 'sost60': 2041, 'emp': 9.4, 'fallas': [], 'error': None}
+jornal25 {'ext': 199635.7, 'e20': 138222.4, 'e25': -44978.3, 'van_cj': 686674.6, 'aporte': 260861.3, 'cob': 0.7, 'sost60': 2041, 'emp': 9.4, 'fallas': [], 'error': None}
+cana5 {'ext': 199635.7, 'e20': 26281.5, 'e25': -157001.7, 'van_cj': 575063.1, 'aporte': 238588.6, 'cob': 0.6, 'sost60': 2041, 'emp': 9.4, 'fallas': [], 'error': None}
+sin_cana {'ext': 268497.6, 'e20': -263707.4, 'e25': -446990.6, 'van_cj': 285074.2, 'aporte': 178588.6, 'cob': 0.5, 'sost60': None, 'emp': 9.4, 'fallas': ['tope'], 'error': None}
+precio95 {'ext': 206959.8, 'e20': -7418.6, 'e25': -190701.7, 'van_cj': 541517.1, 'aporte': 227167.6, 'cob': 0.6, 'sost60': 2041, 'emp': 9.4, 'fallas': ['tope'], 'error': None}
+precio90 {'ext': 220765.1, 'e20': -159819.2, 'e25': -343102.4, 'van_cj': 389270.4, 'aporte': 190964.6, 'cob': 0.5, 'sost60': None, 'emp': 9.4, 'fallas': ['tope'], 'error': None}
+volumen75 {'ext': 199650.6, 'e20': 906.0, 'e25': -182377.1, 'van_cj': 549687.7, 'aporte': 219680.6, 'cob': 0.6, 'sost60': 2048, 'emp': 9.4, 'fallas': [], 'error': None}
+orden70 {'ext': 199635.7, 'e20': 142277.0, 'e25': -9683.5, 'van_cj': 565768.0, 'aporte': 225088.6, 'cob': 0.6, 'sost60': 2041, 'emp': 16.9, 'fallas': [], 'error': None}
+inversion120 {'ext': 239899.0, 'e20': 73772.0, 'e25': -109511.1, 'van_cj': 622553.7, 'aporte': 258574.7, 'cob': 0.7, 'sost60': 2041, 'emp': 9.4, 'fallas': ['tope'], 'error': None}
+costos110 {'ext': 210161.0, 'e20': -48725.3, 'e25': -232099.1, 'van_cj': 500418.8, 'aporte': 215510.3, 'cob': 0.6, 'sost60': None, 'emp': 9.4, 'fallas': ['tope'], 'error': None}
+combinado {'ext': 295878.3, 'e20': -267213.3, 'e25': -450587.1, 'van_cj': 282084.7, 'aporte': 176068.3, 'cob': 0.5, 'sost60': None, 'emp': 9.4, 'fallas': ['tope'], 'error': None}
+B21wr.json fijo {'ext': 232176, 'e20': -196646, 'e25': -378118, 'van_cj': 344894, 'aporte': 190279, 'cob': 0.5057916251765715, 'sost60': None, 'fallas': []}
+B21wr.json ribera {'ext': 221898, 'e20': -96732, 'e25': -259685, 'van_cj': 370730, 'aporte': 196966, 'cob': 0.5235684825662579, 'sost60': None, 'fallas': []}

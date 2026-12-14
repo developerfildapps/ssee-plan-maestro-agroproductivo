@@ -1,31 +1,59 @@
 [
  {
-  "archivo": "SSEE modelo financiero v19.xlsx",
-  "titulo": "Modelo financiero v19",
-  "formato": "Excel · 237 KB",
-  "tamano": 242927,
-  "desc": "Tres propuestas con tope estricto de efectivo externo: VAN monetario y económico con fórmulas y el jornal de la Orden editable, comparación con la versión 18, frontera, trabajo por actividad, escenarios adversos con plan fijo y política adaptativa, más las hojas de caja, cascada, inversiones y fuentes y usos."
+  "archivo": "SSEE modelo financiero v30.xlsx",
+  "titulo": "Modelo financiero v30, proyecto definitivo",
+  "formato": "Excel · 261 KB",
+  "tamano": 267684,
+  "desc": "Las tres propuestas definitivas de USD 100.000, USD 200.000 y USD 300.000: tabla aprobada, transferencias anuales, VAN económico con el jornal editable, robustez con 27 escenarios, alternativas fuera de la selección, plan ejecutable, empleo y oportunidades, más caja, cascada con crédito a clientes, inversiones, destino de la producción y fuentes y usos con reserva de un mes."
  },
  {
-  "archivo": "SSEE plan maestro v19 consolidado.docx",
-  "titulo": "Documento consolidado v19",
-  "formato": "Word · 82 KB",
-  "tamano": 83749,
-  "desc": "Refinamiento económico del 12/12/2026: selección, comparación con la versión 18, auditoría del VAN, frontera, trabajo, aporte al seminario, escenarios adversos, construcción, maíz, rodeo, caña, inconsistencias, búsqueda, decisiones y limitaciones. El documento de la versión 18 queda como anexo."
+  "archivo": "SSEE plan maestro v30 consolidado.docx",
+  "titulo": "Documento consolidado v30",
+  "formato": "Word · 43 KB",
+  "tamano": 43850,
+  "desc": "Proyecto definitivo del 14/12/2026: resumen, caracterización, diagnóstico, comparación de las tres propuestas, desarrollo por actividad, capital, transferencias y cobertura, empleo, escenarios adversos, decisiones condicionadas, validaciones, correcciones, limitaciones y oportunidades."
  },
  {
-  "archivo": "SSEE plan maestro v19 consolidado.md",
-  "titulo": "Documento consolidado v19, texto",
-  "formato": "Markdown · 173 KB",
-  "tamano": 177581,
+  "archivo": "SSEE plan maestro v30 consolidado.md",
+  "titulo": "Documento consolidado v30, texto",
+  "formato": "Markdown · 91 KB",
+  "tamano": 93526,
   "desc": "El mismo documento en Markdown."
  },
  {
+  "archivo": "SSEE modelo python v30.zip",
+  "titulo": "Código del modelo v30",
+  "formato": "ZIP · 6,7 MB",
+  "tamano": 6996520,
+  "desc": "Motor del laboratorio con sus pruebas de regresión y el archivo de las iteraciones 21 a 30, scripts de medición y exportación del proyecto definitivo, corridas publicadas y armado de los datos, la planilla, el documento y la presentación. Incluye las corridas de la versión 19."
+ },
+ {
+  "archivo": "SSEE modelo financiero v19.xlsx",
+  "titulo": "Modelo financiero v19 (historial)",
+  "formato": "Excel · 237 KB",
+  "tamano": 242927,
+  "desc": "Versión 19 del 12/12/2026, anterior al proyecto definitivo. Tres propuestas con tope estricto de efectivo externo: VAN monetario y económico con fórmulas y el jornal de la Orden editable, comparación con la versión 18, frontera, trabajo por actividad, escenarios adversos con plan fijo y política adaptativa, más las hojas de caja, cascada, inversiones y fuentes y usos."
+ },
+ {
+  "archivo": "SSEE plan maestro v19 consolidado.docx",
+  "titulo": "Documento consolidado v19 (historial)",
+  "formato": "Word · 82 KB",
+  "tamano": 83749,
+  "desc": "Versión 19 del 12/12/2026, anterior al proyecto definitivo. Refinamiento económico del 12/12/2026: selección, comparación con la versión 18, auditoría del VAN, frontera, trabajo, aporte al seminario, escenarios adversos, construcción, maíz, rodeo, caña, inconsistencias, búsqueda, decisiones y limitaciones. El documento de la versión 18 queda como anexo."
+ },
+ {
+  "archivo": "SSEE plan maestro v19 consolidado.md",
+  "titulo": "Documento consolidado v19, texto (historial)",
+  "formato": "Markdown · 173 KB",
+  "tamano": 177581,
+  "desc": "Versión 19 del 12/12/2026, anterior al proyecto definitivo. El mismo documento en Markdown."
+ },
+ {
   "archivo": "SSEE modelo python v19.zip",
-  "titulo": "Código del modelo v19",
+  "titulo": "Código del modelo v19 (historial)",
   "formato": "ZIP · 2,7 MB",
   "tamano": 2816174,
-  "desc": "Scripts Python del modelo: optimizador con la red comercial y precio sombra del jornal, simulación mensual, búsqueda local con reglas biológicas y pisos aprobados, métricas, estrés con política adaptativa, frontera y armado de los datos de la plataforma."
+  "desc": "Versión 19 del 12/12/2026, anterior al proyecto definitivo. Scripts Python del modelo: optimizador con la red comercial y precio sombra del jornal, simulación mensual, búsqueda local con reglas biológicas y pisos aprobados, métricas, estrés con política adaptativa, frontera y armado de los datos de la plataforma."
  },
  {
   "archivo": "SSEE modelo financiero v18.xlsx",

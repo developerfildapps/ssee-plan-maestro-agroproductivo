@@ -36,4 +36,5 @@ export function balanceAgua(L, wat, P, o = {}) {
   }
   return { demanda: dem, oferta: of.map((x, m) => x + techo[m]), nivel, falta, capacidad: cap, faltante_anual: falta.reduce((a, b) => a + b, 0), estanque_nivel: serie, estanque_min: ha > 0 ? Math.min(...serie) : P.til_prof, por_actividad: det, comunidad: com };
 }
-export const nivelesFinales = (D, i) => Object.fromEntries(Object.entries(D.impl[i].Ly).map(([a, v]) => [a, v[13]]));
+// versión 30: los planes deciden 19 años (2027 a 2045); el nivel final es el del último año publicado, igual que agua13() del modelo
+export const nivelesFinales = (D, i) => Object.fromEntries(Object.entries(D.impl[i].Ly).map(([a, v]) => [a, v[v.length - 1]]));

@@ -1,0 +1,64 @@
+{
+"esc": "sin_cana",
+"fijo": {
+"ext": 268382.22294930235,
+"e20": -194600.11320186616,
+"e25": -389109.7311739618,
+"van_cj": 373914.30485558463,
+"aporte": 177853.51122461035,
+"cob": 0.4727631877315533,
+"sost60": null,
+"emp": 7.036467930468047
+},
+"adapt": {
+"ext": 261149.8351015834,
+"e20": -29658.031656127307,
+"e25": -198665.7228551861,
+"van_cj": 436023.7085777702,
+"aporte": 189674.75832392537,
+"cob": 0.5041859604570054,
+"sost60": null,
+"emp": 7.006804680468046
+},
+"fallas": [],
+"log": [
+"sin compromiso de ca\u00f1a: s\u00f3lo ribera, sin planta",
+[
+2028,
+"demanda",
+[
+"queso",
+"tomate",
+"pimiento",
+"pepino",
+"cebolla",
+"zapallo",
+"camote",
+"berenjena",
+"acelga",
+"lechuga",
+"cilantro",
+"aromaticas"
+],
+[
+"QUE"
+]
+],
+[
+2029,
+"demanda",
+[
+"chp"
+],
+[
+"CHP"
+]
+],
+[
+"reparaciones",
+[
+"CHP_2030"
+]
+]
+]
+}

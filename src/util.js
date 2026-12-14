@@ -2,8 +2,8 @@
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-export const fmt = (v, d = 0) => (v === null || v === undefined || Number.isNaN(+v)) ? '—' : (+v).toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d });
-export const usd = (v, d = 0) => (v === null || v === undefined || Number.isNaN(+v)) ? 'no disponible' : 'USD ' + fmt(v, d);
+export const fmt = (v, d = 0) => (v === null || v === undefined || Number.isNaN(+v)) ? '—' : (+v).toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/^-/, '−');
+export const usd = (v, d = 0) => (v === null || v === undefined || Number.isNaN(+v)) ? 'no disponible' : (+v < 0 && Math.round(-v * 10 ** d) > 0 ? '−USD ' + fmt(-v, d) : 'USD ' + fmt(Math.abs(+v) < 0.5 / 10 ** d ? 0 : v, d));
 export const usdS = v => (v === null || v === undefined) ? 'no disponible' : (v < 0 ? '−USD ' + fmt(-v) : '+USD ' + fmt(v));
 export const pct = (v, d = 1) => (v === null || v === undefined) ? '—' : fmt(v * 100, d) + ' %';
 export const ha = (v, d = 2) => fmt(v, d) + ' ha';
@@ -30,7 +30,7 @@ export function h(tag, attrs = {}, ...kids) {
 export const div = (cls, html) => h('div', { class: cls, html });
 
 // ---------------------------------------------------------------- estado global
-export const state = { impl: 'C', anio: 2030, comp: ['A', 'B', 'C'], ref: 'C' };
+export const state = { impl: 'A', anio: 2037, comp: ['A', 'B', 'C'], ref: 'A' };
 // implementaciones publicadas: la opción sin límite de efectivo externo quedó retirada el 11/12/2026
 export const PUBLICADAS = 'ABC';
 const subs = new Set();

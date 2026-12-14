@@ -1,0 +1,10 @@
+0 {'ext': 183393, 'e20': 31182, 'e25': -97561, 'vancj': 372343, 'aporte': 235945, 'cob': 0.6272, 'sost': 2041, 'fallas': []}
+1 ('poc', 'sc', 0.75) {'ext': 151778, 'e20': 22804, 'e25': -99720, 'vancj': 339094, 'aporte': 221308, 'cob': 0.5883, 'sost': 2042, 'fallas': []} 59
+2 ('cer', 'sc', 0.75) {'ext': 139366, 'e20': 18164, 'e25': -99655, 'vancj': 315515, 'aporte': 203040, 'cob': 0.5397, 'sost': None, 'fallas': []} 94
+3 ('cer', 'sc', 0.75) {'ext': 129813, 'e20': 13394, 'e25': -100593, 'vancj': 295124, 'aporte': 188030, 'cob': 0.4998, 'sost': None, 'fallas': []} 125
+4 ('poc', 'sh', 1) {'ext': 116269, 'e20': 6038, 'e25': -104987, 'vancj': 277847, 'aporte': 190943, 'cob': 0.5076, 'sost': None, 'fallas': []} 159
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+5 ('loc', 'sh', 1) {'ext': 106947, 'e20': 4844, 'e25': -106181, 'vancj': 276653, 'aporte': 187962, 'cob': 0.4996, 'sost': None, 'fallas': []} 193
+6 ('loc', 'sh', 1) {'ext': 90623, 'e20': -13727, 'e25': -124752, 'vancj': 258082, 'aporte': 175771, 'cob': 0.4672, 'sost': None, 'fallas': []} 223
+7 ('poc', 'sh', 1) {'ext': 93146, 'e20': -1264, 'e25': -109596, 'vancj': 261526, 'aporte': 186987, 'cob': 0.497, 'sost': None, 'fallas': []} 257
+8 ('cer', 'sc', 1.25) {'ext': 99329, 'e20': 1139, 'e25': -109743, 'vancj': 273344, 'aporte': 196997, 'cob': 0.5236, 'sost': None, 'fallas': []} 288

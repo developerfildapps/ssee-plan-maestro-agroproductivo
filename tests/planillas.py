@@ -4,7 +4,8 @@ import json, sys, pathlib
 from openpyxl import load_workbook
 R = pathlib.Path(__file__).resolve().parents[1]
 D = json.load(open(R / 'public' / 'data' / 'proyecto.json', encoding='utf-8'))
-wb = load_workbook(R / 'public' / 'descargas' / 'SSEE modelo financiero v19.xlsx', data_only=True)
+import os
+wb = load_workbook(os.environ.get('SSEE_XLSX') or (R / 'public' / 'descargas' / 'SSEE modelo financiero v30.xlsx'), data_only=True)
 ok = True
 def control(c, t):
     global ok; print('OK  ' if c else 'FALLA', t); ok = ok and c
@@ -19,8 +20,8 @@ control(abs(wb['Demografía']['B16'].value - D['meta']['gasto']) < 0.5, 'Excel: 
 ws = wb['Destino de la producción']
 sin, dif = [], []
 for r in range(1, ws.max_row + 1):
-    if ws.cell(r, 11).value is not None and isinstance(ws.cell(r, 11).value, (int, float)) and ws.cell(r, 3).data_type == 'n':
-        sin.append(abs(ws.cell(r, 11).value))
+    if ws.cell(r, 12).value is not None and isinstance(ws.cell(r, 12).value, (int, float)) and ws.cell(r, 3).data_type == 'n':   # versión 30: la columna 11 es el sobrante con destino explícito
+        sin.append(abs(ws.cell(r, 12).value))
     if ws.cell(r, 1).value == 'Diferencia por redondeo': dif.append(abs(ws.cell(r, 7).value))
 control(len(sin) > 40 and max(sin) < 1, f'Excel: ningún producto sin destino en la hoja de destinos ({len(sin)} filas, máximo {max(sin):.2f})')
 control(len(dif) == len(D['orden']) and max(dif) < 20, f'Excel: la conciliación por producto reproduce el aporte de cada implementación (diferencia máxima USD {max(dif):.0f} por redondeo a dólares)')
@@ -52,4 +53,19 @@ vec = [r for r in range(1, ws.max_row + 1) if ws.cell(r, 1).value == 'VAN econó
 vmo = [r for r in range(1, ws.max_row + 1) if ws.cell(r, 1).value == 'VAN monetario de la explotación']
 control(len(ctl) == len(D['orden']) and all(abs(ws.cell(a, 2).value - ws.cell(b, 2).value) < 25 for a, b in zip(vec, ctl)), 'Excel: el VAN económico con fórmulas coincide con el del modelo en las tres propuestas')
 control(all(abs(ws.cell(r, 2).value - D['refin']['auditoria_van'][i]['v19']['van_explotacion']) < 25 for r, i in zip(vmo, D['orden'])), 'Excel: el VAN monetario con fórmulas coincide con el publicado')
+
+# versión 30 (14/12/2026): proyecto definitivo. La planilla reproduce la tabla aprobada y el VAN económico con sus fórmulas
+F = D['definitivo']
+ws = wb['Definitivo']; fd = {ws.cell(r, 1).value: r for r in range(5, 40) if ws.cell(r, 1).value}
+for j, i in enumerate(['A', 'B', 'C']):
+    m = F['props'][i]['m']
+    control(ws.cell(fd['Efectivo externo con un mes de reserva'], 2 + j).value == m['ext'] and ws.cell(fd['VAN económico (Orden a USD 20, 10 %, 25 años)'], 2 + j).value == m['e20'], f"Excel {i}: efectivo externo y VAN económico de la tabla aprobada")
+    control(abs(ws.cell(fd['Cobertura institucional'], 2 + j).value - m['cobT']) < 0.0006 and abs(ws.cell(fd['Empleo remunerado'], 2 + j).value - m['emp']) < 0.051, f"Excel {i}: cobertura institucional y empleo por fórmula iguales a los publicados")
+    control(ws.cell(fd['Presupuesto sin comprometer'], 2 + j).value >= 0, f"Excel {i}: el efectivo externo no supera el presupuesto")
+ws = wb['VAN económico']
+control(all(abs(ws.cell(37, 2 + j).value - F['props'][i]['m']['e20']) < 1 for j, i in enumerate(['A', 'B', 'C'])), 'Excel: el VAN económico con fórmulas reproduce el publicado con el jornal de la Orden en USD 20')
+ws = wb['Transferencias']; reg = [r for r in range(1, ws.max_row + 1) if ws.cell(r, 1).value == 'Régimen 2042 a 2051']
+control(len(reg) == 3 and all(abs(ws.cell(r, 4).value - F['props'][i]['m']['treg']) < 1 and abs(ws.cell(r, 5).value - F['props'][i]['m']['evit']) < 1 for r, i in zip(reg, ['A', 'B', 'C'])), 'Excel: las transferencias y el autoconsumo de régimen por fórmula son los publicados')
+ws = wb['Robustez v30']; esc = {ws.cell(r, 1).value: r for r in range(5, ws.max_row + 1)}
+control(all(ws.cell(esc[e['n']], 3).value == F['robustez']['filas']['A'][e['id']]['ext'] for e in F['robustez']['escenarios']), 'Excel: los 27 escenarios de A coinciden con la plataforma')
 print('RESULTADO', 'OK' if ok else 'FALLA'); sys.exit(0 if ok else 1)

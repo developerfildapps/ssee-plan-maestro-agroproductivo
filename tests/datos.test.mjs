@@ -12,7 +12,8 @@ for (const i of ['A', 'B', 'C']) {
   let acc = 0, min = 0, mesMin = -1;
   m.total.forEach((v, k) => { acc += v; if (acc < min) { min = acc; mesMin = k; } });
   // la réplica mensual por componentes redondea cada mes; se admite una diferencia de 0,005 % del pico
-  control(Math.abs(-min - r.ext) < Math.max(2, r.ext * 5e-5), `${i}: efectivo externo máximo desde la caja mensual ${Math.round(-min)} ≈ ${Math.round(r.ext)}`);
+  // versión 30: el efectivo externo incluye un mes de reserva; el mínimo de la caja mensual es el déficit simple
+  control(Math.abs(-min - r.ext_sin_reserva) < Math.max(2, r.ext_sin_reserva * 5e-5) && r.ext >= r.ext_sin_reserva, `${i}: déficit simple desde la caja mensual ${Math.round(-min)} ≈ ${Math.round(r.ext_sin_reserva)} y efectivo externo con reserva ${Math.round(r.ext)}`);
   control(mesMin + 1 === r.mes_ext, `${i}: mes del pico ${mesMin + 1} = ${r.mes_ext}`);
   // los componentes mensuales suman el total
   const comp = ['inversion_fija', 'capital_trabajo', 'reposicion', 'costos', 'mano_obra_estructura', 'ventas'];
@@ -21,7 +22,7 @@ for (const i of ['A', 'B', 'C']) {
   control(Math.abs(m.acumulado[m.acumulado.length - 1] - m.total.reduce((s, v) => s + v, 0)) < 2, `${i}: el acumulado cierra con la suma mensual`);
   // la cascada del régimen cierra
   const c = im.cascada;
-  const caja = c.ventas - c.costos - c.mano_obra - c.estructura - c.inversion - c.reposicion;
+  const caja = c.ventas - c.costos - c.mano_obra - c.estructura - c.inversion - c.reposicion - (c.credito_clientes || 0);   // versión 30: crédito a clientes de la red comercial
   control(Math.abs(caja - c.caja) < 5 && Math.abs(c.caja + c.evitado - c.aporte) < 5, `${i}: la cascada del régimen cierra (caja ${Math.round(caja)}, aporte ${Math.round(c.aporte)})`);
   control(Math.abs(c.aporte - r.aporte) < 5, `${i}: cascada y resumen dan el mismo aporte`);
   control(r.cobertura > 0 && r.cobertura < 1.5 && Math.abs(r.aporte / D.meta.gasto - r.cobertura) < 0.001, `${i}: cobertura del gasto ${(r.cobertura * 100).toFixed(1)} %`);
@@ -40,7 +41,7 @@ for (const i of ['A', 'B', 'C']) {
 }
 // auditoría de cierre: la cifra fija de 31 actividades se reemplaza por la conciliación con el plan de C.
 // La reoptimización de la auditoría deja fuera el chorizo fresco tipo cuencano (hallazgo H22): C tiene 30.
-const RECd = D.meta.recomendada || 'C';
+const RECd = D.meta.recomendada || D.meta.base || 'C';   // versión 30: la Orden no eligió propuesta; la base de los bloques de una sola propuesta es A
 const enC = D.actividades.filter(a => a.en_recomendada).length, planC = Object.values(D.impl[RECd].econ_act).filter(e => Math.max(...e.anual.escala) > 1e-6).length;
 control(enC === planC, `actividades de la recomendada: ${enC} = actividades con escala en el plan de ${RECd} (${planC})`);
 control(D.actividades.every(a => a.a && a.n && a.por_impl), 'cada actividad tiene código, nombre y datos por implementación');
@@ -68,7 +69,11 @@ for (const i of IM) {
   // el capital de trabajo de las fuentes incluye el crédito a clientes y el stock comercial, que no es inversión del modelo
   const ctcI = D.impl[i].ajuste_comercial.ctc, inv = A.inv_fija.map((v, y) => v + A.capital_trabajo[y] - ctcI[y]);
   // tolerancia: el crédito a clientes se reparte en los meses del año y cada mes se publica redondeado al dólar
-  control(Math.max(...inv.map((v, y) => Math.abs(v - D.impl[i].anual.inversion[y]))) <= 8, `${i}: inversión fija más capital de trabajo = inversión del modelo, sin duplicar el capital de trabajo`);
+  // versión 30: con el calendario constructivo cada obra se paga en la seca anterior a su año y el descuento de la guadua se aplica en el
+  // primer trimestre del año de la sección. Lo pagado por caja nunca va detrás del plan y el total de los 20 años coincide
+  const ci = inv.map((_, y) => s(inv.slice(0, y + 1)) - s(D.impl[i].anual.inversion.slice(0, y + 1)));
+  // tolerancia de 20: el crédito a clientes se publica por año y la caja lo reparte por mes; el redondeo se acumula en 20 años
+  control(ci.every(v => v >= -20) && Math.abs(ci[19]) <= 20, `${i}: inversión fija más capital de trabajo = inversión del modelo en los 20 años, con el calendario constructivo y sin duplicar el capital de trabajo (diferencia final ${Math.round(ci[19])})`);
   const d27 = D.desembolsos27[i];
   control(Math.abs(d27.T1 + d27.T2 + d27.S2 - inv[0]) <= 8, `${i}: los desembolsos de 2027 por trimestre suman la inversión de 2027`);
 }
@@ -124,7 +129,7 @@ control(D.productos.chc.n === 'Chorizo fresco tipo cuencano' && D.productos.mani
 control(Object.values(D.productos).every(p => p.n && p.u_txt && !/^[a-z]{2,6}$/.test(p.n)), 'cada producto tiene nombre y unidad legibles');
 control(!JSON.stringify([D.productos, D.actividades.map(a => a.n), D.sistema]).includes('Chicharrón'), 'ningún producto ni actividad se llama «Chicharrón»');
 // el plan de 2027 sale del plan de cada implementación
-control(D.ejecucion.filter(e => e.por_impl).length >= 5, 'las tareas de siembra, animales, galpón, plantas y guadua dependen de la implementación');
+control(D.ejecucion.filter(e => e.por_impl).length >= 4 && !D.ejecucion.some(e => /galpón|pollitos|faena/i.test(e.por_impl ? Object.values(e.por_impl).join(' ') : e.n)), 'las tareas de siembra, animales, obras y venta en origen dependen de la propuesta y 2027 no tiene obra avícola');
 // versión 18: el rodeo crece por retención propia; los vientres comprados no pasan la fundación de 20 vacas (2 unidades) en ninguna propuesta
 control(IM.every(i => { const L = D.impl[i].Ly, z = a => L[a] || Array(20).fill(0); return z('VAB').every((v, y) => v + z('VAS')[y] + z('VAK')[y] <= 2.0 + 1e-6); }), 'los vientres comprados no pasan la fundación de 20 vacas; el resto del rodeo es retención propia');
 // hallazgos de la auditoría documentados con todas sus columnas
@@ -180,15 +185,15 @@ for (const i of IM) {
   control(['PD', 'PD2', 'PV', 'FLE', 'CEE', 'CEB', 'POB', 'GUF', 'VAF', 'VAFr'].every(a => !Ly[a] || Math.max(...Ly[a]) <= 1e-9), `${i}: sin venta por pedidos, sin engorde con lechón o balanceado comprado y sin actividades dentro del bosque`);
   control(fin('TIL') >= 2 - 1e-6, `${i}: dos hectáreas de tilapia al final del horizonte`);
   control((im.resumen.pruebas || []).length === 0 && im.resumen.agua_faltante <= 1e-6, `${i}: el plan pasa las pruebas de producción propia, tierra y agua del modelo`);
-  const cu = D.reopt.cumplimiento[i];
-  control(cu.cumple && cu.ext <= im.tope && cu.aportes_externos <= im.tope + 1 && Math.abs(cu.ext - im.resumen.ext) < 1, `${i}: el efectivo externo (${cu.ext}) y las inyecciones quedan bajo el tope de ${im.tope}`);
-  control(Math.min(...D.reopt.series[i].acum_mes) >= -im.tope, `${i}: ningún mes publicado pasa el tope`);
-  // dinámica del plantel: las cerdas crecen por retención hasta tres veces por año más las compradas ese año (núcleo genético de hasta 10)
-  const CR = D.reopt.crecimiento[i], md = CR.madres, cpa = CR.cerdas_compradas_anual;
-  control(md.every((m, y) => y === 0 || m <= 3 * md[y - 1] + cpa[y] + 0.05) && CR.compras_cerdas <= 10 + 1e-6, `${i}: el plantel de cerdas crece por retención propia dentro de la regla biológica y compra a lo sumo 10 cerdas`);
+  // versión 30: el presupuesto de cada propuesta definitiva se mide con la política aprobada
+  const PD = D.definitivo.props[i];
+  control(PD.m.ext <= PD.presupuesto && Math.max(...PD.serie.aporte_ext_acum) <= PD.presupuesto + 1 && Math.abs(PD.m.ext - im.resumen.ext) < 1 && im.tope === PD.presupuesto, `${i}: el efectivo externo (${PD.m.ext}) y los aportes acumulados quedan bajo el presupuesto de ${PD.presupuesto}`);
+  control(Math.min(...im.mensual.acumulado) >= -PD.presupuesto, `${i}: ningún mes publicado pasa el presupuesto`);
+  // reglas biológicas, tierra, agua, instalaciones y reglas del plan: el motor no informa ninguna falla
+  control(Array.isArray(PD.m.fallas) && PD.m.fallas.length === 0, `${i}: el plan cumple las reglas biológicas de vacas y cerdas, la tierra, el agua de seca y las instalaciones requeridas`);
 }
 // versión 19 (12/12/2026): reglas biológicas, pisos aprobados y coherencia del valor económico
-control(D.meta.version === '19' && D.refin && D.refin.version === '19', 'los datos publicados son de la versión 19');
+control(D.meta.version === '30' && D.definitivo && D.definitivo.version === '30' && D.refin && D.refin.version === '19', 'los datos publicados son de la versión 30 y la versión 19 queda como historial');
 for (const i of IM) {
   const Ly = D.impl[i].Ly, lev = (a, y) => (Ly[a] ? Ly[a][Math.min(y, Ly[a].length - 1)] : 0);
   // vaquillonas retenidas: las dos de la Orden en 2027 y, desde 2030, hasta el 16,5 % de las vacas de tres años antes
@@ -213,12 +218,13 @@ for (const i of IM) {
 }
 {
   const S = D.refin.seleccion, neg = IM.every(i => D.reopt.metricas[i].van_econ_25 < 0);
-  control(S.recomendada === D.meta.recomendada, 'la recomendación del refinamiento es la de la plataforma');
+  control(S.recomendada === D.reopt.recomendada && D.meta.recomendada === null, 'historial: la recomendación del refinamiento de la versión 19 es la de sus propuestas; la versión 30 no recomienda');
   control(!neg || S.puntos[0].startsWith('Ninguna propuesta tiene VAN económico positivo'), 'con VAN económico negativo a USD 25 ninguna propuesta se presenta como rentable económicamente');
 }
 // precios: solo cambian los parámetros comerciales que faltaban (legumbres, pollo mayorista y maní en cáscara)
 // desde el 11/12/2026 «hortalizas» y «fruta» se reemplazan por las especies de la huerta y de los frutales
-const NUEVOS = { legum: ['precio_local'], pollo: ['precio_otro'], manic: ['precio_otro'] }, REEMPL = ['hort', 'fruta'], ESPK = Object.keys(D.agro.especies);
+const NUEVOS = { legum: ['precio_local'], pollo: ['precio_otro'], manic: ['precio_otro'], canap: ['precio_otro'] },   // versión 30: caña curada a USD 7 relevada por la Orden
+     REEMPL = ['hort', 'fruta'], ESPK = Object.keys(D.agro.especies);
 const pDif = Object.keys(SN.productos).filter(p => !REEMPL.includes(p)).flatMap(p => Object.keys(SN.productos[p]).filter(k => JSON.stringify(SN.productos[p][k]) !== JSON.stringify(D.productos[p][k]) && !(NUEVOS[p] || []).includes(k)).map(k => `${p}.${k}`));
 control(pDif.length === 0 && Object.keys(D.productos).length === Object.keys(SN.productos).length - REEMPL.length + ESPK.length && REEMPL.every(p => !D.productos[p]),
   `precios y unidades sin cambios salvo los parámetros comerciales que faltaban y las especies que reemplazan a hortalizas y fruta ${pDif.join(', ')}`);
@@ -350,8 +356,9 @@ control(IM.every(i => ['pollo_mayorista', 'legumbres', 'mani_cascara'].every(k =
     control(Object.keys(E).every(e => !M.fis[e] || M.fis[e].sin_destino.every(v => v < 0.5) && M.fis[e].venta.every((v, y) => Math.abs(v - M.fis[e].venta_red[y] - M.fis[e].venta_otros[y]) < 0.5)), `${i}: todo excedente de huerta y frutales tiene un destino explícito`);
     // suero: sale de la leche procesada en la planta láctea
     const S = im.suero, ms = SU.comp_valores.ms;
-    control(S.leche.every((v, y) => Math.abs(v - M.fis.leche.transformacion[y]) < 1), `${i}: el suero se calcula con la leche que procesa la planta láctea cada año`);
-    control(S.generado.every((v, y) => Math.abs(v - (S.leche[y] - S.queso_kg[y])) < 1) && S.queso_kg.every((v, y) => Math.abs(v - M.fis.queso.produccion[y] / 2.20462) < 1), `${i}: suero generado = leche procesada − queso elaborado`);
+    control(S.leche.every((v, y) => Math.abs(v - (M.fis.leche ? M.fis.leche.transformacion[y] : 0)) < 1),   // versión 30: sin lechería la planta no procesa leche y el suero es cero
+            `${i}: el suero se calcula con la leche que procesa la planta láctea cada año`);
+    control(S.generado.every((v, y) => Math.abs(v - (S.leche[y] - S.queso_kg[y])) < 1) && S.queso_kg.every((v, y) => Math.abs(v - (M.fis.queso ? M.fis.queso.produccion[y] : 0) / 2.20462) < 1), `${i}: suero generado = leche procesada − queso elaborado`);
     control(S.disponible.every((v, y) => Math.abs(v - S.generado[y] + S.perdida[y]) < 1 && S.usado[y] <= v + 1 && Math.abs(S.usado[y] + S.no_usado[y] - v) < 1), `${i}: el suero usado nunca supera el disponible y lo que no se usa tiene destino`);
     control(Object.keys(S.mes_uso_anios).every(a => S.mes_uso_anios[a].every((u, m) => u <= S.mes_disp_anios[a][m] + 1)), `${i}: el uso de cada mes no supera el suero de ese mes: no se acumula de un mes a otro`);
     control(Object.entries(S.uso_cat).every(([c, v]) => SU.cat.find(x => x.k === c).apto || v.every(z => z < 0.5)), `${i}: las lactantes, los destetados y la recría no reciben suero`);
@@ -383,7 +390,8 @@ control(IM.every(i => ['pollo_mayorista', 'legumbres', 'mani_cascara'].every(k =
     control(S.inversion.every((v, y) => v < 0.5 || S.usado.slice(y, y + 5).some(u => u > 0.5)), `${i}: el equipo del suero se compra solo cuando se usa`);
     // sin doble conteo: el suero no se factura y la quesería factura lo mismo que antes; la leche y el queso no cambian
     // desde el 11/12/2026 el queso se factura por canal: se controla que la cantidad no cambie y que la facturación sea la de sus ventas
-    control(!M.fis.suero && !M.eco.suero && (!HIST || M.fis.queso.produccion.every((v, y) => Math.abs(v - A0.fis.queso.produccion[y]) < 0.5)) && M.eco.queso.facturacion.every((v, y) => Math.abs(v - im.flujos.queso.fac[y]) < 1) && M.sub.suero.nota.toLowerCase().includes('transferencia interna'), `${i}: el suero es transferencia interna: ni la quesería lo factura ni el modelo lo cuenta como venta`);
+    control(!M.fis.suero && !M.eco.suero && (!M.fis.queso || ((!HIST || !A0.fis.queso || M.fis.queso.produccion.every((v, y) => Math.abs(v - A0.fis.queso.produccion[y]) < 0.5)) && M.eco.queso.facturacion.every((v, y) => Math.abs(v - im.flujos.queso.fac[y]) < 1))) && (!M.sub.suero || M.sub.suero.nota.toLowerCase().includes('transferencia interna')),   // versión 30: sin quesería no hay queso que controlar
+            `${i}: el suero es transferencia interna: ni la quesería lo factura ni el modelo lo cuenta como venta`);
     // actividades no vinculadas: producción, consumo y venta de los demás productos sin cambios
     const mal0 = [];
     for (const [p, f0] of Object.entries(A0.fis)) {

@@ -107,8 +107,8 @@ for (const i of IM) {
 control(JSON.stringify(D.meta.gasto_serie) === JSON.stringify(AC.gasto_serie), 'el gasto del seminario de cada año no cambia');
 control(JSON.stringify(D.demografia) === JSON.stringify(AC.demografia), 'el modelo demográfico no cambia');
 control(IM.every(i => ['run', 'metodo', 'nombre'].every(k => D.impl[i][k])) && IM.every(i => D.impl[i].nombre.startsWith('Hasta USD ' + (D.impl[i].tope / 1000) + '.000')), 'las tres propuestas tienen corrida, método y el nombre de su tope');
-control(C.estrategias.length >= 7 && C.estrategias.some(e => e.id === D.impl[D.meta.recomendada].run) && C.locales_comp.length >= 4, 'se comparan estrategias de canales y redes de locales con la producción de la propuesta recomendada');
-const integ = C.estrategias.find(e => e.id === D.impl[D.meta.recomendada].run);
+control(C.estrategias.length >= 7 && C.estrategias.some(e => e.id === D.impl[D.meta.recomendada || D.meta.base].run) && C.locales_comp.length >= 4, 'se comparan estrategias de canales y redes de locales con la producción de la propuesta recomendada');
+const integ = C.estrategias.find(e => e.id === D.impl[D.meta.recomendada || D.meta.base].run);
 control(C.estrategias.every(e => e.van <= integ.van + 1), 'la estrategia integrada no es superada en valor actual por ninguna estrategia con menos canales');
 control(C.localidades.every(l => IM.every(i => l.impl[i] && (l.impl[i].total > 1 || /No se atiende/.test(l.impl[i].razon)))), 'cada localidad tiene su decisión explicada en las tres propuestas');
 control(C.hipotesis.length >= 8 && C.fuentes.length >= 10, 'fuentes e hipótesis comerciales publicadas');

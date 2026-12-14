@@ -12,9 +12,10 @@ export function render(main, { D }) {
   main.append(h('div', { class: 'eyebrow' }, 'El seminario'), h('h1', {}, 'Evolución del seminario y de su gasto'));
   main.append(h('p', { class: 'lede' }, `Hoy viven en el seminario ${P.seminaristas0 + P.padres} personas: ${P.seminaristas0} seminaristas y ${P.padres} padres. Entran ${P.ingreso} seminaristas por año y cada uno se forma durante ${P.duracion} años. Desde ${primerEgreso} egresa por año la misma cantidad que entra y la casa queda en ${fmt(reg)} residentes. El gasto de ese régimen es ${usd(P.gasto_reg)} por año. Los ${P.tope} residentes son la capacidad máxima de la casa y no una meta: con 100 personas el gasto sería ${usd(P.gasto_max)}.`));
 
+  const SI = D.definitivo.props[i].serie, TI = SI.transf.map((t, j) => t + SI.autoconsumo[j]);
   const kp = [[fmt(A.seminaristas[k], 1), `Seminaristas activos en ${y}`], [fmt(A.padres[k]), 'Padres residentes'], [fmt(A.ingresos[k]), `Ingresos en ${y}`], [fmt(A.egresos[k]), `Egresos en ${y}`],
     [fmt(A.residentes[k], 1), `Población de ${y}, promedio de los meses con la casa ocupada`], [usd(A.gasto[k]), `Gasto institucional de ${y}`],
-    [usd(im.anual.aporte[k]), `Aporte de ${i} en ${y}`], [pct(CA.economica[k]), `Cobertura económica de ${i} en ${y}`], [usd(CA.restante[k]), `Gasto restante por cubrir en ${y}`]];
+    [usd(TI[k]), `Transferencia más autoconsumo de ${i} en ${y}`], [pct(SI.cobertura[k]), `Cobertura institucional de ${i} en ${y}`], [usd(Math.max(0, A.gasto[k] - TI[k])), `Gasto restante por cubrir en ${y}`]];
   main.append(h('div', { class: 'kpis' }, ...kp.map(([a, b]) => kpi(a, b))));
   main.append(nota(`El gasto de cada año es la población por ${usd(P.gasto_mes)} por persona y por mes durante ${P.meses} meses. En ${MESES[P.mes_vacaciones - 1]} la casa está vacía por vacaciones: ese mes no tiene gasto y no cuenta como egreso. El año y la implementación se cambian arriba.`));
 
@@ -29,15 +30,15 @@ export function render(main, { D }) {
 
   // gasto y aporte
   const el2 = h('div', { class: 'chart' });
-  main.append(seccion('Gasto institucional y aporte de las tres implementaciones', `Barras: gasto de cada año con la población de ese año. Líneas: aporte económico de cada implementación, ventas netas de costos más el ahorro alimentario. Las cuatro usan la misma evolución del seminario.`, el2));
+  main.append(seccion('Gasto institucional y aporte de las tres propuestas', `Barras: gasto de cada año con la población de ese año. Líneas: transferencia al seminario más autoconsumo de cada propuesta. Las tres usan la misma evolución del seminario.`, el2));
   grafico(el2, { aria: 'Gasto anual del seminario y aporte de cada implementación', legend: {}, xAxis: { type: 'category', data: anios }, yAxis: ejeUSD(),
     series: [{ name: 'Gasto del seminario', type: 'bar', data: A.gasto, color: '#d9d2c3' }, { name: '60 % del gasto', type: 'line', data: A.gasto.map(g => 0.6 * g), color: '#8a8a80', lineStyle: { type: 'dashed' }, symbol: 'none' },
-      ...IMPLS.map(x => ({ name: `${x} · ${D.impl[x].corto}`, type: 'line', data: D.impl[x].anual.aporte, color: IMPLCOL[x], symbolSize: 4 }))] });
+      ...IMPLS.map(x => ({ name: `${x} · ${D.impl[x].corto}`, type: 'line', data: anios.map((_, j) => D.definitivo.props[x].serie.transf[j] + D.definitivo.props[x].serie.autoconsumo[j]), color: IMPLCOL[x], symbolSize: 4 }))] });
 
   // tabla por año
-  const filas = anios.map((a, j) => Object.assign([a, fmt(A.seminaristas[j], 1), fmt(A.padres[j]), fmt(A.ingresos[j]), fmt(A.egresos[j]), fmt(A.residentes[j], 1), usd(A.gasto[j]), usd(im.anual.aporte[j]), pct(CA.economica[j]), pct(CA.monetaria[j]), usd(CA.restante[j])], j === k ? { _cls: 'hl' } : {}));
-  const t = tabla(['Año', 'Seminaristas', 'Padres', 'Ingresos', 'Egresos', 'Población', 'Gasto', `Aporte ${i}`, 'Cobertura', 'Monetaria', 'Gasto restante'], filas, { num: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] });
-  main.append(seccion(`Año por año con la implementación ${i}`, `La fila de ${y} aparece marcada. La cobertura económica suma el ahorro alimentario, que no es efectivo disponible. La monetaria toma solo el dinero de las ventas.`, t));
+  const filas = anios.map((a, j) => Object.assign([a, fmt(A.seminaristas[j], 1), fmt(A.padres[j]), fmt(A.ingresos[j]), fmt(A.egresos[j]), fmt(A.residentes[j], 1), usd(A.gasto[j]), usd(SI.transf[j]), usd(SI.autoconsumo[j]), pct(SI.cobertura[j]), usd(im.anual.aporte[j]), pct(CA.economica[j]), usd(Math.max(0, A.gasto[j] - TI[j]))], j === k ? { _cls: 'hl' } : {}));
+  const t = tabla(['Año', 'Seminaristas', 'Padres', 'Ingresos', 'Egresos', 'Población', 'Gasto', 'Transferencia', 'Autoconsumo', 'Cobertura institucional', 'Aporte económico', 'Cobertura económica', 'Gasto restante'], filas, { num: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] });
+  main.append(seccion(`Año por año con la propuesta ${i}`, `La fila de ${y} aparece marcada. La cobertura institucional suma la transferencia y el autoconsumo. El aporte económico es el flujo de caja de la explotación más el autoconsumo, antes de la reserva y del fondo de reposición.`, t));
 
   // meses del año elegido
   const el3 = h('div', { class: 'chart bajo' }), M = C.mensual, m0 = 12 * k;

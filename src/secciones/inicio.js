@@ -11,20 +11,22 @@ function inicio(main, { D, ir }) {
       h('h1', {}, 'Plan Maestro Agroproductivo'),
       h('p', { class: 'sub' }, 'Seminario de Pedro Pablo Gómez · Orden de San Elías'),
       h('p', { class: 'lede' }, 'Una explotación propia de 107 ha produce alimentos para el seminario, vende lo que produce y transforma, genera trabajo y sostiene una parte del gasto de la casa. El bosque del bloque sur y las riberas quedan protegidos.'),
-      h('div', { class: 'fila' }, h('a', { class: 'btn', href: enlace('propuestas') }, 'Ver las tres propuestas'), h('a', { class: 'btn sec', href: enlace('mapa') }, 'Recorrer el mapa'), h('a', { class: 'btn sec', href: enlace('presentacion') }, 'Ver la presentación'))),
+      h('div', { class: 'fila' }, h('a', { class: 'btn', href: enlace('definitivo') }, 'Ver las tres propuestas'), h('a', { class: 'btn sec', href: enlace('mapa') }, 'Recorrer el mapa'), h('a', { class: 'btn sec', href: enlace('presentacion') }, 'Ver la presentación'))),
     h('figure', { style: 'margin:0' }, h('img', { src: 'fotos/f3-05.jpg', alt: 'Laderas verdes y agua en superficie junto al camino nuevo de Lepanto, 9 de diciembre de 2026' }),
       h('figcaption', { class: 'nota' }, 'Junto al camino nuevo de Lepanto, 9 de diciembre de 2026. Foto de la Orden.'))));
   main.append(h('div', { class: 'eyebrow' }, 'Propuesta seleccionada: ', i, ' · ', im.nombre));
   main.append(h('div', { class: 'kpis' },
-    kp(usd(r.ventas), 'Facturación anual en régimen', info(D, 'ventas')),
-    kp(usd(r.caja), 'Flujo monetario anual', info(D, 'caja')),
-    kp(usd(r.evitado), 'Ahorro alimentario anual', info(D, 'evitado')),
-    kp(usd(r.aporte), 'Aporte económico anual', info(D, 'aporte')),
-    kp(pct(r.cobertura_caja), 'Cobertura monetaria del gasto'),
-    kp(pct(r.cobertura), 'Cobertura total del gasto'),
+    kp(usd(r.ext), `Efectivo externo, presupuesto de ${usd(im.tope)}`, info(D, 'ext')),
+    kp(usd(r.e20), 'VAN económico', info(D, 'e20')),
+    kp(usd(r.treg), 'Transferencia anual al seminario', info(D, 'treg')),
+    kp(usd(r.evit), 'Autoconsumo anual', info(D, 'evit')),
+    kp(pct(r.cobT), 'Cobertura institucional del gasto', info(D, 'cob_inst')),
     kp(fmt(r.emp, 1), 'Puestos de trabajo remunerados', info(D, 'emp')),
-    kp(usd(r.ext), 'Efectivo externo máximo', info(D, 'ext'))));
-  main.append(nota(`Gasto anual del seminario en régimen: ${usd(D.meta.gasto)}, con ${fmt(D.demografia.central.anual.residentes[20])} residentes. En ${state.anio} el gasto es ${usd(D.meta.gasto_serie[state.anio - 2027])}; la evolución año por año está en <a href="#/seminario">Evolución del seminario</a>. Régimen: ${D.meta.regimen}. ${D.meta.nota} El ahorro alimentario es comida que la casa deja de comprar: no es dinero disponible.`));
+    kp(String(r.prims || 'no llega'), 'Transferencias todos los años desde'),
+    kp(usd(r.ventas), 'Facturación anual en régimen', info(D, 'ventas'))));
+  main.append(nota(`Gasto anual del seminario en régimen: ${usd(D.meta.gasto)}, con ${fmt(D.demografia.central.anual.residentes[20])} residentes. En ${state.anio} el gasto es ${usd(D.meta.gasto_serie[state.anio - 2027])}; la evolución año por año está en <a href="#/seminario">Evolución del seminario</a>. Régimen: ${D.meta.regimen}. ${D.meta.nota} La cobertura institucional suma la transferencia y el autoconsumo. El autoconsumo es comida que la casa deja de comprar: no es dinero disponible.`));
+  main.append(seccion('Resumen ejecutivo', null, h('ul', {}, ...D.definitivo.comparacion.hechos.map(t => h('li', {}, t))),
+    h('p', {}, h('a', { class: 'btn', href: enlace('definitivo') }, 'Ver la comparación de las tres propuestas'), ' ', h('a', { class: 'btn sec', href: enlace('propuestas') }, 'Ver el plan de la propuesta ' + i))));
   // de la facturación al aporte
   const c = im.cascada;
   const el = h('div', { class: 'chart' });
@@ -33,23 +35,23 @@ function inicio(main, { D, ir }) {
     { n: 'Inversión y reposición', v: -(c.inversion + c.reposicion) }, { n: 'Flujo monetario', v: c.caja, tipo: 'total' }, { n: 'Ahorro alimentario', v: c.evitado }, { n: 'Aporte', v: c.aporte, tipo: 'total' }], 'Cascada de la facturación al aporte');
   // propuestas
   const cards = h('div', { class: 'implcards' }, ...IMPLS.map(x => implCard(D, x, () => setState({ impl: x }))));
-  main.append(seccion('Tres propuestas según el capital disponible', 'Cada propuesta es el mejor plan encontrado con su tope de efectivo externo: USD 200.000, USD 300.000 o USD 400.000. Cambian la escala, el ritmo de las obras, la red comercial y el aporte.', cards,
-    h('p', {}, h('a', { href: enlace('comparador') }, 'Ver qué decisiones explican las diferencias →'))));
+  main.append(seccion('Tres propuestas definitivas según el capital disponible', 'A30 con hasta USD 100.000 tiene el mayor VAN económico. B30 cobertura con hasta USD 200.000 y la cobertura máxima con hasta USD 300.000 cubren más gasto y emplean más personas a cambio de menor eficiencia económica.', cards,
+    h('p', {}, h('a', { href: enlace('definitivo') }, 'Ver qué decisiones explican las diferencias →'))));
   // qué produce
-  const f = D.impl[i].fisico[19];
-  main.append(seccion('Qué produce la finca en régimen', null, tabla(['Actividad', 'Escala', 'Dónde'], [
-    ['Pollos de engorde', fmt(f.pollitos) + ' pollitos por año en 9 secciones de galpón', 'Sitio sur-sudeste'],
-    ['Cerdos y chacinados', `${fmt(f.cerdos)} cerdos y ${fmt(f.chacinados_t, 1)} t de chacinados`, 'Traspatio y segundo sitio a ubicar'],
-    ['Tilapia', ha2(f.tilapia_ha) + ' de estanques', 'Bajo'],
-    ['Lechería y queso', `${fmt(f.vacas)} vacas`, 'Ladera, silvopastura y bajo'],
-    ['Guadua', `${ha2(f.guadua_ha)} y ${fmt(f.canas_preservadas)} cañas preservadas`, 'Riberas, laderas fuertes y bajo'],
-    ['Café, cacao, miel y huevos', `${ha2(f.cafe_ha)} de café, ${ha2(f.cacao_ha)} de cacao, ${fmt(f.colmenas)} colmenas, ${fmt(f.gallinas)} gallinas`, 'Bloque norte'],
-    ['Red comercial', `${fmt(f.locales)} locales propios, ${fmt(f.clientes)} clientes y ${fmt(f.camiones)} camión refrigerado`, 'Comercios, instituciones, mayoristas, locales propios y venta en origen en Pedro Pablo Gómez, Jipijapa, Paján, Puerto López y Portoviejo']], { caption: `Propuesta ${i}, año 2046` })));
+  const f = D.impl[i].fisico[19], fil = [];
+  if (f.pollitos) fil.push(['Pollos de engorde', `${fmt(f.pollitos)} pollitos por año en ${fmt(f.secciones)} secciones de galpón`, 'Sitio sur-sudeste']);
+  if (f.cerdos) fil.push(['Cerdos y chacinados', `${fmt(f.cerdos)} cerdos y ${fmt(f.chacinados_t, 1)} t de chacinados`, 'Traspatio y segundo sitio a ubicar']);
+  if (f.tilapia_ha) fil.push(['Tilapia', ha2(f.tilapia_ha) + ' de estanques', 'Bajo']);
+  if (f.vacas) fil.push(['Lechería y queso', `${fmt(f.vacas)} vacas`, 'Ladera, silvopastura y bajo']);
+  if (f.guadua_ha) fil.push(['Guadua', `${ha2(f.guadua_ha)} y ${fmt(f.canas_preservadas)} cañas preservadas`, 'Riberas, laderas fuertes y bajo']);
+  fil.push(['Café, cacao, miel y huevos', `${ha2(f.cafe_ha)} de café, ${ha2(f.cacao_ha)} de cacao, ${fmt(f.colmenas)} colmenas, ${fmt(f.gallinas)} gallinas`, 'Bloque norte']);
+  fil.push(['Red comercial', `${fmt(f.locales)} ${f.locales === 1 ? 'local propio' : 'locales propios'}, ${fmt(f.clientes)} clientes y ${f.camiones ? fmt(f.camiones) + ' camión refrigerado' : 'flete contratado'}`, 'Comercios, instituciones, mayoristas, locales propios y venta en origen']);
+  main.append(seccion('Qué produce la finca en régimen', null, tabla(['Actividad', 'Escala', 'Dónde'], fil, { caption: `Propuesta ${i}, año 2046` })));
   // cómo leer
   main.append(seccion('Cómo recorrer la plataforma', null, h('div', { class: 'grid g3' },
     card('En cinco minutos', 'Esta portada, el propósito y la presentación ejecutiva cuentan qué es el proyecto, dónde está, qué produce y cuánto necesita.', 'presentacion', 'Presentación'),
-    card('En detalle', `El mapa, las ${D.actividades.filter(a => a.en_recomendada).length} actividades de la recomendada y las ${D.actividades.filter(a => !a.en_recomendada).length} que solo usan otras propuestas, el diseño avícola, el agua, la comercialización y el cronograma.`, 'actividades', 'Actividades'),
-    card('Para el análisis técnico', 'El comparador, la economía, las inversiones, los riesgos y la documentación muestran parámetros, fuentes, hipótesis y corridas.', 'documentacion', 'Fuentes y método'))));
+    card('En detalle', `El mapa, las ${D.actividades.filter(a => (a.por_impl[i] || {}).escala > 1e-6).length} actividades de la propuesta ${i}, el diseño avícola, el agua, la comercialización y el cronograma.`, 'actividades', 'Actividades'),
+    card('Para el análisis técnico', 'El proyecto definitivo, los planes por propuesta, la economía, los riesgos y la documentación muestran parámetros, fuentes, hipótesis y corridas.', 'documentacion', 'Fuentes y método'))));
   main.append(nota('Arriba a la derecha se elige la propuesta y el año. Toda la plataforma usa esa selección. Cada enlace conserva la selección y se puede compartir.'));
 }
 const kp = (v, l, i) => h('div', { class: 'kpi' }, h('div', { class: 'kpi-v' }, v), h('div', { class: 'kpi-l' }, l, i || null));
@@ -61,20 +63,20 @@ function proposito(main, { D }) {
   main.append(h('div', { class: 'eyebrow' }, 'Propósito del proyecto'), h('h1', {}, 'Para qué se hace'));
   main.append(h('p', { class: 'lede' }, `Hoy el seminario gasta ${usd(D.meta.gasto_actual)} por año con 20 personas. Con 8 ingresos por año y nueve años de formación llega a ${fmt(D.demografia.central.anual.residentes[20])} residentes y a un gasto de ${usd(D.meta.gasto)} por año. Los 100 residentes son la capacidad máxima de la casa. La Orden fijó como piso que la explotación cubra al menos el 60 % del gasto de cada año a largo plazo, con producción propia y trabajo humano.`));
   main.append(h('div', { class: 'grid g3' },
-    card2('Sostener el seminario', `En la propuesta ${state.impl} el aporte en régimen es de ${usd(r.aporte)} por año, el ${pct(r.cobertura)} del gasto. El 60 % llega en ${r.anio60 || 'ningún año del horizonte'}.`),
-    card2('Producir alimentos', `La casa deja de comprar ${usd(r.evitado)} por año de pollo, cerdo, huevos, leche, queso, hortalizas, frutas, maíz y café.`),
+    card2('Sostener el seminario', `En la propuesta ${state.impl} el seminario recibe en régimen ${usd(r.treg)} por año de transferencia y ${usd(r.evit)} de comida propia: el ${pct(r.cobT)} del gasto. Para el 60 % faltan ${usd(r.falta60)} por año.`),
+    card2('Producir alimentos', `La casa deja de comprar ${usd(r.evit)} por año de comida propia: pollo, cerdo, embutidos, huevos, hortalizas, frutas, maíz, arroz, café, miel y tilapia.`),
     card2('Desarrollar una explotación propia', 'Todo lo que se vende sale de la producción del predio. Se compran insumos, pollitos BB, reproductores, alevines, semillas, material de implantación y materiales. Los cerdos se crían en ciclo completo con madres propias: no se compran lechones para engorde. No se compra producto terminado para revender.'),
     card2('Generar empleo', `Además de los jornales de la Orden, el proyecto paga ${fmt(r.emp, 1)} puestos equivalentes en régimen. La tecnología se usa para ayudar al trabajo y no para reemplazarlo.`),
     card2('Aprovechar el territorio con cuidado', `La producción usa ${fmt(D.territorio.usada_produccion[state.impl], 1)} de las ${fmt(D.territorio.disponible_produccion, 1)} ha aptas fuera de las áreas excluidas. El bosque del bloque sur, las riberas y las laderas muy fuertes quedan protegidos.`),
     card2('Preservar el patrimonio natural', `El sitio de granjas del bloque sur ocupa ${fmt(D.avicola.terr.sitio.ha25, 2)} ha dentro del bosque y necesita autorización de desmonte. Es una de las condiciones del proyecto.`)));
   const el = h('div', { class: 'chart' });
-  main.append(seccion('Cobertura del gasto en el tiempo', 'Aporte anual de cada propuesta frente al 60 % del gasto de cada año. El gasto crece con la población del seminario hasta 2034. Las líneas muestran proyecciones del modelo.', el));
+  main.append(seccion('Cobertura del gasto en el tiempo', 'Transferencia más autoconsumo de cada propuesta frente al 60 % del gasto de cada año. El gasto crece con la población del seminario hasta 2034. Las líneas muestran proyecciones del modelo.', el));
   const anios = D.meta.anios;
   grafico(el, { aria: 'Aporte anual por propuesta y meta del 60 %', xAxis: { type: 'category', data: anios }, yAxis: ejeUSD(),
-    series: [...IMPLS.map(i => ({ name: `${i} · ${D.impl[i].corto}`, type: 'line', smooth: true, symbol: 'none', lineStyle: { width: i === state.impl ? 4 : 2 }, color: IMPLCOL[i], data: D.impl[i].anual.aporte })),
+    series: [...IMPLS.map(i => ({ name: `${i} · ${D.impl[i].corto}`, type: 'line', symbol: 'none', lineStyle: { width: i === state.impl ? 4 : 2 }, color: IMPLCOL[i], data: anios.map((_, k) => D.definitivo.props[i].serie.transf[k] + D.definitivo.props[i].serie.autoconsumo[k]) })),
       { name: '60 % del gasto', type: 'line', symbol: 'none', lineStyle: { type: 'dashed', color: '#9b3b2f' }, color: '#9b3b2f', data: D.meta.gasto_serie.map(g => 0.6 * g) }] });
   main.append(seccion('Principios que no se negocian', null, h('ul', {},
-    ...['Producción agropecuaria propia, transformación propia y venta de lo propio.', 'Máxima ganancia sostenible con trabajo humano digno.', 'Uso de todo el territorio apto y protección del bosque, las riberas y las pendientes.',
+    ...['Producción agropecuaria propia, transformación propia y venta de lo propio.', 'Máxima ganancia sostenible con trabajo humano digno y sin automatizaciones cuyo fin principal sea sustituir trabajadores.', 'Uso de todo el territorio apto y protección del bosque, las riberas y las pendientes.',
       'Alimentos para el seminario.', 'El menor efectivo externo razonable sin achicar el proyecto.', 'Crecimiento por etapas, con cada inversión condicionada a su prueba.'].map(t => h('li', {}, t)))));
 }
 const card2 = (t, p) => h('div', { class: 'card' }, h('h3', {}, t), h('p', {}, p));

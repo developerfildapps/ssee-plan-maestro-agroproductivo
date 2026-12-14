@@ -1,0 +1,11 @@
+{"plan": "C25f.json", "act": "ARR", "ha": 1.0, "de20": -7232, "dap": -2121, "dext": -1122, "djor_anio": 60, "fallas": []}
+{"plan": "C25f.json", "act": "CAC", "ha": 1.75, "de20": -45, "dap": 0, "dext": -780, "djor_anio": 0, "fallas": []}
+{"plan": "C25f.json", "act": "CAF", "ha": 1.0, "de20": 1168, "dap": 77, "dext": -1100, "djor_anio": 0, "fallas": []}
+{"plan": "C25f.json", "act": "FRU", "ha": 2.5, "de20": -47687, "dap": -17225, "dext": -3019, "djor_anio": 158, "fallas": []}
+{"plan": "C25f.json", "act": "GAP", "ha": 1.0, "de20": 0, "dap": 0, "dext": 0, "djor_anio": 0, "fallas": []}
+{"plan": "C25f.json", "act": "HUE", "ha": 0.23, "de20": 0, "dap": 0, "dext": 0, "djor_anio": 0, "fallas": []}
+{"plan": "C25f.json", "act": "LEG", "ha": 1.65, "de20": -2580, "dap": -1195, "dext": -112, "djor_anio": 41, "fallas": []}
+{"plan": "C25f.json", "act": "MIE", "ha": 5.0, "de20": -3127, "dap": 0, "dext": -2208, "djor_anio": 0, "fallas": ["aprendizaje_MIE_2031"]}
+{"plan": "C25f.json", "act": "MZP", "ha": 1.65, "de20": -9412, "dap": -2095, "dext": 6005, "djor_anio": 53, "fallas": []}
+{"plan": "C25f.json", "act": "PLA", "ha": 0.6, "de20": -13402, "dap": -2488, "dext": -733, "djor_anio": 27, "fallas": []}
+{"plan": "C25f.json", "act": "VAKr", "ha": 1.0, "de20": -29090, "dap": -12270, "dext": 13053, "djor_anio": 248, "fallas": ["leche"]}

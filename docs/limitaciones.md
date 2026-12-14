@@ -1,4 +1,27 @@
-# Limitaciones conocidas de la versión 19
+# Limitaciones conocidas de la versión 30
+
+## Del proyecto definitivo (versión 30, 14/12/2026)
+
+- La viabilidad de las tres propuestas depende de vender la caña. Sin comprador ninguna es rentable y todas pasan su presupuesto. El comprador de hasta 17.000 cañas es potencial: no hay contrato.
+- La caña curada se valora a USD 7, el precio relevado por la Orden. Con USD 5 el VAN económico de A baja a USD 31.529 y el de B y C queda negativo.
+- El galpón se proyecta de caña guadua condicionado. Con todo el galpón convencional el plan fijo pide USD 109.922 en A, USD 261.080 en B y USD 318.328 en C: las tres pasan su presupuesto y deben atrasar secciones.
+- El jornal contratado es de USD 20 por día sin cargas sociales. Con contratación formal cuesta entre USD 27 y 33 y el VAN económico cae: con USD 32, A queda en USD 42.225, B en −USD 33.728 y C en −USD 56.635.
+- B y C necesitan hasta 486 y 536 jornales contratados por mes. No está verificado que la zona ofrezca ese personal.
+- Los rendimientos, precios y costos son supuestos documentados. No se pueden garantizar resultados antes de las validaciones.
+- Ninguna propuesta alcanza el 60 % del gasto con las restricciones vigentes. El máximo defendible es 53,0 %.
+- El trabajo de las 7 personas de la Orden no se paga en la caja de la explotación. Se valora a USD 20 por jornal en el VAN económico. La composición de los USD 450 por residente todavía no fue informada.
+- El ahorro alimentario no es dinero disponible. La cobertura institucional suma transferencias y autoconsumo.
+- Antes de la red comercial de 2037 quedan sobrantes sin canal de venta: plátano, legumbres y la primera tilapia. La planta de preservado procesa miles enteros de cañas y deja hasta 227 cañas por año en la mata. El modelo no les asigna ingreso: van a compost, a los animales o a donación. El resultado económico no los cuenta.
+
+## Oportunidades no incorporadas a las proyecciones
+
+- Productividad de la guadua. Cada 10 % de caña por hectárea por encima del plan mejora la caja de la planta de preservado. El escenario de 20 % menos de caña muestra la sensibilidad en sentido contrario.
+- Agua de seca. La prueba de bombeo y el aforo del arroyo pueden mostrar más caudal del supuesto. Con agua de seca, cacao, frutales y huerta pueden crecer donde hoy los frena el riego.
+- Superficies que resulten aptas. Si parte de las 8,9 ha libres de vegetación secundaria admite frutales, maní o pasturas sin tocar el bosque y con autorización ambiental, se libera la restricción principal del 60 %.
+- Conversión alimenticia de pollos y cerdos. En la iteración 28 cada 1 % menos de alimento por kilo de carne valía unos USD 13.000 de VAN económico en las estructuras de B y C. Se mide en los primeros lotes.
+- Mortalidad de pollos. Cada punto más de supervivencia valía unos USD 18.000 de VAN económico en las estructuras de B y C. Se mide en los primeros lotes.
+- Mejoras comerciales. Con precios 5 % más altos B y C pasan el 60 % de cobertura y A llega a 51,3 %. No se incorpora: los precios de la plataforma son los relevados.
+- Llegar al 60 % o pasarlo. Con unas 8 ha más de ladera apta y agua de seca, la combinación de más frutales, maní, lechería, quesería, cacao y plátano llega a 60,0 % con USD 327.422. Pasa el presupuesto de C y pide hasta 646 jornales contratados por mes.
 
 ## De la versión 19 (12/12/2026)
 

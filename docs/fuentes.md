@@ -2,8 +2,8 @@
 
 | Fuente | Tipo | Fecha | Ubicación |
 | --- | --- | --- | --- |
-| Modelo de optimización y simulación del proyecto (Python, versión 13.2) | modelo | 2026-12-12 | modelo/v13.py, modelo/fijo132.py |
-| SSEE modelo financiero v13_2.xlsx | planilla | 2026-12-12 | descargas/SSEE modelo financiero v13_2.xlsx |
+| Modelo de optimización y simulación del proyecto (Python): motor del laboratorio y medición del proyecto definitivo, versión 30 | modelo | 2026-12-14 | modelo/laboratorio, modelo/corridas/v30, modelo/sistema6.py, modelo/v13.py |
+| SSEE modelo financiero v13_2.xlsx | planilla | 2026-12-14 | descargas/SSEE modelo financiero v13_2.xlsx |
 | Aviagen, Ross Broiler Management Handbook 2025 | referencia técnica | 2025 | https://aviagen.com/assets/Tech_Center/Ross_Broiler/Aviagen-ROSS-Broiler-Handbook-EN.pdf |
 | Aviagen, Ross 308 Broiler Performance Objectives 2022 | referencia técnica | 2022 | https://aa-na.aviagen.com/assets/Tech_Center/Ross_Broiler/RossxRoss308-BroilerPerformanceObjectives2022-EN.pdf |
 | Agrocalidad, Resolución 0286: instructivo de registro y certificación zoosanitaria de predios avícolas | fuente oficial | 2024-11-12 | https://www.agrocalidad.gob.ec/wp-content/uploads/2025/04/Resolucion-0286-Instructivo-para-el-Registro-y-Certificacion-Zoosanitaria-de-Predios.pdf |

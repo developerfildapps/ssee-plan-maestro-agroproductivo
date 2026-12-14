@@ -2,6 +2,20 @@
 
 Auditoría de cierre del 11 de diciembre de 2026. Cuando dos instrucciones de la Orden se contradicen, rige la más reciente.
 
+## Versión 30 del 14 de diciembre de 2026
+
+| Decisión | Cómo la aplica el modelo |
+|---|---|
+| Cierre del laboratorio y proyecto definitivo | Tres configuraciones fijas: A30 con hasta USD 100.000, B30 cobertura con hasta USD 200.000 y cobertura máxima con hasta USD 300.000. No se reoptimizan |
+| Siete trabajadores de la Orden | Tope mensual de jornales de la Orden de siete personas a tiempo completo en todas las propuestas |
+| Jornal contratado de USD 20 y trabajo de la Orden valuado a USD 20 | El VAN económico resta los jornales de la Orden a USD 20. Se publican sensibilidades a USD 25, 27 y 32 |
+| Transformación con personal especializado contratado | El personal especializado de las plantas de transformación se paga como costo de la explotación y no consume jornales de la Orden |
+| Reserva operativa de un mes y fondo de reposición | El efectivo externo incluye la reserva. Las transferencias salen cada diciembre después de la reserva, el fondo y los déficits por venir |
+| Caña curada a USD 7, caso conservador a USD 5, comprador potencial | El caso central usa USD 7. Las condiciones de expansión exigen carta de intención y contrato |
+| No se reabren costos laborales, disponibilidad de trabajadores, territorio ni actividades nuevas | Las oportunidades se documentan sin sumarse a las proyecciones |
+| Alternativas documentadas sin cambiar la selección | C29 temprana, C29 cobertura y A30 con respaldo financiero figuran con ventajas y desventajas |
+| Versión 19 como historial | Rama `version-antes-v30`, descargas de historial, sección «Propuestas de la versión 19» y láminas en `modelo/historial/presentacion_v19/` |
+
 ## Versión 19 del 12 de diciembre de 2026
 
 | Decisión | Cómo la aplica el modelo |

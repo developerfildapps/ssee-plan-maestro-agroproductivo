@@ -1,98 +1,83 @@
-import { h, fmt, usd, usdS, pct, state, seccion, nota, tabla, mesCorto } from '../util.js';
-import { grafico, IMPLCOL, ejeUSD } from '../charts.js';
+// Versión 30: plan ejecutable de cada propuesta definitiva. Etapas, inversiones, personal, infraestructura, actividades,
+// decisiones condicionadas, crecimiento físico y economía por actividad. Las cifras salen de D.definitivo y de D.impl.
+import { h, fmt, usd, usdS, pct, state, setState, seccion, nota, tabla, enlace } from '../util.js';
+import { grafico, ejeUSD, IMPLCOL } from '../charts.js';
 import { IMPLS, tag } from './comun.js';
 
-const vfmt = (t, v) => v === null || v === undefined ? (t === 'anio' ? 'no llega' : 'no aplica') : t === 'usd' ? usd(v) : t === 'pct' ? pct(v) : t === 'anio' ? String(v) : t === 'n1' ? fmt(v, 1) : t === 'n0' ? fmt(v) : String(v);
-const par = p => Array.isArray(p) ? `${fmt(p[0])} → ${fmt(p[1])}` : 'no aplica';
-
+const lista = xs => xs && xs.length ? xs.join(', ') : 'ninguna';
 export function render(main, { D }) {
-  const R = D.reopt, i = state.impl, rec = R.recomendada, anios = D.meta.anios;
-  main.append(h('div', { class: 'eyebrow' }, `Propuestas vigentes · versión ${D.meta.version}`), h('h1', {}, 'Tres propuestas con tope estricto de efectivo externo'));
-  main.append(h('p', { class: 'lede' }, 'Producción, infraestructura, transformación, red comercial y financiamiento se decidieron en un mismo problema. Cada propuesta respeta su tope sobre la caja mensual acumulada de 2027 a 2046, con la inversión, el capital de trabajo, las reposiciones y el costo comercial completos.'));
-  main.append(h('div', { class: 'cards3' }, ...IMPLS.map(x => {
-    const c = R.cumplimiento[x], m = R.metricas[x];
-    return h('div', { class: 'card' + (x === rec ? ' rec' : '') }, h('div', { class: 'card-t' }, tag(x), D.impl[x].corto + (x === rec ? ' · recomendada' : '')),
-      h('div', { class: 'kv' }, h('b', {}, usd(c.ext)), h('span', {}, `efectivo externo máximo, en ${c.mes_txt}; holgura de ${usd(c.holgura)} bajo el tope`)),
-      h('div', { class: 'kv' }, h('b', {}, usd(m.aporte)), h('span', {}, `aporte de régimen por año, ${pct(m.cobertura)} del gasto`)),
-      h('div', { class: 'kv' }, h('b', {}, usd(m.van_explotacion)), h('span', {}, `VAN de la explotación a 10 %, TIR ${m.tir === null ? 'no definida' : pct(m.tir)}`)),
-      h('div', { class: 'kv' }, h('b', {}, m.anio60 || 'ningún año'), h('span', {}, 'año en que el aporte cubre el 60 % del gasto')));
-  })));
+  const F = D.definitivo, i = state.impl, P = F.props[i], m = P.m, im = D.impl[i], anios = D.meta.anios, PL = F.planes[i];
+  main.append(h('div', { class: 'eyebrow' }, `Plan ejecutable · versión ${D.meta.version}`), h('h1', {}, h('span', {}, tag(i), ' ', P.nombre)));
+  main.append(h('div', { class: 'fila', role: 'group', 'aria-label': 'Propuesta' }, ...IMPLS.map(x => h('button', { class: 'btn' + (x === i ? '' : ' sec'), onclick: () => setState({ impl: x }) }, `${x} · ${F.props[x].nombre}`))));
+  main.append(h('p', { class: 'lede' }, `Presupuesto máximo de ${usd(P.presupuesto)}. Necesita ${usd(m.ext)} de efectivo externo con un mes de reserva y deja ${usd(m.holgura)} sin comprometer. Transfiere ${usd(m.treg)} por año en régimen y la casa ahorra ${usd(m.evit)} en comida propia: ${pct(m.cobT)} del gasto. Emplea ${fmt(m.emp, 1)} puestos remunerados.`));
 
-  main.append(seccion(`Recomendación: propuesta ${rec}`, null, h('ul', {}, ...R.recomendacion.puntos.map(t => h('li', {}, t)))));
-  main.append(seccion('Comparación de las tres propuestas', 'Régimen: promedio de 2042 a 2051. Las inyecciones externas siguen la política de transferencias: no se transfiere al seminario hasta pasar el mínimo de la caja acumulada; desde entonces, cada diciembre se transfiere lo que excede una reserva de dos meses de egresos y lo que hará falta para los saldos negativos que todavía vengan.',
-    tabla(['Indicador', ...IMPLS.map(x => `${x} · ${D.impl[x].corto}`)], R.comparacion.map(f => [f.n, ...IMPLS.map(x => vfmt(f.t, f.v[x]))]))));
+  // ---------------------------------------------------------------- etapas
+  const fr = (t, xs) => xs && xs.length ? h('p', { style: 'margin:4px 0' }, h('b', {}, t + ': '), xs.join(', ') + '.') : null;
+  main.append(seccion('Etapas', 'Qué empieza, qué se amplía y qué se construye en cada etapa, con la inversión, los aportes de la Orden y las transferencias de cada tramo.',
+    h('div', { class: 'grid g2' }, ...PL.etapas.map(e => h('div', { class: 'card' }, h('div', { class: 'eyebrow' }, e.desde === e.hasta ? String(e.desde) : `${e.desde} a ${e.hasta}`), h('h3', {}, e.n),
+      fr('Empiezan', e.inicia), fr('Se amplían', e.amplia), fr('Obras', e.obras), fr('Locales propios', e.locales.map(l => F.diferencias.locales_n[l] || l)),
+      (!e.inicia.length && !e.amplia.length && !e.obras.length) ? h('p', { style: 'margin:4px 0' }, 'Operación con la escala alcanzada y reposiciones.') : null))),
+    tabla(['Etapa', 'Años', 'Inversión y reposición', 'Aporte externo', 'Aporte acumulado al cierre', 'Transferencias', 'Puestos contratados (máximo)'],
+      PL.etapas.map(e => [e.n, e.desde === e.hasta ? e.desde : `${e.desde} a ${e.hasta}`, usd(e.inversion), usd(e.aporte_ext), usd(e.aporte_acum), usd(e.transf), fmt(e.contratados_max, 1)]), { num: [2, 3, 4, 5, 6] }),
+    nota(`El aporte acumulado nunca pasa ${usd(P.presupuesto)}. Si una ampliación lo llevaría por encima, la ampliación se posterga.`)));
 
-  const el = h('div', { class: 'chart alto' });
-  main.append(seccion('Caja mensual acumulada frente a cada tope', 'Saldo acumulado de la explotación mes a mes, de enero de 2027 a diciembre de 2038. Las líneas punteadas marcan cada tope con signo negativo.', el));
-  const meses = R.series.A.acum_mes.map((_, k) => mesCorto(k + 1));
-  grafico(el, { aria: 'Caja mensual acumulada y topes', legend: {}, xAxis: { type: 'category', data: meses }, yAxis: ejeUSD(),
-    series: IMPLS.flatMap(x => [{ name: `${x} · ${D.impl[x].corto}`, type: 'line', showSymbol: false, data: R.series[x].acum_mes, color: IMPLCOL[x] },
-      { name: `Tope de ${x}`, type: 'line', showSymbol: false, data: meses.map(() => -R.tope[x]), color: IMPLCOL[x], lineStyle: { type: 'dashed', width: 1 } }]) });
+  // ---------------------------------------------------------------- personal y responsables
+  main.append(seccion('Personal y responsables', null,
+    tabla(['Rol', 'Quién', 'Cantidad en régimen'], [
+      ['Dirección y decisiones', 'Superior de la Orden con dos padres', 'Revisión anual y en cada punto de decisión'],
+      ['Administración, trámites y compras', 'Padre administrador', '1, de la Orden'],
+      ['Producción', 'Siete trabajadores permanentes de la Orden', '7 personas a tiempo completo'],
+      ['Producción contratada', 'Jornaleros permanentes y estacionales', `${fmt(m.perm_reg, 1)} permanentes y ${fmt(m.estac_reg, 1)} estacionales; ${fmt(m.emp_prod, 1)} puestos equivalentes`],
+      ['Transformación', 'Personal contratado especializado: chacinados, preservado y maní', `${fmt(m.ind, 1)} puestos equivalentes, dentro de los productivos`],
+      ['Comercialización', 'Responsable comercial, vendedores, chofer, ayudante y personal de locales', `${fmt(m.emp_com, 1)} puestos con cargas de ley`],
+      ['Sanidad', 'Veterinario autorizado, por servicio', 'Según calendario sanitario'],
+      ['Obras', 'Contratistas, dentro del costo de cada obra', 'Por obra']]),
+    nota(`Pico de contratación: ${fmt(m.hpico)} jornales por mes, unas ${fmt(m.pers_pico, 1)} personas, en ${m.anio_pico}. ${m.hpico > 400 ? `Pasa los 400 jornales por mes durante ${m.meses_400} meses: la disponibilidad de personal es una validación previa.` : 'Entra en 400 jornales por mes.'}`)));
 
-  const el2 = h('div', { class: 'chart' });
-  main.append(seccion('Aporte, ganancia monetaria y transferencias', 'Propuesta seleccionada. El ahorro alimentario es comida propia valuada a precio de compra: no es efectivo y no se transfiere.', el2));
-  const s = R.series[i];
-  grafico(el2, { aria: 'Aporte, caja y transferencias por año', legend: {}, xAxis: { type: 'category', data: anios }, yAxis: ejeUSD(), series: [
-    { name: 'Ganancia monetaria', type: 'bar', data: s.cj.slice(0, 20), color: '#1f3d2b' }, { name: 'Ahorro alimentario', type: 'bar', data: s.ev.slice(0, 20), color: '#b8c4a0' },
-    { name: 'Transferencia al seminario', type: 'line', data: R.cumplimiento[i].transf, color: '#b8913a' }, { name: '60 % del gasto', type: 'line', showSymbol: false, data: s.gasto.slice(0, 20).map(g => 0.6 * g), color: '#9b3b2f', lineStyle: { type: 'dashed' } }] });
+  // ---------------------------------------------------------------- decisiones condicionadas
+  main.append(seccion('Decisiones condicionadas', 'Cada inversión espera su condición. Si la condición no se cumple, la tabla dice qué se hace en su lugar.',
+    tabla(['Cuándo', 'Decisión', 'Condición', 'Si se cumple', 'Si no se cumple'], PL.decisiones.map(d => [d.cuando, d.decision, d.condicion, d.si, d.no]), { cls: 'densa' }),
+    h('p', {}, h('a', { href: enlace('riesgos') }, 'Ver las validaciones pendientes →'))));
 
-  // crecimiento
-  const C = R.crecimiento[i];
-  const g1 = h('div', { class: 'chart' }), g2 = h('div', { class: 'chart' }), g3 = h('div', { class: 'chart' }), g4 = h('div', { class: 'chart' });
-  main.append(seccion(`Crecimiento de la propuesta ${i}`, `Los planteles crecen con reproducción propia. Vacas: ${fmt(C.vacas_fundacion[0])} de fundación en 2027 y las vaquillonas retenidas del propio rodeo. Cerdas: ${fmt(C.compras_cerdas, 1)} cerdas de genética inicial compradas en total; el resto son cachorras retenidas. Los pollitos BB y los alevines se compran porque el proyecto no tiene reproductoras ni hatchery.`, g1, g2, g3, g4));
-  grafico(g1, { aria: 'Vacas por origen', legend: {}, xAxis: { type: 'category', data: anios }, yAxis: { type: 'value', name: 'vacas' }, series: [
-    { name: 'Vacas de fundación', type: 'bar', stack: 'v', data: C.vacas_fundacion, color: '#8b5e3c' }, { name: 'Vacas criadas en el predio', type: 'bar', stack: 'v', data: C.vacas_propias, color: '#6b7a3a' }] });
-  grafico(g2, { aria: 'Cerdas madres por origen', legend: {}, xAxis: { type: 'category', data: anios }, yAxis: { type: 'value', name: 'cerdas' }, series: [
-    { name: 'Cerdas compradas (genética inicial)', type: 'bar', stack: 'c', data: C.madres_compradas, color: '#8b5e3c' }, { name: 'Cerdas retenidas del plantel', type: 'bar', stack: 'c', data: C.madres_propias, color: '#6b7a3a' }] });
-  grafico(g3, { aria: 'Galpón y pollitos por año', legend: {}, xAxis: { type: 'category', data: anios }, yAxis: [{ type: 'value', name: 'm² de galpón' }, { type: 'value', name: 'pollitos' }], series: [
-    { name: 'Galpón construido (m²)', type: 'bar', data: C.galpon_m2, color: '#1f3d2b' }, { name: 'Pollitos por año', type: 'line', yAxisIndex: 1, data: C.pollitos, color: '#b8913a' }] });
-  grafico(g4, { aria: 'Plantaciones por año', legend: {}, xAxis: { type: 'category', data: anios }, yAxis: { type: 'value', name: 'ha' }, series: [
-    { name: 'Guadua', type: 'line', data: C.guadua_ha, color: '#3f7a5a' }, { name: 'Frutales', type: 'line', data: C.frutales_ha, color: '#b8913a' },
-    { name: 'Café', type: 'line', data: C.cafe_ha, color: '#8b5e3c' }, { name: 'Cacao', type: 'line', data: C.cacao_ha, color: '#9b3b2f' }, { name: 'Huerta', type: 'line', data: C.huerta_ha, color: '#6b7a3a' }] });
-  const srv = Object.entries(C.srv).sort((a, b) => a[1] - b[1]).map(([l, y]) => `${(D.comercial.localidades.find(x => x.id === l) || {}).n || l} desde ${2027 + y}`).join(', ') || 'ninguna';
-  const loc = Object.entries(C.apertura).map(([l, y]) => `${(D.comercial.localidades.find(x => x.id === l) || {}).n || l} en ${2027 + y}`).join(', ') || 'ninguno';
-  main.append(nota(`Red comercial de ${i}: localidades atendidas con frecuencia fija: ${srv}. Locales propios: ${loc}. Camiones propios: ${C.camiones[19] || 0}; el resto del reparto va con flete contratado.`));
-  main.append(tabla(['Año', 'Vacas', 'Cerdas', 'Pollitos', 'Galpón m²', 'Guadua ha', 'Locales', 'Clientes', 'Personal comercial', 'Maíz propio kg', 'Maíz comprado kg'],
-    C.anios.map((y, k) => [y, fmt(C.vacas[k]), fmt(C.madres[k], 1), fmt(C.pollitos[k]), fmt(C.galpon_m2[k]), fmt(C.guadua_ha[k], 2), fmt(C.locales[k]), fmt(C.clientes[k]), fmt(C.personal_comercial[k], 1), fmt(C.maiz_prod[k]), fmt(C.maiz_comp[k])]), { cls: 'densa' }));
+  // ---------------------------------------------------------------- inversiones
+  const el0 = h('div', { class: 'chart' });
+  main.append(seccion('Inversión, aportes y caja por año', 'Inversión y reposición, aporte externo de la Orden, flujo de caja de la explotación y transferencia al seminario.', el0));
+  grafico(el0, { aria: 'Inversión, aportes, caja y transferencias', legend: {}, xAxis: { type: 'category', data: anios }, yAxis: ejeUSD(), series: [
+    { name: 'Inversión y reposición', type: 'bar', data: P.serie.inversion.slice(0, 20), color: '#8b5e3c' }, { name: 'Aporte externo', type: 'bar', data: P.serie.aporte_ext.slice(0, 20), color: '#9b3b2f' },
+    { name: 'Flujo de caja de la explotación', type: 'line', data: P.serie.caja.slice(0, 20), color: '#1f3d2b' }, { name: 'Transferencia', type: 'line', data: P.serie.transf.slice(0, 20), color: '#b8913a' }] });
 
-  main.append(seccion(`Aporte de cada actividad en la propuesta ${i}`, 'Régimen 2042 a 2051. El costo comercial de cada actividad es la tasa de costo de cada canal aplicada a lo que esa actividad vende por ese canal. El riesgo comercial mide qué parte de la facturación depende de canales nuevos a validar (comercios, instituciones y locales).',
-    tabla(['Actividad', 'Inversión 20 años', 'Capital de trabajo', 'Facturación', 'Ahorro', 'Costo directo', 'Costo comercial', 'Aporte neto', 'Inicio', 'Plena', 'Recupero (años)', 'Agua m³ mes seco', 'Jornales', 'ha', 'Insumos externos', 'Riesgo comercial'],
-      R.actividades[i].map(a => [a.g, usd(a.inversion), usd(a.capital_trabajo), usd(a.facturacion), usd(a.ahorro), usd(a.costo_directo), usd(a.costo_comercial), usd(a.aporte), a.inicio || 'no aplica', a.pleno || 'no aplica', a.recupero === null ? ((a.inversion || 0) > 0 ? 'no recupera' : 'sin inversión') : fmt(a.recupero, 1), fmt(a.agua_m3_mes_seco), fmt(a.jornales), fmt(a.ha, 2), a.dependencia, a.riesgo]), { cls: 'densa' })));
+  // ---------------------------------------------------------------- crecimiento físico
+  const f = im.fisico, g1 = h('div', { class: 'chart' }), g2 = h('div', { class: 'chart' }), g3 = h('div', { class: 'chart' });
+  main.append(seccion('Evolución productiva anual', 'Escala física año por año. Los planteles crecen con reproducción propia.', h('div', { class: 'grid g2' }, g1, g2), g3,
+    tabla(['Año', 'Pollitos', 'Galpón m²', 'Madres', 'Cerdos', 'Tilapia ha', 'Guadua ha', 'Cañas preservadas', 'Café ha', 'Cacao ha', 'Colmenas', 'Chacinados t', 'Locales', 'Clientes', 'Personal comercial'],
+      f.map(x => [x.anio, fmt(x.pollitos), fmt(x.galpon_m2), fmt(x.madres_traspatio, 1), fmt(x.cerdos), fmt(x.tilapia_ha, 2), fmt(x.guadua_ha, 2), fmt(x.canas_preservadas), fmt(x.cafe_ha, 2), fmt(x.cacao_ha, 2), fmt(x.colmenas), fmt(x.chacinados_t, 1), fmt(x.locales), fmt(x.clientes), fmt(x.personal_comercial, 1)]), { cls: 'densa' })));
+  grafico(g1, { aria: 'Galpón y pollitos', legend: {}, xAxis: { type: 'category', data: anios }, yAxis: [{ type: 'value', name: 'm²' }, { type: 'value', name: 'pollitos' }], series: [
+    { name: 'Galpón (m²)', type: 'bar', data: f.map(x => x.galpon_m2), color: '#1f3d2b' }, { name: 'Pollitos por año', type: 'line', yAxisIndex: 1, data: f.map(x => x.pollitos), color: '#b8913a' }] });
+  grafico(g2, { aria: 'Cerdos y chacinados', legend: {}, xAxis: { type: 'category', data: anios }, yAxis: [{ type: 'value', name: 'cerdos' }, { type: 'value', name: 't' }], series: [
+    { name: 'Cerdos', type: 'bar', data: f.map(x => x.cerdos), color: '#8b5e3c' }, { name: 'Chacinados (t)', type: 'line', yAxisIndex: 1, data: f.map(x => x.chacinados_t), color: '#9b3b2f' }] });
+  grafico(g3, { aria: 'Plantaciones', legend: {}, xAxis: { type: 'category', data: anios }, yAxis: { type: 'value', name: 'ha' }, series: [
+    { name: 'Guadua', type: 'line', data: f.map(x => x.guadua_ha), color: '#3f7a5a' }, { name: 'Cacao', type: 'line', data: f.map(x => x.cacao_ha), color: '#9b3b2f' },
+    { name: 'Café', type: 'line', data: f.map(x => x.cafe_ha), color: '#8b5e3c' }, { name: 'Tilapia', type: 'line', data: f.map(x => x.tilapia_ha), color: '#2f6f9f' }] });
 
-  main.append(seccion('Qué compra cada tramo de capital', 'Diferencias entre propuestas. El valor por dólar es el valor actual del aporte adicional dividido por el efectivo externo adicional.',
-    tabla(['Tramo', 'Efectivo externo adicional', 'Aporte de régimen', 'Ganancia monetaria', 'VAN de la explotación', 'VA de transferencias', 'VA del aporte por dólar', 'Año 60 %', 'Pollitos 2030', 'Galpón 2030 (m²)', 'Cerdas 2032', 'Locales 2030'],
-      R.marginal.map(m => [`${m.de} → ${m.a}`, usdS(m.capital), usdS(m.aporte), usdS(m.caja), usdS(m.van_explotacion), usdS(m.van_transf), m.van_por_dolar === null ? 'no aplica' : fmt(m.van_por_dolar, 2), `${m.a60[0] || 'no llega'} → ${m.a60[1] || 'no llega'}`,
-        par(m.fisico.pollitos_2030), par(m.fisico.galpon_2030), par(m.fisico.madres_2032), par(m.fisico.locales_2030)]))));
+  // ---------------------------------------------------------------- economía por actividad
+  const EA = Object.entries(im.econ_act).sort((a, b) => (b[1].reg.aporte || 0) - (a[1].reg.aporte || 0));
+  const nombre = a => (D.actividades.find(x => x.a === a) || {}).n || a;
+  main.append(seccion('Aporte de cada actividad', 'Régimen 2042 a 2051. El aporte suma la facturación y el ahorro alimentario y descuenta el costo directo. La estructura, la red comercial y la mano de obra general se cargan aparte.',
+    tabla(['Actividad', 'Facturación', 'Ahorro', 'Costo directo', 'Margen', 'Aporte', 'Jornales', 'Inversión 20 años', 'Inicio', 'Plena'],
+      EA.map(([a, e]) => [nombre(a), usd(e.reg.facturacion), usd(e.reg.ahorro), usd(e.reg.costo_directo), usd(e.reg.margen), usd(e.reg.aporte), fmt(e.reg.jornales), usd(e.anual.inversion ? e.anual.inversion.reduce((s, v) => s + v, 0) : 0), e.inicio || 'no aplica', e.pleno || 'no aplica']),
+      { num: [1, 2, 3, 4, 5, 6, 7], cls: 'densa' })));
 
-  const E = R.equilibrio[i], fx = v => v === null ? 'fuera del rango probado (−20 % a +5 %)' : pct(v - 1);
-  main.append(seccion(`Robustez de la propuesta ${i}`, `Plan fijo de la propuesta bajo cada cambio, con métricas completas. Margen bajo el tope: ${usd(E.margen_tope)} (${pct(E.margen_tope_pct)}). Cambio de precios de venta que agota el tope: ${fx(E.precio_tope)}. Que lleva el VAN de la explotación a cero: ${fx(E.precio_van0)}. Que deja la ganancia monetaria en cero: ${fx(E.precio_caja0)}. Que baja el aporte del 60 % del gasto: ${fx(E.precio_60)}.`,
-    tabla(['Escenario', 'Efectivo externo', 'Dentro del tope', 'Aporte', 'Ganancia monetaria', 'VAN explotación', 'TIR', 'Año 60 %', 'Primera transferencia'],
-      R.robustez[i].map(f => [f.n, usd(f.ext), f.cumple_tope ? 'sí' : 'no', usd(f.aporte), usd(f.caja), usd(f.van_explotacion), f.tir === null ? 'no definida' : pct(f.tir), f.anio60 || 'no llega', f.primer_aporte || 'ningún año']), { cls: 'densa' })));
+  // ---------------------------------------------------------------- galpón y precios
+  const V = F.variantes[i], G = F.grid[i];
+  main.append(seccion('Método constructivo del galpón', 'Mismo plan con cada método. La propuesta usa caña guadua condicionada a cálculo estructural, cotización y prueba de preservado.',
+    tabla(['Método', 'Efectivo externo', 'Dentro del presupuesto', 'VAN económico', 'Cobertura'], [['Guadua condicionada (propuesta)', usd(V.mixto.ext), 'sí', usd(V.mixto.e20), pct(V.mixto.cobT)],
+      ['Todo convencional', usd(V.convencional.ext), V.convencional.dentro ? 'sí' : 'no', usd(V.convencional.e20), pct(V.convencional.cobT)], ['Todo de guadua, con caña comprada hasta la cosecha propia', usd(V.guadua.ext), V.guadua.dentro ? 'sí' : 'no', usd(V.guadua.e20), pct(V.guadua.cobT)]], { num: [1, 3, 4] }),
+    V.convencional.dentro ? null : nota(`Con todo el galpón convencional el plan fijo pasa el presupuesto en ${usd(V.convencional.ext - P.presupuesto)}. Si la guadua no se aprueba, las secciones se construyen convencionales solo cuando la caja las paga con un mes de reserva.`, 'alerta')));
+  main.append(seccion('Precios de venta', 'Plan fijo con precios de venta de carnes, queso, tilapia y huevo entre −15 % y +5 %.',
+    tabla(['Precios', 'Efectivo externo', 'Dentro del presupuesto', 'VAN económico', 'Transferencia anual', 'Cobertura'], [['−15 %', 'p85'], ['−10 %', 'p90'], ['−5 %', 'p95'], ['Base', 'p100'], ['+5 %', 'p105']].map(([n, k]) => [n, usd(G[k].ext), G[k].dentro ? 'sí' : 'no', usd(G[k].e20), usd(G[k].treg), pct(G[k].cobT)]), { num: [1, 3, 4, 5] })));
 
-  const K = R.conciliacion;
-  main.append(seccion('Frente a la versión comercial del 11/12/2026', `Recomendada de la versión comercial (${K.antes.corrida}) frente a la propuesta ${rec} (${K.despues.corrida}). ${K.nota}`,
-    tabla(['Indicador', 'Versión comercial', `Propuesta ${rec}`], [['Aporte de régimen', usd(K.antes.aporte), usd(K.despues.aporte)], ['Ganancia monetaria', usd(K.antes.caja), usd(K.despues.caja)],
-      ['Efectivo externo máximo', usd(K.antes.ext), usd(K.despues.ext)], ['VAN del aporte a 10 %', usd(K.antes.van), usd(K.despues.van)], ['Facturación', usd(K.antes.ventas), usd(K.despues.ventas)],
-      ['Año 60 %', K.antes.anio60 || 'ningún año', K.despues.anio60 || 'ningún año'], ['Empleo pagado (puestos)', fmt(K.antes.emp, 1), fmt(K.despues.emp, 1)]]),
-    tabla(['Término de régimen', 'Versión comercial', `Propuesta ${rec}`, 'Diferencia'], K.terminos.map(t => [t.n, usd(t.antes), usd(t.despues), usdS(t.dif)])),
-    tabla(['Ventas por grupo (2042 a 2046)', 'Versión comercial', `Propuesta ${rec}`, 'Diferencia'], K.ventas_grupo.map(t => [(D.grupos_n || {})[t.g] || t.g, usd(t.antes), usd(t.despues), usdS(t.dif)])),
-    nota(`Controles de parámetros: precios por producto ${K.parametros.precios_iguales ? 'iguales' : 'distintos'} (${K.parametros.n_precios}); costos unitarios y jornales por actividad ${K.parametros.unidades_iguales ? 'iguales' : 'distintos'} (${K.parametros.n_unidades}); jornal, imprevistos, maíz y estructura ${K.parametros.generales_iguales ? 'iguales' : 'distintos'}; matriz de precios por canal ${K.parametros.matriz_canales_igual ? 'igual' : 'distinta'}.`)));
-
-  const A = R.auditoria.C;
-  main.append(seccion('Auditoría del deterioro de la versión comercial', `Implementación recomendada de la versión comercial frente a su versión previa al cambio comercial. Aporte de ${usd(A.met_antes.aporte)} a ${usd(A.met_despues.aporte)}; efectivo externo de ${usd(A.met_antes.ext)} a ${usd(A.met_despues.ext)}; VAN de ${usd(A.met_antes.van)} a ${usd(A.met_despues.van)}.`,
-    tabla(['Componente de la caída del aporte de régimen', 'Efecto'], [...A.descomposicion.map(([n, v]) => [n, usdS(v)]), ['Total', usdS(A.descomposicion_total)]]),
-    nota(`Pollo: precio neto de USD ${fmt(A.pollo.precio_antes, 2)} a USD ${fmt(A.pollo.precio_despues, 2)} por kg y ventas de ${usd(A.pollo.ventas_antes)} a ${usd(A.pollo.ventas_despues)} por año. ${A.conciliaciones.canales_vs_facturacion.explicacion}`)));
-
-  const M = R.decisiones;
-  const lista = (t, xs) => h('div', {}, h('h3', {}, t), tabla(['Decisión', 'Origen o detalle'], xs.map(x => [x[0], x[1]])));
-  main.append(seccion('Matriz de decisiones', 'Qué quedó fijo, qué se verificó, qué sigue pendiente y qué podía cambiar la optimización.',
-    lista('Restricciones obligatorias', M.obligatorias), lista('Decisiones técnicas aprobadas', M.aprobadas), lista('Hipótesis verificadas', M.verificadas),
-    lista('Hipótesis pendientes', M.pendientes), lista('Decisiones modificables', M.modificables), lista('Alternativas descartadas', M.descartadas)));
-
-  const O = R.optimizacion;
-  main.append(seccion('Cómo se llegó a cada propuesta', 'Dos etapas. El optimizador decide año por año con la caja anual y una fracción del año para el primer trimestre; si la caja mensual simulada pasa el 95 % del tope, se vuelve a resolver con un tope interno más bajo. Después, una búsqueda local sobre la simulación mensual adelanta o posterga un año cada inversión y acepta solo los cambios que suben el valor actual del aporte, respetan el tope y pasan todas las pruebas del modelo.',
-    tabla(['Propuesta', 'Etapa', 'Tope interno', 'Efectivo externo simulado', 'Aporte', 'Valor actual del aporte', 'Brecha del optimizador', 'Nota'],
-      IMPLS.flatMap(x => (O[x].iteraciones || []).map(it => [x, it.etapa || 'optimizador', it.K === undefined || it.K === null ? 'no aplica' : usd(it.K), it.ext === undefined ? (it.error || 'sin plan') : usd(it.ext), it.aporte === undefined ? 'sin plan' : usd(it.aporte), it.van === undefined ? 'sin plan' : usd(it.van), it.brecha === undefined || it.brecha === null ? 'no aplica' : pct(it.brecha), it.nota || ''])), { cls: 'densa' })));
+  main.append(seccion('Restricciones del caso definitivo', null, h('ul', {}, ...['Siete trabajadores permanentes de la Orden; su trabajo se valora en USD 20 por jornal en el VAN económico y no se paga en la caja de la explotación.', 'Jornal contratado de USD 20.',
+    'Transformación hecha por personal contratado especializado.', 'Producción y transformación propias; no se compra producto terminado para revender.', 'Dos hectáreas de tilapia.', 'Un mes de reserva operativa, fondo de reposición financiado y política de transferencias aprobada.',
+    'El bosque, las riberas y las laderas muy fuertes quedan protegidos.', 'Galpones lejos de Lepanto y del seminario.', 'La caña no se cuenta a la vez como material de obra y como venta.', 'Ninguna automatización tiene como fin principal sustituir trabajadores.'].map(t => h('li', {}, t)))));
 }
-
 export function actualiza(st, p, ctx) { const y = window.scrollY; ctx.main.innerHTML = ''; render(ctx.main, ctx); window.scrollTo(0, y); }

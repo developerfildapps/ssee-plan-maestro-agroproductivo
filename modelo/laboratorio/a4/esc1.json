@@ -1,0 +1,408 @@
+{
+"A21cr_v2": {
+"central": {
+"ext": 76802,
+"e20": 137225,
+"vancj": 307126,
+"aporte": 112493,
+"cob": 0.299,
+"sost": null
+},
+"cana5": {
+"ext": 77302,
+"e20": 21224,
+"vancj": 191125,
+"aporte": 88493,
+"cob": 0.235,
+"sost": null
+},
+"sin_comprador": {
+"ext": 130206,
+"e20": -106487,
+"vancj": -33293,
+"aporte": 38979,
+"cob": 0.104,
+"sost": null
+},
+"precio95": {
+"ext": 77234,
+"e20": 131038,
+"vancj": 300939,
+"aporte": 110214,
+"cob": 0.293,
+"sost": null
+},
+"costos110": {
+"ext": 77300,
+"e20": 129230,
+"vancj": 299131,
+"aporte": 109941,
+"cob": 0.292,
+"sost": null
+},
+"inversion120": {
+"ext": 93078,
+"e20": 113680,
+"vancj": 283580,
+"aporte": 111322,
+"cob": 0.296,
+"sost": null
+},
+"cana5_inv120": {
+"ext": 106254,
+"e20": -15935,
+"vancj": 153966,
+"aporte": 86613,
+"cob": 0.23,
+"sost": null
+}
+},
+"A22g_k6_kp4_f1.0": {
+"central": {
+"ext": 124831,
+"e20": 39737,
+"vancj": 382537,
+"aporte": 230923,
+"cob": 0.614,
+"sost": 2041
+},
+"cana5": {
+"ext": 147190,
+"e20": -76265,
+"vancj": 266535,
+"aporte": 206923,
+"cob": 0.55,
+"sost": null
+},
+"sin_comprador": {
+"ext": 414275,
+"e20": -200187,
+"vancj": 49908,
+"aporte": 160223,
+"cob": 0.426,
+"sost": null
+},
+"precio95": {
+"ext": 125421,
+"e20": -42549,
+"vancj": 300349,
+"aporte": 197420,
+"cob": 0.525,
+"sost": null
+},
+"costos110": {
+"ext": 126061,
+"e20": -78366,
+"vancj": 264434,
+"aporte": 183962,
+"cob": 0.489,
+"sost": null
+},
+"inversion120": {
+"ext": 159505,
+"e20": -17447,
+"vancj": 325352,
+"aporte": 226963,
+"cob": 0.603,
+"sost": 2041
+},
+"cana5_inv120": {
+"ext": 253793,
+"e20": -155253,
+"vancj": 187546,
+"aporte": 201941,
+"cob": 0.537,
+"sost": null
+}
+},
+"B22n_v2": {
+"central": {
+"ext": 281776,
+"e20": 80785,
+"vancj": 627355,
+"aporte": 260341,
+"cob": 0.692,
+"sost": 2041
+},
+"cana5": {
+"ext": 289088,
+"e20": -35211,
+"vancj": 511360,
+"aporte": 236341,
+"cob": 0.628,
+"sost": 2041
+},
+"sin_comprador": {
+"ext": 298106,
+"e20": -156675,
+"vancj": 308575,
+"aporte": 194719,
+"cob": 0.518,
+"sost": null
+},
+"precio95": {
+"ext": 296885,
+"e20": -68968,
+"vancj": 477756,
+"aporte": 224920,
+"cob": 0.598,
+"sost": 2041
+},
+"costos110": {
+"ext": 299456,
+"e20": -110217,
+"vancj": 436715,
+"aporte": 213262,
+"cob": 0.567,
+"sost": null
+},
+"inversion120": {
+"ext": 356150,
+"e20": -10062,
+"vancj": 536508,
+"aporte": 254732,
+"cob": 0.677,
+"sost": 2041
+},
+"cana5_inv120": {
+"ext": 405239,
+"e20": -153653,
+"vancj": 392917,
+"aporte": 229690,
+"cob": 0.611,
+"sost": 2041
+}
+},
+"B21rr_v2": {
+"central": {
+"ext": 326058,
+"e20": -10890,
+"vancj": 341610,
+"aporte": 216948,
+"cob": 0.577,
+"sost": null
+},
+"cana5": {
+"ext": 338976,
+"e20": -126885,
+"vancj": 225615,
+"aporte": 192948,
+"cob": 0.513,
+"sost": null
+},
+"sin_comprador": {
+"ext": 466509,
+"e20": -248874,
+"vancj": 7721,
+"aporte": 144621,
+"cob": 0.384,
+"sost": null
+},
+"precio95": {
+"ext": 327974,
+"e20": -86066,
+"vancj": 266540,
+"aporte": 191032,
+"cob": 0.508,
+"sost": null
+},
+"costos110": {
+"ext": 326221,
+"e20": -105037,
+"vancj": 247463,
+"aporte": 184820,
+"cob": 0.491,
+"sost": null
+},
+"inversion120": {
+"ext": 397074,
+"e20": -88535,
+"vancj": 263965,
+"aporte": 211610,
+"cob": 0.562,
+"sost": null
+},
+"cana5_inv120": {
+"ext": 461386,
+"e20": -243741,
+"vancj": 108759,
+"aporte": 186079,
+"cob": 0.495,
+"sost": null
+}
+},
+"C7r_v2": {
+"central": {
+"ext": 580673,
+"e20": -25861,
+"vancj": 542653,
+"aporte": 255000,
+"cob": 0.678,
+"sost": 2038
+},
+"cana5": {
+"ext": 581173,
+"e20": -141857,
+"vancj": 426658,
+"aporte": 231000,
+"cob": 0.614,
+"sost": 2038
+},
+"sin_comprador": {
+"ext": 551415,
+"e20": -253293,
+"vancj": 215316,
+"aporte": 182821,
+"cob": 0.486,
+"sost": null
+},
+"precio95": {
+"ext": 617670,
+"e20": -208616,
+"vancj": 360030,
+"aporte": 221893,
+"cob": 0.59,
+"sost": 2040
+},
+"costos110": {
+"ext": 629337,
+"e20": -264082,
+"vancj": 304432,
+"aporte": 212056,
+"cob": 0.564,
+"sost": null
+},
+"inversion120": {
+"ext": 719166,
+"e20": -161977,
+"vancj": 406537,
+"aporte": 248799,
+"cob": 0.661,
+"sost": 2038
+},
+"cana5_inv120": {
+"ext": 811621,
+"e20": -351357,
+"vancj": 217157,
+"aporte": 222655,
+"cob": 0.592,
+"sost": 2039
+}
+},
+"C21sb2r_v2": {
+"central": {
+"ext": 703109,
+"e20": -210818,
+"vancj": 356758,
+"aporte": 235607,
+"cob": 0.626,
+"sost": 2037
+},
+"cana5": {
+"ext": 707109,
+"e20": -299912,
+"vancj": 267665,
+"aporte": 217607,
+"cob": 0.578,
+"sost": null
+},
+"sin_comprador": {
+"ext": 682699,
+"e20": -389615,
+"vancj": 108641,
+"aporte": 181577,
+"cob": 0.483,
+"sost": null
+},
+"precio95": {
+"ext": 756531,
+"e20": -394082,
+"vancj": 173627,
+"aporte": 203083,
+"cob": 0.54,
+"sost": null
+},
+"costos110": {
+"ext": 778103,
+"e20": -457496,
+"vancj": 110081,
+"aporte": 192203,
+"cob": 0.511,
+"sost": null
+},
+"inversion120": {
+"ext": 887146,
+"e20": -380358,
+"vancj": 187218,
+"aporte": 228219,
+"cob": 0.607,
+"sost": 2037
+},
+"cana5_inv120": {
+"ext": 1027069,
+"e20": -578385,
+"vancj": -10808,
+"aporte": 206814,
+"cob": 0.55,
+"sost": null
+}
+},
+"C21nc2r_v2": {
+"central": {
+"ext": 958744,
+"e20": -522983,
+"vancj": -135197,
+"aporte": 132488,
+"cob": 0.352,
+"sost": null
+},
+"cana5": {
+"ext": 958744,
+"e20": -522983,
+"vancj": -135197,
+"aporte": 132488,
+"cob": 0.352,
+"sost": null
+},
+"sin_comprador": {
+"ext": 958744,
+"e20": -522983,
+"vancj": -135197,
+"aporte": 132488,
+"cob": 0.352,
+"sost": null
+},
+"precio95": {
+"ext": 1003586,
+"e20": -681260,
+"vancj": -293342,
+"aporte": 109953,
+"cob": 0.292,
+"sost": null
+},
+"costos110": {
+"ext": 1017060,
+"e20": -725812,
+"vancj": -338026,
+"aporte": 103699,
+"cob": 0.276,
+"sost": null
+},
+"inversion120": {
+"ext": 1179501,
+"e20": -714697,
+"vancj": -326911,
+"aporte": 125735,
+"cob": 0.334,
+"sost": null
+},
+"cana5_inv120": {
+"ext": 1370577,
+"e20": -867779,
+"vancj": -479993,
+"aporte": 120837,
+"cob": 0.321,
+"sost": null
+}
+}
+}

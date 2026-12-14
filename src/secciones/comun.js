@@ -40,8 +40,8 @@ export function implCard(D, i, onclick) {
   const r = D.impl[i].resumen, im = D.impl[i];
   return h('button', { class: 'ic-card' + (state.impl === i ? ' on' : ''), style: `border-top-color:${im.color}`, onclick },
     h('div', { class: 'eyebrow' }, 'Propuesta ', i), h('h3', {}, im.nombre),
-    h('div', { class: 'big' }, usd(r.ext)), h('div', { class: 'nota', style: 'margin:0' }, 'efectivo externo máximo, en ', mesTxt(r.mes_ext)),
-    h('dl', {}, h('dt', {}, 'Aporte en régimen'), h('dd', {}, usd(r.aporte)), h('dt', {}, 'Cobertura del gasto'), h('dd', {}, pct(r.cobertura)),
-      h('dt', {}, 'Año del 60 %'), h('dd', {}, r.anio60 || 'no llega'), h('dt', {}, 'Plena producción'), h('dd', {}, r.madura || 'no llega'),
-      h('dt', {}, 'Construcción'), h('dd', {}, im.metodo === 'guad' ? 'Caña guadua' : 'Convencional')));
+    h('div', { class: 'big' }, usd(r.ext)), h('div', { class: 'nota', style: 'margin:0' }, `efectivo externo de un presupuesto de ${usd(im.tope)}`),
+    h('dl', {}, h('dt', {}, 'VAN económico'), h('dd', {}, usd(r.e20)), h('dt', {}, 'Transferencia anual'), h('dd', {}, usd(r.treg)), h('dt', {}, 'Autoconsumo anual'), h('dd', {}, usd(r.evit)),
+      h('dt', {}, 'Cobertura institucional'), h('dd', {}, pct(r.cobT)), h('dt', {}, 'Empleo remunerado'), h('dd', {}, fmt(r.emp, 1) + ' puestos'),
+      h('dt', {}, 'Transferencias desde'), h('dd', {}, r.prims || 'no llega')));
 }

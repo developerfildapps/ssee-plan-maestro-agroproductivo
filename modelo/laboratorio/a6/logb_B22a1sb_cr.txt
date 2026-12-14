@@ -1,0 +1,6 @@
+0 {'ext': 211414, 'e20': 47417, 'e25': -115902, 'vancj': 549442, 'aporte': 224899, 'cob': 0.5978, 'sost': 2038, 'fallas': []}
+1 ('cer', 'sh', 1) {'ext': 192808, 'e20': 40693, 'e25': -121165, 'vancj': 537244, 'aporte': 224899, 'cob': 0.5978, 'sost': 2038, 'fallas': []} 88
+2 ('poc', 'sh', -1) {'ext': 181494, 'e20': 53025, 'e25': -115701, 'vancj': 574346, 'aporte': 224899, 'cob': 0.5978, 'sost': 2038, 'fallas': []} 138
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+3 ('lech', 'sc', 1.25) {'ext': 182575, 'e20': 53900, 'e25': -114803, 'vancj': 573622, 'aporte': 224899, 'cob': 0.5978, 'sost': 2038, 'fallas': []} 175

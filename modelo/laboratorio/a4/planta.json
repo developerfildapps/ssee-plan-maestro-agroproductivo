@@ -1,0 +1,132 @@
+{
+"sin_guadua_V0_p7": {
+"ext": 258062,
+"e20": 31549,
+"vancj": 491009,
+"aporte": 194306,
+"cob": 0.516,
+"fallas": [],
+"gul": 0.0,
+"pre": 0.0
+},
+"solo_plantacion_V0_p7": {
+"ext": 260395,
+"e20": -14415,
+"vancj": 483841,
+"aporte": 193473,
+"cob": 0.514,
+"fallas": [],
+"gul": 0.0,
+"pre": 0.0
+},
+"solo_plantacion_V3000_p7": {
+"ext": 260395,
+"e20": -14415,
+"vancj": 483841,
+"aporte": 193473,
+"cob": 0.514,
+"fallas": [],
+"gul": 0.0,
+"pre": 0.0
+},
+"solo_plantacion_V6000_p7": {
+"ext": 261382,
+"e20": -38579,
+"vancj": 479661,
+"aporte": 192939,
+"cob": 0.513,
+"fallas": [],
+"gul": 2.94,
+"pre": 0.0
+},
+"completo_V3000_p5": {
+"ext": 274665,
+"e20": 39966,
+"vancj": 541587,
+"aporte": 205217,
+"cob": 0.545,
+"fallas": [],
+"gul": 0.0,
+"pre": 3.0
+},
+"completo_V3000_p7": {
+"ext": 274165,
+"e20": 72925,
+"vancj": 574547,
+"aporte": 211217,
+"cob": 0.561,
+"fallas": [],
+"gul": 0.0,
+"pre": 3.0
+},
+"completo_V6000_p5": {
+"ext": 276186,
+"e20": 24781,
+"vancj": 546872,
+"aporte": 217532,
+"cob": 0.578,
+"fallas": [
+"cana"
+],
+"gul": 2.94,
+"pre": 6.0
+},
+"completo_V6000_p7": {
+"ext": 275686,
+"e20": 62283,
+"vancj": 584374,
+"aporte": 229491,
+"cob": 0.61,
+"fallas": [
+"cana"
+],
+"gul": 2.94,
+"pre": 6.0
+},
+"completo_V9000_p5": {
+"ext": 278795,
+"e20": 41255,
+"vancj": 600430,
+"aporte": 229568,
+"cob": 0.61,
+"fallas": [
+"cana"
+],
+"gul": 7.98,
+"pre": 9.0
+},
+"completo_V9000_p7": {
+"ext": 278295,
+"e20": 107289,
+"vancj": 666464,
+"aporte": 247527,
+"cob": 0.658,
+"fallas": [
+"cana"
+],
+"gul": 7.98,
+"pre": 9.0
+},
+"completo_V3000_p5_planta0": {
+"ext": 260395,
+"e20": 52471,
+"vancj": 554093,
+"aporte": 206424,
+"cob": 0.549,
+"fallas": [],
+"gul": 0.0,
+"pre": 3.0
+},
+"completo_V9000_p5_planta0": {
+"ext": 263075,
+"e20": 53761,
+"vancj": 612936,
+"aporte": 230775,
+"cob": 0.613,
+"fallas": [
+"cana"
+],
+"gul": 7.98,
+"pre": 9.0
+}
+}

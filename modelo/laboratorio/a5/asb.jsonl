@@ -1,0 +1,3 @@
+{"tag": "asb_base", "base": "A23sb0.json", "ext": 116281, "e20": 63591, "e25": -81301, "vancj": 486244, "aporte": 252198, "cob": 0.67, "sost": 2041, "emp": 10.3, "fallas": [], "rep": []}
+{"tag": "asb_ocio", "base": "A23sb0.json", "ext": 102281, "e20": 66306, "e25": -78586, "vancj": 488960, "aporte": 252198, "cob": 0.67, "sost": 2041, "emp": 10.3, "fallas": [], "rep": ["adelanta_PIL_2035"]}
+{"tag": "asb_ocio_t1", "base": "A23sb0.json", "ext": 98601, "e20": 66231, "e25": -78076, "vancj": 487163, "aporte": 252198, "cob": 0.67, "sost": 2041, "emp": 10.3, "fallas": [], "rep": ["adelanta_PIL_2035"]}

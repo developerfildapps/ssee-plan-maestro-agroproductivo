@@ -55,18 +55,23 @@ t = ['# Inventario de archivos del proyecto', '', fila(['Archivo', 'Versión', '
 t += [fila([x['arch'], x['ver'], x['estado'], x['vig'], x['desact'], x['dep']]) for x in D['inventario']]
 escribe('docs/inventario.md', '\n'.join(t))
 
-# Resumen de las implementaciones publicadas
-t = ['# Las tres propuestas', '', f"Versión {D['meta']['version']}: cada propuesta es el plan refinado con su tope estricto de efectivo externo, galpón de caña guadua condicionado y política adaptativa de inversiones.", '', f"Gasto anual del seminario en régimen: {usd(D['meta']['gasto'])}, con 76 residentes. El año del 60 % compara el aporte con el gasto de cada año. Régimen: {D['meta']['regimen']}. {D['meta']['nota']}", '',
-     fila(['Propuesta', 'Construcción', 'Efectivo externo máximo', 'Mes del pico', 'Aporte en régimen', 'Flujo monetario', 'Cobertura', 'Año del 60 %', 'Plena producción']), fila(['---'] * 9)]
+# Resumen de las propuestas definitivas (versión 30)
+F = D['definitivo']
+pc = lambda v: f"{v * 100:.1f} %".replace('.', ',')
+t = ['# Las tres propuestas definitivas', '', f"Versión {D['meta']['version']} del 14/12/2026. Siete trabajadores de la Orden, jornal contratado de USD 20, trabajo de la Orden valuado en USD 20, transformación contratada, un mes de reserva y política de transferencias aprobada. Gasto anual del seminario en régimen: {usd(D['meta']['gasto'])}.", '',
+     fila(['Propuesta', 'Presupuesto', 'Efectivo externo', 'VAN económico', 'Transferencia anual', 'Autoconsumo anual', 'Cobertura institucional', 'Empleo remunerado', 'Transferencias desde']), fila(['---'] * 9)]
 for i in D['orden']:
-    im = D['impl'][i]
-    r = im['resumen']
-    t.append(fila([f"{i} · {im['nombre']}", D['metodos'][im['metodo']]['n'] if im['metodo'] in D['metodos'] else im['metodo'], usd(r['ext']), r['mes_ext_txt'], usd(r['aporte']), usd(r['caja']),
-                   f"{r['cobertura'] * 100:.1f} %".replace('.', ','), r['anio60'], r['madura']]))
+    m = F['props'][i]['m']
+    t.append(fila([f"{i} · {F['props'][i]['nombre']}", usd(F['props'][i]['presupuesto']), usd(m['ext']), usd(m['e20']), usd(m['treg']), usd(m['evit']), pc(m['cobT']), f"{m['emp']:.1f}".replace('.', ','), m['prims']]))
+t += ['', '## Lo que muestra la comparación', ''] + ['- ' + x for x in F['comparacion']['hechos']]
+t += ['', '## Alternativas medidas fuera de la selección', '', fila(['Configuración', 'Efectivo externo', 'VAN económico', 'Cobertura', 'Empleo']), fila(['---'] * 5)]
+for a in F['alternativas']:
+    t.append(fila([a['n'], usd(a['ext']), usd(a['e20']), pc(a['cobT']), f"{a['emp']:.1f}".replace('.', ',')]))
+t += ['', '## Limitaciones', ''] + ['- ' + x for x in F['limitaciones']]
 escribe('docs/implementaciones.md', '\n'.join(t))
 # Auditoría de cierre: matriz de hallazgos e indicadores antes y después
 AU = D['auditoria']
-t = ['# Auditoría de cierre', '', f"Fecha: {AU['fecha'][8:10]}/{AU['fecha'][5:7]}/{AU['fecha'][:4]}. {len(AU['hallazgos'])} hallazgos. Los indicadores de antes son los publicados en el commit ad271ed, que se conserva en la rama version-antes-auditoria. Los de después son los del cierre de la auditoría, con el gasto fijo de USD 495.000, y se conservan en la rama version-antes-demografia. Los vigentes, con la corrección demográfica, están en docs/implementaciones.md.", '',
+t = ['# Auditoría de cierre', '', f"Fecha: {AU['fecha'][8:10]}/{AU['fecha'][5:7]}/{AU['fecha'][:4]}. {len(AU['hallazgos'])} hallazgos. Los indicadores de antes son los publicados en el commit ad271ed. Ese commit se conserva en la rama version-antes-auditoria. Los de después son los del cierre de la auditoría, con el gasto fijo de USD 495.000, y se conservan en la rama version-antes-demografia. Los vigentes, con la corrección demográfica, están en docs/implementaciones.md.", '',
      '## Indicadores antes y después', '', fila(['Implementación', 'Efectivo externo antes', 'Después', 'Aporte antes', 'Después', '60 % antes', 'Después', 'Valor actual antes', 'Después']), fila(['---'] * 9)]
 for i in D['orden']:
     im = D['impl'][i]; a_ = im['antes']; r = im['antes_demo']

@@ -11,6 +11,7 @@ const dfmt = (t, v) => v === null || v === undefined ? '' : t === 'usd' ? usdS(v
 export function render(main, { D }) {
   const F = D.refin, i = state.impl, rec = F.recomendada, anios = D.meta.anios;
   main.append(h('div', { class: 'eyebrow' }, 'Versión 19 · 12/12/2026'), h('h1', {}, 'Refinamiento económico y política adaptativa'));
+  main.append(nota('Historial. Esta sección conserva sin cambios el refinamiento publicado el 12/12/2026, con topes de USD 200.000, 300.000 y 400.000. Las letras A, B y C de esta página se refieren a las propuestas de esa versión. Las cifras vigentes están en Proyecto definitivo.', 'alerta'));
   main.append(h('p', { class: 'lede' }, 'Las tres propuestas parten de la versión 18. Se auditó el VAN monetario y el económico, se armó la frontera entre cobertura y valor económico, se revisó el trabajo de la Orden, el maíz, el rodeo, la construcción del galpón y la venta de caña, y se probó cada propuesta con escenarios adversos con y sin política adaptativa.'));
 
   // selección
@@ -159,7 +160,7 @@ export function render(main, { D }) {
     tabla(['Corrida del optimizador', 'Brecha', 'Cobertura', 'VAN económico USD 25', 'Efectivo externo'], B.optimizador.map(o => [o.n, o.brecha === null ? 'no informada' : pct(o.brecha), pct(o.cob), usd(o.van_econ_25), usd(o.ext)])),
     h('ul', {}, ...B.limites.map(t => h('li', {}, t)))));
   const NFIX = { SALm: 'Faena avícola básica', TOS: 'Tostadora de maní', SALA: 'Sala de chacinados', LAC: 'Planta láctea', PRES: 'Planta de preservado de caña' };
-  const nact = c => NFIX[c] || (D.actividades.find(x => x.a === c) || {}).n || c;
+  const nact = c => NFIX[c] || (D.actividades.find(x => x.a === c) || D.catalogo.find(x => x.a === c) || {}).n || c;   // versión 30: las actividades que ya no usa ninguna propuesta salen del catálogo
   const L = B.local[i];
   if (L && L.movimientos.length) main.append(tabla(['Fase', 'Movimiento', 'Efectivo externo', 'Valor actual del aporte', 'VAN económico'], L.movimientos.map(m => [m.fase, m.mov[0] === 'bloque' ? `${nact(m.mov[1])} completa, ${m.mov[3] > 0 ? 'un año después' : 'un año antes'}` : `${nact(m.mov[1])} de ${2027 + m.mov[2]}: ${Math.abs(m.mov[3])} ${Math.abs(m.mov[3]) === 1 ? 'año' : 'años'} ${m.mov[3] > 0 ? 'después' : 'antes'}`, usd(m.ext), usd(m.van), usd(m.van_econ)]), { cls: 'densa' }));
 }
