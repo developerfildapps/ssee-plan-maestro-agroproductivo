@@ -807,7 +807,18 @@ INCONS = [
     dict(n='Clientes abandonados al abrir un local', donde='Reoptimización del 12/12/2026, primeras corridas: la simulación dejaba de vender a comercios e instituciones de Jipijapa el año en que abría el local', corr='La venta anualizada a comercios e instituciones de cada localidad no baja de un año al siguiente, en el optimizador y en la simulación', estado='corregida'),
     dict(n='Optimizador más optimista que la caja mensual', donde='Reoptimización del 12/12/2026: la capacidad de comercios e instituciones y la huerta contaban la rampa de clientes desde 2027 y no desde la entrada a cada localidad', corr='La rampa se cuenta desde el año de entrada a cada localidad. La diferencia que queda se cubre con la iteración del tope interno y con la búsqueda local sobre la caja mensual', estado='corregida'),
 ]
-INCONS = INCONS + REFIN['inconsistencias_publicar'] + DEF_INCONS   # versión 19: auditoría heredada; versión 30: hallazgos de la consolidación
+_RF = [dict(x) for x in REFIN['inconsistencias_publicar']]
+for _x in _RF:   # la Orden fijó el jornal contratado en USD 20 en la versión 30
+    if _x['n'] == 'Jornal contratado por debajo del costo formal':
+        _x['donde'] = 'Modelo de la versión 19: jornal pagado de USD 25'
+        _x['corr'] = 'La Orden fijó el jornal contratado en USD 20 por día. Desde la versión 30 el modelo paga USD 20 y valúa el trabajo de la Orden al mismo valor. El costo formal de USD 27 a 33 se publica como sensibilidad'
+        _x['estado'] = 'resuelta en la versión 30'
+HALL30 = [dict(x) for x in HALL.H]
+for _h in HALL30:   # hallazgo del jornal resuelto por la Orden en la versión 30
+    if _h['id'] == 'H21':
+        _h['corr'] = 'La Orden fijó el jornal contratado en USD 20. Desde la versión 30 el modelo paga USD 20.'
+        _h['estado'] = 'Resuelto en la versión 30'
+INCONS = INCONS + _RF + DEF_INCONS   # versión 19: auditoría heredada; versión 30: hallazgos de la consolidación
 CAMBIOS = [
     dict(v='30', fecha='2026-12-14', t='Proyecto definitivo', d='Cierre del laboratorio. Tres propuestas definitivas con siete trabajadores de la Orden, transformación contratada, jornal de USD 20 y un mes de reserva: A30 con USD 100.000, B30 cobertura con USD 200.000 y cobertura máxima con USD 300.000. La cobertura institucional suma transferencias y autoconsumo. Se reconstruyeron la plataforma, el modelo, las planillas, el documento, la presentación y el cronograma.'),
     REFIN['cambio'],
@@ -856,7 +867,7 @@ SIS = dict(maiz=dict(propio=float(np.mean(D[REC]['anual']['maiz_prod'][15:20])),
 REOPT = jl('/home/claude/v19b/web/reopt_datos.json')         # propuestas de la versión 19 (historial)
 DATA = dict(meta=dict(version='30', fecha=FECHA, recomendada=None, base=REC, titulo='Plan Maestro Agroproductivo', lugar='Seminario de Pedro Pablo Gómez · Orden de San Elías · Manabí, Ecuador', gasto=GASTO, gasto_max=GASTO_MAX, gasto_actual=DEMOG['param']['gasto_actual'], gasto_serie=_gser[:20], regimen='promedio de 2042 a 2051',
                       anios=list(range(2027, 2047)), descuento=0.10, nota='Las cifras son proyecciones del modelo del proyecto, no resultados obtenidos.'),
-            auditoria=dict(fecha=FECHA, hallazgos=HALL.H), demografia=DEMOG, destinos=DESTINOS, agro=AGRO, suero=SUERO, impl={i: D[i] for i in PUB}, orden=list(PUB), variantes=VAR, historico=HIST, metiso=METISO, causal=CAUSAL, incremental=INC, estres=EST, grid=GRID, sens=SENS,
+            auditoria=dict(fecha=FECHA, hallazgos=HALL30), demografia=DEMOG, destinos=DESTINOS, agro=AGRO, suero=SUERO, impl={i: D[i] for i in PUB}, orden=list(PUB), variantes=VAR, historico=HIST, metiso=METISO, causal=CAUSAL, incremental=INC, estres=EST, grid=GRID, sens=SENS,
             productos=PRODUCTOS, catalogo=CATALOGO, actividades=sorted(acts.values(), key=lambda e: -(e['por_impl'].get(REC, {}).get('facturacion', 0) or 0)), instalaciones=INST, gantt=GANTT, validaciones=VALIDACIONES, ejecucion=EJEC27, desembolsos27=DES27,
             territorio=TERR, avicola=AVI, norma=NORMA, agua=AGUA, mercado=MERC, comercial=COM, sistema=SIS, textos=TXT, fuentes=FUENTES, certidumbre=CERT, indicadores=IND, inventario=INVENTARIO, inconsistencias=INCONS, cambios=CAMBIOS,
             grupos_n=GRN, categorias_n=CATN, metodos=METODO, reopt=REOPT, refin=REFIN, definitivo=DEF)
