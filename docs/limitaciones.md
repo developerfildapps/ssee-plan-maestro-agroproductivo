@@ -16,7 +16,7 @@
 ## Oportunidades no incorporadas a las proyecciones
 
 - Productividad de la guadua. Cada 10 % de caña por hectárea por encima del plan mejora la caja de la planta de preservado. El escenario de 20 % menos de caña muestra la sensibilidad en sentido contrario.
-- Agua de seca. La prueba de bombeo y el aforo del arroyo pueden mostrar más caudal del supuesto. Con agua de seca, cacao, frutales y huerta pueden crecer donde hoy los frena el riego.
+- Agua de seca. El balance cuenta el pozo actual con el 70 % de su caudal en la seca y deja el arroyo casi permanente en cero. Con más agua de seca, cacao, frutales y huerta pueden crecer donde hoy los frena el riego.
 - Superficies que resulten aptas. Si parte de las 8,9 ha libres de vegetación secundaria admite frutales, maní o pasturas sin tocar el bosque y con autorización ambiental, se libera la restricción principal del 60 %.
 - Conversión alimenticia de pollos y cerdos. En la iteración 28 cada 1 % menos de alimento por kilo de carne valía unos USD 13.000 de VAN económico en las estructuras de B y C. Se mide en los primeros lotes.
 - Mortalidad de pollos. Cada punto más de supervivencia valía unos USD 18.000 de VAN económico en las estructuras de B y C. Se mide en los primeros lotes.

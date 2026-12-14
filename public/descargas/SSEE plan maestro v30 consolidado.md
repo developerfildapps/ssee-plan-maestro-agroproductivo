@@ -366,8 +366,8 @@ El mapa interactivo de la plataforma muestra los polígonos, el uso por propuest
 | Faena avícola básica con frío chico | USD 6.000 | 15 | proyectada, pendiente de cotización y habilitación | 2037 | 2037 | 2037 |
 | Pruebas comercial y productiva con producción propia | USD 2.000 | 99 | proyectada | 2037 | 2037 | 2037 |
 | Segundo sitio de granjas para cerdos: plataforma, camino, agua, cerco y energía | USD 30.000 | 30 | condicionada: falta ubicar el sitio y la aprobación de Agrocalidad | 2041 | 2041 | 2041 |
-| Pozo somero adicional para riego, con bomba | USD 10.000 | 15 | condicionada a la prueba de bombeo y a la licencia de agua | 2029 | 2029 | 2029 |
-| Segundo pozo somero adicional para riego | USD 10.000 | 15 | condicionada a la prueba de bombeo y a la licencia de agua | 2030 | 2029 | 2029 |
+| Pozo somero adicional para riego, con bomba | USD 10.000 | 15 | condicionada a la licencia de agua | 2029 | 2029 | 2029 |
+| Segundo pozo somero adicional para riego | USD 10.000 | 15 | condicionada a la licencia de agua | 2030 | 2029 | 2029 |
 | Albarrada en la garganta del bajo (condicional) | USD 5.000 | 30 | condicionada a estudio hidráulico y autorización | 2028 | 2028 | 2028 |
 | Reservorio de riego de 6.000 m3 en el bajo, cargado en la época de lluvias | USD 20.000 | 30 | proyectada | 2034 | 2031 | 2031 |
 | Segundo reservorio de 6.000 m3 | USD 20.000 | 30 | proyectada | no | 2035 | 2035 |
@@ -385,7 +385,7 @@ Con todo el galpón convencional las tres propuestas pasan su presupuesto con el
 
 ## 11. Recursos hídricos
 
-La bomba de 2 HP del pozo actual llena los 10.000 litros de los dos tanques en unas 3 horas: 3,3 m³ por hora. Con 8 horas de bombeo por día da unos 800 m³ por mes. En la seca el modelo cuenta el 70 %, unos 560 m³ por mes. Ese caudal abastece primero a la casa. Se pueden hacer más perforaciones: el plan suma dos pozos nuevos de 600 m³ por mes con el 80 % en la seca. Un arroyo casi permanente cruza el predio. El modelo no le asigna caudal hasta medirlo.
+La bomba de 2 HP del pozo actual llena los 10.000 litros de los dos tanques en unas 3 horas: 3,3 m³ por hora. Con 8 horas de bombeo por día da unos 800 m³ por mes. El agua está comprobada. Como margen, el modelo cuenta en la seca el 70 %, unos 560 m³ por mes. Ese caudal abastece primero a la casa. Se pueden hacer más perforaciones: el plan suma dos pozos nuevos de 600 m³ por mes con el 80 % en la seca. Un arroyo casi permanente cruza el predio. El modelo no le asigna caudal y lo deja como margen.
 
 | Indicador | A | B | C |
 |---|---|---|---|
@@ -394,7 +394,7 @@ La bomba de 2 HP del pozo actual llena los 10.000 litros de los dos tanques en u
 | Faltante anual del año de régimen (m³) | 0 | 0 | 0 |
 | Obras de agua | pozo somero adicional para riego en 2029, segundo pozo somero adicional para riego en 2030, albarrada en la garganta del bajo en 2028, reservorio de riego de 6.000 m³ en el bajo en 2034 y cosecha de lluvia de los techos de galpones con cisterna de 2.000 m³ en 2033 | pozo somero adicional para riego en 2029, segundo pozo somero adicional para riego en 2029, albarrada en la garganta del bajo en 2028, reservorio de riego de 6.000 m³ en el bajo en 2031, segundo reservorio de 6.000 m³ en 2035 y cosecha de lluvia de los techos de galpones con cisterna de 2.000 m³ en 2031 | pozo somero adicional para riego en 2029, segundo pozo somero adicional para riego en 2029, albarrada en la garganta del bajo en 2028, reservorio de riego de 6.000 m³ en el bajo en 2031, segundo reservorio de 6.000 m³ en 2035 y cosecha de lluvia de los techos de galpones con cisterna de 2.000 m³ en 2031 |
 
-El balance mensual usa el caudal de los pozos en la seca y un margen hídrico de 1,1. La prueba de bombeo en la seca, el aforo del arroyo y la prueba de infiltración del bajo condicionan los pozos nuevos, el riego y los estanques.
+El balance mensual usa el caudal de los pozos en la seca y un margen hídrico de 1,1. Los pozos nuevos dependen de la licencia de agua y los estanques de la prueba de infiltración del bajo.
 
 ## 12. Autoconsumo
 
@@ -604,8 +604,8 @@ Ninguna propuesta llega al 60 % del gasto. La brecha en régimen es USD 60.223 e
 | Vivero bajo sombra | 2027 | USD 800 | proyectada |
 | Conducción y cabezal de riego | 2027 | USD 1.200 | proyectada |
 | Albarrada en la garganta del bajo (condicional) | 2028 | USD 5.000 | condicionada a estudio hidráulico y autorización |
-| Pozo somero adicional para riego, con bomba | 2029 | USD 10.000 | condicionada a la prueba de bombeo y a la licencia de agua |
-| Segundo pozo somero adicional para riego | 2030 | USD 10.000 | condicionada a la prueba de bombeo y a la licencia de agua |
+| Pozo somero adicional para riego, con bomba | 2029 | USD 10.000 | condicionada a la licencia de agua |
+| Segundo pozo somero adicional para riego | 2030 | USD 10.000 | condicionada a la licencia de agua |
 | Planta de preservado y secado de caña | 2032 | USD 17.250 | proyectada |
 | Cosecha de lluvia de los techos de galpones con cisterna de 2.000 m3 | 2033 | USD 13.400 | proyectada con los techos de los galpones |
 | Reservorio de riego de 6.000 m3 en el bajo, cargado en la época de lluvias | 2034 | USD 20.000 | proyectada |
@@ -655,8 +655,8 @@ Hitos: máximo déficit de caja en octubre de 2032, primer flujo anual positivo 
 | Vivero bajo sombra | 2027 | USD 800 | proyectada |
 | Conducción y cabezal de riego | 2027 | USD 1.200 | proyectada |
 | Albarrada en la garganta del bajo (condicional) | 2028 | USD 5.000 | condicionada a estudio hidráulico y autorización |
-| Pozo somero adicional para riego, con bomba | 2029 | USD 10.000 | condicionada a la prueba de bombeo y a la licencia de agua |
-| Segundo pozo somero adicional para riego | 2029 | USD 10.000 | condicionada a la prueba de bombeo y a la licencia de agua |
+| Pozo somero adicional para riego, con bomba | 2029 | USD 10.000 | condicionada a la licencia de agua |
+| Segundo pozo somero adicional para riego | 2029 | USD 10.000 | condicionada a la licencia de agua |
 | Reservorio de riego de 6.000 m3 en el bajo, cargado en la época de lluvias | 2031 | USD 20.000 | proyectada |
 | Cosecha de lluvia de los techos de galpones con cisterna de 2.000 m3 | 2031 | USD 13.400 | proyectada con los techos de los galpones |
 | Planta de preservado y secado de caña | 2032 | USD 17.250 | proyectada |
@@ -707,8 +707,8 @@ Hitos: máximo déficit de caja en noviembre de 2037, primer flujo anual positiv
 | Vivero bajo sombra | 2027 | USD 800 | proyectada |
 | Conducción y cabezal de riego | 2027 | USD 1.200 | proyectada |
 | Albarrada en la garganta del bajo (condicional) | 2028 | USD 5.000 | condicionada a estudio hidráulico y autorización |
-| Pozo somero adicional para riego, con bomba | 2029 | USD 10.000 | condicionada a la prueba de bombeo y a la licencia de agua |
-| Segundo pozo somero adicional para riego | 2029 | USD 10.000 | condicionada a la prueba de bombeo y a la licencia de agua |
+| Pozo somero adicional para riego, con bomba | 2029 | USD 10.000 | condicionada a la licencia de agua |
+| Segundo pozo somero adicional para riego | 2029 | USD 10.000 | condicionada a la licencia de agua |
 | Reservorio de riego de 6.000 m3 en el bajo, cargado en la época de lluvias | 2031 | USD 20.000 | proyectada |
 | Cosecha de lluvia de los techos de galpones con cisterna de 2.000 m3 | 2031 | USD 13.400 | proyectada con los techos de los galpones |
 | Planta de preservado y secado de caña | 2032 | USD 17.250 | proyectada |
@@ -792,7 +792,7 @@ A30 con respaldo financiero: con USD 200.000 autorizados resiste 10 de 11 escena
 | Cuándo | Decisión | Condición | Si se cumple | Si no se cumple |
 |---|---|---|---|---|
 | Enero a junio de 2027 | Obra avícola y granja porcina comercial | Respuesta escrita de Agrocalidad sobre distancias y autorización del desmonte del sitio sur-sudeste. | Se mantiene el sitio y el calendario de las carnes. | Se busca otro sitio con los mismos módulos. Las carnes se corren hasta tenerlo y el resto del plan sigue. |
-| Septiembre de 2027 | Pozos 2 y 3 y superficie regada | Prueba de bombeo de 8 horas en la seca con caudal suficiente para el balance mensual. | Se construyen los pozos en el año del plan. | Más reservorio o menos superficie regada. El cacao con riego se reduce primero. |
+| Diciembre de 2028 | Pozos 2 y 3 y superficie regada | Licencia de uso del agua para los pozos nuevos. El agua está comprobada. | Se construyen los pozos en el año del plan. | Más reservorio o menos superficie regada hasta tener la licencia. El cacao con riego se reduce primero. |
 | Junio de 2027 | Estanques de tilapia (2 ha) | Infiltración del bajo de 2,5 mm por día o menos durante una semana de seca. | Estanques sin revestir. | Revestimiento o menos superficie de estanques. La superficie aprobada de 2 ha no se amplía. |
 | Diciembre de 2028 | Expansión de la guadua | Prendimiento de la primera plantación medido por matas y carta de intención de un comprador profesional de caña antes de enero de 2028. | Se completa la plantación del plan en riberas, laderas fuertes y bajo. | Se replanta lo perdido y la expansión se detiene sin carta de intención. El caso sin comprador deja a todas las propuestas fuera de su presupuesto. |
 | Antes de 2032 | Planta de preservado de caña | Contrato escrito de volumen, precio y calidad y cañas maduras suficientes para ese volumen. | Se construye la planta con personal contratado especializado. | La caña se vende rolliza o curada en origen y se posterga la planta. |
@@ -816,7 +816,7 @@ A30 con respaldo financiero: con USD 200.000 autorizados resiste 10 de 11 escena
 | Cuándo | Decisión | Condición | Si se cumple | Si no se cumple |
 |---|---|---|---|---|
 | Enero a junio de 2027 | Obra avícola y granja porcina comercial | Respuesta escrita de Agrocalidad sobre distancias y autorización del desmonte del sitio sur-sudeste. | Se mantiene el sitio y el calendario de las carnes. | Se busca otro sitio con los mismos módulos. Las carnes se corren hasta tenerlo y el resto del plan sigue. |
-| Septiembre de 2027 | Pozos 2 y 3 y superficie regada | Prueba de bombeo de 8 horas en la seca con caudal suficiente para el balance mensual. | Se construyen los pozos en el año del plan. | Más reservorio o menos superficie regada. El cacao con riego se reduce primero. |
+| Diciembre de 2028 | Pozos 2 y 3 y superficie regada | Licencia de uso del agua para los pozos nuevos. El agua está comprobada. | Se construyen los pozos en el año del plan. | Más reservorio o menos superficie regada hasta tener la licencia. El cacao con riego se reduce primero. |
 | Junio de 2027 | Estanques de tilapia (2 ha) | Infiltración del bajo de 2,5 mm por día o menos durante una semana de seca. | Estanques sin revestir. | Revestimiento o menos superficie de estanques. La superficie aprobada de 2 ha no se amplía. |
 | Diciembre de 2028 | Expansión de la guadua | Prendimiento de la primera plantación medido por matas y carta de intención de un comprador profesional de caña antes de enero de 2028. | Se completa la plantación del plan en riberas, laderas fuertes y bajo. | Se replanta lo perdido y la expansión se detiene sin carta de intención. El caso sin comprador deja a todas las propuestas fuera de su presupuesto. |
 | Antes de 2032 | Planta de preservado de caña | Contrato escrito de volumen, precio y calidad y cañas maduras suficientes para ese volumen. | Se construye la planta con personal contratado especializado. | La caña se vende rolliza o curada en origen y se posterga la planta. |
@@ -840,7 +840,7 @@ A30 con respaldo financiero: con USD 200.000 autorizados resiste 10 de 11 escena
 | Cuándo | Decisión | Condición | Si se cumple | Si no se cumple |
 |---|---|---|---|---|
 | Enero a junio de 2027 | Obra avícola y granja porcina comercial | Respuesta escrita de Agrocalidad sobre distancias y autorización del desmonte del sitio sur-sudeste. | Se mantiene el sitio y el calendario de las carnes. | Se busca otro sitio con los mismos módulos. Las carnes se corren hasta tenerlo y el resto del plan sigue. |
-| Septiembre de 2027 | Pozos 2 y 3 y superficie regada | Prueba de bombeo de 8 horas en la seca con caudal suficiente para el balance mensual. | Se construyen los pozos en el año del plan. | Más reservorio o menos superficie regada. El cacao con riego se reduce primero. |
+| Diciembre de 2028 | Pozos 2 y 3 y superficie regada | Licencia de uso del agua para los pozos nuevos. El agua está comprobada. | Se construyen los pozos en el año del plan. | Más reservorio o menos superficie regada hasta tener la licencia. El cacao con riego se reduce primero. |
 | Junio de 2027 | Estanques de tilapia (2 ha) | Infiltración del bajo de 2,5 mm por día o menos durante una semana de seca. | Estanques sin revestir. | Revestimiento o menos superficie de estanques. La superficie aprobada de 2 ha no se amplía. |
 | Diciembre de 2028 | Expansión de la guadua | Prendimiento de la primera plantación medido por matas y carta de intención de un comprador profesional de caña antes de enero de 2028. | Se completa la plantación del plan en riberas, laderas fuertes y bajo. | Se replanta lo perdido y la expansión se detiene sin carta de intención. El caso sin comprador deja a todas las propuestas fuera de su presupuesto. |
 | Antes de 2032 | Planta de preservado de caña | Contrato escrito de volumen, precio y calidad y cañas maduras suficientes para ese volumen. | Se construye la planta con personal contratado especializado. | La caña se vende rolliza o curada en origen y se posterga la planta. |
@@ -867,11 +867,10 @@ Responsables: el Superior de la Orden con dos padres decide en cada punto de dec
 | T2 | Obras de 2027: bodega y silos, molino de martillos y mezcladora chicos, despulpadora y marquesina de secado de café, extractor apícola, vivero bajo sombra y conducción y cabezal de riego | Contratista con la cuadrilla |  |
 | T2 | Prueba de infiltración del bajo | Encargado de granja | V2 |
 | T2 | Chusquines de guadua en el vivero para la plantación de 2028 | Trabajadores de la Orden |  |
-| T3 | Prueba de bombeo de 8 horas en la seca y aforo del arroyo | Contratista de perforación | V3 |
 | T3 | Reunión con el comprador potencial de caña y gestión de la carta de intención | Superior de la Orden con el padre administrador | V12 |
 | T3 | Preparación de riberas, laderas fuertes y bajo para la plantación de guadua y parcelas de control de prendimiento | Trabajadores de la Orden | V13 |
 | T4 | Venta en origen de huevos, miel, maní en cáscara y maíz | Padre administrador |  |
-| T4 | Revisión de la Orden en enero de 2028 antes de plantar la guadua y de construir los pozos: carta de intención, prueba de bombeo y prueba de infiltración | Superior con dos padres |  |
+| T4 | Revisión de la Orden en enero de 2028 antes de plantar la guadua y de construir los pozos: carta de intención y prueba de infiltración | Superior con dos padres |  |
 
 ## 22. Validaciones pendientes
 
@@ -879,7 +878,6 @@ Responsables: el Superior de la Orden con dos padres decide en cada punto de dec
 |---|---|---|---|---|
 | V1 | Pruebas comerciales con lotes propios en comercios e instituciones | relevamiento de precios en 2035 y 2036; pruebas con los primeros lotes de 2037 | Ampliación de pollos y cerdos, primer local propio en Jipijapa y ritmo de la red comercial | Se frena la ampliación de las carnes y la red queda en los clientes que compran |
 | V2 | Infiltración del bajo | junio de 2027 | Estanques de tilapia | Revestimiento o menos superficie de estanques |
-| V3 | Caudal de los pozos | septiembre de 2027 | Pozos 2 y 3, cacao con riego y crecimiento de las granjas | Más reservorio o menos superficie regada |
 | V4 | Respuesta de Agrocalidad | consulta preliminar en el primer semestre de 2027; trámite formal en 2035 y 2036 | Toda la obra avícola de 2037 y la granja porcina comercial | Traslado del diseño a otro sitio con los mismos módulos |
 | V5 | Presupuesto de galpones | 2035 y 2036, antes de la obra de 2037 | Elección entre construcción convencional y caña guadua para cada sección | Sección convencional solo si la caja la paga con un mes de reserva; si no, se atrasa |
 | V6 | Verificación territorial y térmica del diseño avícola | enero de 2027 en adelante | Replanteo de galpones y densidad de cada mes | Décima sección o menor densidad |
@@ -923,7 +921,7 @@ Estas mejoras no se suman a las proyecciones ni se optimizaron.
 
 - **Productividad de la guadua.** Cada 10 % de caña por hectárea por encima del plan mejora la caja de la planta de preservado. El escenario de 20 % menos de caña muestra la sensibilidad en sentido contrario.
 
-- **Agua de seca.** La prueba de bombeo y el aforo del arroyo pueden mostrar más caudal del supuesto. Con agua de seca, cacao, frutales y huerta pueden crecer donde hoy los frena el riego.
+- **Agua de seca.** El balance cuenta el pozo actual con el 70 % de su caudal en la seca y deja el arroyo casi permanente en cero. Con más agua de seca, cacao, frutales y huerta pueden crecer donde hoy los frena el riego.
 
 - **Superficies que resulten aptas.** Si parte de las 8,9 ha libres de vegetación secundaria admite frutales, maní o pasturas sin tocar el bosque y con autorización ambiental, se libera la restricción principal del 60 %.
 

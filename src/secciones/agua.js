@@ -12,10 +12,10 @@ export function render(main, { D }) {
   grafico(lluvia, { aria: 'Lluvia y evapotranspiración mensual', xAxis: { type: 'category', data: m3 }, yAxis: { type: 'value', name: 'mm' }, series: [{ name: 'Lluvia', type: 'bar', data: P.LLU, color: '#2f6f9f' }, { name: 'Evapotranspiración', type: 'line', data: P.ET0, color: '#9b3b2f' }] });
   // fuentes existentes
   const p1 = P.pozo_m3h * P.pozo_horas * 30, fs = x => (x === 'ALB' ? P.f_seco_alb : P.f_seco_pozo2);
-  main.append(seccion('Fuentes existentes', 'La bomba de 2 HP del pozo actual llena los 10.000 litros de los dos tanques en unas 3 horas. El modelo la usa 8 horas por día y le asigna el 70 % de ese caudal en la seca. Se pueden hacer más perforaciones: el plan suma dos pozos nuevos. El arroyo casi permanente que cruza el predio no suma caudal en el modelo hasta medirlo.',
+  main.append(seccion('Fuentes existentes', 'La bomba de 2 HP del pozo actual llena los 10.000 litros de los dos tanques en unas 3 horas. El agua está comprobada. El modelo usa la bomba 8 horas por día y, como margen, cuenta en la seca el 70 % de ese caudal. Se pueden hacer más perforaciones: el plan suma dos pozos nuevos. El arroyo casi permanente que cruza el predio queda fuera del balance como margen.',
     tabla(['Fuente', 'Caudal', 'Por mes (m³)', 'Por mes en la seca (m³)', 'Uso en el modelo'], [
       ['Pozo actual con bomba de 2 HP', `${fmt(P.pozo_m3h, 1)} m³ por hora, 8 horas por día`, fmt(p1), fmt(p1 * P.f_seco_pozo), 'Abastece primero a la casa'],
-      ['Arroyo casi permanente', 'Sin aforo', '0', '0', 'Agua adicional cuando se mida'],
+      ['Arroyo casi permanente', 'Casi todo el año', '0', '0', 'Margen fuera del balance'],
       ['Cisterna junto al camino de Lepanto', 'Hasta 5 m de profundidad', 'No calculado', 'No calculado', 'No entra en el balance']], { num: [2, 3] })));
   // obras
   main.append(seccion('Obras de agua', 'En la seca los pozos nuevos rinden el 80 % y la albarrada el 60 % de su aporte por mes.', tabla(['Obra', 'Costo', 'Aporte por mes (m³)', 'Aporte en la seca (m³ por mes)', ...IMPLS.map(x => 'Año ' + x), 'Estado'],
@@ -42,7 +42,7 @@ export function render(main, { D }) {
     res.append(h('div', { class: 'aviso ' + (r.faltante_anual > 50 ? 'mal' : r.estanque_min < 1 ? 'med' : 'ok') }, r.faltante_anual > 50 ? 'El balance no cierra: hace falta más almacenamiento, más caudal o menos demanda.' : r.estanque_min < 0.3 ? 'Los estanques se secan: hay que revestirlos o reponer más agua.' : r.estanque_min < 1 ? 'Los estanques bajan de 1 m: la producción de tilapia corre riesgo.' : 'El balance cierra con estos supuestos.'));
   };
   calc();
-  main.append(nota('La disponibilidad no está confirmada. Dependen de pruebas: infiltración del bajo en junio de 2027, bombeo de 8 horas en septiembre de 2027 y licencia de uso del agua.', 'cond'));
+  main.append(nota('El agua está comprobada. Los estanques dependen de la prueba de infiltración del bajo en junio de 2027 y los pozos nuevos de la licencia de uso del agua.', 'cond'));
   // tilapia
   const E = D.agua.estanque;
   main.append(seccion('Las 2 ha de tilapia', null, tabla(['Concepto', 'Valor'], [['Superficie de espejo', fmt(E.ha) + ' ha'], ['Profundidad', fmt(E.prof, 1) + ' m'], ['Volumen', fmt(E.volumen) + ' m³'], ['Cuenca que escurre al bajo', fmt(E.cuenca_ha, 1) + ' ha (medida)'],

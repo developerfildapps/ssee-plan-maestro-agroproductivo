@@ -57,7 +57,7 @@ export async function render(main, { D }) {
   main.append(seccion('Qué existe y qué se proyecta', null, tabla(['Elemento', 'Estado'], [
     ['Seminario, obra de Lepanto, bomba, tanques y gallinero actual', 'Existente'], ['Camino nuevo de Lepanto y cisterna formada al extraer tierra', 'Existente'], ['Maíz y plátano junto a Lepanto', 'Existente'],
     ['Sitio de granjas sur-sudeste, camino, galpones, bodega, planta y faena', 'Proyectado, condicionado a Agrocalidad y al desmonte'], ['Segundo sitio para la granja porcina comercial', 'Condicionado: zona de búsqueda sin coordenadas confirmadas'],
-    ['Estanques de tilapia y reservorios', 'Proyectados, condicionados a la prueba de infiltración'], ['Pozos 2 y 3', 'Condicionados a la prueba de bombeo y a la licencia'], ['Albarrada en la garganta del bajo', 'Condicionada a estudio hidráulico y autorización'],
+    ['Estanques de tilapia y reservorios', 'Proyectados, condicionados a la prueba de infiltración'], ['Pozos 2 y 3', 'Condicionados a la licencia de agua'], ['Albarrada en la garganta del bajo', 'Condicionada a estudio hidráulico y autorización'],
     ['Lindero sur-este y casas vecinas', 'Pendiente de recorrida con GPS']])));
   // fotos
   const gal = h('div', { class: 'galeria' });

@@ -8,7 +8,7 @@ export const CONDICION = {
   CEK: 'Condicionada a ubicar el segundo sitio en el bloque sur y a la evaluación de barreras de Agrocalidad. Sin autorización concedida.',
   CEC: 'Traspatio comercial dentro del tope de 10 madres de la Resolución 0287 de Agrocalidad.',
   TIL: 'Condicionada a la prueba de infiltración del bajo.',
-  CAC: 'Condicionada a la prueba de bombeo de los pozos.',
+  CAC: 'Condicionada a la licencia de agua de los pozos nuevos.',
   PRE: 'Usa caña de la plantación propia desde 2031.',
   GUL: 'Sin comprador de caña curada confirmado.', GUR: 'Sin comprador de caña curada confirmado.', GUB: 'Sin comprador de caña curada confirmado.',
   CHP: 'Pendiente de habilitación sanitaria de la sala de chacinados.', CHL: 'Pendiente de habilitación sanitaria de la sala de chacinados.', CHC: 'Pendiente de habilitación sanitaria de la sala de chacinados.',

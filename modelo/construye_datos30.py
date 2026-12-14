@@ -353,7 +353,7 @@ for k, f in WATD.items():
     INST.append(dict(k=k, n=f['n'], c=f['c'], vida=f.get('vida'), m3mes=f.get('m3mes'), tipo='agua', anios=anios, usada=any(v is not None for v in anios.values())))
 ESTADO_INST = dict(SIT='proyectada, condicionada a Agrocalidad', CAM='proyectada', BOD='proyectada', MOL2='proyectada, pendiente de cotización', SALm='proyectada, pendiente de cotización y habilitación',
                    SALA='proyectada, pendiente de habilitación sanitaria', LAC='proyectada, pendiente de habilitación sanitaria', PRES='proyectada', SIT2='condicionada: falta ubicar el sitio y la aprobación de Agrocalidad',
-                   POZO2='condicionada a la prueba de bombeo y a la licencia de agua', POZO3='condicionada a la prueba de bombeo y a la licencia de agua', ALB='condicionada a estudio hidráulico y autorización',
+                   POZO2='condicionada a la licencia de agua', POZO3='condicionada a la licencia de agua', ALB='condicionada a estudio hidráulico y autorización',
                    RES1='proyectada', RES2='proyectada', TEC='proyectada con los techos de los galpones', PIL='proyectada', FRIO='proyectada, pendiente de cotización')
 for e in INST: e['estado'] = ESTADO_INST.get(e['k'], 'proyectada')
 
@@ -402,8 +402,6 @@ VALIDACIONES = [
          condiciona='Ampliación de pollos y cerdos, primer local propio en Jipijapa y ritmo de la red comercial', desfavorable='Se frena la ampliación de las carnes y la red queda en los clientes que compran'),
     dict(id='V2', n='Infiltración del bajo', que='Pérdida de agua de un pozo de prueba en el bajo durante una semana de seca', porque='Con más de 2,5 mm por día los estanques sin revestir no sostienen las 2 ha de tilapia',
          como='Protocolo de la versión 13: pozo de 1 m, regla graduada y lectura diaria', quien='Encargado de granja', cuando='junio de 2027', t0=2027.42, t1=2027.5, condiciona='Estanques de tilapia', desfavorable='Revestimiento o menos superficie de estanques'),
-    dict(id='V3', n='Caudal de los pozos', que='Comprobar en la seca que el pozo actual sostiene 8 horas diarias de bombeo', porque='La bomba de 2 HP llena 10.000 litros en unas 3 horas. El modelo supone 8 horas por día y el 70 % de ese caudal en la seca', como='Bombeo continuo con medición de nivel cada 30 minutos', quien='Contratista de perforación con el encargado',
-         cuando='septiembre de 2027', t0=2027.67, t1=2027.75, condiciona='Pozos 2 y 3, cacao con riego y crecimiento de las granjas', desfavorable='Más reservorio o menos superficie regada'),
     dict(id='V4', n='Respuesta de Agrocalidad', que='Consulta formal sobre distancias del sitio avícola y del segundo sitio porcino', porque='La Resolución 0286 pide 3 km a centros poblados y el seminario está a 583 m de los galpones',
          como='Oficio con croquis, coordenadas y programa de bioseguridad', quien='Padre administrador con veterinario autorizado', cuando='consulta preliminar en el primer semestre de 2027; trámite formal en 2035 y 2036', t0=2027.0, t1=2027.5, condiciona='Toda la obra avícola de 2037 y la granja porcina comercial', desfavorable='Traslado del diseño a otro sitio con los mismos módulos'),
     dict(id='V5', n='Presupuesto de galpones', que='Cotización de cubierta, malla, cortinas, equipo y estructura de caña', porque='La implementación con guadua depende de un presupuesto con precios supuestos', como='Tres cotizaciones en Jipijapa y Portoviejo por rubro',
@@ -466,11 +464,10 @@ EJEC27 = [   # versión 30: el plan de 2027 de las tres propuestas definitivas (
     dict(t='T2', tipo='obra', n='Bodega, silos y planta de alimento', resp='Contratista con la cuadrilla', estado='planificada'),
     dict(t='T2', tipo='validación', n='Prueba de infiltración del bajo', resp='Encargado de granja', estado='planificada', cond='V2'),
     dict(t='T2', tipo='guadua', n='Chusquines de guadua en el vivero para la plantación de 2028', resp='Trabajadores de la Orden', estado='planificada'),
-    dict(t='T3', tipo='validación', n='Prueba de bombeo de 8 horas en la seca y aforo del arroyo', resp='Contratista de perforación', estado='planificada', cond='V3'),
     dict(t='T3', tipo='comercial', n='Reunión con el comprador potencial de caña y gestión de la carta de intención', resp='Superior de la Orden con el padre administrador', estado='condiciona la expansión de la guadua', cond='V12'),
     dict(t='T3', tipo='guadua', n='Preparación de riberas, laderas fuertes y bajo para la plantación de guadua y parcelas de control de prendimiento', resp='Trabajadores de la Orden', estado='planificada', cond='V13'),
     dict(t='T4', tipo='comercial', n='Venta en origen de la primera producción', resp='Padre administrador', estado='planificada'),
-    dict(t='T4', tipo='decisión', n='Revisión de la Orden en enero de 2028 antes de plantar la guadua y de construir los pozos: carta de intención, prueba de bombeo y prueba de infiltración', resp='Superior con dos padres', estado='planificada')]
+    dict(t='T4', tipo='decisión', n='Revisión de la Orden en enero de 2028 antes de plantar la guadua y de construir los pozos: carta de intención y prueba de infiltración', resp='Superior con dos padres', estado='planificada')]
 # auditoría de cierre: el texto de las tareas que dependen del plan sale del plan de 2027 de cada implementación
 def _l0(i, a): return float(D[i]['Ly'].get(a, [0.0])[0] or 0.0)
 def _nf(x, d=2):
@@ -776,6 +773,8 @@ SUERO = dict(fecha=FECHA, comp=[dict(n=a, v=b, f=c) for a, b, c in _SU.COMP_FUEN
                      'Sin sal en la tina: la sal se agrega a la cuajada después de desuerar. Si la quesería sala en la tina, el sodio limita el suero y hay que volver a formular.'],
              no_aptas='Cerdas lactantes, lechones destetados y recría por debajo de unos 23 kg no reciben suero líquido.')
 DEF_INCONS = [
+    dict(n='Agua tratada como pendiente de verificación', donde='Validación del caudal de los pozos, protocolos de prueba de bombeo y aforo del arroyo, decisiones condicionadas, plan de 2027 y láminas',
+         corr='La Orden tiene el agua comprobada: la bomba de 2 HP llena 10.000 litros en unas 3 horas, un arroyo casi permanente cruza el predio y se pueden hacer más perforaciones. Se retiraron la prueba de bombeo y el aforo del arroyo. Los pozos nuevos dependen solo de la licencia de agua. El balance conserva como margen el 70 % del caudal en la seca y el arroyo en cero. Las cifras de las propuestas no cambian', estado='corregida'),
     dict(n='Escenario de pozos al 80 % contado como resistido', donde='Informe de la iteración 30 del laboratorio: B30 cobertura, cobertura máxima y B29 cobertura alta', corr='Con pozos al 80 % el plan fijo tiene déficit de agua en la seca de 2038. Ya no se cuenta como resistido: B resiste 2 de 11 escenarios simples, C 2 y B29 cobertura alta 3. A y las alternativas C29 no cambian', estado='corregida'),
     dict(n='Exportación mensual sin calendario constructivo ni disponibilidad de la Orden', donde='exporta_impl.py: repartía la inversión de cada año de enero a marzo y valuaba los jornales con la disponibilidad nominal de la Orden', corr='exporta30.py reparte la inversión con el calendario constructivo del modelo y descuenta los siete trabajadores de la Orden y la transformación contratada; la caja mensual reproduce la del modelo con menos de USD 1 por mes', estado='corregida'),
     dict(n='Horizonte de decisión de 14 años en los módulos derivados', donde='Módulos de flujos físicos y de fichas por actividad con planes de 19 años de decisión', corr='Los módulos derivados usan los 19 años de decisión de los planes y recortan los niveles al horizonte de evaluación de 25 años', estado='corregida'),

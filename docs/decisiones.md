@@ -14,6 +14,7 @@ Auditoría de cierre del 11 de diciembre de 2026. Cuando dos instrucciones de la
 | Caña curada a USD 7, caso conservador a USD 5, comprador potencial | El caso central usa USD 7. Las condiciones de expansión exigen carta de intención y contrato |
 | No se reabren costos laborales, disponibilidad de trabajadores, territorio ni actividades nuevas | Las oportunidades se documentan sin sumarse a las proyecciones |
 | Alternativas documentadas sin cambiar la selección | C29 temprana, C29 cobertura y A30 con respaldo financiero figuran con ventajas y desventajas |
+| Agua comprobada por la Orden (14/12/2026) | Sin prueba de bombeo ni aforo del arroyo como condición. Los pozos nuevos dependen solo de la licencia de agua. El balance conserva como margen el 70 % del caudal en la seca y el arroyo en cero |
 | Versión 19 como historial | Rama `version-antes-v30`, descargas de historial, sección «Propuestas de la versión 19» y láminas en `modelo/historial/presentacion_v19/` |
 
 ## Versión 19 del 12 de diciembre de 2026

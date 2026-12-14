@@ -233,7 +233,7 @@ DIAG60 = [dict(n=COMB_N[k], ext=t['o']['ext'], e20=t['o']['e20'], cobT=t['o']['c
                secundaria=(t['tierra'].get('SEC') or [None])[0], secundaria_disp=(t['tierra'].get('SEC') or [None, None])[1]) for k, t in enumerate(T60)]
 OPORT = [
     dict(n='Productividad de la guadua', d='Cada 10 % de caña por hectárea por encima del plan mejora la caja de la planta de preservado. El escenario de 20 % menos de caña muestra la sensibilidad en sentido contrario.', medido=False),
-    dict(n='Agua de seca', d='La prueba de bombeo y el aforo del arroyo pueden mostrar más caudal del supuesto. Con agua de seca, cacao, frutales y huerta pueden crecer donde hoy los frena el riego.', medido=False),
+    dict(n='Agua de seca', d='El balance cuenta el pozo actual con el 70 % de su caudal en la seca y deja el arroyo casi permanente en cero. Con más agua de seca, cacao, frutales y huerta pueden crecer donde hoy los frena el riego.', medido=False),
     dict(n='Superficies que resulten aptas', d='Si parte de las 8,9 ha libres de vegetación secundaria admite frutales, maní o pasturas sin tocar el bosque y con autorización ambiental, se libera la restricción principal del 60 %.', medido=True),
     dict(n='Conversión alimenticia de pollos y cerdos', d='En la iteración 28 cada 1 % menos de alimento por kilo de carne valía unos USD 13.000 de VAN económico en las estructuras de B y C. Se mide en los primeros lotes.', medido=False),
     dict(n='Mortalidad de pollos', d='Cada punto más de supervivencia valía unos USD 18.000 de VAN económico en las estructuras de B y C. Se mide en los primeros lotes.', medido=False),
@@ -277,8 +277,8 @@ def decisiones(i):
     D_ = [
         dict(cuando='Enero a junio de 2027', decision='Obra avícola y granja porcina comercial', condicion='Respuesta escrita de Agrocalidad sobre distancias y autorización del desmonte del sitio sur-sudeste.',
              si='Se mantiene el sitio y el calendario de las carnes.', no='Se busca otro sitio con los mismos módulos. Las carnes se corren hasta tenerlo y el resto del plan sigue.'),
-        dict(cuando='Septiembre de 2027', decision='Pozos 2 y 3 y superficie regada', condicion='Prueba de bombeo de 8 horas en la seca con caudal suficiente para el balance mensual.',
-             si='Se construyen los pozos en el año del plan.', no='Más reservorio o menos superficie regada. El cacao con riego se reduce primero.'),
+        dict(cuando='Diciembre de 2028', decision='Pozos 2 y 3 y superficie regada', condicion='Licencia de uso del agua para los pozos nuevos. El agua está comprobada.',
+             si='Se construyen los pozos en el año del plan.', no='Más reservorio o menos superficie regada hasta tener la licencia. El cacao con riego se reduce primero.'),
         dict(cuando='Junio de 2027', decision='Estanques de tilapia (2 ha)', condicion='Infiltración del bajo de 2,5 mm por día o menos durante una semana de seca.',
              si='Estanques sin revestir.', no='Revestimiento o menos superficie de estanques. La superficie aprobada de 2 ha no se amplía.'),
         dict(cuando='Diciembre de 2028', decision='Expansión de la guadua', condicion='Prendimiento de la primera plantación medido por matas y carta de intención de un comprador profesional de caña antes de enero de 2028.',
