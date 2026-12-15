@@ -1,7 +1,0 @@
-0 {'ext': 230489, 'e20': 44225, 'e25': -124047, 'vancj': 562229, 'aporte': 224899, 'cob': 0.5978, 'sost': 2038, 'fallas': []}
-HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
-HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
-1 ('cer', 'sh', 1) {'ext': 214708, 'e20': 38678, 'e25': -128261, 'vancj': 551675, 'aporte': 226473, 'cob': 0.602, 'sost': 2039, 'fallas': []} 61
-2 ('poc', 'sh', 1) {'ext': 190485, 'e20': 25443, 'e25': -134698, 'vancj': 513945, 'aporte': 226124, 'cob': 0.6011, 'sost': 2039, 'fallas': []} 100
-3 ('lech', 'sh', 1) {'ext': 196886, 'e20': 32216, 'e25': -124926, 'vancj': 508674, 'aporte': 227114, 'cob': 0.6037, 'sost': 2039, 'fallas': []} 137
-4 ('loc', 'sh', 1) {'ext': 182364, 'e20': 34338, 'e25': -122803, 'vancj': 510797, 'aporte': 227499, 'cob': 0.6047, 'sost': 2039, 'fallas': []} 143

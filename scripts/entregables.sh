@@ -1,12 +1,16 @@
-#!/usr/bin/env bash
-# Regenera las descargas vigentes desde public/data/proyecto.json: planilla, documento, consulta, ZIP e índice.
-# Uso: bash scripts/entregables.sh  (desde la raíz del repositorio; necesita LibreOffice y pandoc)
-set -euo pipefail
-D=public/descargas
-python3 modelo/excel30.py public/data/proyecto.json "$D/SSEE modelo financiero.xlsx"
-python3 "$(ls -d /root/.claude/skills/synced/*/xlsx/scripts/recalc.py 2>/dev/null | head -1 || echo scripts/recalc.py)" "$D/SSEE modelo financiero.xlsx" 180 | grep -E '"status"|"total_errors"'
-python3 modelo/doc30.py public/data/proyecto.json "$D/SSEE plan maestro.md"
-pandoc "$D/SSEE plan maestro.md" -o "$D/SSEE plan maestro.docx" --reference-doc=modelo/plantilla_documento.docx
-pandoc "$D/SSEE consulta Agrocalidad.md" -o "$D/SSEE consulta Agrocalidad.docx" --reference-doc=modelo/plantilla_documento.docx
-bash scripts/descargas.sh
-python3 scripts/indice_descargas.py
+#!/bin/bash
+# Regenera todos los entregables desde public/data/proyecto.json
+set -e
+cd "$(dirname "$0")/.."
+D=public/descargas; mkdir -p "$D"
+python3 scripts/documento.py "$D/Plan Maestro Agroproductivo.md"
+pandoc "$D/Plan Maestro Agroproductivo.md" -o "$D/Plan Maestro Agroproductivo.docx" --reference-doc=scripts/plantilla_documento.docx
+(cd "$D" && soffice --headless --convert-to pdf "Plan Maestro Agroproductivo.docx" >/dev/null 2>&1)
+python3 scripts/excel.py "$D/Plan Maestro Agroproductivo modelo financiero.xlsx"
+python3 scripts/mapa.py "$D/Plan Maestro Agroproductivo mapa del predio.pdf"
+python3 scripts/consulta.py /tmp/consulta.md && pandoc /tmp/consulta.md -o "$D/Consulta a Agrocalidad.docx" --reference-doc=scripts/plantilla_documento.docx
+python3 scripts/presentacion_pdf.py "${BASE:-http://localhost:4173/}" "$D/Plan Maestro Agroproductivo presentacion ejecutiva.pdf"
+rm -f "$D/Plan Maestro Agroproductivo capas geograficas.zip" "$D/Plan Maestro Agroproductivo motor de calculo.zip"
+(cd public/data/geo && zip -qX "../../../$D/Plan Maestro Agroproductivo capas geograficas.zip" *.geojson)
+zip -qrX "$D/Plan Maestro Agroproductivo motor de calculo.zip" modelo -x "*__pycache__*"
+python3 scripts/indice.py

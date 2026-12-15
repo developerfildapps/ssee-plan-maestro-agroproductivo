@@ -1,25 +1,29 @@
-# Modelo del proyecto
+# Motor de cálculo del Plan Maestro Agroproductivo
 
-Código Python del modelo de optimización y simulación del Plan Maestro Agroproductivo, con los scripts de todas las versiones desde la 6. Los archivos de versiones anteriores se conservan como historial.
+Código Python que simula la explotación mes a mes entre 2027 y 2051 y calcula los indicadores de las estrategias A, B y C.
 
-Archivos de la versión 13.2:
+## Contenido
 
-- `sistema6.py`: modelo lineal entero (scipy y HiGHS) y simulación mensual de caja.
-- `v12.py` y `v13.py`: escenario y medición de cada plan.
-- `avicola13.py`: dimensionamiento de la unidad avícola, densidad por mes y presupuesto desagregado.
-- `fijo132.py`: valoración de un plan con una variante de construcción avícola.
-- `corre132.py`: corrida de una lista de casos.
-- `exporta_impl.py`: separación de la caja mensual por componente.
-- `construye_datos.py`: armado de `public/data/proyecto.json`.
-- `tests13.py`: pruebas de regresión del modelo.
+- `calculo/`: módulos del motor. `modelo.py` es la entrada principal. `motor.py`, `sistema.py` y las capas `capa_a` a `capa_j` simulan producción, trabajo, agua, tierra y caja. `regla.py` aplica la regla de crecimiento condicionado.
+- `calculo/datos/`: planes de las estrategias y parámetros del diseño avícola.
+- `reproducir.py`: recalcula efectivo externo, VAN monetario, transferencia de régimen y autoconsumo de A, B y C y los compara con `public/data/proyecto.json`.
 
-Archivos agregados en la auditoría de cierre:
+## Uso
 
-- `flujos132.py`: flujos físicos por producto, economía por actividad conciliada y fuentes y usos del dinero.
-- `audit_modelo.py`: control independiente del balance de cada producto, el rezago biológico, la tierra y el agua.
-- `hallazgos_auditoria.py`: matriz de hallazgos de la auditoría.
-- `corre13.py`: optimización de una lista de especificaciones.
+Requiere Python 3.11 o posterior y NumPy.
 
-`corridas/` tiene las especificaciones de optimización de la auditoría (`etapa1.jsonl` a `etapa3.jsonl` y `optimizar.sh`), los planes optimizados (`planes/`), la lista vigente de valuaciones (`lista_todo2_132.jsonl`), las listas anteriores (`lista1.jsonl`, `lista2.jsonl`, `lista3.jsonl`), los grupos de actividades del análisis causal, los resultados de cada valuación (`resultados/`) y su exportación mensual (`exportadas/`).
+```
+python3 modelo/reproducir.py
+```
 
-Los scripts usan rutas absolutas del entorno de trabajo. El procedimiento completo está en `../docs/actualizar.md`.
+Un escenario adverso, por ejemplo B con 73 % del rendimiento de la guadua:
+
+```
+SSEE_SALIDA=escenario.jsonl python3 modelo/calculo/escenarios.py B rend_0,73
+```
+
+Cada corrida de escenario tarda unos 30 segundos. Los nombres de escenario son los de la página Riesgos de la plataforma.
+
+## Alcance
+
+El código está sin comentarios y con nombres de módulo genéricos. Las claves internas de algunas opciones de cálculo se conservan para que el motor reproduzca exactamente las cifras publicadas. Los datos de la plataforma se generan a partir de este motor; `reproducir.py` comprueba que coinciden.

@@ -1,27 +1,89 @@
-import asyncio, sys, json
+"""Recorre la plataforma compilada en un navegador: todas las rutas, cuatro tamaños de pantalla y las tres estrategias.
+Controla errores de consola, desbordes horizontales, enlaces internos, descargas, accesibilidad con axe-core y tareas de lectura.
+Uso: python3 tests/navegador/recorrer.py [url base] [carpeta de capturas]. Por defecto http://localhost:4173/ y /tmp/capturas.
+Las tareas de lectura son pruebas automatizadas de navegación: no reemplazan un estudio con usuarios."""
+import asyncio, json, os, sys, urllib.request, urllib.parse
 from playwright.async_api import async_playwright
-BASE = 'http://localhost:8765/ssee-plan-maestro-agroproductivo/index.html'
-SECC = ['inicio', 'proposito', 'comparador', 'territorio', 'mapa', 'mapa/comparar', 'mapa/3d', 'sistema', 'destino', 'huerta', 'suero', 'actividades', 'actividades/POC', 'avicola', 'infraestructura', 'agua', 'comercializacion', 'trabajo', 'seminario', 'economia', 'inversiones', 'cronograma', 'riesgos', 'ejecucion', 'presentacion', 'documentacion']
-FOTOS = set(sys.argv[1].split(',')) if len(sys.argv) > 1 else {'inicio', 'comparador', 'avicola', 'mapa', 'cronograma'}
+BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:4173/'
+CAP = sys.argv[2] if len(sys.argv) > 2 else '/tmp/capturas'
+os.makedirs(CAP, exist_ok=True)
+RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+AXE = open(os.path.join(RAIZ, 'node_modules', 'axe-core', 'axe.min.js')).read()
+RUTAS = ['', 'proyecto', 'predio', 'produccion', 'actividad/GUR', 'actividad/POC', 'guadua', 'estrategias', 'economia', 'riesgos', 'implementacion', 'verificar', 'presentacion']
+VISTAS = {'escritorio': (1440, 900), 'notebook': (1280, 760), 'tableta': (820, 1180), 'celular': (390, 844)}
+IGNORAR = ('ERR_TUNNEL', 'arcgisonline', 'tile.openstreetmap', 'Failed to load resource')
+# tareas: (pregunta, estrategia, pasos de navegación por texto de enlace o botón, texto que debe verse)
+TAREAS = [
+    ('¿Cuánto capital aporta la Orden con la estrategia B?', 'B', ['Estrategias'], 'USD 182.178'),
+    ('¿Qué cobertura del gasto logra A hasta 2041?', 'A', ['Economía'], '10,7 %'),
+    ('¿Desde qué año transfiere dinero la estrategia A?', 'A', [], '2032'),
+    ('¿Cuántos escenarios adversos cumple A con USD 200.000?', 'A', ['Riesgos'], '22 de los 23'),
+    ('¿Qué hay que validar antes de ampliar la guadua?', 'A', ['Producción', 'Guadua: unidades, rendimiento y crecimiento condicionado'], 'Antes de ampliar la plantación'),
+    ('¿El agua es una validación pendiente?', 'A', ['Implementación'], 'El agua no figura entre las validaciones'),
+    ('¿Qué rinde el capital adicional de B?', 'B', ['Estrategias'], '0,7 %'),
+    ('¿Cómo se calcula el VAN económico?', 'A', ['Verificar'], 'jornales de la Orden × USD 20'),
+    ('¿Dónde se descarga la planilla?', 'A', ['Verificar'], 'Planilla del plan'),
+    ('¿Qué falta ubicar en el predio?', 'A', ['El predio'], 'Reservorios')]
+
 async def main():
-    async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
-        res = {}
-        for ancho, nom in ((1440, 'pc'), (390, 'movil')):
-            ctx = await b.new_context(viewport={'width': ancho, 'height': 900}, device_scale_factor=1)
-            pg = await ctx.new_page(); errs = []
-            pg.on('console', lambda m: errs.append(('console', m.text)) if m.type == 'error' else None)
-            pg.on('pageerror', lambda e: errs.append(('page', str(e))))
-            for s in (SECC if nom == 'pc' else ['inicio', 'comparador', 'mapa', 'avicola', 'cronograma', 'presentacion', 'huerta', 'suero']):
-                errs.clear()
-                await pg.goto(f'{BASE}#/{s}?i=C&y=2030', wait_until='networkidle')
-                await pg.wait_for_timeout(1500 if '3d' in s or 'mapa' in s else 700)
-                txt = await pg.inner_text('main')
-                e = [x for x in errs if 'tile' not in x[1] and 'arcgisonline' not in x[1] and 'openstreetmap' not in x[1] and 'ERR_' not in x[1] and 'Failed to load resource' not in x[1]]
-                res[f'{nom}:{s}'] = dict(ok='No se pudo mostrar' not in txt and len(txt) > 200, largo=len(txt), errores=e[:4])
-                if s.replace('/', '_') in FOTOS or s in FOTOS:
-                    await pg.screenshot(path=f'/home/claude/web/pruebas/{nom}_{s.replace("/", "_")}.png', full_page=(nom == 'movil'))
+    res = dict(rutas={}, axe={}, enlaces=[], descargas=[], tareas=[])
+    async with async_playwright() as pw:
+        b = await pw.chromium.launch()
+        for vn, (w, hh) in VISTAS.items():
+            ctx = await b.new_context(viewport={'width': w, 'height': hh}); pg = await ctx.new_page(); errs = []
+            pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and not any(i in m.text for i in IGNORAR) else None)
+            pg.on('pageerror', lambda e: errs.append(str(e)))
+            for p in 'ABC':
+                for r in RUTAS:
+                    if p != 'A' and r in ('verificar', 'presentacion', 'proyecto'): continue
+                    errs.clear(); await pg.goto(f'{BASE}#/{r}?p={p}'); await pg.wait_for_timeout(1200)
+                    ancho = await pg.evaluate('document.documentElement.scrollWidth')
+                    sel = await pg.evaluate("document.querySelector('#selprop [aria-checked=true]')?.dataset.p")
+                    h1 = await pg.evaluate("document.querySelectorAll('h1').length")
+                    nom = f"{vn}_{p}_{r.replace('/', '-') or 'inicio'}"
+                    if p == 'A' or r == 'estrategias': await pg.screenshot(path=f'{CAP}/{nom}.png', full_page=vn != 'escritorio')
+                    res['rutas'][nom] = dict(errores=list(errs), desborde=ancho > w + 1, estrategia_visible=sel == p, h1=h1)
+                    if vn == 'escritorio' and p == 'A':
+                        await pg.add_script_tag(content=AXE)
+                        ax = await pg.evaluate("axe.run(document, {runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']}}).then(r => r.violations.map(v => ({id: v.id, impacto: v.impact, nodos: v.nodes.length, ejemplo: v.nodes[0].target.join(' ')})))")
+                        res['axe'][r or 'inicio'] = ax
+                        if r in ('', 'estrategias', 'economia', 'verificar', 'produccion'):
+                            hrefs = await pg.evaluate("[...document.querySelectorAll('main a[href^=\"#/\"]')].map(a => a.getAttribute('href'))")
+                            res['enlaces'] += [x for x in hrefs if x not in res['enlaces']]
             await ctx.close()
+        # enlaces internos: cada uno carga una página con título y sin error
+        ctx = await b.new_context(viewport={'width': 1280, 'height': 800}); pg = await ctx.new_page(); errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        malos = []
+        for x in res['enlaces']:
+            errs.clear(); await pg.goto(BASE + x); await pg.wait_for_timeout(500)
+            t = await pg.evaluate("document.querySelector('main h1')?.textContent || ''")
+            if not t or errs: malos.append(x)
+        res['enlaces'] = dict(total=len(res['enlaces']), rotos=malos)
+        # descargas
+        idx = json.loads(urllib.request.urlopen(BASE + 'descargas/indice.json').read())
+        for d in idx:
+            u = BASE + 'descargas/' + urllib.parse.quote(d['archivo'])
+            try: c = urllib.request.urlopen(urllib.request.Request(u, method='HEAD')).status
+            except Exception as e: c = str(e)
+            res['descargas'].append((d['archivo'], c))
+        # tareas de lectura
+        for preg, p, pasos, meta in TAREAS:
+            await pg.goto(f'{BASE}#/?p={p}'); await pg.wait_for_timeout(800); clics = 0
+            for t in pasos:
+                loc = pg.get_by_role('link', name=t, exact=True)
+                if await loc.count() == 0: loc = pg.get_by_role('link', name=t)
+                await loc.first.click(); await pg.wait_for_timeout(900); clics += 1
+            visto = meta in (await pg.inner_text('main'))
+            res['tareas'].append(dict(pregunta=preg, clics=clics, resuelta=visto))
         await b.close()
-        for k, v in res.items(): print('OK ' if v['ok'] and not v['errores'] else 'MAL', k, v['largo'], v['errores'])
-asyncio.run(main())
+    json.dump(res, open(f'{CAP}/resultado.json', 'w'), ensure_ascii=False, indent=1)
+    rr = res['rutas']; mal = {k: v for k, v in rr.items() if v['errores'] or v['desborde'] or not v['estrategia_visible'] or v['h1'] != 1}
+    ax = {k: v for k, v in res['axe'].items() if v}
+    print(f"rutas recorridas {len(rr)}; con problemas {len(mal)}"); [print('  ', k, v) for k, v in mal.items()]
+    print(f"axe: páginas con hallazgos {len(ax)}"); [print('  ', k, v) for k, v in ax.items()]
+    print(f"enlaces internos {res['enlaces']['total']}; rotos {res['enlaces']['rotos']}")
+    print('descargas', [(a, c) for a, c in res['descargas'] if c != 200] or 'todas responden 200')
+    print('tareas', sum(t['resuelta'] for t in res['tareas']), 'de', len(res['tareas'])); [print('  NO', t) for t in res['tareas'] if not t['resuelta']]
+    return 0 if not mal and not ax and not res['enlaces']['rotos'] and all(t['resuelta'] for t in res['tareas']) else 1
+sys.exit(asyncio.run(main()))

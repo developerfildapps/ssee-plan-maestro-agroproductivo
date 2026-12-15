@@ -1,7 +1,0 @@
-{"plan": "A24.json", "margen_esperado_min": 474, "margen_seco_min": 0, "dem_reg": 2316, "ca\u00f1a_en_ventas": 0.094, "ventas_reg": 896997}
-{"plan": "A24_sb.json", "margen_esperado_min": 474, "margen_seco_min": 6, "dem_reg": 2310, "ca\u00f1a_en_ventas": 0.072, "ventas_reg": 875997}
-{"plan": "B22a1.json", "margen_esperado_min": 413, "margen_seco_min": 2, "dem_reg": 2314, "ca\u00f1a_en_ventas": 0.095, "ventas_reg": 884105}
-{"plan": "B22sb1m_v2.json", "margen_esperado_min": 413, "margen_seco_min": 26, "dem_reg": 2211, "ca\u00f1a_en_ventas": 0.073, "ventas_reg": 865445}
-{"plan": "C7r_v2.json", "margen_esperado_min": 426, "margen_seco_min": 3, "dem_reg": 2687, "ca\u00f1a_en_ventas": 0.103, "ventas_reg": 815326}
-{"plan": "C22sb0_v2.json", "margen_esperado_min": 336, "margen_seco_min": 4, "dem_reg": 2711, "ca\u00f1a_en_ventas": 0.076, "ventas_reg": 824819}
-{"plan": "C23p_v2.json", "margen_esperado_min": 338, "margen_seco_min": 99, "dem_reg": 2824, "ca\u00f1a_en_ventas": 0.076, "ventas_reg": 832628}

@@ -1,15 +1,14 @@
 [
 {
 "fecha": "2026-12-07",
-"hora": "18:24",
 "titulo": "Obra en curso junto a Lepanto: hormigonera, ripio, piedra, chapas y tejas",
-"descripcion": "Hora 18:24:55. Dos tanques negros semienterrados al pie de un talud cortado, con caño de PVC; Obra en curso junto a Lepanto: hormigonera, ripio, piedra, chapas y tejas",
+"descripcion": "Dos tanques negros semienterrados al pie de un talud cortado, con caño de PVC; Obra en curso junto a Lepanto: hormigonera, ripio, piedra, chapas y tejas",
 "coord": [
 -80.548716,
 -1.652197
 ],
 "georref": "GPS del teléfono",
-"lote": "Recorrida del 07/12/2026, tarde",
+"lote": "Recorrida del 07/12/2026",
 "id": "f2-01",
 "archivo": "fotos/f2-01.jpg",
 "min": "fotos/min/f2-01.jpg",
@@ -18,7 +17,6 @@
 },
 {
 "fecha": "2026-12-07",
-"hora": "18:25",
 "titulo": "Foto de campo",
 "descripcion": "",
 "coord": [
@@ -26,7 +24,7 @@
 -1.652204
 ],
 "georref": "GPS del teléfono",
-"lote": "Recorrida del 07/12/2026, tarde",
+"lote": "Recorrida del 07/12/2026",
 "id": "f2-02",
 "archivo": "fotos/f2-02.jpg",
 "min": "fotos/min/f2-02.jpg",
@@ -35,15 +33,14 @@
 },
 {
 "fecha": "2026-12-07",
-"hora": "18:26",
 "titulo": "Gallinero con malla, postes de madera y techo de chapa, sin agua en el piso",
-"descripcion": "Hora 18:26:24. Gallinero con malla, postes de madera y techo de chapa, sin agua en el piso",
+"descripcion": "Gallinero con malla, postes de madera y techo de chapa, sin agua en el piso",
 "coord": [
 -80.548527,
 -1.652457
 ],
 "georref": "GPS del teléfono",
-"lote": "Recorrida del 07/12/2026, tarde",
+"lote": "Recorrida del 07/12/2026",
 "id": "f2-03",
 "archivo": "fotos/f2-03.jpg",
 "min": "fotos/min/f2-03.jpg",
@@ -52,15 +49,14 @@
 },
 {
 "fecha": "2026-12-07",
-"hora": "18:27",
 "titulo": "Maíz sembrado actualmente, en panoja, con malezas gramíneas",
-"descripcion": "Hora 18:27:33. Maíz sembrado actualmente, en panoja, con malezas gramíneas; Suelo oscuro húmedo bajo gramíneas, sin agua en superficie",
+"descripcion": "Maíz sembrado actualmente, en panoja, con malezas gramíneas; Suelo oscuro húmedo bajo gramíneas, sin agua en superficie",
 "coord": [
 -80.548292,
 -1.652646
 ],
 "georref": "GPS del teléfono",
-"lote": "Recorrida del 07/12/2026, tarde",
+"lote": "Recorrida del 07/12/2026",
 "id": "f2-04",
 "archivo": "fotos/f2-04.jpg",
 "min": "fotos/min/f2-04.jpg",
@@ -69,7 +65,6 @@
 },
 {
 "fecha": "2026-12-07",
-"hora": "18:27",
 "titulo": "Foto de campo",
 "descripcion": "",
 "coord": [
@@ -77,7 +72,7 @@
 -1.652646
 ],
 "georref": "GPS del teléfono",
-"lote": "Recorrida del 07/12/2026, tarde",
+"lote": "Recorrida del 07/12/2026",
 "id": "f2-05",
 "archivo": "fotos/f2-05.jpg",
 "min": "fotos/min/f2-05.jpg",
@@ -86,15 +81,14 @@
 },
 {
 "fecha": "2026-12-07",
-"hora": "18:28",
 "titulo": "Plantón con tutor sobre pasto chapeado, en hileras junto a un alambrado",
-"descripcion": "Hora 18:28:16. Plantón con tutor sobre pasto chapeado, en hileras junto a un alambrado",
+"descripcion": "Plantón con tutor sobre pasto chapeado, en hileras junto a un alambrado",
 "coord": [
 -80.548448,
 -1.652705
 ],
 "georref": "GPS del teléfono",
-"lote": "Recorrida del 07/12/2026, tarde",
+"lote": "Recorrida del 07/12/2026",
 "id": "f2-06",
 "archivo": "fotos/f2-06.jpg",
 "min": "fotos/min/f2-06.jpg",
@@ -103,7 +97,6 @@
 },
 {
 "fecha": "2026-12-09",
-"hora": "08:47",
 "titulo": "Junto a Lepanto: terraplén del camino, agua en superficie y cisterna",
 "descripcion": "Recorrida del 09/12/2026 junto al camino nuevo de Lepanto.",
 "coord": [
@@ -120,7 +113,6 @@
 },
 {
 "fecha": "2026-12-09",
-"hora": "08:47",
 "titulo": "Junto a Lepanto: terraplén del camino, agua en superficie y cisterna",
 "descripcion": "Recorrida del 09/12/2026 junto al camino nuevo de Lepanto.",
 "coord": [
@@ -137,7 +129,6 @@
 },
 {
 "fecha": "2026-12-09",
-"hora": "08:47",
 "titulo": "Junto a Lepanto: terraplén del camino, agua en superficie y cisterna",
 "descripcion": "Recorrida del 09/12/2026 junto al camino nuevo de Lepanto.",
 "coord": [
@@ -154,7 +145,6 @@
 },
 {
 "fecha": "2026-12-09",
-"hora": "08:50",
 "titulo": "Junto a Lepanto: terraplén del camino, agua en superficie y cisterna",
 "descripcion": "Recorrida del 09/12/2026 junto al camino nuevo de Lepanto.",
 "coord": [
@@ -171,7 +161,6 @@
 },
 {
 "fecha": "2026-12-09",
-"hora": "08:50",
 "titulo": "Junto a Lepanto: terraplén del camino, agua en superficie y cisterna",
 "descripcion": "Recorrida del 09/12/2026 junto al camino nuevo de Lepanto.",
 "coord": [
@@ -188,7 +177,6 @@
 },
 {
 "fecha": "2026-12-09",
-"hora": "08:52",
 "titulo": "Junto a Lepanto: terraplén del camino, agua en superficie y cisterna",
 "descripcion": "Recorrida del 09/12/2026 junto al camino nuevo de Lepanto.",
 "coord": [
@@ -205,7 +193,6 @@
 },
 {
 "fecha": "2026-12-09",
-"hora": "08:52",
 "titulo": "Junto a Lepanto: terraplén del camino, agua en superficie y cisterna",
 "descripcion": "Recorrida del 09/12/2026 junto al camino nuevo de Lepanto.",
 "coord": [
@@ -222,7 +209,6 @@
 },
 {
 "fecha": "2026-12-09",
-"hora": "08:52",
 "titulo": "Junto a Lepanto: terraplén del camino, agua en superficie y cisterna",
 "descripcion": "Recorrida del 09/12/2026 junto al camino nuevo de Lepanto.",
 "coord": [
@@ -239,7 +225,6 @@
 },
 {
 "fecha": "2026-12-09",
-"hora": "08:53",
 "titulo": "Junto a Lepanto: terraplén del camino, agua en superficie y cisterna",
 "descripcion": "Recorrida del 09/12/2026 junto al camino nuevo de Lepanto.",
 "coord": [
@@ -256,7 +241,6 @@
 },
 {
 "fecha": "2026-12-09",
-"hora": "08:53",
 "titulo": "Junto a Lepanto: terraplén del camino, agua en superficie y cisterna",
 "descripcion": "Recorrida del 09/12/2026 junto al camino nuevo de Lepanto.",
 "coord": [
@@ -273,7 +257,6 @@
 },
 {
 "fecha": "2026-12-09",
-"hora": "08:53",
 "titulo": "Junto a Lepanto: terraplén del camino, agua en superficie y cisterna",
 "descripcion": "Recorrida del 09/12/2026 junto al camino nuevo de Lepanto.",
 "coord": [
@@ -290,13 +273,12 @@
 },
 {
 "fecha": "2026-12-07",
-"hora": "",
 "titulo": "Rastrojo de cañas de maíz sobre barro negro saturado con charcos",
 "descripcion": "Rastrojo de cañas de maíz sobre barro negro saturado con charcos. Malezas de hoja aserrada.",
 "lectura": "Hubo maíz en un sector que hoy está saturado.",
 "coord": null,
 "georref": "sin georreferenciar",
-"lote": "Recorrida del 07/12/2026, mañana",
+"lote": "Recorrida del 07/12/2026",
 "id": "f1-01",
 "archivo": "fotos/f1-01.jpg",
 "min": "fotos/min/f1-01.jpg",
@@ -305,13 +287,12 @@
 },
 {
 "fecha": "2026-12-07",
-"hora": "",
 "titulo": "Charco dentro de una huella sobre barro con malezas",
 "descripcion": "Charco dentro de una huella sobre barro con malezas.",
 "lectura": "Suelo saturado en superficie.",
 "coord": null,
 "georref": "sin georreferenciar",
-"lote": "Recorrida del 07/12/2026, mañana",
+"lote": "Recorrida del 07/12/2026",
 "id": "f1-02",
 "archivo": "fotos/f1-02.jpg",
 "min": "fotos/min/f1-02.jpg",
@@ -320,13 +301,12 @@
 },
 {
 "fecha": "2026-12-07",
-"hora": "",
 "titulo": "Barro negro con ciperáceas de inflorescencia amarilla (Cyperus) y rastrojo",
 "descripcion": "Barro negro con ciperáceas de inflorescencia amarilla (Cyperus) y rastrojo.",
 "lectura": "Las ciperáceas indican saturación frecuente.",
 "coord": null,
 "georref": "sin georreferenciar",
-"lote": "Recorrida del 07/12/2026, mañana",
+"lote": "Recorrida del 07/12/2026",
 "id": "f1-03",
 "archivo": "fotos/f1-03.jpg",
 "min": "fotos/min/f1-03.jpg",
@@ -335,13 +315,12 @@
 },
 {
 "fecha": "2026-12-07",
-"hora": "",
 "titulo": "Charco con película tornasolada",
 "descripcion": "Charco con película tornasolada. Al fondo una ladera con pasto y árboles.",
 "lectura": "Película posiblemente de bacterias de hierro, a confirmar con la prueba del palito.",
 "coord": null,
 "georref": "sin georreferenciar",
-"lote": "Recorrida del 07/12/2026, mañana",
+"lote": "Recorrida del 07/12/2026",
 "id": "f1-04",
 "archivo": "fotos/f1-04.jpg",
 "min": "fotos/min/f1-04.jpg",
@@ -350,13 +329,12 @@
 },
 {
 "fecha": "2026-12-07",
-"hora": "",
 "titulo": "Barro bajo malezas, rastrojo",
 "descripcion": "Barro bajo malezas, rastrojo.",
 "lectura": "Saturación superficial.",
 "coord": null,
 "georref": "sin georreferenciar",
-"lote": "Recorrida del 07/12/2026, mañana",
+"lote": "Recorrida del 07/12/2026",
 "id": "f1-05",
 "archivo": "fotos/f1-05.jpg",
 "min": "fotos/min/f1-05.jpg",
@@ -365,13 +343,12 @@
 },
 {
 "fecha": "2026-12-07",
-"hora": "",
 "titulo": "Agua libre en el microrrelieve, gramíneas, dormilona (Mimosa) y bota como escala",
 "descripcion": "Agua libre en el microrrelieve, gramíneas, dormilona (Mimosa) y bota como escala.",
 "lectura": "Encharcamiento de pocos centímetros.",
 "coord": null,
 "georref": "sin georreferenciar",
-"lote": "Recorrida del 07/12/2026, mañana",
+"lote": "Recorrida del 07/12/2026",
 "id": "f1-06",
 "archivo": "fotos/f1-06.jpg",
 "min": "fotos/min/f1-06.jpg",
@@ -380,13 +357,12 @@
 },
 {
 "fecha": "2026-12-07",
-"hora": "",
 "titulo": "Barro gris con parches claros y pisoteo de ganado",
 "descripcion": "Barro gris con parches claros y pisoteo de ganado.",
 "lectura": "Color gris compatible con suelo gleyzado, a confirmar con pozo.",
 "coord": null,
 "georref": "sin georreferenciar",
-"lote": "Recorrida del 07/12/2026, mañana",
+"lote": "Recorrida del 07/12/2026",
 "id": "f1-07",
 "archivo": "fotos/f1-07.jpg",
 "min": "fotos/min/f1-07.jpg",
@@ -395,13 +371,12 @@
 },
 {
 "fecha": "2026-12-07",
-"hora": "",
 "titulo": "Barro gris claro con grietas de secado incipientes y pisoteo",
 "descripcion": "Barro gris claro con grietas de secado incipientes y pisoteo.",
 "lectura": "Las grietas sugieren arcilla expansiva.",
 "coord": null,
 "georref": "sin georreferenciar",
-"lote": "Recorrida del 07/12/2026, mañana",
+"lote": "Recorrida del 07/12/2026",
 "id": "f1-08",
 "archivo": "fotos/f1-08.jpg",
 "min": "fotos/min/f1-08.jpg",
@@ -410,13 +385,12 @@
 },
 {
 "fecha": "2026-12-07",
-"hora": "",
 "titulo": "Laguna que cubre el pie del alambrado",
 "descripcion": "Laguna que cubre el pie del alambrado. Cerros con bosque y potrero al fondo. Se ve un cable aéreo.",
 "lectura": "Laguna estacional junto a un lindero. Posible línea eléctrica cerca.",
 "coord": null,
 "georref": "sin georreferenciar",
-"lote": "Recorrida del 07/12/2026, mañana",
+"lote": "Recorrida del 07/12/2026",
 "id": "f1-09",
 "archivo": "fotos/f1-09.jpg",
 "min": "fotos/min/f1-09.jpg",
@@ -425,13 +399,12 @@
 },
 {
 "fecha": "2026-12-07",
-"hora": "",
 "titulo": "Barro profundo removido por el pisoteo del ganado",
 "descripcion": "Barro profundo removido por el pisoteo del ganado. Bosque secundario al fondo.",
 "lectura": "El pisoteo en suelo saturado compacta y destruye la estructura.",
 "coord": null,
 "georref": "sin georreferenciar",
-"lote": "Recorrida del 07/12/2026, mañana",
+"lote": "Recorrida del 07/12/2026",
 "id": "f1-10",
 "archivo": "fotos/f1-10.jpg",
 "min": "fotos/min/f1-10.jpg",
@@ -440,13 +413,12 @@
 },
 {
 "fecha": "2026-12-07",
-"hora": "",
 "titulo": "Anegamiento a lo largo del alambrado con espuma en el agua",
 "descripcion": "Anegamiento a lo largo del alambrado con espuma en el agua. Cerro con pasto.",
 "lectura": "Agua estancada a lo largo del lindero.",
 "coord": null,
 "georref": "sin georreferenciar",
-"lote": "Recorrida del 07/12/2026, mañana",
+"lote": "Recorrida del 07/12/2026",
 "id": "f1-11",
 "archivo": "fotos/f1-11.jpg",
 "min": "fotos/min/f1-11.jpg",
@@ -455,13 +427,12 @@
 },
 {
 "fecha": "2026-12-07",
-"hora": "",
 "titulo": "Alcantarilla de caño bajo un terraplén, con el alambrado delante de la boca",
 "descripcion": "Alcantarilla de caño bajo un terraplén, con el alambrado delante de la boca. Agua estancada. Poste cubierto de enredadera con cable.",
 "lectura": "El terraplén y la alcantarilla pueden controlar la salida o la entrada del agua. Hay tendido eléctrico sobre el camino.",
 "coord": null,
 "georref": "sin georreferenciar",
-"lote": "Recorrida del 07/12/2026, mañana",
+"lote": "Recorrida del 07/12/2026",
 "id": "f1-12",
 "archivo": "fotos/f1-12.jpg",
 "min": "fotos/min/f1-12.jpg",
@@ -470,13 +441,12 @@
 },
 {
 "fecha": "2026-12-07",
-"hora": "",
 "titulo": "Pasillo de barro pisoteado entre árboles",
 "descripcion": "Pasillo de barro pisoteado entre árboles.",
 "lectura": "Senda de ganado anegada.",
 "coord": null,
 "georref": "sin georreferenciar",
-"lote": "Recorrida del 07/12/2026, mañana",
+"lote": "Recorrida del 07/12/2026",
 "id": "f1-13",
 "archivo": "fotos/f1-13.jpg",
 "min": "fotos/min/f1-13.jpg",
@@ -485,13 +455,12 @@
 },
 {
 "fecha": "2026-12-07",
-"hora": "",
 "titulo": "Claro con barro pisoteado y un hoyo profundo",
 "descripcion": "Claro con barro pisoteado y un hoyo profundo. Bosque secundario con árboles de hoja grande arriba a la derecha.",
 "lectura": "Las hojas grandes pueden ser de teca, a confirmar.",
 "coord": null,
 "georref": "sin georreferenciar",
-"lote": "Recorrida del 07/12/2026, mañana",
+"lote": "Recorrida del 07/12/2026",
 "id": "f1-14",
 "archivo": "fotos/f1-14.jpg",
 "min": "fotos/min/f1-14.jpg",
@@ -500,13 +469,12 @@
 },
 {
 "fecha": "2026-12-07",
-"hora": "",
 "titulo": "Mismo sitio que F14 desde otro ángulo",
 "descripcion": "Mismo sitio que F14 desde otro ángulo.",
 "lectura": "Igual que F14.",
 "coord": null,
 "georref": "sin georreferenciar",
-"lote": "Recorrida del 07/12/2026, mañana",
+"lote": "Recorrida del 07/12/2026",
 "id": "f1-15",
 "archivo": "fotos/f1-15.jpg",
 "min": "fotos/min/f1-15.jpg",
@@ -515,13 +483,12 @@
 },
 {
 "fecha": "2026-12-07",
-"hora": "",
 "titulo": "Barro pisoteado con charcos en las huellas",
 "descripcion": "Barro pisoteado con charcos en las huellas.",
 "lectura": "Saturación y pisoteo.",
 "coord": null,
 "georref": "sin georreferenciar",
-"lote": "Recorrida del 07/12/2026, mañana",
+"lote": "Recorrida del 07/12/2026",
 "id": "f1-16",
 "archivo": "fotos/f1-16.jpg",
 "min": "fotos/min/f1-16.jpg",
@@ -530,13 +497,12 @@
 },
 {
 "fecha": "2026-12-07",
-"hora": "",
 "titulo": "Laguna con un árbol grande de hoja compuesta y alambrado",
 "descripcion": "Laguna con un árbol grande de hoja compuesta y alambrado.",
 "lectura": "Laguna estacional. Árbol a identificar.",
 "coord": null,
 "georref": "sin georreferenciar",
-"lote": "Recorrida del 07/12/2026, mañana",
+"lote": "Recorrida del 07/12/2026",
 "id": "f1-17",
 "archivo": "fotos/f1-17.jpg",
 "min": "fotos/min/f1-17.jpg",
@@ -545,32 +511,16 @@
 },
 {
 "fecha": "2026-12-07",
-"hora": "",
 "titulo": "Barro con charcos en las huellas, gramíneas y bota como escala",
 "descripcion": "Barro con charcos en las huellas, gramíneas y bota como escala.",
 "lectura": "Saturación superficial.",
 "coord": null,
 "georref": "sin georreferenciar",
-"lote": "Recorrida del 07/12/2026, mañana",
+"lote": "Recorrida del 07/12/2026",
 "id": "f1-18",
 "archivo": "fotos/f1-18.jpg",
 "min": "fotos/min/f1-18.jpg",
 "ancho": 901,
 "alto": 1600
-},
-{
-"fecha": "2026-12-07",
-"hora": "",
-"titulo": "Recorte del mapa maestro con un círculo rojo en el borde oeste",
-"descripcion": "Recorte del mapa maestro con un círculo rojo en el borde oeste.",
-"lectura": "Círculo ubicado en E 549.909, N 9.817.005, radio de unos 148 m. Dentro del lindero cubre 2,84 ha.",
-"coord": null,
-"georref": "sin georreferenciar",
-"lote": "Recorrida del 07/12/2026, mañana",
-"id": "f1-19",
-"archivo": "fotos/f1-19.jpg",
-"min": "fotos/min/f1-19.jpg",
-"ancho": 371,
-"alto": 251
 }
 ]

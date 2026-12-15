@@ -1,0 +1,1542 @@
+{
+ "base": {
+  "pollitos": 181550.0,
+  "faenados": 172472.5,
+  "kg_canal": 310450.5,
+  "kg_vivo": 413934.0,
+  "vivo": 2.4,
+  "mort": 0.05,
+  "lotes": 1815.5,
+  "ajuste_altura": 1.3
+ },
+ "clima": [
+  {
+   "mes": 1,
+   "tmax": 27.3,
+   "tmax_p90": 28.9,
+   "tmin": 20.2,
+   "hr": 86,
+   "d_medio": 22.0,
+   "d_calido": 20.0
+  },
+  {
+   "mes": 2,
+   "tmax": 27.3,
+   "tmax_p90": 28.6,
+   "tmin": 21.0,
+   "hr": 89,
+   "d_medio": 20.0,
+   "d_calido": 18.0
+  },
+  {
+   "mes": 3,
+   "tmax": 27.6,
+   "tmax_p90": 29.2,
+   "tmin": 21.1,
+   "hr": 89,
+   "d_medio": 20.0,
+   "d_calido": 18.0
+  },
+  {
+   "mes": 4,
+   "tmax": 27.9,
+   "tmax_p90": 29.2,
+   "tmin": 20.8,
+   "hr": 87,
+   "d_medio": 20.0,
+   "d_calido": 18.0
+  },
+  {
+   "mes": 5,
+   "tmax": 26.8,
+   "tmax_p90": 28.6,
+   "tmin": 20.2,
+   "hr": 90,
+   "d_medio": 22.0,
+   "d_calido": 20.0
+  },
+  {
+   "mes": 6,
+   "tmax": 26.2,
+   "tmax_p90": 28.3,
+   "tmin": 19.2,
+   "hr": 89,
+   "d_medio": 24.0,
+   "d_calido": 20.0
+  },
+  {
+   "mes": 7,
+   "tmax": 26.5,
+   "tmax_p90": 28.8,
+   "tmin": 18.6,
+   "hr": 88,
+   "d_medio": 24.0,
+   "d_calido": 20.0
+  },
+  {
+   "mes": 8,
+   "tmax": 26.5,
+   "tmax_p90": 29.2,
+   "tmin": 18.1,
+   "hr": 88,
+   "d_medio": 24.0,
+   "d_calido": 20.0
+  },
+  {
+   "mes": 9,
+   "tmax": 27.3,
+   "tmax_p90": 30.3,
+   "tmin": 17.9,
+   "hr": 86,
+   "d_medio": 22.0,
+   "d_calido": 20.0
+  },
+  {
+   "mes": 10,
+   "tmax": 27.3,
+   "tmax_p90": 30.1,
+   "tmin": 18.3,
+   "hr": 86,
+   "d_medio": 22.0,
+   "d_calido": 20.0
+  },
+  {
+   "mes": 11,
+   "tmax": 26.9,
+   "tmax_p90": 29.8,
+   "tmin": 18.0,
+   "hr": 87,
+   "d_medio": 24.0,
+   "d_calido": 20.0
+  },
+  {
+   "mes": 12,
+   "tmax": 27.3,
+   "tmax_p90": 29.8,
+   "tmin": 19.0,
+   "hr": 85,
+   "d_medio": 22.0,
+   "d_calido": 20.0
+  }
+ ],
+ "dens": {
+  "medio": {
+   "1": 22.0,
+   "2": 20.0,
+   "3": 20.0,
+   "4": 20.0,
+   "5": 22.0,
+   "6": 24.0,
+   "7": 24.0,
+   "8": 24.0,
+   "9": 22.0,
+   "10": 22.0,
+   "11": 24.0,
+   "12": 22.0
+  },
+  "calido": {
+   "1": 20.0,
+   "2": 18.0,
+   "3": 18.0,
+   "4": 18.0,
+   "5": 20.0,
+   "6": 20.0,
+   "7": 20.0,
+   "8": 20.0,
+   "9": 20.0,
+   "10": 20.0,
+   "11": 20.0,
+   "12": 20.0
+  }
+ },
+ "minimo": {
+  "medio": {
+   "60": {
+    "d_media": 22.18,
+    "m2_estacional": 3068,
+    "m2_pareja": 3402
+   },
+   "63": {
+    "d_media": 22.18,
+    "m2_estacional": 3221,
+    "m2_pareja": 3572
+   }
+  },
+  "calido": {
+   "60": {
+    "d_media": 19.51,
+    "m2_estacional": 3487,
+    "m2_pareja": 3780
+   },
+   "63": {
+    "d_media": 19.51,
+    "m2_estacional": 3662,
+    "m2_pareja": 3969
+   }
+  }
+ },
+ "conf": {
+  "medio": [
+   {
+    "capacidad_faenados": 179100,
+    "uso": 0.963,
+    "faenados": 173664,
+    "ingresados": 182804,
+    "lotes": 18,
+    "lote_min": 8667,
+    "lote_max": 10400,
+    "aves_sim_max": 32843,
+    "aves_sim_media": 21153,
+    "dias_faena": 145,
+    "aves_dia_max": 1300,
+    "aves_dia_media": 1198,
+    "kg_sem_min": 0,
+    "kg_sem_max": 16381,
+    "kg_sem_media": 6011,
+    "sem_sin_faena": 15,
+    "stock_venta_pareja_kg": 18657,
+    "dens_media": 21.0,
+    "nombre": "Tres galpones de 12 × 90, un lote por galpón",
+    "secciones": 3,
+    "largo": 90,
+    "m2": 3240,
+    "ciclo": 60,
+    "galpones": 3,
+    "esc": "medio"
+   },
+   {
+    "capacidad_faenados": 182700,
+    "uso": 0.944,
+    "faenados": 172472,
+    "ingresados": 181550,
+    "lotes": 55,
+    "lote_min": 2832,
+    "lote_max": 3398,
+    "aves_sim_max": 25041,
+    "aves_sim_media": 20793,
+    "dias_faena": 165,
+    "aves_dia_max": 1133,
+    "aves_dia_media": 1045,
+    "kg_sem_min": 5098,
+    "kg_sem_max": 8156,
+    "kg_sem_media": 5934,
+    "sem_sin_faena": 0,
+    "stock_venta_pareja_kg": 8535,
+    "dens_media": 21.0,
+    "nombre": "Tres galpones de 12 × 90 en nueve secciones de 12 × 30",
+    "secciones": 9,
+    "largo": 30,
+    "m2": 3240,
+    "ciclo": 60,
+    "galpones": 3,
+    "esc": "medio"
+   },
+   {
+    "capacidad_faenados": 172800,
+    "uso": 0.998,
+    "faenados": 172472,
+    "ingresados": 181550,
+    "lotes": 52,
+    "lote_min": 2994,
+    "lote_max": 3593,
+    "aves_sim_max": 22694,
+    "aves_sim_media": 20946,
+    "dias_faena": 156,
+    "aves_dia_max": 1198,
+    "aves_dia_media": 1106,
+    "kg_sem_min": 3593,
+    "kg_sem_max": 8624,
+    "kg_sem_media": 5970,
+    "sem_sin_faena": 0,
+    "stock_venta_pareja_kg": 10019,
+    "dens_media": 22.1,
+    "nombre": "El mismo, con ciclo de 63 días e ingreso semanal",
+    "secciones": 9,
+    "largo": 30,
+    "m2": 3240,
+    "ciclo": 63,
+    "galpones": 3,
+    "esc": "medio"
+   },
+   {
+    "capacidad_faenados": 179550,
+    "uso": 0.961,
+    "faenados": 172472,
+    "ingresados": 181550,
+    "lotes": 36,
+    "lote_min": 4323,
+    "lote_max": 5187,
+    "aves_sim_max": 27301,
+    "aves_sim_media": 21159,
+    "dias_faena": 144,
+    "aves_dia_max": 1297,
+    "aves_dia_media": 1198,
+    "kg_sem_min": 1945,
+    "kg_sem_max": 9337,
+    "kg_sem_media": 5970,
+    "sem_sin_faena": 0,
+    "stock_venta_pareja_kg": 14140,
+    "dens_media": 21.0,
+    "nombre": "Seis galpones de 12 × 45",
+    "secciones": 6,
+    "largo": 45,
+    "m2": 3240,
+    "ciclo": 60,
+    "galpones": 6,
+    "esc": "medio"
+   },
+   {
+    "capacidad_faenados": 182700,
+    "uso": 0.944,
+    "faenados": 172472,
+    "ingresados": 181550,
+    "lotes": 55,
+    "lote_min": 2832,
+    "lote_max": 3398,
+    "aves_sim_max": 25041,
+    "aves_sim_media": 20793,
+    "dias_faena": 165,
+    "aves_dia_max": 1133,
+    "aves_dia_media": 1045,
+    "kg_sem_min": 5098,
+    "kg_sem_max": 8156,
+    "kg_sem_media": 5934,
+    "sem_sin_faena": 0,
+    "stock_venta_pareja_kg": 8535,
+    "dens_media": 21.0,
+    "nombre": "Nueve galpones separados de 12 × 30",
+    "secciones": 9,
+    "largo": 30,
+    "m2": 3240,
+    "ciclo": 60,
+    "galpones": 9,
+    "esc": "medio"
+   },
+   {
+    "capacidad_faenados": 180880,
+    "uso": 0.954,
+    "faenados": 173661,
+    "ingresados": 182801,
+    "lotes": 24,
+    "lote_min": 6484,
+    "lote_max": 7781,
+    "aves_sim_max": 24571,
+    "aves_sim_media": 21190,
+    "dias_faena": 145,
+    "aves_dia_max": 1297,
+    "aves_dia_media": 1198,
+    "kg_sem_min": 0,
+    "kg_sem_max": 14005,
+    "kg_sem_media": 5970,
+    "sem_sin_faena": 10,
+    "stock_venta_pareja_kg": 15936,
+    "dens_media": 20.8,
+    "nombre": "Cuatro galpones de 12 × 68",
+    "secciones": 4,
+    "largo": 68,
+    "m2": 3264,
+    "ciclo": 60,
+    "galpones": 4,
+    "esc": "medio"
+   },
+   {
+    "capacidad_faenados": 203100,
+    "uso": 0.849,
+    "faenados": 171538,
+    "ingresados": 180567,
+    "lotes": 61,
+    "lote_min": 2548,
+    "lote_max": 3057,
+    "aves_sim_max": 22526,
+    "aves_sim_media": 20836,
+    "dias_faena": 182,
+    "aves_dia_max": 1019,
+    "aves_dia_media": 943,
+    "kg_sem_min": 4586,
+    "kg_sem_max": 7337,
+    "kg_sem_media": 5938,
+    "sem_sin_faena": 0,
+    "stock_venta_pareja_kg": 10406,
+    "dens_media": 18.9,
+    "nombre": "Tres galpones más un módulo de 12 × 30 (diez secciones)",
+    "secciones": 10,
+    "largo": 30,
+    "m2": 3600,
+    "ciclo": 60,
+    "galpones": 4,
+    "esc": "medio"
+   },
+   {
+    "capacidad_faenados": 192900,
+    "uso": 0.894,
+    "faenados": 172472,
+    "ingresados": 181550,
+    "lotes": 58,
+    "lote_min": 2682,
+    "lote_max": 3219,
+    "aves_sim_max": 23717,
+    "aves_sim_media": 20865,
+    "dias_faena": 174,
+    "aves_dia_max": 1073,
+    "aves_dia_media": 991,
+    "kg_sem_min": 4828,
+    "kg_sem_max": 7725,
+    "kg_sem_media": 5936,
+    "sem_sin_faena": 0,
+    "stock_venta_pareja_kg": 10034,
+    "dens_media": 19.8,
+    "nombre": "Diez secciones con ciclo de 63 días",
+    "secciones": 10,
+    "largo": 30,
+    "m2": 3600,
+    "ciclo": 63,
+    "galpones": 4,
+    "esc": "medio"
+   }
+  ],
+  "calido": [
+   {
+    "capacidad_faenados": 157500,
+    "uso": 1.095,
+    "faenados": 158625,
+    "ingresados": 166974,
+    "lotes": 18,
+    "lote_min": 8100,
+    "lote_max": 9000,
+    "aves_sim_max": 28421,
+    "aves_sim_media": 19324,
+    "dias_faena": 145,
+    "aves_dia_max": 1125,
+    "aves_dia_media": 1094,
+    "kg_sem_min": 0,
+    "kg_sem_max": 14175,
+    "kg_sem_media": 5491,
+    "sem_sin_faena": 15,
+    "stock_venta_pareja_kg": 14954,
+    "dens_media": 21.0,
+    "nombre": "Tres galpones de 12 × 90, un lote por galpón",
+    "secciones": 3,
+    "largo": 90,
+    "m2": 3240,
+    "ciclo": 60,
+    "galpones": 3,
+    "esc": "calido"
+   },
+   {
+    "capacidad_faenados": 161100,
+    "uso": 1.071,
+    "faenados": 161100,
+    "ingresados": 169579,
+    "lotes": 55,
+    "lote_min": 2700,
+    "lote_max": 3000,
+    "aves_sim_max": 22105,
+    "aves_sim_media": 19419,
+    "dias_faena": 165,
+    "aves_dia_max": 1000,
+    "aves_dia_media": 976,
+    "kg_sem_min": 4860,
+    "kg_sem_max": 7200,
+    "kg_sem_media": 5542,
+    "sem_sin_faena": 0,
+    "stock_venta_pareja_kg": 5594,
+    "dens_media": 21.0,
+    "nombre": "Tres galpones de 12 × 90 en nueve secciones de 12 × 30",
+    "secciones": 9,
+    "largo": 30,
+    "m2": 3240,
+    "ciclo": 60,
+    "galpones": 3,
+    "esc": "calido"
+   },
+   {
+    "capacidad_faenados": 152100,
+    "uso": 1.134,
+    "faenados": 152100,
+    "ingresados": 160105,
+    "lotes": 52,
+    "lote_min": 2700,
+    "lote_max": 3000,
+    "aves_sim_max": 18947,
+    "aves_sim_media": 18473,
+    "dias_faena": 156,
+    "aves_dia_max": 1000,
+    "aves_dia_media": 975,
+    "kg_sem_min": 3240,
+    "kg_sem_max": 7200,
+    "kg_sem_media": 5265,
+    "sem_sin_faena": 0,
+    "stock_venta_pareja_kg": 6885,
+    "dens_media": 22.1,
+    "nombre": "El mismo, con ciclo de 63 días e ingreso semanal",
+    "secciones": 9,
+    "largo": 30,
+    "m2": 3240,
+    "ciclo": 63,
+    "galpones": 3,
+    "esc": "calido"
+   },
+   {
+    "capacidad_faenados": 157950,
+    "uso": 1.092,
+    "faenados": 157950,
+    "ingresados": 166263,
+    "lotes": 36,
+    "lote_min": 4050,
+    "lote_max": 4500,
+    "aves_sim_max": 23684,
+    "aves_sim_media": 19385,
+    "dias_faena": 144,
+    "aves_dia_max": 1125,
+    "aves_dia_media": 1097,
+    "kg_sem_min": 1822,
+    "kg_sem_max": 8100,
+    "kg_sem_media": 5468,
+    "sem_sin_faena": 0,
+    "stock_venta_pareja_kg": 9720,
+    "dens_media": 21.0,
+    "nombre": "Seis galpones de 12 × 45",
+    "secciones": 6,
+    "largo": 45,
+    "m2": 3240,
+    "ciclo": 60,
+    "galpones": 6,
+    "esc": "calido"
+   },
+   {
+    "capacidad_faenados": 161100,
+    "uso": 1.071,
+    "faenados": 161100,
+    "ingresados": 169579,
+    "lotes": 55,
+    "lote_min": 2700,
+    "lote_max": 3000,
+    "aves_sim_max": 22105,
+    "aves_sim_media": 19419,
+    "dias_faena": 165,
+    "aves_dia_max": 1000,
+    "aves_dia_media": 976,
+    "kg_sem_min": 4860,
+    "kg_sem_max": 7200,
+    "kg_sem_media": 5542,
+    "sem_sin_faena": 0,
+    "stock_venta_pareja_kg": 5594,
+    "dens_media": 21.0,
+    "nombre": "Nueve galpones separados de 12 × 30",
+    "secciones": 9,
+    "largo": 30,
+    "m2": 3240,
+    "ciclo": 60,
+    "galpones": 9,
+    "esc": "calido"
+   },
+   {
+    "capacidad_faenados": 159120,
+    "uso": 1.084,
+    "faenados": 160253,
+    "ingresados": 168688,
+    "lotes": 24,
+    "lote_min": 6120,
+    "lote_max": 6800,
+    "aves_sim_max": 21474,
+    "aves_sim_media": 19558,
+    "dias_faena": 145,
+    "aves_dia_max": 1133,
+    "aves_dia_media": 1105,
+    "kg_sem_min": 0,
+    "kg_sem_max": 12240,
+    "kg_sem_media": 5508,
+    "sem_sin_faena": 10,
+    "stock_venta_pareja_kg": 11628,
+    "dens_media": 20.8,
+    "nombre": "Cuatro galpones de 12 × 68",
+    "secciones": 4,
+    "largo": 68,
+    "m2": 3264,
+    "ciclo": 60,
+    "galpones": 4,
+    "esc": "calido"
+   },
+   {
+    "capacidad_faenados": 178500,
+    "uso": 0.966,
+    "faenados": 171506,
+    "ingresados": 180533,
+    "lotes": 61,
+    "lote_min": 2609,
+    "lote_max": 2899,
+    "aves_sim_max": 21359,
+    "aves_sim_media": 20834,
+    "dias_faena": 182,
+    "aves_dia_max": 966,
+    "aves_dia_media": 942,
+    "kg_sem_min": 4696,
+    "kg_sem_max": 6957,
+    "kg_sem_media": 5937,
+    "sem_sin_faena": 0,
+    "stock_venta_pareja_kg": 8178,
+    "dens_media": 18.9,
+    "nombre": "Tres galpones más un módulo de 12 × 30 (diez secciones)",
+    "secciones": 10,
+    "largo": 30,
+    "m2": 3600,
+    "ciclo": 60,
+    "galpones": 4,
+    "esc": "calido"
+   },
+   {
+    "capacidad_faenados": 169800,
+    "uso": 1.016,
+    "faenados": 169800,
+    "ingresados": 178737,
+    "lotes": 58,
+    "lote_min": 2700,
+    "lote_max": 3000,
+    "aves_sim_max": 22105,
+    "aves_sim_media": 20541,
+    "dias_faena": 174,
+    "aves_dia_max": 1000,
+    "aves_dia_media": 976,
+    "kg_sem_min": 4860,
+    "kg_sem_max": 7200,
+    "kg_sem_media": 5843,
+    "sem_sin_faena": 0,
+    "stock_venta_pareja_kg": 6951,
+    "dens_media": 19.8,
+    "nombre": "Diez secciones con ciclo de 63 días",
+    "secciones": 10,
+    "largo": 30,
+    "m2": 3600,
+    "ciclo": 63,
+    "galpones": 4,
+    "esc": "calido"
+   }
+  ]
+ },
+ "pres": {
+  "m2": 1080.0,
+  "canas": 510,
+  "canas_det": {
+   "columnas": 62,
+   "pares": 62,
+   "correas": 210,
+   "soleras_cumbrera": 90,
+   "riostras_tirantes": 62,
+   "divisiones_puertas": 24
+  },
+  "techo_m2": 1450,
+  "materiales": [
+   {
+    "rubro": "Preservado de caña propia con bórax y ácido bórico, y pileta forrada",
+    "cant": 510,
+    "u": "caña",
+    "pu": 0.75,
+    "total": 382,
+    "clase": "G"
+   },
+   {
+    "rubro": "Pernos, varilla roscada, zunchos y mortero de nudos",
+    "cant": 31,
+    "u": "pórtico",
+    "pu": 31.0,
+    "total": 961,
+    "clase": "G"
+   },
+   {
+    "rubro": "Dados de hormigón con anclaje de varilla (3 por pórtico)",
+    "cant": 93,
+    "u": "dado",
+    "pu": 6.4,
+    "total": 595,
+    "clase": "E"
+   },
+   {
+    "rubro": "Piso de hormigón de 6 cm hecho en obra",
+    "cant": 1080.0,
+    "u": "m2",
+    "pu": 4.4,
+    "total": 4752,
+    "clase": "E"
+   },
+   {
+    "rubro": "Cubierta de galvalume de 0,30 mm con aleros de 1,2 m",
+    "cant": 1450,
+    "u": "m2",
+    "pu": 5.5,
+    "total": 7975,
+    "clase": "G"
+   },
+   {
+    "rubro": "Cumbrera ventilada, tornillos y capuchones",
+    "cant": 1450,
+    "u": "m2",
+    "pu": 1.0,
+    "total": 1450,
+    "clase": "G"
+   },
+   {
+    "rubro": "Murete de bloque de 40 cm y mortero",
+    "cant": 204.0,
+    "u": "m",
+    "pu": 3.0,
+    "total": 612,
+    "clase": "G"
+   },
+   {
+    "rubro": "Malla galvanizada en laterales y culatas",
+    "cant": 486,
+    "u": "m2",
+    "pu": 1.6,
+    "total": 778,
+    "clase": "G"
+   },
+   {
+    "rubro": "Cortinas de lona con malacate manual",
+    "cant": 414,
+    "u": "m2",
+    "pu": 2.05,
+    "total": 849,
+    "clase": "G"
+   },
+   {
+    "rubro": "Dos divisiones de sección y seis puertas con pediluvio",
+    "cant": 1,
+    "u": "global",
+    "pu": 640.0,
+    "total": 640,
+    "clase": "G"
+   },
+   {
+    "rubro": "Cunetas revestidas y drenaje de coronación",
+    "cant": 204.0,
+    "u": "m",
+    "pu": 4.0,
+    "total": 816,
+    "clase": "G"
+   },
+   {
+    "rubro": "Canaletas y bajantes hacia la cisterna",
+    "cant": 180.0,
+    "u": "m",
+    "pu": 6.0,
+    "total": 1080,
+    "clase": "G"
+   },
+   {
+    "rubro": "Instalación eléctrica, tomas de ventiladores y luces",
+    "cant": 1,
+    "u": "global",
+    "pu": 1000.0,
+    "total": 1000,
+    "clase": "G"
+   },
+   {
+    "rubro": "Protección de la caña y herramienta menor",
+    "cant": 1,
+    "u": "global",
+    "pu": 550.0,
+    "total": 550,
+    "clase": "G"
+   },
+   {
+    "rubro": "Maestro guaduero contratado, 60 días",
+    "cant": 60,
+    "u": "día",
+    "pu": 40.0,
+    "total": 2400,
+    "clase": "G"
+   }
+  ],
+  "equipo": [
+   {
+    "rubro": "Bebederos de campana (8 por 1.000 aves)",
+    "cant": 90,
+    "u": "u",
+    "pu": 9.0,
+    "total": 810,
+    "clase": "G"
+   },
+   {
+    "rubro": "Comederos de tolva (70 aves por tolva)",
+    "cant": 160,
+    "u": "u",
+    "pu": 7.0,
+    "total": 1120,
+    "clase": "G"
+   },
+   {
+    "rubro": "Bandejas de recepción (1 por 100 pollitos)",
+    "cant": 112,
+    "u": "u",
+    "pu": 2.5,
+    "total": 280,
+    "clase": "G"
+   },
+   {
+    "rubro": "Criadoras a gas con cilindros y reguladores",
+    "cant": 12,
+    "u": "u",
+    "pu": 62.0,
+    "total": 744,
+    "clase": "G"
+   },
+   {
+    "rubro": "Círculos de crianza y cortinas internas",
+    "cant": 1,
+    "u": "global",
+    "pu": 150.0,
+    "total": 150,
+    "clase": "G"
+   },
+   {
+    "rubro": "Tanque elevado, tubería, filtro y dosificador",
+    "cant": 1,
+    "u": "global",
+    "pu": 450.0,
+    "total": 450,
+    "clase": "G"
+   },
+   {
+    "rubro": "Ventiladores de circulación de 36 pulgadas (3 por sección)",
+    "cant": 9,
+    "u": "u",
+    "pu": 230.0,
+    "total": 2070,
+    "clase": "G"
+   },
+   {
+    "rubro": "Termohigrómetros con registro y balanzas",
+    "cant": 1,
+    "u": "global",
+    "pu": 200.0,
+    "total": 200,
+    "clase": "G"
+   },
+   {
+    "rubro": "Bomba de fumigar, carretillas y cajas de pesaje",
+    "cant": 1,
+    "u": "global",
+    "pu": 430.0,
+    "total": 430,
+    "clase": "G"
+   },
+   {
+    "rubro": "Jaulas de traslado a faena",
+    "cant": 30,
+    "u": "u",
+    "pu": 18.0,
+    "total": 540,
+    "clase": "G"
+   }
+  ],
+  "jornales": [
+   {
+    "tarea": "Corte, acarreo y preservado de la caña",
+    "jor": 41
+   },
+   {
+    "tarea": "Replanteo, dados y anclajes",
+    "jor": 37
+   },
+   {
+    "tarea": "Armado y montaje de pórticos",
+    "jor": 124
+   },
+   {
+    "tarea": "Correas, soleras y riostras",
+    "jor": 60
+   },
+   {
+    "tarea": "Cubierta",
+    "jor": 36
+   },
+   {
+    "tarea": "Piso de hormigón",
+    "jor": 130
+   },
+   {
+    "tarea": "Murete, malla y cortinas",
+    "jor": 50
+   },
+   {
+    "tarea": "Drenajes y canaletas",
+    "jor": 30
+   },
+   {
+    "tarea": "Divisiones, puertas, agua y electricidad",
+    "jor": 40
+   },
+   {
+    "tarea": "Limpieza y remates",
+    "jor": 20
+   }
+  ],
+  "imprevistos": 0.15,
+  "obra": 28566,
+  "equipo_total": 7813,
+  "jornales_total": 625,
+  "obra_m2": 26.45,
+  "equipo_m2": 7.23,
+  "jor_m2": 0.578,
+  "efectivo_m2": 33.68,
+  "economico_m2": 48.14,
+  "solo_obra_economico_m2": 40.91,
+  "cana_comprada_extra_m2": 1.9,
+  "sens_mas25_m2": 40.3
+ },
+ "extra_edificio": 796,
+ "conj": {
+  "alimento": {
+   "t_anio": 788,
+   "t_semana": 15.2,
+   "t_dia_pico": 4.8,
+   "horas_molino_semana": 10.1,
+   "maiz_t": 424,
+   "bodega_t": 30,
+   "silos": "dos silos metálicos de 10 t para maíz",
+   "bodega_m2": 80
+  },
+  "agua": {
+   "bebida": 1733,
+   "lavado": 118,
+   "faena": 2070,
+   "personal_pediluvios": 110,
+   "total": 4031
+  },
+  "agua_m3_dia": 11.0,
+  "agua_dia_pico": 27.5,
+  "agua_lote_mes": 0.185,
+  "agua_lote_mes_v13": 0.1,
+  "techo_captacion_m2": 4349,
+  "energia": {
+   "ventiladores": 12762,
+   "luces": 1104,
+   "bombeo": 1318,
+   "molino": 9455,
+   "faena": 2604,
+   "frio": 11768,
+   "total": 39011
+  },
+  "kw_pico": 28,
+  "energia_usd": 3901,
+  "faena": {
+   "aves_dia_media": 1045,
+   "aves_dia_max": 1133,
+   "dias_anio": 165,
+   "aves_hora": 227,
+   "puestos": 13,
+   "agua_dia_m3": 13.6,
+   "efluente": "trampa de sólidos y grasas, biodigestor y humedal",
+   "subproductos_t": 103
+  },
+  "frio": {
+   "enfriado_kg_dia": 2039,
+   "camara_fresco_kg": 4079,
+   "congelado_kg": 5934,
+   "camara_m3": 33,
+   "hielo_kg_dia": 1020
+  },
+  "distribucion": {
+   "kg_semana": 5934,
+   "viajes_semana": 4,
+   "consumidores": 10348
+  },
+  "cama": {
+   "m3_anio": 1577,
+   "gallinaza_t": 224
+  },
+  "costo_varios_100": {
+   "sanidad": 9.0,
+   "cama": 4.5,
+   "gas": 3.0,
+   "energia": 2.15,
+   "desinfeccion": 1.5
+  }
+ },
+ "mo": {
+  "jornales_modelo": 5446,
+  "crianza": 1460,
+  "faena": 2464,
+  "limpieza": 328,
+  "alimento": 394,
+  "compost_mantenimiento": 260,
+  "suma_tareas": 4906
+ },
+ "terr": {
+  "3x90": {
+   "az": 5,
+   "galpones": [
+    {
+     "cx": 550719.0651661797,
+     "cy": 9816714.261225497,
+     "L": 90,
+     "az": 5,
+     "f25": 0.995,
+     "f20": 0.662,
+     "dentro": 1.0,
+     "cota": 383.4,
+     "desnivel": 3.1,
+     "corte_m3": 403,
+     "esquinas": [
+      [
+       550709.2,
+       9816670.0
+      ],
+      [
+       550717.0,
+       9816759.6
+      ],
+      [
+       550729.0,
+       9816758.6
+      ],
+      [
+       550721.1,
+       9816668.9
+      ]
+     ]
+    },
+    {
+     "cx": 550753.1222900873,
+     "cy": 9816736.377109181,
+     "L": 90,
+     "az": 5,
+     "f25": 1.0,
+     "f20": 0.704,
+     "dentro": 1.0,
+     "cota": 376.9,
+     "desnivel": 5.0,
+     "corte_m3": 505,
+     "esquinas": [
+      [
+       550743.2,
+       9816692.1
+      ],
+      [
+       550751.1,
+       9816781.7
+      ],
+      [
+       550763.0,
+       9816780.7
+      ],
+      [
+       550755.2,
+       9816691.0
+      ]
+     ]
+    },
+    {
+     "cx": 550781.2964013594,
+     "cy": 9816691.249850744,
+     "L": 90,
+     "az": 5,
+     "f25": 0.986,
+     "f20": 0.986,
+     "dentro": 1.0,
+     "cota": 373.6,
+     "desnivel": 5.6,
+     "corte_m3": 791,
+     "esquinas": [
+      [
+       550771.4,
+       9816646.9
+      ],
+      [
+       550779.2,
+       9816736.6
+      ],
+      [
+       550791.2,
+       9816735.6
+      ],
+      [
+       550783.4,
+       9816645.9
+      ]
+     ]
+    }
+   ],
+   "f25_min": 0.986,
+   "m2_en25": 3219,
+   "corte_m3": 1699,
+   "este_oeste": {
+    "f25_min": 0.954,
+    "desnivel": 15.5,
+    "corte_m3": 6287
+   }
+  },
+  "72_99_99": {
+   "az": -5,
+   "galpones": [
+    {
+     "cx": 550709.5389979125,
+     "cy": 9816705.358243585,
+     "L": 72,
+     "az": -5,
+     "f25": 1.0,
+     "f20": 1.0,
+     "dentro": 1.0,
+     "cota": 384.5,
+     "desnivel": 3.6,
+     "corte_m3": 405,
+     "esquinas": [
+      [
+       550706.7,
+       9816669.0
+      ],
+      [
+       550700.4,
+       9816740.7
+      ],
+      [
+       550712.4,
+       9816741.7
+      ],
+      [
+       550718.7,
+       9816670.0
+      ]
+     ]
+    },
+    {
+     "cx": 550740.1098921102,
+     "cy": 9816723.090147823,
+     "L": 99,
+     "az": -5,
+     "f25": 1.0,
+     "f20": 0.588,
+     "dentro": 1.0,
+     "cota": 379.7,
+     "desnivel": 3.4,
+     "corte_m3": 475,
+     "esquinas": [
+      [
+       550738.4,
+       9816673.3
+      ],
+      [
+       550729.8,
+       9816771.9
+      ],
+      [
+       550741.8,
+       9816772.9
+      ],
+      [
+       550750.4,
+       9816674.3
+      ]
+     ]
+    },
+    {
+     "cx": 550774.1670160178,
+     "cy": 9816700.97426414,
+     "L": 99,
+     "az": -5,
+     "f25": 1.0,
+     "f20": 1.0,
+     "dentro": 1.0,
+     "cota": 374.4,
+     "desnivel": 4.1,
+     "corte_m3": 497,
+     "esquinas": [
+      [
+       550772.5,
+       9816651.1
+      ],
+      [
+       550763.9,
+       9816749.8
+      ],
+      [
+       550775.8,
+       9816750.8
+      ],
+      [
+       550784.5,
+       9816652.2
+      ]
+     ]
+    }
+   ],
+   "f25_min": 1.0,
+   "m2_en25": 3240,
+   "corte_m3": 1377,
+   "este_oeste": {
+    "f25_min": 1.0,
+    "desnivel": 13.7,
+    "corte_m3": 6314
+   }
+  },
+  "3x90_sep24": {
+   "az": 5,
+   "galpones": [
+    {
+     "cx": 550705.741175026,
+     "cy": 9816705.388725301,
+     "L": 90,
+     "az": 5,
+     "f25": 0.935,
+     "f20": 0.889,
+     "dentro": 1.0,
+     "cota": 384.6,
+     "desnivel": 5.7,
+     "corte_m3": 517,
+     "esquinas": [
+      [
+       550695.8,
+       9816661.1
+      ],
+      [
+       550703.7,
+       9816750.7
+      ],
+      [
+       550715.6,
+       9816749.7
+      ],
+      [
+       550707.8,
+       9816660.0
+      ]
+     ]
+    },
+    {
+     "cx": 550744.4367457966,
+     "cy": 9816734.62744625,
+     "L": 90,
+     "az": 5,
+     "f25": 1.0,
+     "f20": 0.583,
+     "dentro": 1.0,
+     "cota": 378.8,
+     "desnivel": 4.5,
+     "corte_m3": 358,
+     "esquinas": [
+      [
+       550734.5,
+       9816690.3
+      ],
+      [
+       550742.4,
+       9816780.0
+      ],
+      [
+       550754.3,
+       9816778.9
+      ],
+      [
+       550746.5,
+       9816689.3
+      ]
+     ]
+    },
+    {
+     "cx": 550777.6850826455,
+     "cy": 9816701.603998568,
+     "L": 90,
+     "az": 5,
+     "f25": 0.995,
+     "f20": 0.995,
+     "dentro": 1.0,
+     "cota": 373.8,
+     "desnivel": 5.8,
+     "corte_m3": 706,
+     "esquinas": [
+      [
+       550767.8,
+       9816657.3
+      ],
+      [
+       550775.6,
+       9816747.0
+      ],
+      [
+       550787.6,
+       9816745.9
+      ],
+      [
+       550779.7,
+       9816656.3
+      ]
+     ]
+    }
+   ],
+   "f25_min": 0.935,
+   "m2_en25": 3164,
+   "corte_m3": 1581,
+   "este_oeste": {
+    "f25_min": 0.833,
+    "desnivel": 15.2,
+    "corte_m3": 6300
+   }
+  },
+  "ampliaciones": [
+   {
+    "cx": 550724.2945107445,
+    "cy": 9816774.032907384,
+    "L": 30.0,
+    "az": 5,
+    "f25": 0.708,
+    "f20": 0.0,
+    "dentro": 1.0,
+    "cota": 383.1,
+    "desnivel": 3.5,
+    "corte_m3": 133,
+    "galpon": 1,
+    "lado": "norte",
+    "cabe": false,
+    "esquinas": [
+     [
+      550717.0,
+      9816759.6
+     ],
+     [
+      550719.6,
+      9816789.5
+     ],
+     [
+      550731.6,
+      9816788.5
+     ],
+     [
+      550729.0,
+      9816758.6
+     ]
+    ],
+    "motivo": "pendiente mayor de 25 % en 29 % de la plataforma"
+   },
+   {
+    "cx": 550713.8358216148,
+    "cy": 9816654.489543611,
+    "L": 30.0,
+    "az": 5,
+    "f25": 0.028,
+    "f20": 0.028,
+    "dentro": 1.0,
+    "cota": 381.7,
+    "desnivel": 3.0,
+    "corte_m3": 166,
+    "galpon": 1,
+    "lado": "sur",
+    "cabe": false,
+    "esquinas": [
+     [
+      550706.6,
+      9816640.1
+     ],
+     [
+      550709.2,
+      9816670.0
+     ],
+     [
+      550721.1,
+      9816668.9
+     ],
+     [
+      550718.5,
+      9816639.0
+     ]
+    ],
+    "motivo": "pendiente mayor de 25 % en 97 % de la plataforma"
+   },
+   {
+    "cx": 550758.3516346521,
+    "cy": 9816796.148791067,
+    "L": 30.0,
+    "az": 5,
+    "f25": 0.306,
+    "f20": 0.0,
+    "dentro": 0.333,
+    "cota": 375.1,
+    "desnivel": 4.5,
+    "corte_m3": 177,
+    "galpon": 2,
+    "lado": "norte",
+    "cabe": false,
+    "esquinas": [
+     [
+      550751.1,
+      9816781.7
+     ],
+     [
+      550753.7,
+      9816811.6
+     ],
+     [
+      550765.6,
+      9816810.6
+     ],
+     [
+      550763.0,
+      9816780.7
+     ]
+    ],
+    "motivo": "sale del lindero"
+   },
+   {
+    "cx": 550747.8929455224,
+    "cy": 9816676.605427295,
+    "L": 30.0,
+    "az": 5,
+    "f25": 0.722,
+    "f20": 0.722,
+    "dentro": 1.0,
+    "cota": 379.1,
+    "desnivel": 3.3,
+    "corte_m3": 175,
+    "galpon": 2,
+    "lado": "sur",
+    "cabe": false,
+    "esquinas": [
+     [
+      550740.6,
+      9816662.2
+     ],
+     [
+      550743.2,
+      9816692.1
+     ],
+     [
+      550755.2,
+      9816691.0
+     ],
+     [
+      550752.6,
+      9816661.1
+     ]
+    ],
+    "motivo": "pendiente mayor de 25 % en 28 % de la plataforma"
+   },
+   {
+    "cx": 550786.5257459242,
+    "cy": 9816751.02153263,
+    "L": 30.0,
+    "az": 5,
+    "f25": 0.292,
+    "f20": 0.292,
+    "dentro": 0.292,
+    "cota": 370.5,
+    "desnivel": 4.5,
+    "corte_m3": 179,
+    "galpon": 3,
+    "lado": "norte",
+    "cabe": false,
+    "esquinas": [
+     [
+      550779.2,
+      9816736.6
+     ],
+     [
+      550781.9,
+      9816766.5
+     ],
+     [
+      550793.8,
+      9816765.4
+     ],
+     [
+      550791.2,
+      9816735.6
+     ]
+    ],
+    "motivo": "sale del lindero"
+   },
+   {
+    "cx": 550776.0670567945,
+    "cy": 9816631.478168858,
+    "L": 30.0,
+    "az": 5,
+    "f25": 0.542,
+    "f20": 0.542,
+    "dentro": 1.0,
+    "cota": 377.0,
+    "desnivel": 3.0,
+    "corte_m3": 171,
+    "galpon": 3,
+    "lado": "sur",
+    "cabe": false,
+    "esquinas": [
+     [
+      550768.8,
+      9816617.1
+     ],
+     [
+      550771.4,
+      9816646.9
+     ],
+     [
+      550783.4,
+      9816645.9
+     ],
+     [
+      550780.7,
+      9816616.0
+     ]
+    ],
+    "motivo": "pendiente mayor de 25 % en 46 % de la plataforma"
+   }
+  ],
+  "elegido": "3x90",
+  "sitio": {
+   "ha25": 1.16,
+   "ha20": 0.84,
+   "este": [
+    550681.4985733962,
+    550791.4985733962
+   ],
+   "norte": [
+    9816617.736,
+    9816807.736
+   ]
+  },
+  "distancias": {
+   "seminario": 584,
+   "lepanto": 723,
+   "estanques": 793
+  }
+ },
+ "mod": {
+  "m2_lote": 1.7846,
+  "obra_m2": 26.45,
+  "equipo_m2": 7.23,
+  "jor_m2": 0.578,
+  "agua_lote_mes": 0.185,
+  "sit": 12000.0,
+  "bod": 6200.0,
+  "ub_poc": 1815.5
+ },
+ "sit": [
+  [
+   "Acometida eléctrica de 600 m",
+   5400
+  ],
+  [
+   "Conducción de agua, bomba y dos tanques de 5.000 L",
+   2040
+  ],
+  [
+   "Cerco perimetral de 420 m",
+   2500
+  ],
+  [
+   "Filtro sanitario con vestuario y arco de desinfección",
+   1800
+  ],
+  [
+   "Señalización y registros",
+   260
+  ]
+ ],
+ "bod": [
+  [
+   "Bodega de 80 m2 con estructura de caña",
+   2600
+  ],
+  [
+   "Dos silos metálicos de 10 t",
+   3600
+  ]
+ ]
+}

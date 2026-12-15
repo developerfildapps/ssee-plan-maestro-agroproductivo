@@ -1,56 +1,52 @@
-// Gráficos con ECharts (solo los módulos que se usan) y un tema propio del proyecto.
+// Gráficos con ECharts. Cada gráfico se publica como figura con título, período, unidad, propuesta, fuente,
+// una conclusión cuando ayuda y la tabla de datos accesible ("Ver los datos").
 import * as echarts from 'echarts/core';
-import { LineChart, BarChart, SankeyChart, GraphChart, ScatterChart, HeatmapChart } from 'echarts/charts';
-import { GridComponent, TooltipComponent, LegendComponent, MarkLineComponent, MarkPointComponent, MarkAreaComponent, DataZoomComponent, TitleComponent, VisualMapComponent } from 'echarts/components';
+import { LineChart, BarChart, ScatterChart, HeatmapChart, CustomChart } from 'echarts/charts';
+import { GridComponent, TooltipComponent, LegendComponent, MarkLineComponent, MarkAreaComponent, VisualMapComponent } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
-import { fmt } from './util.js';
-echarts.use([LineChart, BarChart, SankeyChart, GraphChart, ScatterChart, HeatmapChart, GridComponent, TooltipComponent, LegendComponent, MarkLineComponent, MarkPointComponent, MarkAreaComponent, DataZoomComponent, TitleComponent, VisualMapComponent, CanvasRenderer]);
+import { fmt, h, miles } from './util.js';
+echarts.use([LineChart, BarChart, ScatterChart, HeatmapChart, CustomChart, GridComponent, TooltipComponent, LegendComponent, MarkLineComponent, MarkAreaComponent, VisualMapComponent, CanvasRenderer]);
 
-export const COL = { bosque: '#1f3d2b', oliva: '#6b7a3a', tierra: '#8b5e3c', marfil: '#f6f1e7', carbon: '#2b2b2b', agua: '#2f6f9f', oro: '#b8913a', rojo: '#9b3b2f', gris: '#8a8a80', claro: '#d9d2c3' };
-export const SERIE = ['#1f3d2b', '#b8913a', '#2f6f9f', '#8b5e3c', '#6b7a3a', '#9b3b2f', '#5c6f82', '#a7a08a', '#3f7a5a', '#c48a4a'];
-export const IMPLCOL = { A: '#6b7a3a', B: '#8b5e3c', C: '#1f3d2b', D: '#b8913a' };
-const registro = new Set();
-const base = {
-  color: SERIE, textStyle: { fontFamily: 'Public Sans, system-ui, sans-serif', color: '#2b2b2b' }, animationDuration: 400,
-  grid: { left: 64, right: 20, top: 36, bottom: 40, containLabel: true },
-  tooltip: { trigger: 'axis', backgroundColor: '#fbf8f2', borderColor: '#d9d2c3', textStyle: { color: '#2b2b2b' }, valueFormatter: v => typeof v === 'number' ? fmt(v) : v },
-  legend: { top: 0, type: 'scroll', textStyle: { fontSize: 12 } }
-};
-function mezclar(a, b) {
+export const COL = { bosque: '#1f3d2b', oliva: '#5f6f2e', tierra: '#8b5e3c', oro: '#a87f2a', agua: '#2f6f9f', rojo: '#9b3b2f', gris: '#8a877c', claro: '#d9d2c3', marfil: '#f6f1e7' };
+export const COLP = { A: '#5f6f2e', B: '#8b5e3c', C: '#1f3d2b' };
+const vivos = new Set();
+const base = () => ({
+  textStyle: { fontFamily: 'Public Sans, system-ui, sans-serif', color: '#26261f', fontSize: 13 }, animationDuration: 350,
+  grid: { left: 8, right: 18, top: 40, bottom: 8, containLabel: true },
+  tooltip: { trigger: 'axis', backgroundColor: '#fff', borderColor: '#d9d2c3', textStyle: { color: '#26261f', fontSize: 13 }, valueFormatter: v => typeof v === 'number' ? fmt(v) : v },
+  legend: { top: 0, left: 0, type: 'scroll', itemGap: 16, textStyle: { fontSize: 13 } },
+});
+function mezcla(a, b) {
   if (Array.isArray(b) || typeof b !== 'object' || b === null) return b;
-  const o = { ...a }; for (const k in b) o[k] = (k in a && typeof a[k] === 'object' && !Array.isArray(a[k])) ? mezclar(a[k], b[k]) : b[k]; return o;
+  const o = { ...a }; for (const k in b) o[k] = (k in a && a[k] && typeof a[k] === 'object' && !Array.isArray(a[k])) ? mezcla(a[k], b[k]) : b[k]; return o;
 }
-// ejes numéricos con punto de miles y coma decimal cuando la sección no fija otro formato
-const numEje = v => fmt(v, Math.abs(v) < 10 && !Number.isInteger(v) ? 1 : 0);
-function formatoEjes(ax, defTipo) {
-  if (!ax) return;
-  (Array.isArray(ax) ? ax : [ax]).forEach(a => { if ((a.type || defTipo) === 'value' && !(a.axisLabel && a.axisLabel.formatter)) a.axisLabel = { ...(a.axisLabel || {}), formatter: numEje }; });
+export const ejeUSD = (extra = {}) => ({ type: 'value', axisLabel: { formatter: v => miles(v) }, splitLine: { lineStyle: { color: '#ece6da' } }, ...extra });
+export const ejePct = (extra = {}) => ({ type: 'value', axisLabel: { formatter: v => fmt(v * 100) + ' %' }, splitLine: { lineStyle: { color: '#ece6da' } }, ...extra });
+export const ejeAnios = (anios, extra = {}) => ({ type: 'category', data: anios.map(String), axisLabel: { interval: 'auto' }, axisTick: { alignWithLabel: true }, ...extra });
+export const bandaRegimen = (anios = null) => ({ silent: true, itemStyle: { color: 'rgba(168,127,42,.08)' }, label: { show: true, position: 'insideTop', color: '#6b4f12', fontSize: 12, formatter: 'Régimen 2042-2051' }, data: [[{ xAxis: '2042' }, { xAxis: '2051' }]] });
+
+// op: { titulo, sub (período · unidad · propuesta), fuente, concl, alto, datos: {cols, filas} }
+export function figura(op, opcion) {
+  const g = h('div', { class: 'g', role: 'img', 'aria-label': `${op.titulo}. ${op.sub || ''}. ${op.alt || op.concl || ''}`, style: op.alto ? `height:${op.alto}px` : null });
+  const tablaD = h('div', { hidden: true });
+  const btn = op.datos ? h('button', { type: 'button', 'aria-expanded': 'false', onclick: () => {
+    const ab = tablaD.hidden; tablaD.hidden = !ab; btn.setAttribute('aria-expanded', String(ab)); btn.textContent = ab ? 'Ocultar los datos' : 'Ver los datos';
+    if (ab && !tablaD.firstChild) tablaD.append(tablaDatos(op.datos));
+  } }, 'Ver los datos') : null;
+  const fig = h('figure', { class: 'fig' }, h('figcaption', { class: 't' }, op.titulo), op.sub ? h('div', { class: 'st' }, op.sub) : null, g,
+    op.concl ? h('p', { class: 'concl' }, op.concl) : null,
+    h('div', { class: 'pie' }, h('span', {}, op.fuente || 'Fuente: modelo del proyecto.'), btn), tablaD);
+  requestAnimationFrame(() => dibujar(g, opcion));
+  return fig;
 }
-export function grafico(el, opt) {
-  formatoEjes(opt.yAxis, 'value'); formatoEjes(opt.xAxis, 'category');
-  const c = echarts.init(el, null, { renderer: 'canvas' });
-  c.setOption(mezclar(base, opt)); registro.add(c); el._chart = c;
-  el.setAttribute('role', 'img'); if (opt.aria) el.setAttribute('aria-label', opt.aria);
-  return c;
+function tablaDatos({ cols, filas }) {
+  return h('div', { class: 'tabla-env', tabindex: 0 }, h('table', { class: 'tabla' }, h('thead', {}, h('tr', {}, cols.map((c, k) => h('th', { class: k ? 'n' : null }, c)))),
+    h('tbody', {}, filas.map(f => h('tr', {}, f.map((c, k) => h(k ? 'td' : 'th', { class: k ? 'n' : null }, typeof c === 'number' ? fmt(c, Math.abs(c) < 1 && c !== 0 ? 3 : 0) : c)))))));
 }
-export function liberar() { registro.forEach(c => c.dispose()); registro.clear(); }
-let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => registro.forEach(c => c.resize()), 120); });
-export const ejeUSD = (nombre = 'USD') => ({ type: 'value', name: nombre, axisLabel: { formatter: v => Math.abs(v) >= 1e6 ? fmt(v / 1e6, 1) + ' M' : Math.abs(v) >= 1e3 ? fmt(v / 1e3) + ' mil' : fmt(v) }, splitLine: { lineStyle: { color: '#ece6da' } } });
-export function cascada(el, pasos, titulo) {
-  // pasos: [{n, v, tipo:'total'|'delta'}]
-  let acc = 0; const base = [], pos = [], neg = [], cats = [];
-  pasos.forEach(p => {
-    cats.push(p.n);
-    if (p.tipo === 'total') { base.push(0); pos.push(p.v >= 0 ? p.v : 0); neg.push(p.v < 0 ? -p.v : 0); acc = p.v; }
-    else { const ini = acc, fin = acc + p.v; base.push(Math.min(ini, fin)); pos.push(p.v >= 0 ? p.v : 0); neg.push(p.v < 0 ? -p.v : 0); acc = fin; }
-  });
-  return grafico(el, {
-    aria: titulo, legend: { show: false }, grid: { left: 70, bottom: 70 },
-    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: ps => { const i = ps[0].dataIndex; return `${cats[i]}<br><b>${pasos[i].v < 0 ? '−' : ''}USD ${fmt(Math.abs(pasos[i].v))}</b>`; } },
-    xAxis: { type: 'category', data: cats, axisLabel: { interval: 0, rotate: cats.length > 6 ? 30 : 0, fontSize: 11 } }, yAxis: ejeUSD(),
-    series: [{ type: 'bar', stack: 's', itemStyle: { color: 'transparent' }, data: base, emphasis: { disabled: true } },
-             { type: 'bar', stack: 's', data: pos.map((v, i) => ({ value: v, itemStyle: { color: pasos[i].tipo === 'total' ? '#1f3d2b' : '#6b7a3a' } })) },
-             { type: 'bar', stack: 's', data: neg.map(v => ({ value: v, itemStyle: { color: '#9b3b2f' } })) }]
-  });
+export function dibujar(el, opcion) {
+  if (!el.isConnected) return;
+  const c = echarts.init(el, null, { renderer: 'canvas' }); c.setOption(mezcla(base(), opcion)); vivos.add(c);
+  const ro = new ResizeObserver(() => c.resize()); ro.observe(el); c.__ro = ro; return c;
 }
+export function liberar() { vivos.forEach(c => { try { c.__ro && c.__ro.disconnect(); c.dispose(); } catch (e) { } }); vivos.clear(); }
 export { echarts };

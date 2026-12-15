@@ -1,7 +1,0 @@
-{"d": 2, "t": 3, "vk": 1, "ext": 149160, "e20": 77646, "vancj": 574095, "aporte": 243279, "cob": 0.647, "sost": 2039, "emp": 8.5, "fallas": [], "rep": []}
-{"d": 3, "t": 3, "vk": 1, "ext": 149160, "e20": 56678, "vancj": 528795, "aporte": 244580, "cob": 0.65, "sost": 2040, "emp": 8.5, "fallas": [], "rep": []}
-{"d": 2, "t": 5, "vk": 1, "ext": 129391, "e20": 67052, "vancj": 560789, "aporte": 243279, "cob": 0.647, "sost": 2040, "emp": 8.5, "fallas": [], "rep": []}
-{"d": 3, "t": 5, "vk": 1, "ext": 127391, "e20": 46028, "vancj": 514919, "aporte": 244580, "cob": 0.65, "sost": 2040, "emp": 8.5, "fallas": [], "rep": []}
-{"d": 2, "t": 0, "vk": 0, "ext": 181194, "e20": 28027, "vancj": 552437, "aporte": 230637, "cob": 0.613, "sost": 2039, "emp": 8.2, "fallas": ["leche"], "rep": ["vacas", "balance_leche_QUE_2027", "balance_leche_QUE_2028", "balance_leche_QUE_2029"]}
-{"d": 3, "t": 0, "vk": 0, "ext": 181194, "e20": 5560, "vancj": 505118, "aporte": 231937, "cob": 0.617, "sost": 2040, "emp": 8.2, "fallas": ["leche"], "rep": ["vacas", "balance_leche_QUE_2027", "balance_leche_QUE_2028", "balance_leche_QUE_2029"]}
-{"d": 4, "t": 0, "vk": 1, "ext": 136275, "e20": 44346, "vancj": 501744, "aporte": 246478, "cob": 0.655, "sost": 2041, "emp": 8.5, "fallas": [], "rep": []}

@@ -1,119 +1,126 @@
-import '@fontsource/public-sans/400.css';
-import '@fontsource/public-sans/600.css';
-import '@fontsource/public-sans/700.css';
+// Enrutador, navegación, selector de estrategia y buscador.
 import '@fontsource/eb-garamond/500.css';
 import '@fontsource/eb-garamond/600.css';
+import '@fontsource/public-sans/400.css';
+import '@fontsource/public-sans/500.css';
+import '@fontsource/public-sans/600.css';
+import '@fontsource/public-sans/700.css';
 import 'leaflet/dist/leaflet.css';
 import './style.css';
-import { $, $$, h, esc, state, setState, onState, leerURL, fijarRuta, escribirURL, sinAcento, enlace } from './util.js';
+import { $, h, state, leerEstado, elegir, alCambiar, PROPS, COLP, sinAcento, ruta } from './util.js';
 import { liberar } from './charts.js';
 
-const NAV = [
-  ['El proyecto', [['inicio', 'Resumen ejecutivo'], ['proposito', 'Por qué existe el proyecto']]],
-  ['El establecimiento', [['territorio', 'Territorio y diagnóstico'], ['mapa', 'Mapa interactivo'], ['agua', 'Agua']]],
-  ['La producción', [['actividades', 'Actividades productivas'], ['sistema', 'Cómo se integran las actividades'], ['huerta', 'Huerta y frutales'], ['avicola', 'Unidad avícola'], ['infraestructura', 'Infraestructura'], ['destino', 'Destino de la producción'], ['comercializacion', 'Comercialización']]],
-  ['Las propuestas', [['definitivo', 'Tres propuestas según el presupuesto'], ['comparador', 'Qué cambia entre A, B y C'], ['propuestas', 'Plan de cada propuesta']]],
-  ['Los números', [['inversiones', 'Inversión y financiación'], ['economia', 'Ingresos y rentabilidad'], ['transferencias', 'Aporte al seminario'], ['seminario', 'Gasto del seminario'], ['trabajo', 'Trabajo y empleo']]],
-  ['La ejecución', [['cronograma', 'Cronograma'], ['ejecucion', 'Plan de 2027'], ['riesgos', 'Riesgos y validaciones']]],
-  ['Consulta', [['presentacion', 'Presentación ejecutiva'], ['documentacion', 'Metodología, indicadores y fuentes'], ['suero', 'Anexo: suero de quesería']]]
+export const PAGINAS = [
+  { r: '', t: 'Inicio', m: () => import('./paginas/inicio.js') },
+  { r: 'proyecto', t: 'El proyecto', m: () => import('./paginas/proyecto.js') },
+  { r: 'predio', t: 'El predio', m: () => import('./paginas/predio.js') },
+  { r: 'produccion', t: 'Producción', m: () => import('./paginas/produccion.js') },
+  { r: 'estrategias', t: 'Estrategias', m: () => import('./paginas/estrategias.js') },
+  { r: 'economia', t: 'Economía', m: () => import('./paginas/economia.js') },
+  { r: 'riesgos', t: 'Riesgos', m: () => import('./paginas/riesgos.js') },
+  { r: 'implementacion', t: 'Implementación', m: () => import('./paginas/implementacion.js') },
+  { r: 'verificar', t: 'Verificar', m: () => import('./paginas/verificar.js') },
+  { r: 'presentacion', t: 'Presentación', m: () => import('./paginas/presentacion.js') },
 ];
-// rutas de publicaciones anteriores: llevan a la sección vigente equivalente
-const REDIR = { historial: 'definitivo', refinamiento: 'economia', comercial: 'comercializacion' };
-const MODS = {
-  inicio: () => import('./secciones/inicio.js'), proposito: () => import('./secciones/inicio.js'), comparador: () => import('./secciones/comparador.js'), propuestas: () => import('./secciones/propuestas.js'),
-  definitivo: () => import('./secciones/definitivo.js'), transferencias: () => import('./secciones/transferencias.js'),
-  territorio: () => import('./secciones/territorio.js'), mapa: () => import('./secciones/mapa.js'), sistema: () => import('./secciones/sistema.js'),
-  destino: () => import('./secciones/destino.js'), huerta: () => import('./secciones/huerta.js'), suero: () => import('./secciones/suero.js'), actividades: () => import('./secciones/actividades.js'), avicola: () => import('./secciones/avicola.js'), infraestructura: () => import('./secciones/infraestructura.js'),
-  agua: () => import('./secciones/agua.js'), comercializacion: () => import('./secciones/comercial.js'), trabajo: () => import('./secciones/trabajo.js'),
-  seminario: () => import('./secciones/seminario.js'), economia: () => import('./secciones/economia.js'), inversiones: () => import('./secciones/inversiones.js'), cronograma: () => import('./secciones/cronograma.js'),
-  riesgos: () => import('./secciones/riesgos.js'), ejecucion: () => import('./secciones/ejecucion.js'), presentacion: () => import('./secciones/presentacion.js'),
-  documentacion: () => import('./secciones/documentacion.js')
-};
-const TITULOS = Object.fromEntries(NAV.flatMap(g => g[1]));
-let D = null, limpiar = null, modActual = null, ctxActual = null;
+const OCULTAS = { actividad: () => import('./paginas/actividad.js'), guadua: () => import('./paginas/guadua.js') };
+let D = null, limpieza = null, render = 0;
 
-async function iniciar() {
-  D = await (await fetch('./data/proyecto.json', { cache: 'no-cache' })).json();   // revalida con el servidor: el código y los datos de una publicación llegan juntos
-  window.__D = D;
-  if (D.meta.recomendada && !/[?&]i=/.test(location.hash)) { state.impl = D.meta.recomendada; state.ref = D.meta.recomendada; }   // la propuesta recomendada abre por defecto
-  $('#fecha').textContent = D.meta.fecha.split('-').reverse().join('/');
-  // navegación lateral
-  const side = $('#side');
-  NAV.forEach(([g, items]) => side.append(h('div', { class: 'nav-g' }, h('div', { class: 'nav-gt' }, g), ...items.map(([id, t]) => h('a', { href: '#/' + id, 'data-id': id, class: 'nav-a' }, t)))));
-  $$('.nav-a', side).forEach(a => a.addEventListener('click', e => { e.preventDefault(); ir(a.dataset.id); cerrarMenu(); }));
-  $('#menu-btn').addEventListener('click', () => { const o = document.body.classList.toggle('menu-on'); $('#menu-btn').setAttribute('aria-expanded', o ? 'true' : 'false'); });
-  // selectores globales
-  const seg = $('#sel-impl');
-  D.orden.forEach(i => seg.append(h('button', { role: 'radio', 'data-i': i, title: D.impl[i].nombre, 'aria-label': `${i}. ${D.impl[i].nombre}`, onclick: () => setState({ impl: i }) }, h('b', {}, i), h('span', {}, D.impl[i].corto))));
-  const sa = $('#sel-anio'); D.meta.anios.forEach(y => sa.append(h('option', { value: y }, y)));
-  sa.addEventListener('change', () => setState({ anio: +sa.value }));
-  onState((st, p) => {
-    pintarGlobal();
-    if (!modActual) return;
-    if (modActual.actualiza) { modActual.actualiza(st, p, ctxActual); escribirURL(); }
-    else { const y = window.scrollY; render(true).then(() => window.scrollTo(0, y)); }
-  });
-  // buscador
-  armarBuscador();
-  window.addEventListener('hashchange', () => render());
-  render();
+function nav() {
+  const n = $('#nav'); n.innerHTML = '';
+  PAGINAS.forEach(pg => n.append(h('a', { href: `#/${pg.r}`, 'data-r': pg.r }, pg.t)));
+  $('#btn-menu').onclick = () => { const ab = n.classList.toggle('abierto'); $('#btn-menu').setAttribute('aria-expanded', String(ab)); };
 }
-function cerrarMenu() { document.body.classList.remove('menu-on'); $('#menu-btn').setAttribute('aria-expanded', 'false'); }
-function pintarGlobal() {
-  $$('#sel-impl button').forEach(b => { const on = b.dataset.i === state.impl; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
-  $('#sel-anio').value = state.anio;
+function selector() {
+  const s = $('#selprop'); s.innerHTML = '';
+  PROPS.forEach(p => s.append(h('button', { role: 'radio', 'aria-checked': String(state.p === p), 'data-p': p, title: `Ver la estrategia ${p}`, onclick: () => elegir(p),
+    onkeydown: e => { const k = PROPS.indexOf(p); if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const q = PROPS[(k + (e.key === 'ArrowRight' ? 1 : 2)) % 3]; elegir(q); $(`#selprop [data-p="${q}"]`).focus(); } } },
+  h('span', { class: 'l', style: `background:${COLP[p]}` }, p), h('span', { class: 'n' }, D.props[p].nombre))));
 }
-export function ir(seccion, sub = '', extra = {}) { location.hash = enlace(seccion, sub, extra).slice(1); }
-window.__ir = ir;
-async function render(mismo = false) {
-  const { seccion, sub, q } = leerURL();
-  const id = MODS[seccion] ? seccion : MODS[REDIR[seccion]] ? REDIR[seccion] : 'inicio';
-  fijarRuta(id, sub, Object.fromEntries([...q.entries()].filter(([k]) => !'icyr'.includes(k) || k.length > 1)));
-  pintarGlobal();
-  $$('.nav-a').forEach(a => a.classList.toggle('on', a.dataset.id === id));
-  if (limpiar) { try { limpiar(); } catch (e) { } limpiar = null; }
+function marcar() {
+  document.querySelectorAll('#selprop button').forEach(b => { b.setAttribute('aria-checked', String(b.dataset.p === state.p)); b.tabIndex = b.dataset.p === state.p ? 0 : -1; });
+}
+// rutas de la publicación anterior, para que los enlaces compartidos sigan funcionando
+const ALIAS = { mapa: 'predio', territorio: 'predio', comparador: 'estrategias', propuestas: 'estrategias', definitivo: 'estrategias', comercial: 'estrategias',
+  actividades: 'produccion', sistema: 'produccion', avicola: 'produccion', huerta: 'produccion', suero: 'produccion', agua: 'produccion?v=agua', destino: 'produccion?v=destino',
+  transferencias: 'economia', inversiones: 'economia?v=capital', trabajo: 'economia?v=empleo', cronograma: 'implementacion?v=calendario', ejecucion: 'implementacion',
+  infraestructura: 'implementacion?v=calendario', documentacion: 'verificar?v=descargas', seminario: 'proyecto', inicio: '' };
+function actualRuta() {
+  const r = location.hash.replace(/^#\/?/, '').split('?')[0], seg = r.split('/');
+  if (seg[0] in ALIAS) { const [nr, nq] = ALIAS[seg[0]].split('?'); const qs = new URLSearchParams(location.hash.split('?')[1] || ''); if (nq) nq.split('&').forEach(x => { const [k, v] = x.split('='); qs.set(k, v); });
+    history.replaceState(null, '', `#/${nr}${qs.toString() ? '?' + qs : ''}`); return [nr]; }
+  return seg;
+}
+async function mostrar() {
+  const yo = ++render; leerEstado(); marcar();
+  const [r, ...resto] = actualRuta();
+  let pg = PAGINAS.find(x => x.r === r), mod;
+  if (pg) mod = pg.m; else if (OCULTAS[r]) mod = OCULTAS[r]; else { pg = PAGINAS[0]; mod = pg.m; if (r) history.replaceState(null, '', '#/'); }
+  const activa = pg ? pg.r : 'produccion';
+  document.querySelectorAll('#nav a').forEach(a => { if (a.dataset.r === activa) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  $('#nav').classList.remove('abierto'); $('#btn-menu').setAttribute('aria-expanded', 'false');
+  const m = await mod(); if (yo !== render) return;
+  if (limpieza) { try { limpieza(); } catch (e) { } limpieza = null; }
   liberar();
   const main = $('#main'); main.innerHTML = '';
-  document.title = `${TITULOS[id] || 'Inicio'} · Plan Maestro Agroproductivo`;
-  try {
-    const m = await MODS[id]();
-    ctxActual = { D, seccion: id, sub, q, ir, main }; modActual = null;
-    const r = await m.render(main, ctxActual); modActual = m;
-    if (typeof r === 'function') limpiar = r;
-  } catch (e) {
-    console.error(e); main.append(h('div', { class: 'error' }, 'No se pudo mostrar esta sección: ' + e.message));
-  }
-  escribirURL();
-  if (!mismo) { window.scrollTo(0, 0); main.focus({ preventScroll: true }); }
+  const cont = h('div', { class: 'pag' + (m.ancha ? ' pag-ancha' : '') }); main.append(cont);
+  limpieza = await m.render(cont, { D, args: resto, q: new URLSearchParams(location.hash.split('?')[1] || '') }) || null;
+  const titulo = (pg && pg.r) ? pg.t : (r === 'actividad' ? 'Actividad' : r === 'guadua' ? 'Guadua' : '');
+  document.title = (titulo ? titulo + ' · ' : '') + 'Plan Maestro Agroproductivo · Seminario de Pedro Pablo Gómez';
+  const ancla = new URLSearchParams(location.hash.split('?')[1] || '').get('v');
+  if (ancla && document.getElementById(ancla)) document.getElementById(ancla).scrollIntoView(); else window.scrollTo(0, 0);
+  if (yo > 1) main.focus({ preventScroll: true });
 }
-// ---------------------------------------------------------------- buscador global
-function armarBuscador() {
-  const idx = [];
-  NAV.forEach(([g, items]) => items.forEach(([id, t]) => idx.push({ t, d: 'Sección · ' + g, ir: () => ir(id) })));
-  D.actividades.forEach(a => idx.push({ t: a.n, d: `Actividad · ${a.grupo}`, ir: () => ir('actividades', a.a) }));
-  D.instalaciones.filter(x => x.usada).forEach(x => idx.push({ t: x.n, d: 'Instalación u obra', ir: () => ir('infraestructura', x.k) }));
-  D.validaciones.forEach(v => idx.push({ t: v.n, d: 'Validación · ' + v.cuando, ir: () => ir('riesgos', '', { v: v.id }) }));
-  D.fuentes.forEach(f => idx.push({ t: f.t, d: 'Fuente · ' + f.tipo, ir: () => ir('documentacion') }));
-  Object.values(D.agro.especies).forEach(e => idx.push({ t: e.n, d: e.g === 'huerta' ? 'Especie de la huerta' : 'Especie frutal', ir: () => ir('huerta') }));
-  [['Efectivo externo', 'definitivo'], ['Transferencias al seminario', 'transferencias'], ['Cobertura institucional', 'transferencias'], ['Autoconsumo', 'transferencias'], ['Alternativas fuera de la selección', 'comparador'], ['Oportunidades futuras', 'definitivo'], ['Limitaciones', 'definitivo'], ['Decisiones condicionadas', 'propuestas'], ['Etapas del plan', 'propuestas'], ['Escenarios adversos', 'riesgos'], ['Costo laboral formal', 'trabajo'], ['Densidad de pollos', 'avicola'], ['Agrocalidad', 'avicola'], ['Resolución 0286', 'avicola'], ['Resolución 0287', 'avicola'], ['Tilapia y estanques', 'agua'], ['Balance de agua', 'agua'],
-   ['Red comercial', 'comercializacion'], ['Matriz de precios', 'comercializacion'], ['Locales propios', 'comercializacion'], ['Logística y flete contratado', 'comercializacion'], ['Consumo por persona y mercado potencial', 'comercializacion'], ['Gasto del seminario', 'seminario'], ['Destino de la producción', 'destino'], ['Mermas y subproductos', 'destino'], ['Ventas condicionadas', 'destino'], ['Seminaristas, ingresos y egresos', 'seminario'], ['Puestos de trabajo', 'trabajo'], ['Caja mensual', 'economia'], ['Gantt', 'cronograma'], ['Estrés de precios', 'riesgos'], ['Vista 3D del relieve', 'mapa'], ['Fotos de campo', 'territorio'], ['Guadua', 'avicola'], ['Diccionario de indicadores', 'documentacion'], ['Metodología del modelo', 'documentacion'], ['Calendario de siembra', 'huerta'], ['Mapa de sectores de la huerta', 'huerta'], ['Precios por especie', 'huerta'], ['Árboles frutales existentes', 'huerta'], ['Suero de quesería: oportunidad futura', 'suero']]
-    .forEach(([t, s]) => idx.push({ t, d: 'Tema', ir: () => ir(s) }));
-  const inp = $('#buscar'), res = $('#buscar-res'); let sel = -1, lista = [];
-  const pintar = () => {
-    const q = sinAcento(inp.value.trim()); if (q.length < 2) { res.hidden = true; return; }
-    lista = idx.filter(x => sinAcento(x.t + ' ' + x.d).includes(q)).slice(0, 12); sel = -1;
-    res.innerHTML = ''; res.hidden = lista.length === 0;
-    lista.forEach((x, i) => res.append(h('div', { class: 'sr', role: 'option', 'data-i': i, onmousedown: e => { e.preventDefault(); x.ir(); inp.value = ''; res.hidden = true; } }, h('b', {}, x.t), h('span', {}, x.d))));
-  };
-  inp.addEventListener('input', pintar);
+// ---------------- buscador
+let INDICE = [];
+function indice() {
+  const I = [];
+  const add = (t, d, r, kw = '') => I.push({ t, d, r, k: sinAcento(t + ' ' + d + ' ' + kw) });
+  [['Qué es el proyecto', 'Inicio', '', 'proposito seminario'], ['La comunidad y su gasto', 'El proyecto', 'proyecto?v=necesidad', 'gasto seminaristas'], ['Recursos con que cuenta', 'El proyecto', 'proyecto?v=recursos', 'agua bomba trabajadores'],
+   ['Mapa del predio', 'El predio', 'predio', 'mapa capas bosque riberas'], ['Incompatibilidades territoriales', 'El predio', 'predio?v=pendientes', 'bosque camino reservorio albarrada'],
+   ['Fotografías de las recorridas', 'El predio', 'predio?v=fotos', 'fotos'], ['Relieve en 3D', 'El predio', 'predio?v=relieve', 'tridimensional'],
+   ['Cómo se relacionan las actividades', 'Producción', 'produccion', 'sistema diagrama insumos'], ['Destino de la producción', 'Producción', 'produccion?v=destino', 'balance autoconsumo venta'],
+   ['Guadua y crecimiento condicionado', 'Producción', 'guadua', 'culmos piezas caña regla'], ['Las tres estrategias', 'Estrategias', 'estrategias', 'A B C comparacion'],
+   ['Qué obtiene la Orden con más capital', 'Estrategias', 'estrategias?v=comparar', 'rentabilidad incremental'], ['Alternativas complementarias', 'Estrategias', 'estrategias?v=alternativas', 'piloto respaldo lecheria'],
+   ['De la facturación a la transferencia', 'Economía', 'economia', 'cascada excedente'], ['Cuánto aporta la Orden y cuándo', 'Economía', 'economia?v=capital', 'efectivo externo aporte'],
+   ['Cobertura a lo largo del tiempo', 'Economía', 'economia?v=cobertura', 'cobertura acumulada'], ['Empleo', 'Economía', 'economia?v=empleo', 'puestos trabajo'],
+   ['Escenarios adversos', 'Riesgos', 'riesgos', '23 escenarios robustez'], ['Validaciones antes de invertir', 'Implementación', 'implementacion', 'permisos condiciones'],
+   ['Calendario de obras e inversiones', 'Implementación', 'implementacion?v=calendario', 'cronograma gantt'], ['Diccionario de indicadores', 'Verificar', 'verificar', 'definiciones formulas'],
+   ['Parámetros y certidumbre', 'Verificar', 'verificar?v=parametros', 'supuestos fuentes'], ['Datos anuales completos', 'Verificar', 'verificar?v=datos', 'series tablas'],
+   ['Descargas', 'Verificar', 'verificar?v=descargas', 'excel documento presentacion'], ['Pruebas del modelo', 'Verificar', 'verificar?v=pruebas', 'regresion'], ['Presentación ejecutiva', 'Presentación', 'presentacion', 'diapositivas']]
+    .forEach(([t, d, r, kw]) => add(t, d, r, kw));
+  Object.values(D.actividades_def).forEach(a => add(a.n, 'Actividad · ' + a.grupo, 'actividad/' + a.a, a.a));
+  D.glosario.forEach(g => add(g.n, 'Indicador', 'verificar?v=g-' + g.k, g.d));
+  D.validaciones.forEach(v => add(v.tema, 'Validación · ' + v.etapa, 'implementacion?v=val-' + v.n, v.que));
+  D.escenarios.lista.forEach(e => add(e.nombre, 'Escenario adverso', 'riesgos?v=esc-' + e.k, e.grupo_n));
+  D.alternativas.forEach(a => add(a.nombre, 'Alternativa', 'estrategias?v=alt-' + a.id, a.que));
+  return I;
+}
+function buscador() {
+  const inp = $('#buscar'), res = $('#buscar-res'); let sel = -1, items = [];
+  const cerrar = () => { res.hidden = true; inp.setAttribute('aria-expanded', 'false'); sel = -1; };
+  const ir = it => { cerrar(); inp.value = ''; const [r, q] = it.r.split('?'); const qs = new URLSearchParams(q || ''); qs.set('p', state.p); location.hash = `#/${r}?${qs}`; };
+  inp.addEventListener('input', () => {
+    const q = sinAcento(inp.value.trim()); res.innerHTML = '';
+    if (q.length < 2) return cerrar();
+    const pal = q.split(/\s+/); items = INDICE.filter(x => pal.every(w => x.k.includes(w))).slice(0, 12);
+    if (!items.length) res.append(h('div', { class: 'br' }, 'Sin resultados.'));
+    items.forEach((it, k) => res.append(h('a', { class: 'br', role: 'option', id: 'br' + k, href: '#', onclick: e => { e.preventDefault(); ir(it); } }, it.t, h('span', {}, it.d))));
+    res.hidden = false; inp.setAttribute('aria-expanded', 'true');
+  });
   inp.addEventListener('keydown', e => {
     if (res.hidden) return;
-    if (e.key === 'ArrowDown') { sel = Math.min(sel + 1, lista.length - 1); e.preventDefault(); }
-    else if (e.key === 'ArrowUp') { sel = Math.max(sel - 1, 0); e.preventDefault(); }
-    else if (e.key === 'Enter') { const x = lista[Math.max(sel, 0)]; if (x) { x.ir(); inp.value = ''; res.hidden = true; } }
-    else if (e.key === 'Escape') { res.hidden = true; }
-    $$('.sr', res).forEach((r, i) => r.classList.toggle('on', i === sel));
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(0, Math.min(items.length - 1, sel + (e.key === 'ArrowDown' ? 1 : -1))); res.querySelectorAll('.br').forEach((b, k) => b.classList.toggle('on', k === sel)); inp.setAttribute('aria-activedescendant', 'br' + sel); }
+    if (e.key === 'Enter' && items[Math.max(0, sel)]) { e.preventDefault(); ir(items[Math.max(0, sel)]); }
+    if (e.key === 'Escape') cerrar();
   });
-  inp.addEventListener('blur', () => setTimeout(() => res.hidden = true, 150));
+  document.addEventListener('click', e => { if (!e.target.closest('.buscar')) cerrar(); });
 }
-leerURL(); iniciar();
+async function iniciar() {
+  D = await fetch('./data/proyecto.json').then(r => r.json());
+  leerEstado(); nav(); selector(); marcar(); INDICE = indice(); buscador();
+  window.addEventListener('hashchange', mostrar);
+  alCambiar(() => mostrar());
+  await mostrar();
+}
+iniciar().catch(e => { $('#main').innerHTML = '<div class="cargando">No se pudo cargar el plan. Recargá la página.</div>'; console.error(e); });
+export { ruta };

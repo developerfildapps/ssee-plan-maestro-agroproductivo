@@ -4,30 +4,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Plan Maestro Agroproductivo · Seminario de Pedro Pablo Gómez</title>
-<meta name="description" content="Plan Maestro Agroproductivo del Seminario de Pedro Pablo Gómez, Orden de San Elías, Manabí, Ecuador. Territorio, producción, tres propuestas según el presupuesto, inversión, aporte al seminario y cronograma.">
+<meta name="description" content="Plan Maestro Agroproductivo del Seminario de Pedro Pablo Gómez de la Orden de San Elías, en Jipijapa, Manabí: producción propia de alimentos, trabajo y sostenimiento económico de largo plazo, con tres estrategias según el capital disponible.">
 <meta name="theme-color" content="#1f3d2b">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231f3d2b'/%3E%3Cpath d='M14 44c10-2 16-10 18-24 2 14 8 22 18 24' stroke='%23e8dcc0' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='18' r='4' fill='%23b8913a'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231f3d2b'/%3E%3Cpath d='M14 44c10-2 16-10 18-24 2 14 8 22 18 24' stroke='%23e8dcc0' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='18' r='4' fill='%23a87f2a'/%3E%3C/svg%3E">
 </head>
 <body>
 <a class="skip" href="#main">Ir al contenido</a>
 <header class="top">
-  <button class="menu-btn" id="menu-btn" aria-label="Abrir el menú" aria-expanded="false">☰</button>
-  <a class="brand" href="#/inicio"><span class="brand-t">Plan Maestro Agroproductivo</span><span class="brand-s">Seminario de Pedro Pablo Gómez · Orden de San Elías</span></a>
-  <div class="global" role="group" aria-label="Selección global">
-    <div class="seg" id="sel-impl" role="radiogroup" aria-label="Propuesta"></div>
-    <label class="anio">Año <select id="sel-anio" aria-label="Año"></select></label>
-  </div>
-  <div class="search">
-    <input id="buscar" type="search" placeholder="Buscar en el proyecto" aria-label="Buscar en el proyecto" autocomplete="off">
-    <div id="buscar-res" class="search-res" role="listbox" hidden></div>
+  <div class="top-in">
+    <a class="brand" href="#/"><span class="brand-t">Plan Maestro Agroproductivo</span><span class="brand-s">Seminario de Pedro Pablo Gómez · Orden de San Elías</span></a>
+    <button class="btn-menu" id="btn-menu" aria-expanded="false" aria-controls="nav">Menú</button>
+    <nav class="nav" id="nav" aria-label="Secciones del plan"></nav>
   </div>
 </header>
-<div class="layout">
-  <nav class="side" id="side" aria-label="Secciones"></nav>
-  <main id="main" tabindex="-1"><div class="cargando">Cargando el proyecto…</div></main>
+<div class="contexto">
+  <div class="ctx-in">
+    <span class="ctx-lbl" id="ctx-lbl">Estrategia que estás viendo</span>
+    <div class="selprop" id="selprop" role="radiogroup" aria-labelledby="ctx-lbl"></div>
+    <span class="ctx-periodo">Horizonte 2027-2051 · régimen 2042-2051</span>
+    <div class="buscar" role="search">
+      <label class="oculto" for="buscar">Buscar en el plan</label>
+      <input id="buscar" type="search" role="combobox" aria-autocomplete="list" placeholder="Buscar en el plan" autocomplete="off" aria-controls="buscar-res" aria-expanded="false">
+      <div id="buscar-res" class="buscar-res" role="listbox" hidden></div>
+    </div>
+  </div>
 </div>
-<footer class="foot-site">
-  <p>Actualizado el <span id="fecha"></span>. Las cifras son proyecciones del modelo del proyecto, no resultados obtenidos. <a href="#/documentacion">Metodología, indicadores y fuentes</a>.</p>
+<main id="main" tabindex="-1"><div class="cargando">Cargando el plan…</div></main>
+<footer class="pie-sitio">
+  <div class="in">
+    <p>Plan Maestro Agroproductivo del Seminario de Pedro Pablo Gómez. Orden de San Elías, Jipijapa, Manabí, Ecuador.</p>
+    <p>Las cifras son proyecciones del modelo del proyecto, no resultados obtenidos. <a href="#/verificar">Cómo se calculan</a> · <a href="#/verificar?v=descargas">Descargas</a></p>
+  </div>
 </footer>
 <script type="module" src="/src/main.js"></script>
 </body>

@@ -1,7 +1,0 @@
-{"tag": "c5_base", "base": "A23_c5.json", "ext": 138548, "e20": 20542, "e25": -109479, "vancj": 365682, "aporte": 235922, "cob": 0.627, "sost": 2041, "emp": 8.7, "fallas": [], "rep": []}
-{"tag": "c5_cer1", "base": "A23_c5.json", "ext": 101885, "e20": 18596, "e25": -109999, "vancj": 358397, "aporte": 235922, "cob": 0.627, "sost": 2041, "emp": 8.7, "fallas": [], "rep": []}
-{"tag": "c5_cer2", "base": "A23_c5.json", "ext": 77685, "e20": 21280, "e25": -106018, "vancj": 356227, "aporte": 237505, "cob": 0.631, "sost": 2041, "emp": 8.7, "fallas": [], "rep": []}
-{"tag": "A24_c7", "base": "A24.json", "ext": 77185, "e20": 137216, "e25": 9918, "vancj": 472163, "aporte": 261505, "cob": 0.695, "sost": 2041, "emp": 8.7, "fallas": [], "rep": []}
-{"tag": "c5_cer3", "base": "A23_c5.json", "ext": 77685, "e20": 21325, "e25": -104757, "vancj": 351707, "aporte": 238143, "cob": 0.633, "sost": 2041, "emp": 8.7, "fallas": ["aprendizaje_CHP_2040"], "rep": []}
-{"tag": "c5_cer2_lech1", "base": "A23_c5.json", "ext": 77685, "e20": 21764, "e25": -105116, "vancj": 355515, "aporte": 237919, "cob": 0.632, "sost": 2041, "emp": 8.7, "fallas": [], "rep": []}
-{"tag": "c5_cer2_lechm1", "base": "A23_c5.json", "ext": 77685, "e20": 19156, "e25": -108602, "vancj": 355696, "aporte": 237505, "cob": 0.631, "sost": 2041, "emp": 8.7, "fallas": [], "rep": []}

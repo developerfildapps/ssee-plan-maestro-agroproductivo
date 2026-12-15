@@ -1,5 +1,0 @@
-{"src": "A22m0.json", "esc": "central", "d": 1, "ext": 100185, "e20": 123454, "vancj": 468594, "aporte": 259922, "cob": 0.691, "sost": 2041, "fallas": [], "rep": []}
-{"src": "A22m0.json", "esc": "central", "d": 2, "ext": 100185, "e20": 115531, "vancj": 445211, "aporte": 262988, "cob": 0.699, "sost": 2041, "fallas": ["aprendizaje_POC_2040"], "rep": []}
-{"src": "A23.json", "esc": "cana5", "d": 1, "ext": 101885, "e20": 12703, "vancj": 342383, "aporte": 238988, "cob": 0.635, "sost": 2041, "fallas": ["aprendizaje_POC_2040"], "rep": []}
-{"src": "A23.json", "esc": "cana5", "d": 2, "ext": 116911, "e20": 15221, "vancj": 337242, "aporte": 242122, "cob": 0.644, "sost": 2041, "fallas": ["aprendizaje_POC_2040", "aprendizaje_MAN_2040"], "rep": []}
-{"src": "A23.json", "esc": "inversion120", "d": 1, "ext": 93128, "e20": 79128, "vancj": 408808, "aporte": 259764, "cob": 0.69, "sost": 2041, "fallas": ["aprendizaje_POC_2040"], "rep": []}

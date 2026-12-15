@@ -1,0 +1,59 @@
+import { h, fmt, usd, pct, ruta, ANIOS, cabecera, bloque, kpi, aviso, mas, tabla, p as P, lista } from '../util.js';
+import { figura, ejeUSD, ejeAnios, COL } from '../charts.js';
+import { siguiente } from './comun.js';
+
+export function render(el, { D }) {
+  const M = D.meta, dm = D.demografia, pa = dm.param, an = dm.central.anual;
+  el.append(cabecera('El proyecto', 'La institución, su necesidad y sus recursos',
+    'Antes de las cifras: quién es la Orden, cuánto gasta la comunidad del seminario, con qué cuenta para producir y qué límites se fijó.'));
+
+  el.append(bloque('institucion', 'La institución',
+    P('La Orden de San Elías forma sacerdotes en el Seminario de Pedro Pablo Gómez, en el sitio San Plácido, parroquia Pedro Pablo Gómez, cantón Jipijapa, provincia de Manabí, Ecuador. El seminario está dentro de un predio propio.'),
+    P(`Hoy viven en el seminario ${pa.seminaristas0} seminaristas y ${pa.padres} padres. La Orden prevé el ingreso de ${pa.ingreso} seminaristas por año y una formación de ${pa.duracion} años.`)));
+
+  const gasto = M.gasto_serie;
+  el.append(bloque('necesidad', 'La necesidad: un gasto que crece',
+    P(`La Orden estima un gasto de ${usd(pa.gasto_mes)} por persona y por mes durante ${pa.meses} meses: ${usd(pa.gasto_persona)} por persona y por año. En diciembre la casa queda vacía por vacaciones.`),
+    P(`Con los ingresos previstos, la comunidad pasa de 20 personas a ${fmt(an.seminaristas[24] + an.padres[24])} en régimen, y el gasto anual de ${usd(M.gasto_actual)} a un promedio de ${usd(M.gasto_regimen)} entre 2042 y 2051.`),
+    figura({ titulo: 'Gasto anual de la comunidad del seminario', sub: '2027-2051 · USD por año · igual para las tres estrategias', fuente: 'Fuente: datos de la Orden y proyección demográfica del proyecto.',
+      concl: 'El gasto se estabiliza cuando se completan las nueve cohortes de formación.',
+      datos: { cols: ['Año', 'Gasto (USD)', 'Seminaristas', 'Padres'], filas: ANIOS.map((a, k) => [String(a), gasto[k], an.seminaristas[k], an.padres[k]]) } },
+    { xAxis: ejeAnios(ANIOS), yAxis: ejeUSD(), legend: { show: false }, series: [{ name: 'Gasto', type: 'bar', data: gasto, itemStyle: { color: COL.tierra }, barMaxWidth: 22 }] }),
+    mas('Supuestos demográficos', lista(dm.supuestos))));
+
+  el.append(bloque('recursos', 'Los recursos con que cuenta',
+    h('div', { class: 'grid2' },
+      h('div', { class: 'tarjeta acento' }, h('h3', {}, 'Tierra'),
+        P(`${fmt(D.territorio.total_ha, 2)} ha medidas en el levantamiento topográfico de 2025. La mayor parte es bosque, vegetación secundaria, laderas fuertes y riberas. La tierra abierta apta para cultivos anuales suma 7,3 ha: 1,9 ha de plano junto al núcleo, 4,4 ha de ladera abierta y 1,0 ha en el borde del bajo.`),
+        h('a', { href: ruta('predio') }, 'Ver el predio')),
+      h('div', { class: 'tarjeta acento' }, h('h3', {}, 'Agua'),
+        P('La bomba existente de 2 HP llena en unas 3 horas dos tanques que suman 10.000 litros. El predio admite nuevas perforaciones y lo cruza un arroyo casi permanente.'),
+        P('El agua está comprobada. Lo que falta definir es dónde van los reservorios y la albarrada previstos.'),
+        h('a', { href: ruta('produccion', { v: 'agua' }) }, 'Ver el balance de agua')),
+      h('div', { class: 'tarjeta acento' }, h('h3', {}, 'Trabajo'),
+        P(`${M.orden_personas} personas de la Orden trabajan en la explotación: ${fmt(M.jornales_orden)} jornales por año. Su trabajo se valora a ${usd(M.jornal)} por jornal, igual que el jornal contratado. No se lo considera gratuito ni ilimitado.`),
+        P('La transformación (preservado de caña, faena, chacinados, maní) y la venta usan personal contratado.')),
+      h('div', { class: 'tarjeta acento' }, h('h3', {}, 'Capital'),
+        P('La Orden decide cuánto autoriza: USD 100.000, 200.000 o 300.000 según la estrategia. El capital se aporta a medida que la explotación lo necesita, no todo al comienzo.'),
+        h('a', { href: ruta('economia', { v: 'capital' }) }, 'Ver cuándo aporta la Orden')))));
+
+  el.append(bloque('limites', 'Los límites que se fijó la Orden',
+    lista([
+      'El bosque del bloque sur se conserva. Solo el sitio de granjas, si la Orden lo autoriza, requeriría intervenir una parte.',
+      'Todo lo que se vende es producción propia o transformación de producción propia. No hay compra y reventa.',
+      'La caña que se usa en obras propias no se cuenta además como caña vendida.',
+      'La mano de obra de la Orden tiene un costo y un tope. Los ahorros en alimentos no se cuentan como ingresos de dinero.',
+      'La tecnificación no tiene como fin reemplazar trabajadores.']),
+    aviso('', 'El plan cubre una parte del gasto. Ninguna estrategia cubre todo: en régimen, A cubre ', pct(D.props.A.ind.cobT), ' y B y C cubren ', pct(D.props.B.ind.cobT), '.')));
+
+  el.append(bloque('posibilidades', 'Qué permite el predio',
+    h('div', { class: 'grid3' },
+      tarj('Guadua', 'Ocupa laderas fuertes, riberas y el bajo, donde no hay cultivos anuales. Da caña para vender preservada y para las obras propias.'),
+      tarj('Cultivos y frutales', 'Maíz, arroz, maní, fréjol, plátano, yuca y frutales en la tierra abierta. Café bajo sombra y cacao con riego en la vegetación secundaria.'),
+      tarj('Huerta, apicultura y tilapia', 'Huerta con riego para el seminario, colmenas en el borde del bosque y estanques de tilapia en el bajo.'),
+      tarj('Granjas condicionadas', 'Pollos parrilleros, cerdos de ciclo completo y chacinados, en un sitio alejado del seminario y de Lepanto, solo si se cumplen las condiciones de la regla de crecimiento.'),
+      tarj('Alimentos para la casa', 'Huevos, hortalizas, frutas, granos, miel, pescado y carne para el comedor del seminario.'),
+      tarj('Trabajo para la zona', 'Puestos contratados en la producción, la transformación y la venta.')),
+    siguiente(['El predio', 'Mapa, superficies, relieve y fotos', 'predio'], ['Producción', 'Cómo se relacionan las actividades', 'produccion'], ['Estrategias', 'Las tres opciones de inversión', 'estrategias'])));
+}
+const tarj = (t, d) => h('div', { class: 'tarjeta' }, h('h3', {}, t), P(d));

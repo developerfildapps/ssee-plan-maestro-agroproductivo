@@ -1,15 +1,14 @@
 {
   "name": "ssee-plan-maestro-agroproductivo",
   "private": true,
-  "version": "30.0.0",
+  "version": "1.0.0",
   "type": "module",
   "description": "Plan Maestro Agroproductivo del Seminario de Pedro Pablo Gómez, Orden de San Elías: plataforma web",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node tests/datos.test.mjs && node tests/comercial.test.mjs && node tests/simuladores.test.mjs && node tests/definitivo.test.mjs && node tests/vigente.test.mjs",
-    "test:planillas": "python3 tests/planillas.py"
+    "test": "node tests/datos.test.mjs"
   },
   "dependencies": {
     "@fontsource/eb-garamond": "^5.0.0",
@@ -19,6 +18,7 @@
     "three": "^0.160.0"
   },
   "devDependencies": {
+    "axe-core": "^4.14.1",
     "vite": "^5.4.0"
   }
 }

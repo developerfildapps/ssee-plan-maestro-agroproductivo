@@ -1,1 +1,0 @@
-[{"id": "B3_HUEpiso", "escala": {"HUE": 0.38333333333333336}}, {"id": "B3_umbral300k", "p18": {"umbral_responsable": 300000.0}}, {"id": "B3_PRE0_PRES0", "escala": {"PRE": 0.0}, "fix": {"PRES": null}}, {"id": "B3_p90", "stress": {"f_precio": 0.9}}, {"id": "B3_costo115", "stress": {"f_costo": 1.15}}]

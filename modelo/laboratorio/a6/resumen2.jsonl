@@ -1,3 +1,0 @@
-{"plan": "f_AR.json", "estres": {}, "ext": 78663, "e20": 143603, "e25": 14861, "vancj": 484765, "aporte": 259945, "cob": 0.691, "sost": 2041, "orden_pers": 24.6, "pagos_agro": 0.57, "pagos_agroind": 0.09, "pagos_com": 8.0, "valor_jornal": 43.8, "fallas": []}
-{"plan": "f_BR.json", "estres": {}, "ext": 177596, "e20": 102316, "e25": -59311, "vancj": 595149, "aporte": 249828, "cob": 0.6641, "sost": 2039, "orden_pers": 25.0, "pagos_agro": 0.92, "pagos_agroind": 0.11, "pagos_com": 8.0, "valor_jornal": 42.5, "fallas": []}
-{"plan": "f_C7.json", "estres": {}, "ext": 287048, "e20": 193740, "e25": 4777, "vancj": 725813, "aporte": 253591, "cob": 0.6741, "sost": 2038, "orden_pers": 23.0, "pagos_agro": 0.01, "pagos_agroind": 0.0, "pagos_com": 7.0, "valor_jornal": 46.6, "fallas": []}
