@@ -5,23 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Plan Maestro Agroproductivo · Seminario de Pedro Pablo Gómez</title>
 <meta name="description" content="Plan Maestro Agroproductivo del Seminario de Pedro Pablo Gómez de la Orden de San Elías, en Jipijapa, Manabí: producción propia de alimentos, trabajo y sostenimiento económico de largo plazo, con tres estrategias según el capital disponible.">
-<meta name="theme-color" content="#1f3d2b">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231f3d2b'/%3E%3Cpath d='M14 44c10-2 16-10 18-24 2 14 8 22 18 24' stroke='%23e8dcc0' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='18' r='4' fill='%23a87f2a'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0B3440">
+<link rel="icon" href="marca.svg" type="image/svg+xml">
 </head>
 <body>
 <a class="skip" href="#main">Ir al contenido</a>
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="#/"><span class="brand-t">Plan Maestro Agroproductivo</span><span class="brand-s">Seminario de Pedro Pablo Gómez · Orden de San Elías</span></a>
+    <a class="marca" href="#/"><img src="marca.svg" alt="" width="30" height="30"><span class="marca-t"><b>Plan Maestro Agroproductivo</b><span>Seminario de Pedro Pablo Gómez, Orden de San Elías</span></span></a>
     <button class="btn-menu" id="btn-menu" aria-expanded="false" aria-controls="nav">Menú</button>
     <nav class="nav" id="nav" aria-label="Secciones del plan"></nav>
   </div>
 </header>
 <div class="contexto">
   <div class="ctx-in">
-    <span class="ctx-lbl" id="ctx-lbl">Estrategia que estás viendo</span>
+    <span class="ctx-lbl" id="ctx-lbl">Estrategia en vista</span>
     <div class="selprop" id="selprop" role="radiogroup" aria-labelledby="ctx-lbl"></div>
-    <span class="ctx-periodo">Horizonte 2027-2051 · régimen 2042-2051</span>
+    <div class="ctx-hor" id="ctx-hor" aria-hidden="true"></div>
     <div class="buscar" role="search">
       <label class="oculto" for="buscar">Buscar en el plan</label>
       <input id="buscar" type="search" role="combobox" aria-autocomplete="list" placeholder="Buscar en el plan" autocomplete="off" aria-controls="buscar-res" aria-expanded="false">
@@ -32,8 +32,8 @@
 <main id="main" tabindex="-1"><div class="cargando">Cargando el plan…</div></main>
 <footer class="pie-sitio">
   <div class="in">
-    <p>Plan Maestro Agroproductivo del Seminario de Pedro Pablo Gómez. Orden de San Elías, Jipijapa, Manabí, Ecuador.</p>
-    <p>Las cifras son proyecciones del modelo del proyecto, no resultados obtenidos. <a href="#/verificar">Cómo se calculan</a> · <a href="#/verificar?v=descargas">Descargas</a></p>
+    <div class="c1"><b>Plan Maestro Agroproductivo</b><p>Seminario de Pedro Pablo Gómez. Orden de San Elías, Jipijapa, Manabí, Ecuador.</p></div>
+    <div class="c2"><p>Horizonte 2027 a 2051. Régimen: promedio de 2042 a 2051. Las cifras son proyecciones del modelo del proyecto y no resultados obtenidos.</p><p><a href="#/verificar">Cómo se calculan</a>. <a href="#/verificar?v=descargas">Descargas</a>.</p></div>
   </div>
 </footer>
 <script type="module" src="/src/main.js"></script>

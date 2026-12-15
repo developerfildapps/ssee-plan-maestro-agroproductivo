@@ -9,15 +9,15 @@ export async function montar(el, D) {
   const T = await fetch('./data/terreno.json').then(r => r.json());
   const ex = h('input', { type: 'range', min: 1, max: 5, step: .5, value: 2.5, id: 'exag' }), out = h('output', { for: 'exag' }, '2,5×');
   const modo = h('select', { 'aria-label': 'Color del relieve' }, h('option', { value: 'uso' }, 'Color por uso de la tierra'), h('option', { value: 'alt' }, 'Color por altura'), h('option', { value: 'src' }, 'Color por fuente del dato'));
-  const barra = h('div', { style: 'position:absolute;left:10px;top:10px;z-index:2;background:rgba(255,255,255,.92);padding:8px 10px;border-radius:6px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:14px' },
+  const barra = h('div', { class: 'v3-barra' },
     h('label', { for: 'exag' }, 'Exageración vertical '), ex, out, modo);
-  const pie = h('div', { style: 'position:absolute;left:10px;bottom:10px;right:10px;z-index:2;background:rgba(255,255,255,.92);padding:6px 10px;border-radius:6px;font-size:13px' },
-    'Arrastrá para girar, rueda o dos dedos para acercar. Volúmenes naranjas: secciones de galpón del diseño del sitio. Cilindro blanco: seminario. Cilindro negro: obra de Lepanto. Color por fuente: azul, levantamiento; ocre, relieve estimado.');
+  const pie = h('div', { class: 'v3-pie' },
+    'Arrastrá para girar, rueda o dos dedos para acercar. Volúmenes de borde blanco: secciones de galpón del diseño del sitio, proyectadas. Cilindro blanco: seminario. Cilindro negro: obra de Lepanto. Color por fuente: azul, levantamiento; ocre, relieve estimado.');
   el.append(barra, pie);
   const W = el.clientWidth, H = el.clientHeight;
   const ren = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); ren.setPixelRatio(Math.min(2, devicePixelRatio)); ren.setSize(W, H); el.prepend(ren.domElement);
   ren.domElement.setAttribute('role', 'img'); ren.domElement.setAttribute('aria-label', 'Relieve tridimensional del predio coloreado por uso de la tierra');
-  const esc = new THREE.Scene(); esc.background = new THREE.Color('#ece6d8');
+  const esc = new THREE.Scene(); esc.background = new THREE.Color('#E9ECE7');
   const cam = new THREE.PerspectiveCamera(45, W / H, 1, 8000); const ctl = new OrbitControls(cam, ren.domElement); ctl.enableDamping = true;
   esc.add(new THREE.HemisphereLight(0xffffff, 0x8b7d5a, 1.1)); const sol = new THREE.DirectionalLight(0xffffff, 1.4); sol.position.set(-600, 900, 400); esc.add(sol);
   const z = b64(T.z_dm, Int16Array), cl = b64(T.clase, Uint8Array), src = b64(T.fuente, Uint8Array), nx = T.nx, ny = T.ny, d = T.d;
@@ -31,15 +31,15 @@ export async function montar(el, D) {
   const pintar = (exag, m) => {
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
       const k = j * nx + i, v = z[k]; pos[k * 3] = i * d - cx; pos[k * 3 + 1] = v > 0 ? (v / 10 - zmin) * exag : 0; pos[k * 3 + 2] = -(j * d - cy);
-      let c; if (m === 'alt') { const t = v > 0 ? (v / 10 - zmin) / (zmax - zmin) : 0; c = new THREE.Color().setHSL(.28 - .22 * t, .45, .32 + .35 * t); }
-      else if (m === 'src') c = new THREE.Color(src[k] === 1 ? '#2f6f9f' : src[k] === 2 ? '#a87f2a' : '#cccccc');
-      else { const g = GR[T.clases[cl[k] - 1]]; c = new THREE.Color(g ? GRUPOS[g][1] : '#b9b2a2'); }
+      let c; if (m === 'alt') { const t = v > 0 ? (v / 10 - zmin) / (zmax - zmin) : 0; c = new THREE.Color('#1A1F24').lerp(new THREE.Color('#E3E6E1'), t * .85 + .1); }
+      else if (m === 'src') c = new THREE.Color(src[k] === 1 ? '#2A86B8' : src[k] === 2 ? '#C2872A' : '#D5D9D3');
+      else { const g = GR[T.clases[cl[k] - 1]]; c = new THREE.Color(g ? GRUPOS[g][1] : '#A7A99E'); }
       col[k * 3] = c.r; col[k * 3 + 1] = c.g; col[k * 3 + 2] = c.b;
     }
     geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true; geo.computeVertexNormals();
     grupo.clear();
     D.avicola.terr.galpones.forEach(g => { const hz = altura(g.cx, g.cy); if (hz === null) return;
-      const bx = new THREE.Mesh(new THREE.BoxGeometry(12, 4 * exag, g.L), new THREE.MeshLambertMaterial({ color: '#ea580c' }));
+      const bx = new THREE.Mesh(new THREE.BoxGeometry(12, 4 * exag, g.L), new THREE.MeshLambertMaterial({ color: '#F4F5F2' }));
       bx.position.set(g.cx - T.E0 - cx, (hz - zmin) * exag + 2 * exag, -(g.cy - T.N0 - cy)); bx.rotation.y = -(+D.avicola.terr.az) * Math.PI / 180; grupo.add(bx); });
     [[550383.9, 9817167.5, '#ffffff'], [550169.3, 9817403.1, '#111111']].forEach(([E, N, c]) => { const hz = altura(E, N); if (hz === null) return;
       const s = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 12 * exag, 12), new THREE.MeshLambertMaterial({ color: c })); s.position.set(E - T.E0 - cx, (hz - zmin) * exag + 6 * exag, -(N - T.N0 - cy)); grupo.add(s); });

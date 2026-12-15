@@ -1,49 +1,65 @@
-import { h, fmt, usd, state, ruta, ANIOS, COLP, cabecera, bloque, tabla, aviso, mas, p as P, lista, mesTxt } from '../util.js';
-import { figura, COL } from '../charts.js';
+import { h, s, fmt, usd, state, ruta, COLP, apertura, bloque, tabla, mas, prosa, margen, nota, listaReglada, mesTxt, seg, MESES } from '../util.js';
+import { figura, scaleLinear, T, ancho } from '../graf.js';
 import { enVista, siguiente, nombreP } from './comun.js';
-import { estadoAct } from './produccion.js';
+import { estadoAct, CORTO, OBRA_CORTA, CONDICIONADAS } from '../cadenas.js';
+
+const ETAPAS = [
+  { a: 2027, b: 2028, t: 'Antes de comenzar', tc: 'Inicio' },
+  { a: 2028, b: 2032, t: 'Plantación y agua', tc: 'Plantación' },
+  { a: 2032, b: 2036, t: 'Primera cosecha y preservado', tc: 'Cosecha' },
+  { a: 2036, b: 2037, t: 'Decisión de crecimiento', tc: '2036', dec: true },
+  { a: 2037, b: 2042, t: 'Etapa pecuaria, si se aprueba', tc: 'Pecuaria', cond: true },
+  { a: 2042, b: 2052, t: 'Régimen', tc: 'Régimen' }];
+
+const ETQ_ETAPA = { 'Antes de comenzar': 'Al comenzar', 'Antes de ampliar la plantación de guadua': 'Ampliar la guadua', 'Antes de construir la planta de preservado': 'Planta de preservado', 'Antes de las obras de agua': 'Obras de agua', 'Antes de la etapa pecuaria': 'Etapa pecuaria' };
+// "julio a octubre de 2036" → [año + mes inicial, año + mes final], en fracción de año
+function ventanaPago(txt) {
+  const m = /^(\w+) a (\w+) de (\d{4})$/.exec(txt || ''); if (!m) return null;
+  const i = MESES.indexOf(m[1]), f = MESES.indexOf(m[2]), y = +m[3]; if (i < 0 || f < 0) return null;
+  return [y + i / 12, y + (f + 1) / 12];
+}
 
 export function render(el, { D }) {
   const p = state.p, PR = D.props[p], I = PR.ind;
-  el.append(cabecera('Implementación', 'Qué hacer, en qué orden y con qué condiciones',
+  el.append(apertura('Implementación', 'Qué hacer, en qué orden y con qué condiciones',
     'Las etapas del plan, las validaciones que condicionan cada inversión, el calendario de obras y los hitos que permiten saber si el plan avanza como se previó.'));
   el.append(enVista(D));
 
+  // ---------------- etapas: vista resumida
   el.append(bloque('etapas', 'Etapas',
+    prosa('Seis etapas de 2027 a 2051. La etapa pecuaria depende de la decisión de 2036: si la regla no la aprueba, el plan sigue con las actividades de las etapas anteriores.'),
+    resumenEtapas(D, p),
     h('ol', { class: 'pasos' },
-      h('li', {}, h('b', {}, '2027. Antes de comenzar.'), 'Régimen tributario e inventario del guadual existente. Maíz, arroz, maní, plátano, huerta, café, apicultura y gallinero. Primeras obras del núcleo: bodega, molino, riego y vivero.'),
-      h('li', {}, h('b', {}, '2028 a 2031. Plantación y agua.'), 'Validación comercial de la caña antes de ampliar la plantación. Plantación de 17,5 ha de guadua, cacao con riego, albarrada y nuevos pozos.'),
-      h('li', {}, h('b', {}, '2032 a 2035. Primera cosecha y preservado.'), `Cosecha de prueba y acuerdo de compra antes de construir la planta. Planta de preservado por módulos entre 2032 y 2034. Reservorios y cisterna según la estrategia. ${p === 'A' ? 'A transfiere desde 2032.' : `${p} acumula caja para la etapa pecuaria.`}`),
-      h('li', {}, h('b', {}, '2036. Decisión de crecimiento.'), 'Antes de julio, la Orden aplica la regla: sitio de granjas autorizado, permisos sanitarios, mercado, presupuesto y valor. Tilapia en el bajo.'),
-      h('li', {}, h('b', {}, '2037 a 2041. Etapa pecuaria, si se aprueba.'), 'Galpones de pollos, granja porcina, sala de faena y chacinados, molino de balanceado y locales de venta. Segundo sitio porcino en 2041.'),
-      h('li', {}, h('b', {}, '2042 a 2051. Régimen.'), 'Todas las actividades en marcha. Transferencias estables y reposición de equipos con el fondo propio.'))));
+      h('li', {}, h('b', {}, '2027. Antes de comenzar.'), h('span', {}, 'Régimen tributario e inventario del guadual existente. Maíz, arroz, maní, plátano, huerta, café, apicultura y gallinero. Primeras obras del núcleo: bodega, molino, riego y vivero.')),
+      h('li', {}, h('b', {}, '2028 a 2031. Plantación y agua.'), h('span', {}, 'Validación comercial de la caña antes de ampliar la plantación. Plantación de 17,5 ha de guadua, cacao con riego, albarrada y nuevos pozos.')),
+      h('li', {}, h('b', {}, '2032 a 2035. Primera cosecha y preservado.'), h('span', {}, `Cosecha de prueba y acuerdo de compra antes de construir la planta. Planta de preservado por módulos entre 2032 y 2034. Reservorios y cisterna según la estrategia. ${p === 'A' ? 'A transfiere desde 2032.' : `${p} acumula caja para la etapa pecuaria.`}`)),
+      h('li', {}, h('b', {}, '2036. Decisión de crecimiento.'), h('span', {}, 'Antes de julio, la Orden aplica la regla: sitio de granjas autorizado, permisos sanitarios, mercado, presupuesto y valor. Tilapia en el bajo.')),
+      h('li', {}, h('b', {}, '2037 a 2041. Etapa pecuaria, si se aprueba.'), h('span', {}, 'Galpones de pollos, granja porcina, sala de faena y chacinados, molino de balanceado y locales de venta. Segundo sitio porcino en 2041.')),
+      h('li', {}, h('b', {}, '2042 a 2051. Régimen.'), h('span', {}, 'Todas las actividades en marcha. Transferencias estables y reposición de equipos con el fondo propio.')))));
 
-  // validaciones
+  // ---------------- validaciones
   const etapas = [...new Set(D.validaciones.map(v => v.etapa))];
+  const listaV = h('div', { class: 'val-lista' });
+  const pintarV = et => listaV.replaceChildren(...D.validaciones.filter(v => et === 'todas' || v.etapa === et).map(v => h('details', { class: 'val', id: 'val-' + v.n },
+    h('summary', {}, h('span', { class: 'nro' }, String(v.n)), h('h4', {}, v.tema), h('span', { class: 'meta' }, `${v.alcance === 'general' ? 'General' : 'De etapa'}, ${v.anio}. ${v.etapa}`)),
+    h('dl', {}, ...[['Qué', v.que], ['Por qué', v.porque], ['Cómo', v.como], ['Quién', v.quien], ['Cuándo', v.cuando], ['Inversión condicionada', v.inversion], ['Si el resultado es desfavorable', v.desfavorable]].flatMap(([t, d]) => [h('dt', {}, t), h('dd', {}, d)])))));
+  pintarV('todas');
   el.append(bloque('validaciones', 'Validaciones antes de invertir',
-    P('Cada validación dice qué hay que confirmar, por qué, cómo, quién, cuándo, qué inversión condiciona y qué pasa si el resultado es desfavorable. Las generales afectan a todo el plan. Las de etapa condicionan una inversión puntual.'),
-    aviso('dato', 'El agua no figura entre las validaciones: está comprobada. Lo pendiente es la ubicación de reservorios y albarrada.'),
-    ...etapas.map(et => h('div', { class: 'sub' }, h('h3', {}, et), ...D.validaciones.filter(v => v.etapa === et).map(v => h('article', { class: 'tarjeta', id: 'val-' + v.n, style: 'margin:12px 0' },
-      h('div', { style: 'display:flex;gap:10px;align-items:center;flex-wrap:wrap' }, h('h4', { style: 'margin:0' }, `${v.n}. ${v.tema}`), h('span', { class: 'chip ' + (v.alcance === 'general' ? 'pend' : '') }, v.alcance === 'general' ? 'General' : 'De etapa'), h('span', { class: 'chip' }, String(v.anio))),
-      tabla([{ t: '', w: '24%' }, { t: '' }], [['Qué', v.que], ['Por qué', v.porque], ['Cómo', v.como], ['Quién', v.quien], ['Cuándo', v.cuando], ['Inversión condicionada', v.inversion], ['Si el resultado es desfavorable', v.desfavorable]], { caption: v.tema, cls: 'compacta' })))))));
+    prosa('Cada validación dice qué hay que confirmar, por qué, cómo, quién, cuándo, qué inversión condiciona y qué pasa si el resultado es desfavorable. Las generales afectan a todo el plan. Las de etapa condicionan una inversión puntual.'),
+    margen(h('p', {}, h('b', {}, 'El agua no figura entre las validaciones: está comprobada. '), 'Lo pendiente es la ubicación de reservorios y albarrada.')),
+    h('div', { class: 'filtro' }, h('span', { class: 'chico' }, 'Etapa'), seg([{ k: 'todas', t: 'Todas' }, ...etapas.map(e => ({ k: e, t: ETQ_ETAPA[e] || e }))], 'todas', pintarV, 'Filtrar las validaciones por etapa')),
+    listaV));
 
-  // calendario de actividades
-  const acts = Object.entries(PR.actividades).filter(([, x]) => x.nivel_reg > 1e-6).sort((a, b) => a[1].inicio - b[1].inicio);
-  const nombres = acts.map(([k]) => D.actividades_def[k].n.split(':')[0]);
+  // ---------------- calendario detallado
   el.append(bloque('calendario', 'Calendario',
-    figura({ titulo: `Inicio de cada actividad, estrategia ${p}`, sub: '2027-2051 · años · ' + nombreP(D, p), fuente: 'Fuente: modelo del proyecto, caso central. Las actividades pecuarias dependen de la decisión de 2036.', alto: Math.max(360, acts.length * 24 + 60),
-      datos: { cols: ['Actividad', 'Inicio', 'Estado'], filas: acts.map(([k, x]) => [D.actividades_def[k].n, String(x.inicio), estadoAct(D, k, p).t]) } },
-    { grid: { left: 8, right: 24, top: 30, bottom: 8, containLabel: true }, legend: { top: 0 }, tooltip: { trigger: 'item', formatter: q => `${nombres[q.dataIndex]}<br>Desde ${acts[q.dataIndex][1].inicio}` },
-      xAxis: { type: 'value', min: 2027, max: 2052, interval: 5, axisLabel: { formatter: v => String(v) } }, yAxis: { type: 'category', data: nombres, inverse: true, axisLabel: { width: 230, overflow: 'truncate' } },
-      series: [{ type: 'bar', stack: 'g', silent: true, itemStyle: { color: 'transparent' }, data: acts.map(([, x]) => x.inicio) , tooltip: { show: false } },
-        { name: 'Incluida', type: 'bar', stack: 'g', barWidth: 12, data: acts.map(([k, x]) => estadoAct(D, k, p).k === 'si' ? 2052 - x.inicio : 0), itemStyle: { color: COL.oliva } },
-        { name: 'Condicionada a la decisión de 2036', type: 'bar', stack: 'g', barWidth: 12, data: acts.map(([k, x]) => estadoAct(D, k, p).k === 'cond' ? 2052 - x.inicio : 0), itemStyle: { color: COL.oro } }] }),
-    tabla([{ t: 'Puesta en marcha', n: 1 }, { t: 'Obra' }, { t: 'Pago' }, { t: 'Costo', n: 1 }, { t: 'Vida útil', n: 1 }, { t: 'Condición' }],
-      PR.obras.slice().sort((a, b) => a.anio - b.anio).map(o => [String(o.anio), o.n, o.pago || '', o.costo ? usd(o.costo) : 'Ver nota', o.vida ? o.vida + ' años' : '', o.condicion || 'Sin condición']), { caption: `Obras e instalaciones, estrategia ${p}` }),
-    h('p', { class: 'peq mute' }, 'Desde 2028, cada obra se paga en la estación seca anterior a su puesta en marcha; las de 2027 se pagan durante 2027. Las obras de la etapa pecuaria empiezan a pagarse en julio de 2036: la decisión de crecimiento se toma antes.'),
-    h('p', { class: 'peq mute' }, 'Los locales de venta no tienen un costo de obra propio en el modelo: su alquiler, equipamiento y personal están en los costos comerciales. Las inversiones de cada actividad (plantas, animales, equipos menores) se cuentan en su ficha.')));
+    prosa('Cada actividad, desde que empieza hasta 2051, con su crecimiento biológico. Cada obra, con la ventana en que se paga y el año en que se pone en marcha. Lo condicionado a la decisión de 2036 lleva borde punteado.'),
+    gantt(D, p),
+    mas('Ver las obras como tabla', tabla([{ t: 'Puesta en marcha', n: 1 }, { t: 'Obra' }, { t: 'Pago' }, { t: 'Costo', n: 1 }, { t: 'Vida útil', n: 1 }, { t: 'Condición' }],
+      PR.obras.slice().sort((a, b) => a.anio - b.anio).map(o => [String(o.anio), o.n, o.pago || '', o.costo ? usd(o.costo) : 'Ver nota', o.vida ? o.vida + ' años' : '', o.condicion || 'Sin condición']), { caption: `Obras e instalaciones, estrategia ${p}` })),
+    h('p', { class: 'chico' }, 'Desde 2028, cada obra se paga en la estación seca anterior a su puesta en marcha; las de 2027 se pagan durante 2027. Las obras de la etapa pecuaria empiezan a pagarse en julio de 2036: la decisión de crecimiento se toma antes.'),
+    h('p', { class: 'chico' }, 'Los locales de venta no tienen un costo de obra propio en el modelo: su alquiler, equipamiento y personal están en los costos comerciales. Las inversiones de cada actividad (plantas, animales, equipos menores) se cuentan en su ficha.')));
 
-  // hitos
+  // ---------------- hitos
   el.append(bloque('hitos', 'Hitos para seguir el plan',
     tabla([{ t: 'Hito' }, { t: `Estrategia ${p}` }, { t: 'Qué muestra' }], [
       ['Último aporte de la Orden', mesTxt(I.mes_ultimo_aporte), 'Desde entonces la explotación se financia con sus ventas.'],
@@ -51,17 +67,87 @@ export function render(el, { D }) {
       ['Decisión de crecimiento', String(D.regla.anio_decision), 'La regla define si se ejecuta la etapa pecuaria.'],
       ['Transferencias todos los años', String(I.prims), 'Desde este año hay transferencia todos los años.'],
       ['Maduración', String(I.madur), 'Las transferencias llegan al 90 % de su promedio de régimen.']], { caption: 'Hitos del caso central' }),
-    P('Cada año conviene comparar lo observado con lo previsto: cañas cosechadas y vendidas, precio cobrado, costos, inversión ejecutada y caja. Si los desvíos se acumulan, la regla de 2036 los toma en cuenta.')));
+    prosa('Cada año conviene comparar lo observado con lo previsto: cañas cosechadas y vendidas, precio cobrado, costos, inversión ejecutada y caja. Si los desvíos se acumulan, la regla de 2036 los toma en cuenta.')));
 
-  // permisos
+  // ---------------- permisos
   const N = D.norma;
   el.append(bloque('permisos', 'Permisos y autorizaciones',
-    aviso('riesgo', 'Ninguno de estos permisos está otorgado. Figuran como pendientes hasta que la autoridad los emita por escrito.'),
-    lista(['Agrocalidad: registro y certificación de las granjas avícola y porcina, con la confirmación por escrito de las exenciones de distancia para granjas del mismo propietario.',
+    nota('riesgo', 'Ninguno de estos permisos está otorgado. Figuran como pendientes hasta que la autoridad los emita por escrito.'),
+    listaReglada(['Agrocalidad: registro y certificación de las granjas avícola y porcina, con la confirmación por escrito de las exenciones de distancia para granjas del mismo propietario.',
       'Autoridad ambiental: permiso para el sitio de granjas y para el camino. Los dos atraviesan bosque.', 'Orden de San Elías: autorización institucional para intervenir el bosque en el sitio de granjas. Un permiso ambiental no la reemplaza.',
       'Servicio de Rentas Internas: inscripción de la actividad comercial con el régimen tributario confirmado.', 'Camal: acuerdo de faena porcina con tarifa cotizada.']),
     mas('Categorías y distancias de Agrocalidad', tabla([{ t: 'Categoría de granja porcina' }, { t: 'Tamaño' }], N.categorias_cerdos, { caption: 'Resolución 0287 de Agrocalidad' }),
       tabla([{ t: 'Caso' }, { t: 'Distancia' }, { t: 'Norma' }, { t: 'Estado' }], N.aplicacion, { caption: 'Aplicación de las distancias al predio' }),
-      P(`Con la escala de A, la granja porcina es traspatio comercial entre 2037 y 2040 y comercial desde 2041. Con B y C es comercial desde 2039.`)),
+      prosa('Con la escala de A, la granja porcina es traspatio comercial entre 2037 y 2040 y comercial desde 2041. Con B y C es comercial desde 2039.')),
     siguiente(['Riesgos', 'Escenarios adversos y su manejo', 'riesgos'], ['El predio', 'Ubicaciones pendientes en el mapa', 'predio'], ['Guadua', 'Validaciones de la caña', 'guadua'])));
+}
+
+// vista resumida: seis etapas y los hitos de la estrategia en vista
+function resumenEtapas(D, p) {
+  const I = D.props[p].ind, c = COLP[p];
+  const hitos = [[I.ultimo_aporte + .5, `último aporte, ${I.ultimo_aporte}`], [I.prim + .5, `primera transferencia, ${I.prim}`], [I.madur + .5, `maduración, ${I.madur}`]];
+  return figura({ titulo: `Con la estrategia ${p}, la primera transferencia llega en ${I.prim} y las transferencias maduran en ${I.madur}`, bajada: 'Etapas del plan y hitos de la estrategia en vista.', alto: w => w < 640 ? 196 : 150,
+    datos: { cols: ['Etapa', 'Desde', 'Hasta'], filas: ETAPAS.map(e => [e.t, String(e.a), String(e.b - 1)]) }, fuente: 'Fuente: plan maestro y modelo del proyecto, caso central.' },
+  ({ svg, w }) => {
+    const angosto = w < 640, x = scaleLinear().domain([2027, 2052]).range([0, w]), y = angosto ? 62 : 48;
+    const filasAb = [];
+    ETAPAS.forEach((e, i) => { const x0 = x(e.a), x1 = x(e.b);
+      svg.append(s('rect', { x: x0 + 1, y, width: x1 - x0 - 2, height: 26, fill: e.dec ? T.tinta : e.cond ? T.blanco : i % 2 ? T.piedra2 : T.piedra, stroke: e.cond ? T.cond : 'none', 'stroke-dasharray': e.cond ? '5 3' : null, 'stroke-width': 1.5 }));
+      const t = angosto ? e.tc : e.t, cabe = ancho(t, 13, 500) < x1 - x0 - 12;
+      if (cabe) svg.append(s('text', { x: x0 + 7, y: y + 17, 'font-size': 13, 'font-weight': 500, fill: e.cond ? T.cond : T.tinta }, t));
+      else { let f = filasAb.findIndex(fin => fin < x0); if (f < 0) { filasAb.push(-1e9); f = filasAb.length - 1; } svg.append(s('text', { x: x0 + 2, y: y + 46 + f * 16, 'font-size': 13, 'font-weight': 500, fill: T.tinta }, t)); filasAb[f] = x0 + ancho(t, 13, 500) + 10; }
+      svg.append(s('text', { class: 'g-et', x: x0 + 2, y: y + (cabe ? 44 : 44), opacity: cabe ? 1 : 0 }, String(e.a))); });
+    let ult = -1e9, fila = 0;
+    hitos.forEach(([a, t]) => { const xx = x(a); fila = xx - ult < ancho(t, 13) + 16 ? fila + 1 : 0; ult = xx;
+      const ty = 14 + fila * 15;
+      svg.append(s('line', { x1: xx, x2: xx, y1: ty + 4, y2: y, stroke: c, 'stroke-width': 1.5 }));
+      svg.append(s('circle', { cx: xx, cy: y, r: 5, fill: c, stroke: T.papel, 'stroke-width': 2 }));
+      const der = xx > w * .7; svg.append(s('text', { class: 'g-anot', x: xx + (der ? -5 : 5), y: ty, 'text-anchor': der ? 'end' : 'start' }, t)); });
+  });
+}
+
+// calendario detallado: actividades con su curva de crecimiento y obras con su ventana de pago
+function gantt(D, p) {
+  const PR = D.props[p], AD = D.actividades_def, I = PR.ind;
+  const acts = Object.entries(PR.actividades).filter(([, x]) => x.nivel_reg > 1e-6).sort((a, b) => a[1].inicio - b[1].inicio || (CORTO[a[0]] || '').localeCompare(CORTO[b[0]] || ''));
+  const obras = PR.obras.slice().sort((a, b) => a.anio - b.anio);
+  const fase = (a, k) => { const cv = AD[a].curva, c = cv[Math.min(k, cv.length - 1)]; return c <= 0 ? 'est' : c < 1 ? 'crec' : 'plena'; };
+  const COLF = { est: T.piedra2, crec: '#8C949B', plena: T.tinta };
+  const datos = { cols: ['Elemento', 'Desde', 'Estado o pago'], filas: [...acts.map(([k, x]) => [AD[k].n, String(x.inicio), estadoAct(D, k, p).t]), ...obras.map(o => [o.n, String(o.anio), o.pago || ''])] };
+  const FA = 22;
+  return figura({ titulo: `${acts.length} actividades y ${obras.length} obras entre 2027 y 2041; la guadua tarda cinco años en llegar a plena producción`,
+    bajada: `Actividades: establecimiento, crecimiento biológico y plena producción. Obras: ventana de pago y puesta en marcha. ${nombreP(D, p)}.`,
+    leyenda: [{ t: 'Establecimiento, sin cosecha', color: COLF.est }, { t: 'Crecimiento biológico', color: COLF.crec }, { t: 'Plena producción', color: COLF.plena }, { t: 'Pago de la obra', color: T.sale }, { t: 'Condicionada a 2036', color: T.cond, tipo: 'guion' }],
+    datos, fuente: 'Fuente: modelo del proyecto, caso central.', alto: w => (w < 640 ? 34 : FA) * (acts.length + obras.length) + 156 },
+  ({ svg, w, tip }) => {
+    const angosto = w < 640, fh = angosto ? 34 : FA, lab = angosto ? 0 : 250;
+    const x = scaleLinear().domain([2027, 2052]).range([lab + 4, w - 4]);
+    const y0 = 76, yObras = y0 + acts.length * fh + 40, H = yObras + obras.length * fh + 8;
+    // años y marcas
+    [2027, 2032, 2036, 2042, 2047, 2051].forEach(a => { svg.append(s('line', { x1: x(a), x2: x(a), y1: 24, y2: H, stroke: T.piedra2 })); if (!(angosto && a === 2047)) svg.append(s('text', { class: 'g-et', x: a === 2051 ? x(2052) : x(a) + 2, y: 18, 'text-anchor': a === 2051 ? 'end' : 'start' }, String(a))); });
+    svg.append(s('rect', { x: x(2036.5), y: 24, width: 1.5, height: H - 24, fill: T.tinta }));
+    svg.append(s('text', { class: 'g-anot', x: x(2036.5) + 5, y: 34 }, 'decisión, julio de 2036'));
+    svg.append(s('text', { x: 0, y: y0 - 8, 'font-size': 13, 'font-weight': 600, fill: T.tinta }, 'Actividades'));
+    acts.forEach(([k, xA], i) => { const y = y0 + i * fh + (angosto ? 14 : 0), cond = CONDICIONADAS.includes(k);
+      svg.append(s('text', { x: 0, y: angosto ? y - 3 : y + 13, 'font-size': 13, fill: T.tinta }, (CORTO[k] || AD[k].n) + (cond && angosto ? ', condicionada' : '')));
+      for (let a = xA.inicio; a <= 2051; a++) { const f = fase(k, a - xA.inicio);
+        svg.append(s('rect', { x: x(a) + .5, y: y + 4, width: Math.max(1, x(a + 1) - x(a) - 1), height: 11, fill: COLF[f] })); }
+      if (cond) svg.append(s('rect', { x: x(xA.inicio) - 1.5, y: y + 2, width: x(2052) - x(xA.inicio) + 1, height: 15, fill: 'none', stroke: T.cond, 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }));
+      const hit = s('rect', { class: 'g-hit', x: 0, y, width: w, height: fh });
+      const cv = AD[k].curva, plena = xA.inicio + Math.max(0, cv.findIndex(c => c >= 1));
+      hit.addEventListener('mousemove', () => tip.mostrar(`<b>${AD[k].n}</b>Desde ${xA.inicio}. Plena producción desde ${plena}.${cond ? ' Condicionada a la decisión de 2036.' : ''}`, x(xA.inicio), y)); hit.addEventListener('mouseleave', () => tip.ocultar()); svg.append(hit); });
+    svg.append(s('line', { x1: 0, x2: w, y1: yObras - 26, y2: yObras - 26, stroke: T.tinta3 }));
+    svg.append(s('text', { x: 0, y: yObras - 8, 'font-size': 13, 'font-weight': 600, fill: T.tinta }, 'Obras e instalaciones'));
+    obras.forEach((o, i) => { const y = yObras + i * fh + (angosto ? 14 : 0), cond = !!o.condicion, v = ventanaPago(o.pago);
+      svg.append(s('text', { x: 0, y: angosto ? y - 3 : y + 13, 'font-size': 13, fill: T.tinta2 }, (OBRA_CORTA[o.k] || o.n) + (cond && angosto ? ', condicionada' : '')));
+      if (v) svg.append(s('rect', { x: x(v[0]), y: y + 5, width: Math.max(3, x(v[1]) - x(v[0])), height: 9, fill: T.sale }));
+      const xm = x(o.anio), d = `M${xm},${y + 3} L${xm + 6},${y + 9.5} L${xm},${y + 16} L${xm - 6},${y + 9.5} Z`;
+      svg.append(s('path', { d, fill: cond ? T.blanco : T.tinta, stroke: cond ? T.cond : T.tinta, 'stroke-width': 1.5, 'stroke-dasharray': cond ? '3 2' : null }));
+      const hit = s('rect', { class: 'g-hit', x: 0, y, width: w, height: fh });
+      hit.addEventListener('mousemove', () => tip.mostrar(`<b>${o.n}</b>Pago: ${o.pago || 'sin dato'}. En marcha desde ${o.anio}.${o.costo ? ' ' + usd(o.costo) + '.' : ''}${cond ? ' Condición: ' + o.condicion + '.' : ''}`, xm, y)); hit.addEventListener('mouseleave', () => tip.ocultar()); svg.append(hit); });
+    // hitos de la estrategia
+    [[I.prim, 'primera transferencia'], [I.madur, 'maduración']].forEach(([a, t], j) => { const xx = x(a + .5);
+      svg.append(s('line', { x1: xx, x2: xx, y1: 24, y2: H, stroke: COLP[p], 'stroke-width': 1.5, 'stroke-dasharray': '2 3' }));
+      svg.append(s('text', { class: 'g-anot', x: xx + 5, y: 50 + j * 14, 'text-anchor': 'start' }, `${t}, ${a}`)); });
+  });
 }

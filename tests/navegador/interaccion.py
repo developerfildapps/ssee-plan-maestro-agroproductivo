@@ -1,0 +1,58 @@
+"""Prueba las interacciones de la plataforma compilada: explorador de cadenas, matriz de escenarios, filtro de validaciones, modos del mapa y presentación.
+Uso: python3 tests/navegador/interaccion.py [url base]. Termina con error si alguna interacción falla."""
+import asyncio, sys
+from playwright.async_api import async_playwright
+import sys
+B = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:4173/'
+async def main():
+    ok=[]; errs=[]
+    async with async_playwright() as pw:
+        b=await pw.chromium.launch(); pg=await b.new_page(viewport={'width':1440,'height':900})
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        # explorador
+        await pg.goto(B+'#/produccion?p=A'); await pg.wait_for_timeout(3000)
+        n=await pg.locator('.ex-grafo svg .nodo').count(); ok.append(('grafo guadua con nodos', n>5, n))
+        await pg.locator('.ex-f', has_text='Avícola').click(); await pg.wait_for_timeout(2500)
+        t=await pg.locator('#cadena-t').inner_text(); ok.append(('cambia a avícola', 'avícola' in t, t))
+        url=pg.url; ok.append(('url con c=aves', 'c=aves' in url, url))
+        n1=await pg.locator('.ex-grafo svg .nodo.infra').count()
+        await pg.locator('.ex-ctl-obras button', has_text='Solo flujos').click(); await pg.wait_for_timeout(2500)
+        n2=await pg.locator('.ex-grafo svg .nodo.infra').count(); ok.append(('solo flujos quita obras', n1>0 and n2==0, (n1,n2)))
+        await pg.locator('.ex-grafo svg .nodo.producto').first.click(); await pg.wait_for_timeout(500)
+        sel=await pg.locator('.ex-selbox').inner_text(); ok.append(('elegir nodo muestra relaciones', 'Entrega a' in sel or 'Recibe de' in sel, sel[:80]))
+        foco=await pg.locator('.ex-grafo svg.foco').count(); ok.append(('resalta relaciones', foco==1, foco))
+        await pg.select_option('#sel-cad', 'venta'); await pg.wait_for_timeout(800)
+        rk=await pg.locator('.tabla.rk tbody tr').count(); ok.append(('comercialización lista productos', rk>5, rk))
+        await pg.locator('.ex-f', has_text='Transformación').click(); await pg.wait_for_timeout(2500)
+        n=await pg.locator('.ex-grafo svg .nodo.transf').count(); ok.append(('transformación con plantas', n>=3, n))
+        # teclado en el grafo
+        await pg.locator('.ex-grafo svg .nodo').first.focus(); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(300)
+        ok.append(('elegir con teclado', await pg.locator('.ex-sel').count()==1, ''))
+        # matriz de riesgos
+        await pg.goto(B+'#/riesgos?p=A'); await pg.wait_for_timeout(1500)
+        await pg.locator('.mz-c').nth(9).click(); await pg.wait_for_timeout(300)
+        d=await pg.locator('.mz-det').inner_text(); ok.append(('detalle de escenario', 'Plan fijo' in d, d[:60]))
+        # validaciones
+        await pg.goto(B+'#/implementacion?p=A'); await pg.wait_for_timeout(1500)
+        await pg.locator('.filtro .seg button', has_text='Etapa pecuaria').click(); await pg.wait_for_timeout(300)
+        nv=await pg.locator('.val-lista .val').count(); ok.append(('filtro de validaciones', nv==4, nv))
+        # atlas
+        await pg.goto(B+'#/predio?p=B'); await pg.wait_for_timeout(2500)
+        await pg.locator('.atlas-lado .seg button', has_text='Falta decidir').click(); await pg.wait_for_timeout(500)
+        chk=await pg.evaluate("[...document.querySelectorAll('.capa input')].filter(i=>i.checked).length"); ok.append(('modo falta decidir', chk==3, chk))
+        # cambio de estrategia mantiene cadena
+        await pg.goto(B+'#/produccion?p=A&c=cerdos'); await pg.wait_for_timeout(2500)
+        await pg.locator('#selprop button[data-p="B"]').click(); await pg.wait_for_timeout(2500)
+        t=await pg.locator('#cadena-t').inner_text(); ok.append(('estrategia B conserva cadena', 'porcina' in t, t))
+        # teléfono: pasos
+        pg2=await b.new_page(viewport={'width':390,'height':844}); await pg2.goto(B+'#/produccion?p=A&c=aves'); await pg2.wait_for_timeout(2000)
+        ok.append(('teléfono muestra pasos', await pg2.locator('.pasos-cad').count()==1, ''))
+        # presentación
+        await pg.goto(B+'#/presentacion?p=A'); await pg.wait_for_timeout(1200)
+        for _ in range(4): await pg.locator('.deck-ctl .btn', has_text='Siguiente').click(); await pg.wait_for_timeout(300)
+        ng=await pg.locator('.slide.on .sl-g svg').count(); ok.append(('diapositiva 5 con gráfico', ng==1, ng))
+        await b.close()
+    for x in ok: print('PASA' if x[1] else 'FALLA', x[0], x[2])
+    print('errores', errs)
+    return all(x[1] for x in ok) and not errs
+sys.exit(0 if asyncio.run(main()) else 1)

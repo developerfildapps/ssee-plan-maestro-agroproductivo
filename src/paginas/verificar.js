@@ -1,4 +1,4 @@
-import { h, fmt, usd, pct, state, ruta, ANIOS, PROPS, COLP, cabecera, bloque, tabla, aviso, mas, p as P, lista, regimen, descargarCSV, mesTxt, MES3 } from '../util.js';
+import { h, fmt, usd, pct, state, ruta, ANIOS, PROPS, COLP, apertura, bloque, tabla, mas, p as P, listaReglada, regimen, descargarCSV, mesTxt, MES3, ep, prosa, estado } from '../util.js';
 import { enVista } from './comun.js';
 
 const SERIES = [['ventas', 'Facturación'], ['costos', 'Costos directos'], ['mano_obra', 'Mano de obra contratada'], ['estructura', 'Estructura y coordinación'], ['camal', 'Faena porcina contratada'],
@@ -20,27 +20,30 @@ function valorGlos(D, g, p) {
 }
 
 export async function render(el, { D, q }) {
-  el.append(cabecera('Verificar', 'Definiciones, supuestos, método y datos',
+  el.append(apertura('Verificar', 'Definiciones, supuestos, método y datos',
     'Para quien quiera revisar las cifras: qué significa cada indicador y cómo se calcula, de dónde sale cada supuesto, cómo funciona el modelo, qué pruebas pasa y todas las series anuales y mensuales.'));
-  el.append(h('nav', { class: 'tabs', 'aria-label': 'Secciones de esta página' }, ...[['diccionario', 'Diccionario'], ['parametros', 'Supuestos'], ['metodo', 'Método'], ['limitaciones', 'Limitaciones'], ['pruebas', 'Pruebas'], ['datos', 'Datos anuales'], ['mensual', 'Caja mensual'], ['descargas', 'Descargas']]
-    .map(([id, t]) => h('a', { href: ruta('verificar', { v: id }), style: 'padding:10px 12px;font-weight:600;text-decoration:none' }, t))));
+  const SECC = [['diccionario', 'Diccionario'], ['parametros', 'Supuestos'], ['metodo', 'Método'], ['limitaciones', 'Limitaciones'], ['pruebas', 'Pruebas'], ['datos', 'Datos anuales'], ['mensual', 'Caja mensual'], ['descargas', 'Descargas']];
+  const indice = h('nav', { class: 'doc-indice', 'aria-label': 'Secciones de esta página' }, SECC.map(([id, t]) => h('a', { href: ruta('verificar', { v: id }), 'data-id': id }, t)));
+  const cuerpo = h('div', { class: 'doc-cuerpo' });
+  el.append(h('div', { class: 'doc' }, indice, cuerpo));
+  const ap = x => cuerpo.append(x);
 
   // diccionario
-  el.append(bloque('diccionario', 'Diccionario de indicadores',
-    P('Cada indicador con su definición, su cálculo, la unidad, el período y el valor en cada estrategia.'),
-    ...D.glosario.map(g => h('article', { class: 'tarjeta', id: 'g-' + g.k, style: 'margin:12px 0' },
-      h('h3', { style: 'font-size:21px' }, g.n), P(g.d),
-      h('p', { class: 'peq' }, h('b', {}, 'Cálculo. '), g.f, '. ', h('b', {}, 'Unidad. '), g.u, '. ', g.per ? [h('b', {}, 'Período. '), g.per, '.'] : null),
-      g.k === 'conversion' ? null : h('p', { class: 'peq', style: 'display:flex;gap:16px;flex-wrap:wrap;margin:0' }, PROPS.map(p => { const v = valorGlos(D, g, p); return v ? h('span', {}, h('span', { class: 'lp', style: `background:${COLP[p]};margin-right:6px` }, p), v) : null; }))))));
+  ap(bloque('diccionario', 'Diccionario de indicadores',
+    prosa('Cada indicador con su definición, su cálculo, la unidad, el período y el valor en cada estrategia.'),
+    h('div', { class: 'glosas' }, D.glosario.map(g => h('article', { class: 'glosa', id: 'g-' + g.k },
+      h('div', {}, h('h3', {}, g.n), h('p', {}, g.d),
+        h('p', { class: 'chico' }, h('b', {}, 'Cálculo. '), g.f, '. ', h('b', {}, 'Unidad. '), g.u, '. ', g.per ? [h('b', {}, 'Período. '), g.per, '.'] : null)),
+      g.k === 'conversion' ? h('div', {}) : h('div', { class: 'vals' }, PROPS.map(p => { const v = valorGlos(D, g, p); return v ? h('div', {}, h('span', {}, ep(p)), h('span', {}, v)) : null; })))))));
 
   // parámetros
-  el.append(bloque('parametros', 'Supuestos principales y su certidumbre',
+  ap(bloque('parametros', 'Supuestos principales y su certidumbre',
     tabla([{ t: 'Supuesto' }, { t: 'Valor' }, { t: 'Certidumbre' }, { t: 'Fuente' }], D.parametros.map(x => [x.n, x.v, D.certidumbre[x.cert] || x.cert, x.fuente]), { caption: 'Supuestos del caso central' }),
     mas('Qué significa cada nivel de certidumbre', tabla([{ t: 'Nivel' }, { t: 'Significado' }], Object.entries(D.certidumbre).map(([k, v]) => [k[0].toUpperCase() + k.slice(1), v]))),
-    h('h3', {}, 'Fuentes'), tabla([{ t: 'Fuente' }, { t: 'Tipo' }, { t: 'Fecha' }], D.fuentes.map(f => [f.t, f.tipo, f.fecha || '']), { caption: 'Fuentes de datos y referencias' })));
+    h('h3', { class: 'h-lista', style: 'margin-top:var(--e6)' }, 'Fuentes'), tabla([{ t: 'Fuente' }, { t: 'Tipo' }, { t: 'Fecha' }], D.fuentes.map(f => [f.t, f.tipo, f.fecha || '']), { caption: 'Fuentes de datos y referencias' })));
 
   // método
-  el.append(bloque('metodo', 'Cómo funciona el modelo', lista([
+  ap(bloque('metodo', 'Cómo funciona el modelo', listaReglada([
     `Simula la explotación mes a mes entre 2027 y 2051: ${ANIOS.length * 12} meses. Régimen es el promedio de 2042 a 2051.`,
     'Para cada actividad calcula superficie, animales, producción, insumos, agua, maíz y jornales. Para cada producto cierra el balance físico: lo producido va al comedor, a la venta, a otra actividad o es merma.',
     'Respeta la tierra disponible por clase, el agua mensual con almacenamiento, los jornales de la Orden con su tope y la capacidad de venta de cada canal.',
@@ -52,7 +55,7 @@ export async function render(el, { D, q }) {
     'Las obras se pagan en la estación seca anterior a su puesta en marcha. El flujo anual, el VAN monetario y la TIR de la explotación usan la caja de cada año calendario. La inversión por año de puesta en marcha se informa aparte como presupuesto.',
     'Los escenarios adversos se calculan cada uno desde los mismos parámetros base.'])));
 
-  el.append(bloque('limitaciones', 'Limitaciones conocidas', lista([
+  ap(bloque('limitaciones', 'Limitaciones conocidas', listaReglada([
     'El caso central no incluye impuesto a la renta. El régimen tributario de la Orden está sin confirmar.',
     'La tarifa de faena porcina de USD 8 por cerdo es un supuesto, no una cotización.',
     'La unidad comercial de la guadua, su rendimiento y el precio de USD 7 no están probados.',
@@ -64,9 +67,9 @@ export async function render(el, { D, q }) {
     'Los permisos sanitarios y ambientales están pendientes.'])));
 
   // pruebas
-  el.append(bloque('pruebas', 'Pruebas del modelo',
+  ap(bloque('pruebas', 'Pruebas del modelo',
     P(`El modelo pasa ${D.pruebas.filter(t => t.resultado === 'PASA').length} de ${D.pruebas.length} pruebas de integridad. Las pruebas comparan identidades contables, balances y reproducciones independientes.`),
-    tabla([{ t: 'Prueba' }, { t: 'Grupo' }, { t: 'Resultado' }], D.pruebas.map(t => [t.n, t.grupo, h('span', { class: t.resultado === 'PASA' ? 'si' : 'no' }, t.resultado === 'PASA' ? 'Pasa' : 'No pasa')]), { caption: 'Pruebas de integridad' }),
+    tabla([{ t: 'Prueba' }, { t: 'Grupo' }, { t: 'Resultado' }], D.pruebas.map(t => [t.n, t.grupo, estado(t.resultado === 'PASA' ? 'si' : 'falla', t.resultado === 'PASA' ? 'Pasa' : 'No pasa')]), { caption: 'Pruebas de integridad' }),
     P('La plataforma tiene además pruebas propias: los datos publicados reproducen los indicadores de las tres estrategias, las planillas coinciden con los datos y las identidades contables se cumplen en cada año.')));
 
   // datos anuales
@@ -75,7 +78,7 @@ export async function render(el, { D, q }) {
   const pintaAnual = () => { const p = selP.value, a = D.props[p].anual; caja.innerHTML = '';
     caja.append(tabla([{ t: 'Serie' }, ...ANIOS.map(y => ({ t: String(y), n: 1 })), { t: 'Régimen', n: 1 }], SERIES.map(([k, n]) => [n, ...a[k].map(v => fmtSerie(k, v)), fmtSerie(k, regimen(a[k]))]), { caption: `Series anuales, estrategia ${p}. USD constantes salvo indicación` })); };
   selP.addEventListener('change', pintaAnual); pintaAnual();
-  el.append(bloque('datos', 'Datos anuales', h('div', { style: 'display:flex;gap:12px;align-items:center;flex-wrap:wrap' }, selP,
+  ap(bloque('datos', 'Datos anuales', h('div', { class: 'filtro' }, selP,
     h('button', { class: 'btn sec', onclick: () => { const p = selP.value, a = D.props[p].anual; descargarCSV(`series anuales estrategia ${p}.csv`, ['Serie', ...ANIOS], SERIES.map(([k, n]) => [n, ...a[k]])); } }, 'Descargar CSV')), caja));
 
   // mensual
@@ -86,15 +89,19 @@ export async function render(el, { D, q }) {
     cajaM.append(tabla([{ t: 'Mes' }, { t: 'Flujo del mes', n: 1 }, { t: 'Aporte de la Orden', n: 1 }, { t: 'Saldo de caja', n: 1 }, { t: 'Reserva exigida', n: 1 }],
       MES3.map((n, i) => [n, usd(m.flujo[k0 + i]), usd(m.aporte[k0 + i]), usd(m.saldo[k0 + i]), usd(m.reserva[k0 + i])]), { caption: `Caja mensual de ${y}, estrategia ${p}` })); };
   selM.addEventListener('change', pintaM); selA.addEventListener('change', pintaM); pintaM();
-  el.append(bloque('mensual', 'Caja mensual', P('El flujo del mes no incluye la transferencia de diciembre. El saldo de caja es el de cierre de cada mes. La suma de los doce meses de un año es el flujo anual de ese año. Las obras desde 2028 se pagan en la estación seca anterior al año en que empiezan a funcionar; las de 2027 se pagan durante 2027.'),
-    h('div', { style: 'display:flex;gap:12px;align-items:center;flex-wrap:wrap' }, selM, selA,
+  ap(bloque('mensual', 'Caja mensual', P('El flujo del mes no incluye la transferencia de diciembre. El saldo de caja es el de cierre de cada mes. La suma de los doce meses de un año es el flujo anual de ese año. Las obras desde 2028 se pagan en la estación seca anterior al año en que empiezan a funcionar; las de 2027 se pagan durante 2027.'),
+    h('div', { class: 'filtro' }, selM, selA,
       h('button', { class: 'btn sec', onclick: () => { const p = selM.value, m = D.props[p].mensual; descargarCSV(`caja mensual estrategia ${p}.csv`, ['Mes', 'Flujo', 'Aporte', 'Saldo', 'Reserva'], m.flujo.map((v, i) => [mesTxt(i + 1), v, m.aporte[i], m.saldo[i], m.reserva[i]])); } }, 'Descargar los 300 meses')), cajaM));
 
   // descargas
   const des = h('div', {}, P('Cargando…'));
-  el.append(bloque('descargas', 'Descargas', des));
+  ap(bloque('descargas', 'Descargas', des));
   try {
     const idx = await fetch('./descargas/indice.json').then(r => r.json()); des.innerHTML = '';
     des.append(tabla([{ t: 'Archivo' }, { t: 'Contenido' }, { t: 'Formato' }, { t: 'Tamaño', n: 1 }], idx.map(x => [h('a', { href: 'descargas/' + encodeURIComponent(x.archivo), download: '' }, x.t), x.d, x.formato, x.tamano]), { caption: 'Entregables del plan' }));
   } catch (e) { des.innerHTML = ''; des.append(P('No se pudo cargar la lista de descargas.')); }
+  const marcas = SECC.map(([id]) => document.getElementById(id)).filter(Boolean);
+  const io = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) indice.querySelectorAll('a').forEach(a => a.classList.toggle('on', a.dataset.id === e.target.id)); }); }, { rootMargin: '-20% 0px -70% 0px' });
+  marcas.forEach(m => io.observe(m));
+  return () => io.disconnect();
 }

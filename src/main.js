@@ -1,14 +1,11 @@
-// Enrutador, navegación, selector de estrategia y buscador.
-import '@fontsource/eb-garamond/500.css';
-import '@fontsource/eb-garamond/600.css';
-import '@fontsource/public-sans/400.css';
-import '@fontsource/public-sans/500.css';
-import '@fontsource/public-sans/600.css';
-import '@fontsource/public-sans/700.css';
+// Enrutador, navegación, selector de estrategia, regla del horizonte y buscador.
+import '@fontsource-variable/ibm-plex-sans/standard.css';
+import '@fontsource-variable/source-serif-4/opsz.css';
 import 'leaflet/dist/leaflet.css';
 import './style.css';
-import { $, h, state, leerEstado, elegir, alCambiar, PROPS, COLP, sinAcento, ruta } from './util.js';
-import { liberar } from './charts.js';
+import { $, h, state, leerEstado, elegir, alCambiar, PROPS, COLP, NOMBRE_CORTO, sinAcento, ruta } from './util.js';
+import { liberar } from './graf.js';
+import { horizonte } from './paginas/comun.js';
 
 export const PAGINAS = [
   { r: '', t: 'Inicio', m: () => import('./paginas/inicio.js') },
@@ -32,12 +29,14 @@ function nav() {
 }
 function selector() {
   const s = $('#selprop'); s.innerHTML = '';
-  PROPS.forEach(p => s.append(h('button', { role: 'radio', 'aria-checked': String(state.p === p), 'data-p': p, title: `Ver la estrategia ${p}`, onclick: () => elegir(p),
+  PROPS.forEach(p => s.append(h('button', { role: 'radio', 'aria-checked': String(state.p === p), 'data-p': p, title: `Ver la estrategia ${p}: ${D.props[p].nombre.toLowerCase()}`, onclick: () => elegir(p),
     onkeydown: e => { const k = PROPS.indexOf(p); if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const q = PROPS[(k + (e.key === 'ArrowRight' ? 1 : 2)) % 3]; elegir(q); $(`#selprop [data-p="${q}"]`).focus(); } } },
-  h('span', { class: 'l', style: `background:${COLP[p]}` }, p), h('span', { class: 'n' }, D.props[p].nombre))));
+  h('span', { class: 'l', style: `background:${COLP[p]}` }, p), h('span', { class: 'n' }, NOMBRE_CORTO[p]))));
 }
+function regla() { const c = $('#ctx-hor'); c.innerHTML = ''; c.append(horizonte(D, state.p, { ancho: 520, alto: 40 })); }
 function marcar() {
   document.querySelectorAll('#selprop button').forEach(b => { b.setAttribute('aria-checked', String(b.dataset.p === state.p)); b.tabIndex = b.dataset.p === state.p ? 0 : -1; });
+  if (D) regla();
 }
 // rutas de la publicación anterior, para que los enlaces compartidos sigan funcionando
 const ALIAS = { mapa: 'predio', territorio: 'predio', comparador: 'estrategias', propuestas: 'estrategias', definitivo: 'estrategias', comercial: 'estrategias',
@@ -62,10 +61,10 @@ async function mostrar() {
   if (limpieza) { try { limpieza(); } catch (e) { } limpieza = null; }
   liberar();
   const main = $('#main'); main.innerHTML = '';
-  const cont = h('div', { class: 'pag' + (m.ancha ? ' pag-ancha' : '') }); main.append(cont);
+  const cont = h('div', { class: 'pag' }); main.append(cont);
   limpieza = await m.render(cont, { D, args: resto, q: new URLSearchParams(location.hash.split('?')[1] || '') }) || null;
   const titulo = (pg && pg.r) ? pg.t : (r === 'actividad' ? 'Actividad' : r === 'guadua' ? 'Guadua' : '');
-  document.title = (titulo ? titulo + ' · ' : '') + 'Plan Maestro Agroproductivo · Seminario de Pedro Pablo Gómez';
+  document.title = (titulo ? titulo + ' | ' : '') + 'Plan Maestro Agroproductivo | Seminario de Pedro Pablo Gómez';
   const ancla = new URLSearchParams(location.hash.split('?')[1] || '').get('v');
   if (ancla && document.getElementById(ancla)) document.getElementById(ancla).scrollIntoView(); else window.scrollTo(0, 0);
   if (yo > 1) main.focus({ preventScroll: true });

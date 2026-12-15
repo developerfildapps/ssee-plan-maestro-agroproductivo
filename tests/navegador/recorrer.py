@@ -75,7 +75,7 @@ async def main():
                 loc = pg.get_by_role('link', name=t, exact=True)
                 if await loc.count() == 0: loc = pg.get_by_role('link', name=t)
                 await loc.first.click(); await pg.wait_for_timeout(900); clics += 1
-            visto = meta in (await pg.inner_text('main'))
+            visto = meta in (await pg.inner_text('main')).replace('\xa0', ' ')
             res['tareas'].append(dict(pregunta=preg, clics=clics, resuelta=visto))
         await b.close()
     json.dump(res, open(f'{CAP}/resultado.json', 'w'), ensure_ascii=False, indent=1)

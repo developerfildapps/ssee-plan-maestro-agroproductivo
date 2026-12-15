@@ -1,94 +1,243 @@
-import { h, fmt, usd, state, ruta, cabecera, bloque, tabla, aviso, mas, p as P, MES3, COLP, sum } from '../util.js';
-import { figura, ejeAnios, COL } from '../charts.js';
+import { h, s, fmt, usd, pct, state, ruta, apertura, bloque, tabla, mas, prosa, margen, nota, estado, seg, MES3, sum } from '../util.js';
+import { figura, scaleLinear, scaleBand, line, T, ancho } from '../graf.js';
 import { enVista, siguiente, FUENTE } from './comun.js';
+import { CADENAS, TRANSVERSALES, DESTINOS, DOM_COLOR, CORTO, OBRA_CORTA, LOCALES, OBRAS_AGUA, CONDICIONADAS, GRUPOS_PROD, estadoAct, resumenCadena, grafoCadena, balance } from '../cadenas.js';
+export { CONDICIONADAS, estadoAct };
 
-export const CONDICIONADAS = ['POC', 'CEC', 'CEK', 'CER', 'CHP', 'POL'];
-export function estadoAct(D, a, p) {
-  const x = D.props[p].actividades[a];
-  if (!x || x.nivel_reg <= 1e-6) return { k: 'no', t: `No forma parte de la estrategia ${p}` };
-  if (CONDICIONADAS.includes(a)) return { k: 'cond', t: `Condicionada a la regla de crecimiento, desde ${x.inicio}` };
-  return { k: 'si', t: `Incluida desde ${x.inicio}` };
+const DESTV = DESTINOS.filter(d => d.k !== 'merma');
+const pctTxt = v => v >= .995 ? '100 %' : v > 0 && v < .01 ? 'menos de 1 %' : fmt(v * 100, 0) + ' %';
+function escala(D, a, v) { const u = D.actividades_def[a].u; return u.startsWith('ha') ? `${fmt(v, 2)} ${u}` : `${fmt(v, v < 10 ? 1 : 0)} × ${u}`; }
+
+// barra de destino: 100 % de lo producido en 2051, misma unidad
+function barraDestino(b) {
+  const tot = b.prod || 1, partes = DESTINOS.map(d => ({ d, v: b[d.k] || 0 })).filter(x => x.v / tot > .004);
+  const mayor = partes.slice().sort((x, y) => y.v - x.v)[0];
+  return h('div', { class: 'ex-dest' },
+    h('div', { class: 'dest-t' }, h('b', { style: 'font-weight:600;color:var(--tinta)' }, b.t || b.n), ` ${fmt(b.prod)} ${b.u}. `, mayor ? `${pctTxt(mayor.v / tot)} ${mayor.d.k === 'comedor' ? 'al comedor' : mayor.d.k === 'venta' ? 'a la venta' : mayor.d.k === 'obras' ? 'a obras propias' : mayor.d.k === 'otro' ? 'de uso interno' : 'de merma'}` : ''),
+    h('div', { class: 'dest-b', role: 'img', 'aria-label': `${b.t || b.n}: ` + partes.map(x => `${x.d.n} ${pctTxt(x.v / tot)}`).join(', ') },
+      partes.map(x => h('i', { style: `width:${x.v / tot * 100}%;background:${x.d.trama ? 'repeating-linear-gradient(135deg,#C9CEC7 0 2px,#EEF0EC 2px 5px)' : x.d.c}`, title: `${x.d.n}: ${fmt(x.v)} ${b.u}` }))));
 }
+const claveDestinos = () => h('div', { class: 'ex-cl', style: 'margin:0 0 var(--e3)' }, DESTINOS.map(d => h('span', {}, h('i', { style: `display:inline-block;width:12px;height:12px;background:${d.trama ? 'repeating-linear-gradient(135deg,#C9CEC7 0 2px,#EEF0EC 2px 5px)' : d.c}` }), d.n)));
 
-function diagrama(D, p) {
-  const ok = a => [].concat(a).some(x => D.props[p].actividades[x] && D.props[p].actividades[x].nivel_reg > 1e-6);
-  const W = 1100, wN = 226, hN = 46, cols = [14, 296, 596, 862];
-  const N = {
-    tierra: [0, 120, 'Tierra del predio', 'base'], agua: [0, 300, 'Agua comprobada', 'base'], maizc: [0, 470, 'Maíz comprado', 'base'],
-    guadua: [1, 20, 'Guadua', 'act', ['GUR', 'GUL', 'GUB']], granos: [1, 82, 'Maíz, arroz, maní y fréjol', 'act', ['MZP', 'ARR', 'MNI', 'LEG']], huerta: [1, 144, 'Huerta, frutales y plátano', 'act', ['HUE', 'FRU', 'PLA']],
-    cafe: [1, 206, 'Café y cacao', 'act', ['CAF', 'CAC']], miel: [1, 268, 'Apicultura', 'act', ['MIE']], tilapia: [1, 330, 'Tilapia', 'act', ['TIL']], gallinas: [1, 392, 'Gallinas ponedoras', 'act', ['GAP']],
-    pollos: [1, 454, 'Pollos parrilleros', 'cond', ['POC']], cerdos: [1, 516, 'Cerdos de ciclo completo', 'cond', ['CEC', 'CEK']],
-    preservado: [2, 20, 'Preservado de caña', 'act', ['PRE']], molino: [2, 150, 'Molino de balanceado', 'act', ['POC', 'CEC', 'CEK', 'GAP']], tostado: [2, 250, 'Tostado de maní', 'act', ['MAN']],
-    faena: [2, 454, 'Faena de pollos y cerdos', 'cond', ['POC', 'CEC']], chacinados: [2, 516, 'Chorizo artesanal', 'cond', ['CHP']],
-    obras: [3, 40, 'Obras propias con caña', 'dest'], comedor: [3, 230, 'Comedor del seminario', 'dest'], venta: [3, 410, 'Venta', 'dest'] };
-  const E = [['tierra', 'guadua'], ['tierra', 'granos'], ['tierra', 'huerta'], ['tierra', 'cafe'], ['agua', 'huerta'], ['agua', 'cafe'], ['agua', 'tilapia'], ['agua', 'pollos'], ['agua', 'cerdos'],
-    ['guadua', 'preservado'], ['preservado', 'venta'], ['preservado', 'obras'], ['granos', 'molino'], ['maizc', 'molino'], ['granos', 'comedor'], ['granos', 'tostado'], ['tostado', 'venta'],
-    ['molino', 'pollos'], ['molino', 'cerdos'], ['molino', 'gallinas'], ['huerta', 'comedor'], ['huerta', 'venta'], ['cafe', 'comedor'], ['cafe', 'venta'], ['miel', 'comedor'], ['miel', 'venta'],
-    ['tilapia', 'comedor'], ['tilapia', 'venta'], ['gallinas', 'comedor'], ['pollos', 'faena'], ['cerdos', 'faena'], ['faena', 'venta'], ['faena', 'comedor'], ['faena', 'chacinados'], ['chacinados', 'venta']];
-  const activo = k => { const n = N[k]; return !n[4] || ok(n[4]); };
-  const pos = k => { const n = N[k]; return { x: cols[n[0]], y: n[1] }; };
-  let s = `<svg viewBox="0 0 ${W} 580" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="dg-t dg-d"><title id="dg-t">Cómo se relacionan las actividades en la estrategia ${p}</title><desc id="dg-d">La tierra y el agua alimentan la producción primaria. La guadua pasa al preservado y se vende o se usa en obras propias. Los granos y el maíz comprado van al molino de balanceado que alimenta aves y cerdos. La faena y los chacinados dependen de la regla de crecimiento. Los destinos son el comedor del seminario y la venta.</desc>`;
-  s += `<defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#8a877c"/></marker></defs>`;
-  [['Recursos', 0], ['Producción primaria', 1], ['Transformación', 2], ['Destino', 3]].forEach(([t, c]) => { s += `<text x="${cols[c]}" y="12" font-family="Public Sans,sans-serif" font-size="12" font-weight="700" fill="#5a574e" letter-spacing=".08em">${t.toUpperCase()}</text>`; });
-  E.forEach(([a, b]) => { if (!activo(a) || !activo(b)) return; const A = pos(a), B = pos(b), x1 = A.x + wN, y1 = A.y + hN / 2 + 8, x2 = B.x - 4, y2 = B.y + hN / 2 + 8, mx = (x1 + x2) / 2;
-    const cond = N[a][3] === 'cond' || N[b][3] === 'cond';
-    s += `<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" fill="none" stroke="${cond ? '#c49a52' : '#a9a497'}" stroke-width="1.4" ${cond ? 'stroke-dasharray="5 4"' : ''} marker-end="url(#fl)"/>`; });
-  Object.entries(N).forEach(([k, n]) => { const { x, y } = pos(k), on = activo(k), tipo = n[3];
-    const fill = !on ? '#f3f1ec' : tipo === 'base' ? '#e7f0f6' : tipo === 'dest' ? '#1f3d2b' : tipo === 'cond' ? '#fbf2df' : '#eef3e6';
-    const stroke = !on ? '#cfcac0' : tipo === 'cond' ? '#a87f2a' : tipo === 'dest' ? '#1f3d2b' : tipo === 'base' ? '#2f6f9f' : '#5f6f2e';
-    const color = tipo === 'dest' && on ? '#fff' : on ? '#26261f' : '#5a574e';
-    s += `<g><rect x="${x}" y="${y + 8}" width="${wN}" height="${hN}" rx="7" fill="${fill}" stroke="${stroke}" stroke-width="1.5" ${tipo === 'cond' ? 'stroke-dasharray="6 3"' : ''}/>`;
-    s += `<text x="${x + 12}" y="${y + 8 + (tipo === 'cond' || !on ? 20 : 28)}" font-family="Public Sans,sans-serif" font-size="13.5" font-weight="600" fill="${color}">${n[2]}</text>`;
-    if (tipo === 'cond' && on) s += `<text x="${x + 12}" y="${y + 8 + 37}" font-family="Public Sans,sans-serif" font-size="12" fill="#6b4f12">Condicionada a la regla de 2036</text>`;
-    if (!on) s += `<text x="${x + 12}" y="${y + 8 + 37}" font-family="Public Sans,sans-serif" font-size="12" fill="#5a574e">No forma parte de ${p}</text>`;
-    s += '</g>'; });
-  return s + '</svg>';
-}
-
-export function render(el, { D }) {
-  const p = state.p, PR = D.props[p];
-  el.append(cabecera('Producción', 'El sistema productivo', 'Qué se produce, cómo se relacionan las actividades, adónde va cada producto y qué agua necesita.'));
+export function render(el, { D, q }) {
+  const p = state.p, PR = D.props[p], AD = D.actividades_def;
+  el.append(apertura('Producción', 'El sistema productivo', 'Qué se produce, con qué tierra y qué obras, qué se transforma en el predio y adónde va cada producto.'));
   el.append(enVista(D));
-  el.append(bloque('sistema', 'Cómo se relacionan las actividades',
-    P('La guadua y los cultivos empiezan en los primeros años. El molino de balanceado usa maíz propio y comprado para alimentar las aves y los cerdos. Las granjas, la faena y los chacinados empiezan en 2037 solo si la regla de crecimiento lo permite en 2036.'),
-    h('div', { class: 'diagrama', html: diagrama(D, p) }),
-    h('p', { class: 'peq mute' }, 'Borde continuo: actividad incluida. Borde punteado: actividad condicionada. Gris: no forma parte de la estrategia en vista.')));
 
-  // actividades por grupo
-  const grupos = {}; Object.values(D.actividades_def).forEach(a => { (grupos[a.grupo] = grupos[a.grupo] || []).push(a); });
-  const orden = ['Guadua', 'Cultivos', 'Café y cacao', 'Apicultura', 'Acuicultura', 'Avicultura', 'Porcicultura', 'Agroindustria'];
+  // ---------------- vista general
+  let elegida = q && q.get('c') && [...CADENAS, ...TRANSVERSALES].some(c => c.id === q.get('c')) ? q.get('c') : 'guadua';
+  const filas = new Map();
+  const filaCadena = ch => { const r = resumenCadena(D, p, ch);
+    const pz = (t, o = {}) => h('span', { class: 'pz' + (o.cond ? ' cond' : '') + (o.compra ? ' compra' : ''), style: o.dom ? `--dom:${o.dom}` : null }, t);
+    const b = h('button', { type: 'button', class: 'ex-f' + (r.vacia ? ' fuera' : ''), 'aria-pressed': String(ch.id === elegida), 'aria-controls': 'cadena', onclick: () => abrir(ch.id, true) },
+      h('div', { class: 'ex-nom' }, h('b', {}, ch.n), r.vacia ? estado('no', `No forma parte de ${p}`) : r.cond ? estado('cond', 'Condicionada a 2036') : r.algunaCond ? estado('cond', 'En parte condicionada') : estado('si', 'Incluida')),
+      h('div', { class: 'ex-c', 'data-et': 'Usa' }, r.clases.map(c => pz(c.n, { dom: c.color })), !r.clases.length ? r.prim.map(a => AD[a].ubicacion ? pz(AD[a].ubicacion, { dom: '#A7A99E' }) : null) : null, r.agua ? pz('Agua', { dom: DOM_COLOR.agua }) : null, r.compra ? pz('Maíz comprado', { compra: true }) : null),
+      h('div', { class: 'ex-c', 'data-et': 'Produce' }, r.prim.map(a => pz(CORTO[a], { dom: DOM_COLOR[dom(AD[a].grupo)], cond: CONDICIONADAS.includes(a) }))),
+      h('div', { class: 'ex-c', 'data-et': 'Transforma' }, r.tr.length ? r.tr.map(a => pz(a === 'BAL' ? 'Balanceado' : CORTO[a], { cond: CONDICIONADAS.includes(a) })) : h('span', { class: 'vinc' }, 'Sin planta propia')),
+      h('div', { class: 'ex-c', 'data-et': 'Destino en 2051' }, r.barras.length ? r.barras.map(barraDestino) : h('span', { class: 'vinc' }, 'Sin producción en 2051')));
+    filas.set(ch.id, b); return b; };
+  const filaTrans = t => { const b = h('button', { type: 'button', class: 'ex-f trans', 'aria-pressed': String(t.id === elegida), 'aria-controls': 'cadena', onclick: () => abrir(t.id, true) },
+    h('div', { class: 'ex-nom' }, h('b', {}, t.n)), h('div', { class: 'ex-c', style: 'grid-column:2/-1' }, h('span', { class: 'vinc' }, t.d))); filas.set(t.id, b); return b; };
+  el.append(bloque('sistema', 'Ocho cadenas sobre la misma tierra',
+    prosa('Cada fila es una cadena. Muestra la tierra y el agua que usa, su producción, sus plantas de transformación y el destino de lo producido en 2051, un año de régimen. Elegí una fila para ver sus relaciones.'),
+    margen(h('p', {}, 'Las granjas de pollos y cerdos, la faena y los chacinados empiezan en 2037 solo si la regla de crecimiento lo permite en 2036. Todo lo que se vende sale del predio: no hay compra para reventa.')),
+    h('div', {}, claveDestinos(),
+      h('div', { class: 'explorador', role: 'group', 'aria-label': 'Cadenas productivas' },
+        h('div', { class: 'ex-cab', 'aria-hidden': 'true' }, h('div', {}, 'Cadena'), h('div', {}, 'Usa'), h('div', {}, 'Produce'), h('div', {}, 'Transforma'), h('div', {}, 'Destino de lo producido en 2051')),
+        CADENAS.map(filaCadena),
+        h('div', { class: 'ex-cab sub', 'aria-hidden': 'true' }, h('div', { style: 'grid-column:1/-1' }, 'Vistas que cruzan todas las cadenas')),
+        TRANSVERSALES.map(filaTrans)))));
+
+  // ---------------- detalle de la cadena
+  const tit = h('h2', { id: 'cadena-t' }), lado = h('div', { class: 'ex-lado' }), cuerpo = h('div', { class: 'ex-grafo' }), selBox = h('div', { class: 'ex-selbox', 'aria-live': 'polite' });
+  const clave = h('div', { class: 'ex-cl' }), tablaRel = h('div', {});
+  let conObras = true;
+  const ctlObras = seg([{ k: 'si', t: 'Con obras' }, { k: 'no', t: 'Solo flujos' }], 'si', v => { conObras = v === 'si'; pintar(); }, 'Obras en el grafo');
+  const selCad = h('select', { id: 'sel-cad', onchange: e => abrir(e.target.value, false) }, CADENAS.map(c => h('option', { value: c.id }, c.n)), h('optgroup', { label: 'Vistas que cruzan todas las cadenas' }, TRANSVERSALES.map(c => h('option', { value: c.id }, c.n))));
+  const detalle = h('section', { class: 'sec', id: 'cadena', 'aria-labelledby': 'cadena-t' }, tit,
+    h('div', { class: 'ex-ctl' }, h('label', { for: 'sel-cad', class: 'chico' }, 'Cadena'), selCad, h('span', { class: 'ex-ctl-obras' }, ctlObras)),
+    h('div', { class: 'ex-panel' }, selBox, cuerpo, clave, tablaRel, lado));
+  el.append(detalle);
+
+  const angosto = () => window.matchMedia('(max-width: 860px)').matches;
+  let turno = 0;
+  async function pintar() {
+    const yo = ++turno, id = elegida, ch = CADENAS.find(c => c.id === id), tr = TRANSVERSALES.find(c => c.id === id);
+    tit.textContent = ch ? `La cadena: ${ch.n.toLowerCase()}` : tr.n;
+    selCad.value = id; clave.replaceChildren(); tablaRel.replaceChildren(); selBox.replaceChildren();
+    ctlObras.hidden = !!(tr && tr.id !== 'transformacion');
+    if (tr && tr.id !== 'transformacion') { cuerpo.replaceChildren(listaTransversal(D, p, tr.id)); lado.replaceChildren(ladoTransversal(D, p, tr.id)); return; }
+    let G = grafoCadena(D, p, id);
+    if (!G.nodos.length) { cuerpo.replaceChildren(h('p', { class: 'nota' }, `Esta cadena no forma parte de la estrategia ${p}.`)); lado.replaceChildren(); return; }
+    if (!conObras) { const fuera = new Set(G.nodos.filter(n => n.tipo === 'infra').map(n => n.id)); G = { nodos: G.nodos.filter(n => !fuera.has(n.id)), rels: G.rels.filter(e => !fuera.has(e.de)) }; }
+    lado.replaceChildren(ladoCadena(D, p, ch, tr, G));
+    tablaRel.append(mas('Ver las relaciones como tabla', tablaRelaciones(G)));
+    const tipos = [...new Set(G.rels.map(e => e.tipo))];
+    if (angosto()) { cuerpo.replaceChildren(pasosCadena(G)); return; }
+    cuerpo.replaceChildren(h('p', { class: 'chico' }, 'Dibujando las relaciones…'));
+    const { dibujarGrafo, claveRelacion } = await import('../grafo.js');
+    if (yo !== turno) return;
+    await dibujarGrafo(cuerpo, G, { alElegir: n => selBox.replaceChildren(...(n ? [seleccion(G, n)] : [])) });
+    if (yo !== turno) return;
+    clave.replaceChildren(...tipos.map(t => h('span', {}, claveRelacion(t), { recurso: 'uso de tierra', agua: 'agua', insumo: 'insumo', fisico: 'producto o transformación', destino: 'destino, en el color del destino; la barra del producto muestra cuánto va a cada uno', dependencia: 'necesita la obra' }[t])),
+      G.nodos.some(n => n.cond) ? h('span', {}, h('i', { style: `display:inline-block;width:22px;height:12px;border:1.5px dashed ${T.cond}` }), 'condicionada') : null,
+      h('span', {}, 'Pasá el cursor o elegí un elemento para seguir sus relaciones.'));
+  }
+  function abrir(id, desplazar) {
+    elegida = id; filas.forEach((b, k) => b.setAttribute('aria-pressed', String(k === id)));
+    const qs = new URLSearchParams(location.hash.split('?')[1] || ''); qs.set('c', id); history.replaceState(null, '', `#/produccion?${qs}`);
+    pintar(); if (desplazar) detalle.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+  pintar();
+  let ultimoAncho = window.innerWidth;
+  const alRedim = () => { if ((ultimoAncho <= 860) !== (window.innerWidth <= 860)) { ultimoAncho = window.innerWidth; pintar(); } };
+  window.addEventListener('resize', alRedim);
+
+  // ---------------- actividades
   el.append(bloque('actividades', 'Las actividades',
-    P('Cada actividad tiene una ficha con su función, escala, ubicación, calendario, costos, trabajo, agua, mercado y validaciones.'),
-    ...orden.filter(g => grupos[g]).map(g => h('div', { class: 'sub' }, h('h3', {}, g), h('div', { class: 'grid3' }, grupos[g].map(a => {
-      const e = estadoAct(D, a.a, p), x = PR.actividades[a.a];
-      return h('a', { class: 'ruta', href: ruta('actividad/' + a.a), style: e.k === 'no' ? 'background:#f3f1ec;border-style:dashed' : null },
-        h('b', { style: 'font-size:17px' }, a.n), h('span', { class: 'chip ' + (e.k === 'si' ? 'ok' : e.k === 'cond' ? 'pend' : '') }, e.t),
-        x && x.nivel_reg > 1e-6 ? h('span', { style: 'display:block;margin-top:6px;font-size:14px' }, `Escala en régimen: ${fmt(x.nivel_reg, x.nivel_reg < 10 ? 2 : 0)} ${a.u}`) : null); }))))));
+    prosa('Cada actividad tiene una ficha con su función, escala, ubicación, calendario, costos, trabajo, agua, mercado y validaciones.'),
+    h('div', { class: 'act-lista' }, CADENAS.map(ch => h('div', { class: 'act-g' }, h('h3', {}, ch.n),
+      h('ul', { class: 'lista-reglada' }, ch.acts.filter(a => AD[a]).map(a => { const e = estadoAct(D, a, p), x = PR.actividades[a];
+        return h('li', { class: e.k === 'no' ? 'fuera' : null }, h('a', { href: ruta('actividad/' + a) }, AD[a].n), h('div', { class: 'chico' }, estado(e.k, e.t),
+          x && x.nivel_reg > 1e-6 ? h('span', { style: 'margin-left:10px' }, `Escala en régimen: ${escala(D, a, x.nivel_reg)}`) : null)); }))))),
+    h('p', {}, h('a', { class: 'btn sec', href: ruta('guadua') }, 'Guadua: unidades, rendimiento y crecimiento condicionado'))));
 
-  el.append(h('p', {}, h('a', { class: 'btn sec', href: ruta('guadua') }, 'Guadua: unidades, rendimiento y crecimiento condicionado')));
-
-  // destino
+  // ---------------- destino
   const prods = Object.entries(PR.productos).filter(([, v]) => v.produccion[24] > 0.5);
-  const filas = prods.map(([k, v]) => { const d = D.productos_def[k] || { n: k, u: '' }, i = 24;
+  const filasD = prods.map(([k, v]) => { const d = D.productos_def[k] || { n: k, u: '' }, i = 24;
     return [d.n, d.u_txt || d.u, fmt(v.produccion[i]), fmt(v.autoconsumo[i]), fmt(v.venta[i]), fmt(v.uso_interno[i] + v.sobrante[i]), fmt(v.residuo[i]), usd(v.ingreso[i])]; });
-  filas.push(['Total facturado', '', '', '', '', '', '', usd(sum(prods.map(([, v]) => v.ingreso[24])))]);
+  filasD.push(['Total facturado', '', '', '', '', '', '', usd(sum(prods.map(([, v]) => v.ingreso[24])))]);
   el.append(bloque('destino', 'Adónde va cada producto',
-    P(`Balance físico de 2051, un año de régimen, para la estrategia ${p}. La producción neta es igual a lo que va al comedor, más lo vendido, más lo usado dentro de la explotación o sin destino, más la merma. La venta se hace en locales propios, tiendas y mayoristas.`),
-    P('El cerdo, el maní en cáscara y la caña rolliza se muestran netos: lo que pasa a chorizo, maní tostado y caña preservada se cuenta en esos productos.'),
-    tabla([{ t: 'Producto' }, { t: 'Unidad' }, { t: 'Producción neta', n: 1 }, { t: 'Comedor', n: 1 }, { t: 'Venta', n: 1 }, { t: 'Uso interno o sin destino', n: 1 }, { t: 'Merma', n: 1 }, { t: 'Facturación', n: 1 }], filas, { total: true, caption: `Destino de la producción, estrategia ${p}, 2051` }),
-    aviso('dato', 'La caña rolliza sin destino es la que no pasa por la planta de preservado. La caña usada en obras propias no se cuenta como vendida.'),
-    mas('Maíz para balanceado', P(`El molino usa ${fmt(PR.anual.maiz_prod[24])} kg de maíz propio y compra ${fmt(PR.anual.maiz_comp[24])} kg por año en régimen. El maíz comprado es un insumo de las granjas: no se revende.`))));
+    prosa(`Balance físico de 2051, un año de régimen, para la estrategia ${p}. La producción neta es igual a lo que va al comedor, más lo vendido, más lo usado dentro de la explotación o sin destino, más la merma. La venta se hace en locales propios, tiendas y mayoristas.`,
+      'El cerdo, el maní en cáscara y la caña rolliza se muestran netos: lo que pasa a chorizo, maní tostado y caña preservada se cuenta en esos productos.'),
+    margen(h('p', {}, 'La caña rolliza sin destino es la que no pasa por la planta de preservado. La caña usada en obras propias no se cuenta como vendida.')),
+    h('div', {}, tabla([{ t: 'Producto' }, { t: 'Unidad' }, { t: 'Producción neta', n: 1 }, { t: 'Comedor', n: 1 }, { t: 'Venta', n: 1 }, { t: 'Uso interno o sin destino', n: 1 }, { t: 'Merma', n: 1 }, { t: 'Facturación', n: 1 }], filasD, { total: true, caption: `Destino de la producción, estrategia ${p}, 2051` })),
+    mas('Maíz para balanceado', prosa(`El molino usa ${fmt(PR.anual.maiz_prod[24])} kg de maíz propio y compra ${fmt(PR.anual.maiz_comp[24])} kg por año en régimen. El maíz comprado es un insumo de las granjas: no se revende.`))));
 
-  // agua
+  // ---------------- agua
   const ag = PR.agua;
   el.append(bloque('agua', 'Agua',
-    aviso('ok', 'El agua está comprobada. La bomba existente de 2 HP llena en unas 3 horas dos tanques de 10.000 litros en total; el predio admite nuevas perforaciones y lo cruza un arroyo casi permanente. Lo pendiente es la ubicación de reservorios y albarrada.'),
-    P(`En la estación seca la demanda del mes supera el agua que entra ese mes. La diferencia sale del agua almacenada en reservorios y albarrada, con ${fmt(ag.capacidad)} m³ de capacidad en la estrategia ${p}. El modelo no registra faltantes.`),
-    figura({ titulo: `Agua por mes en régimen, estrategia ${p}`, sub: 'Enero a diciembre · m³ por mes y m³ almacenados', fuente: 'Fuente: modelo del proyecto, lluvia y evapotranspiración de referencia ERA5 2021-2025.',
-      concl: 'El almacenamiento se llena entre enero y mayo y se usa de junio a noviembre.',
-      datos: { cols: ['Mes', 'Oferta (m³)', 'Demanda (m³)', 'Almacenado (m³)'], filas: MES3.map((m, k) => [m, ag.oferta[k], ag.demanda[k], ag.nivel[k]]) } },
-    { xAxis: { type: 'category', data: MES3 }, yAxis: { type: 'value', name: 'm³', axisLabel: { formatter: v => fmt(v) } },
-      series: [{ name: 'Oferta del mes', type: 'bar', data: ag.oferta, itemStyle: { color: COL.agua }, barMaxWidth: 18 }, { name: 'Demanda del mes', type: 'bar', data: ag.demanda, itemStyle: { color: COL.tierra }, barMaxWidth: 18 },
-        { name: 'Agua almacenada', type: 'line', data: ag.nivel, itemStyle: { color: COL.bosque }, symbol: 'circle', symbolSize: 5 }] }),
+    prosa(`En la estación seca la demanda del mes supera el agua que entra ese mes. La diferencia sale del agua almacenada en reservorios y albarrada, con ${fmt(ag.capacidad)} m³ de capacidad en la estrategia ${p}. El modelo no registra faltantes.`),
+    margen(h('p', {}, h('b', {}, 'El agua está comprobada. '), 'La bomba existente de 2 HP llena en unas 3 horas dos tanques de 10.000 litros en total; el predio admite nuevas perforaciones y lo cruza un arroyo casi permanente. Lo pendiente es la ubicación de reservorios y albarrada.')),
+    figAgua(ag, p),
     siguiente(['Guadua', 'Unidades, precio y regla de crecimiento', 'guadua'], ['Economía', 'Facturación, costos y transferencias', 'economia'], ['El predio', 'Dónde va cada actividad', 'predio'])));
+  return () => window.removeEventListener('resize', alRedim);
+}
+const dom = g => ({ Guadua: 'vegetal', Cultivos: 'vegetal', 'Café y cacao': 'vegetal', Apicultura: 'animal', Acuicultura: 'agua', Avicultura: 'animal', Porcicultura: 'animal' }[g]);
+
+// panel lateral de una cadena
+function ladoCadena(D, p, ch, tr, G) {
+  const PR = D.props[p], AD = D.actividades_def;
+  const acts = G.nodos.filter(n => n.act && (!ch || ch.acts.includes(n.act)));
+  const obras = G.nodos.filter(n => n.tipo === 'infra').map(n => n.obra).sort((a, b) => a.anio - b.anio);
+  const conds = [...new Set(obras.filter(o => o.condicion).map(o => o.condicion))];
+  const prods = G.nodos.filter(n => n.tipo === 'producto' && n.bal);
+  const aguaObras = PR.obras.filter(o => OBRAS_AGUA.includes(o.k));
+  const out = [];
+  const dl = h('dl', {}), par = (t, d) => dl.append(h('div', {}, h('dt', {}, t), h('dd', {}, d)));
+  if (acts.length) par(ch ? 'Actividades' : 'Plantas y actividades que usan sus productos', h('ul', {}, acts.map(n => { const x = PR.actividades[n.act];
+    return h('li', {}, h('a', { href: ruta('actividad/' + n.act) }, CORTO[n.act]), `, ${escala(D, n.act, x.nivel_reg)}, desde ${x.inicio}${CONDICIONADAS.includes(n.act) ? ', condicionada' : ''}.`); })));
+  const tierra = G.nodos.filter(n => n.tipo === 'recurso' && n.id.startsWith('T:'));
+  if (tierra.length) par('Tierra en 2051', tierra.map(n => `${n.n}, ${n.sub}`).join('. ') + '.');
+  if (G.nodos.some(n => n.id === 'AGUA')) par('Agua', `Usa agua del predio. Obras de agua del plan: ${aguaObras.map(o => `${OBRA_CORTA[o.k].toLowerCase()} (${o.anio})`).join(', ')}.`);
+  if (G.nodos.some(n => n.id === 'I:maiz')) par('Insumo comprado', `Maíz para balanceado: ${fmt(PR.anual.maiz_comp[24])} kg en 2051. No se revende.`);
+  if (prods.length) par('Productos en 2051', h('ul', {}, prods.map(n => { const b = n.bal, base = n.bruto || b.prod;
+    const partes = DESTINOS.map(d => [d, b[d.k] || 0]).filter(([, v]) => v / (base || 1) > .004).map(([d, v]) => `${d.n.toLowerCase()} ${pctTxt(v / base)}`);
+    const aT = n.bruto ? ` ${pctTxt((n.bruto - b.prod) / n.bruto)} pasa a una planta del predio.` : '';
+    return h('li', {}, `${b.n}: ${fmt(base)} ${b.u}.${aT} ${partes.length ? partes.join(', ').replace(/^./, c => c.toUpperCase()) + '.' : ''}`); })));
+  if (obras.length) par('Obras que necesita', h('ul', {}, obras.map(o => h('li', {}, `${o.n}, ${o.anio}${o.costo ? ', ' + usd(o.costo) : ''}.`))));
+  if (conds.length || acts.some(n => CONDICIONADAS.includes(n.act))) par('Condiciones', h('ul', {},
+    acts.some(n => CONDICIONADAS.includes(n.act)) ? h('li', {}, 'La regla de crecimiento de 2036 decide si se ejecuta.') : null, conds.map(c => h('li', {}, c + '.'))));
+  out.push(dl);
+  return h('div', {}, ...out);
+}
+
+// lo elegido en el grafo: qué recibe y qué entrega
+function seleccion(G, sel) {
+  const entra = G.rels.filter(e => e.a === sel.id), sale = G.rels.filter(e => e.de === sel.id), nom = id => G.nodos.find(n => n.id === id).n;
+  const resto = !sel.det || sel.det === sel.n ? '' : sel.det.startsWith(sel.n) ? sel.det.slice(sel.n.length).replace(/^[.:]\s*/, '') : sel.det;
+  return h('div', { class: 'ex-sel' }, h('p', {}, h('b', {}, sel.n + '. '), resto ? resto + ' ' : '',
+      sel.act ? h('a', { href: ruta('actividad/' + sel.act) }, 'Abrir la ficha') : null),
+    entra.length ? h('p', { class: 'chico' }, 'Recibe de: ' + entra.map(e => nom(e.de) + (e.cant ? ` (${fmt(e.cant)} ${e.u})` : '')).join('; ') + '.') : null,
+    sale.length ? h('p', { class: 'chico' }, 'Entrega a: ' + sale.map(e => nom(e.a) + (e.pct !== undefined ? ` (${pctTxt(e.pct)})` : '')).join('; ') + '.') : null);
+}
+// lista de lo que se vende o va al comedor
+function claves(D, p) {
+  const P = D.props[p].productos, out = [];
+  Object.keys(P).forEach(k => { if (P[k].produccion[24] <= .5) return; const g = Object.entries(GRUPOS_PROD).find(([, x]) => x.keys.includes(k)); const key = g ? g[0] : k === 'cana' ? null : k; if (key && !out.includes(key)) out.push(key); });
+  return out;
+}
+function listaTransversal(D, p, id) {
+  const campo = id === 'venta' ? 'venta' : 'comedor';
+  const filas = claves(D, p).map(k => balance(D, p, k)).filter(b => b[campo] > .5).sort((a, b) => (b.ingreso || 0) - (a.ingreso || 0));
+  const max = 1;
+  return h('div', {}, h('p', { class: 'fig-t' }, id === 'venta' ? `${filas.length} productos salen a la venta; el pollo en canal y la caña preservada concentran la facturación` : `${filas.length} productos van al comedor del seminario`),
+    h('p', { class: 'fig-b' }, `Cantidad de 2051 y parte de lo producido que va ${id === 'venta' ? 'a la venta' : 'al comedor'}, estrategia ${p}.${id === 'venta' ? ' La facturación está en dólares y se muestra aparte.' : ''}`),
+    h('div', { class: 'tabla-env', tabindex: 0, role: 'region', 'aria-label': id === 'venta' ? 'Productos que se venden' : 'Productos que van al comedor' },
+      h('table', { class: 'tabla rk' }, h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Producto'), h('th', { class: 'n', scope: 'col' }, 'Cantidad'), h('th', { scope: 'col' }, 'Parte de lo producido'), id === 'venta' ? h('th', { class: 'n', scope: 'col' }, 'Facturación') : null)),
+        h('tbody', {}, filas.map(b => { const v = b[campo] / (b.prod || 1);
+          return h('tr', {}, h('th', { scope: 'row' }, b.n), h('td', { class: 'n' }, `${fmt(b[campo])} ${b.u}`),
+            h('td', {}, h('div', { class: 'rk-b' }, h('i', { style: `width:${v / max * 100}%;background:${id === 'venta' ? T.tinta : '#0B8DA0'}` })), h('span', { class: 'chico' }, pctTxt(v))),
+            id === 'venta' ? h('td', { class: 'n' }, usd(b.ingreso)) : null); })))));
+}
+function ladoTransversal(D, p, id) {
+  const PR = D.props[p], I = PR.ind;
+  if (id === 'venta') { const locs = PR.obras.filter(o => LOCALES.includes(o.k));
+    return h('div', {}, h('h3', {}, 'Comercialización'), h('dl', {}, h('dt', {}, 'Locales propios'), h('dd', {}, h('ul', {}, locs.map(o => h('li', {}, `${o.n}, desde ${o.anio}. ${o.condicion}.`)))),
+      h('dt', {}, 'Otros canales'), h('dd', {}, 'Tiendas y mayoristas.'), h('dt', {}, 'Origen'), h('dd', {}, 'Todo lo que se vende sale del predio. No hay compra para reventa.'))); }
+  return h('div', {}, h('h3', {}, 'Autoconsumo'), h('dl', {}, h('dt', {}, 'Valor de los alimentos propios'), h('dd', {}, `${usd(I.evit)} por año en régimen, a precio de compra. Es un ahorro del seminario y no un ingreso en dinero.`),
+    h('dt', {}, 'Dónde se ve'), h('dd', {}, h('a', { href: ruta('economia', { v: 'autoconsumo' }) }, 'Economía, autoconsumo'))));
+}
+
+function tablaRelaciones(G) {
+  const nom = id => G.nodos.find(n => n.id === id).n;
+  const tipo = { recurso: 'Uso de tierra', agua: 'Agua', insumo: 'Insumo', fisico: 'Producto o transformación', destino: 'Destino', dependencia: 'Necesita la obra' };
+  return tabla([{ t: 'Desde' }, { t: 'Hacia' }, { t: 'Relación' }, { t: 'Cantidad en 2051', n: 1 }],
+    G.rels.map(e => [nom(e.de), nom(e.a), tipo[e.tipo], e.cant ? `${fmt(e.cant)} ${e.u}${e.pct !== undefined ? ', ' + pctTxt(e.pct) : ''}` : e.pct !== undefined ? pctTxt(e.pct) : '']), { caption: 'Relaciones de la cadena' });
+}
+
+// versión para teléfono: la cadena como pasos
+function pasosCadena(G) {
+  const col = (t, f) => { const ns = G.nodos.filter(f); return ns.length ? h('li', {}, h('h4', {}, t), h('div', { class: 'ex-c' }, ns.map(n => h('span', { class: 'pz' + (n.cond ? ' cond' : '') + (n.tipo === 'insumo' ? ' compra' : ''), style: n.tipo === 'actividad' ? `--dom:${DOM_COLOR[n.dom]}` : n.color ? `--dom:${n.color}` : null },
+    n.n, n.sub ? h('small', { style: 'display:block;color:var(--tinta-2)' }, n.sub + (n.cond ? ', condicionada' : '')) : null,
+    n.tipo === 'producto' ? h('small', { style: 'display:block;color:var(--tinta-2)' }, G.rels.filter(e => e.de === n.id && e.pct !== undefined).map(e => `${G.nodos.find(x => x.id === e.a).n.toLowerCase()} ${pctTxt(e.pct)}`).join(', ')) : null)))) : null; };
+  return h('ol', { class: 'pasos-cad' },
+    col('Usa', n => ['recurso', 'insumo'].includes(n.tipo)), col('Obras que necesita', n => n.tipo === 'infra'), col('Produce', n => n.tipo === 'actividad'),
+    col('Transforma', n => n.tipo === 'transf'), col('Productos', n => n.tipo === 'producto'), col('Destino', n => n.tipo === 'destino'));
+}
+
+// agua por mes: lo que entra y lo que se usa, en barras; lo almacenado, en línea
+function figAgua(ag, p) {
+  const datos = { cols: ['Mes', 'Entra (m³)', 'Se usa (m³)', 'Almacenada (m³)'], filas: MES3.map((m, k) => [m, ag.oferta[k], ag.demanda[k], ag.nivel[k]]) };
+  const sec = ag.demanda.map((d, k) => d > ag.oferta[k]).map((x, k) => x ? k : -1).filter(k => k >= 0);
+  return figura({ titulo: `De junio a noviembre se usa más agua de la que entra; el almacenamiento baja hasta ${fmt(Math.min(...ag.nivel))} m³ y no se vacía`,
+    bajada: `Agua que entra y agua que se usa cada mes, y agua almacenada a fin de mes, en m³. Estrategia ${p}, régimen.`, datos, alto: w => w < 560 ? 280 : 320,
+    fuente: 'Fuente: modelo del proyecto, lluvia y evapotranspiración de referencia ERA5 2021-2025.' },
+  ({ svg, w, h: H, tip }) => {
+    const m = { t: 20, r: w < 560 ? 96 : 140, b: 30, l: 0 };
+    const x = scaleBand().domain(MES3).range([m.l, w - m.r]).paddingInner(.3).paddingOuter(.1);
+    const y = scaleLinear().domain([0, Math.max(...ag.nivel, ...ag.oferta, ...ag.demanda, ag.capacidad)]).nice(4).range([H - m.b, m.t]);
+    if (sec.length) svg.append(s('rect', { x: x(MES3[sec[0]]) - 4, y: m.t - 10, width: x(MES3[sec[sec.length - 1]]) + x.bandwidth() - x(MES3[sec[0]]) + 8, height: H - m.b - m.t + 10, fill: T.piedra }),
+      s('text', { class: 'g-et', x: x(MES3[sec[0]]), y: m.t + 2 }, 'se usa más de lo que entra'));
+    y.ticks(4).forEach(v => { const yy = Math.round(y(v)) + .5; if (v) svg.append(s('line', { class: 'g-grid', x1: m.l, x2: w - m.r, y1: yy, y2: yy, stroke: T.piedra2 })); svg.append(s('text', { class: 'g-eje', x: m.l, y: yy - 5, 'font-size': 13, fill: T.tinta2 }, fmt(v))); });
+    svg.append(s('line', { x1: m.l, x2: w - m.r, y1: y(0) + .5, y2: y(0) + .5, stroke: T.tinta }));
+    const bw = Math.min(11, x.bandwidth() / 2 - 1);
+    MES3.forEach((mm, k) => { const x0 = x(mm) + x.bandwidth() / 2;
+      svg.append(s('rect', { x: x0 - bw - 1, y: y(ag.oferta[k]), width: bw, height: y(0) - y(ag.oferta[k]), fill: T.agua }));
+      svg.append(s('rect', { x: x0 + 1, y: y(ag.demanda[k]), width: bw, height: y(0) - y(ag.demanda[k]), fill: T.sale }));
+      svg.append(s('text', { class: 'g-eje', x: x0, y: H - m.b + 18, 'text-anchor': 'middle', 'font-size': 13, fill: T.tinta2 }, w < 560 ? mm[0].toUpperCase() : mm)); });
+    const pts = ag.nivel.map((v, k) => [x(MES3[k]) + x.bandwidth() / 2, y(v)]);
+    svg.append(s('path', { d: line()(pts), fill: 'none', stroke: T.tinta, 'stroke-width': 2 }));
+    pts.forEach(([a, b]) => svg.append(s('circle', { cx: a, cy: b, r: 3.5, fill: T.tinta, stroke: T.papel, 'stroke-width': 1.5 })));
+    svg.append(s('line', { class: 'g-ref', x1: m.l, x2: w - m.r, y1: y(ag.capacidad), y2: y(ag.capacidad) }));
+    const xe = w - m.r + 8;
+    svg.append(s('text', { class: 'g-dir', x: xe, y: y(ag.capacidad) + 4, 'font-size': 13, fill: T.tinta2 }, w < 560 ? 'capacidad' : `capacidad, ${fmt(ag.capacidad)}`));
+    const ets = [{ t: 'almacenada', y: y(ag.nivel[11]) }, { t: 'entra', y: y(ag.oferta[11]) - 8, c: T.agua }, { t: 'se usa', y: y(ag.demanda[11]) - 8, c: T.sale }].sort((a, b) => a.y - b.y);
+    for (let i = 1; i < ets.length; i++) if (ets[i].y - ets[i - 1].y < 16) ets[i].y = ets[i - 1].y + 16;
+    ets.forEach(e => svg.append(s('text', { class: 'g-dir', x: xe, y: e.y + 4, 'font-size': 13, 'font-weight': 600, fill: T.tinta }, e.t)));
+    const hit = s('rect', { class: 'g-hit', x: m.l, y: m.t, width: w - m.r - m.l, height: H - m.t - m.b });
+    hit.addEventListener('mousemove', ev => { const px = ev.clientX - svg.getBoundingClientRect().left, k = Math.max(0, Math.min(11, Math.floor((px - x(MES3[0])) / x.step())));
+      tip.mostrar(`<b>${MES3[k]}</b><div class="f"><span><i style="background:${T.agua}"></i>Entra</span><span>${fmt(ag.oferta[k])} m³</span></div><div class="f"><span><i style="background:${T.sale}"></i>Se usa</span><span>${fmt(ag.demanda[k])} m³</span></div><div class="f"><span><i style="background:${T.tinta}"></i>Almacenada</span><span>${fmt(ag.nivel[k])} m³</span></div>`, x(MES3[k]) + x.bandwidth() / 2, y(Math.max(ag.oferta[k], ag.nivel[k]))); });
+    hit.addEventListener('mouseleave', () => tip.ocultar()); svg.append(hit);
+  });
 }

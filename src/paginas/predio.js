@@ -1,15 +1,19 @@
 import L from 'leaflet';
-import { h, fmt, state, ruta, cabecera, bloque, tabla, aviso, mas, p as P, COLP } from '../util.js';
+import { h, s, fmt, state, ruta, COLP, apertura, bloque, tabla, mas, prosa, margen, nota, estado, seg } from '../util.js';
+import { figura, scaleLinear, T } from '../graf.js';
 import { enVista, siguiente } from './comun.js';
 export const ancha = true;
 
+// paleta cartográfica: la misma del sistema productivo y del relieve en 3D
 export const GRUPOS = {
-  existente: ['Núcleo e instalaciones existentes', '#c2410c'], abierta: ['Tierra abierta: cultivos y frutales', '#d4b84a'],
-  ladera: ['Laderas fuertes: guadua', '#9c7a3c'], secundaria: ['Vegetación secundaria: café, cacao y reserva', '#86a95f'],
-  anegable: ['Bajo anegable: guadua y tilapia', '#4f8fbf'], ribera: ['Riberas y fondos de valle', '#2a8a8f'],
-  bosque: ['Bosque del bloque sur: se conserva', '#2f5a33'], proteccion: ['Laderas muy fuertes: sin intervención', '#7a7a68'] };
-const IMG = [['relieve.png', 'Relieve sombreado', 'B'], ['color_real_20261107.png', 'Color real, 7/11/2026', 'BG'], ['ndvi_seca_20241018.png', 'Vigor de la vegetación en seca (NDVI), 18/10/2024', 'BG'],
-  ['ndwi_20260829_rel.png', 'Agua en superficie (NDWI), 29/08/2026', 'BG'], ['cobertura_202611.png', 'Cobertura, noviembre de 2026', 'BG'], ['escurrimiento.png', 'Escurrimiento', 'BS']];
+  existente: ['Núcleo e instalaciones existentes', '#D9D4CA'], abierta: ['Tierra abierta: cultivos y frutales', '#E2CC85'],
+  ladera: ['Laderas fuertes: guadua', '#B59A52'], secundaria: ['Vegetación secundaria: café, cacao y reserva', '#86A36F'],
+  anegable: ['Bajo anegable: guadua y tilapia', '#86B6D1'], ribera: ['Riberas y fondos de valle', '#5E9C96'],
+  bosque: ['Bosque del bloque sur: se conserva', '#3C5A44'], proteccion: ['Laderas muy fuertes: sin intervención', '#A7A99E'] };
+const PROY = '#FFFFFF', PEND = '#F0B429';
+const DIR = { 'Bomba existente': 'left', 'Entrada del predio': 'right', 'Obra de Lepanto': 'right' };
+const IMG = [['relieve.png', 'Relieve sombreado', 'B'], ['color_real_20261107.png', 'Color real, 7 de noviembre de 2026', 'BG'], ['ndvi_seca_20241018.png', 'Vigor de la vegetación en seca (NDVI), 18 de octubre de 2024', 'BG'],
+  ['ndwi_20260829_rel.png', 'Agua en superficie (NDWI), 29 de agosto de 2026', 'BG'], ['cobertura_202611.png', 'Cobertura, noviembre de 2026', 'BG'], ['escurrimiento.png', 'Escurrimiento', 'BS']];
 let G = null;
 export async function cargarGeo() {
   if (G) return G;
@@ -26,8 +30,8 @@ export function lightbox(f, lista) {
   const mover = d => { if (k < 0) return; k = (k + d + lista.length) % lista.length; pinta(lista[k]); };
   const tecla = e => { if (e.key === 'Escape') cerrar(); if (e.key === 'ArrowRight') mover(1); if (e.key === 'ArrowLeft') mover(-1); };
   const lb = h('div', { class: 'lightbox', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Fotografía ampliada', onclick: e => { if (e.target === lb) cerrar(); } },
-    h('button', { 'aria-label': 'Cerrar', onclick: cerrar }, '×'), img, txt,
-    lista ? h('div', { style: 'display:flex;gap:10px;margin-top:8px' }, h('button', { class: 'btn sec', style: 'position:static;font-size:15px', onclick: () => mover(-1) }, 'Anterior'), h('button', { class: 'btn sec', style: 'position:static;font-size:15px', onclick: () => mover(1) }, 'Siguiente')) : null);
+    h('button', { class: 'cerrar', 'aria-label': 'Cerrar', onclick: cerrar }, 'Cerrar'), img, txt,
+    lista ? h('div', { class: 'nav-lb' }, h('button', { onclick: () => mover(-1) }, 'Anterior'), h('button', { onclick: () => mover(1) }, 'Siguiente')) : null);
   pinta(f); document.body.append(lb); lb.querySelector('button').focus(); document.addEventListener('keydown', tecla);
 }
 
@@ -43,87 +47,134 @@ function seccionesUsadas(D, pid) {
 
 export async function render(el, { D }) {
   const pid = state.p;
-  el.append(cabecera('El predio', 'Qué existe en el predio y qué se proyecta',
+  el.append(apertura('El predio', 'Qué existe en el predio y qué se proyecta',
     `${fmt(D.territorio.total_ha, 2)} ha en dos bloques. El norte tiene el seminario, el núcleo, la tierra abierta y el bajo. El sur es bosque. El mapa separa lo que existe de lo que se proyecta y marca lo que todavía no tiene ubicación o autorización.`));
   el.append(enVista(D, 'El mapa muestra el uso de la tierra y los galpones de la estrategia elegida.'));
   await cargarGeo();
 
-  const mapaEl = h('div', { class: 'mapa', role: 'region', 'aria-label': 'Mapa del predio' }), ley = h('div', { class: 'leyenda', role: 'group', 'aria-label': 'Capas del mapa' });
-  el.append(bloque('mapa', 'Mapa del predio', h('div', { class: 'mapa-lyt' }, mapaEl, ley),
-    h('p', { class: 'peq mute' }, 'Imágenes de base: Esri y OpenStreetMap. Unidades de terreno, lindero y curvas: levantamiento topográfico de 2025 y lectura de imágenes Sentinel-2. El relieve del bloque sur es estimado.')));
+  // ---------------- atlas
+  const mapaEl = h('div', { class: 'mapa', role: 'region', 'aria-label': 'Mapa del predio' }), lado = h('div', { class: 'atlas-lado' });
+  el.append(bloque('mapa', 'Mapa del predio', h('div', { class: 'atlas' }, lado, mapaEl),
+    h('p', { class: 'chico' }, 'Imágenes de base: Esri y OpenStreetMap. Unidades de terreno, lindero y curvas: levantamiento topográfico de 2025 y lectura de imágenes Sentinel-2. El relieve del bloque sur es estimado.')));
   const map = L.map(mapaEl, { zoomSnap: .25, maxZoom: 20, minZoom: 12, scrollWheelZoom: false });
-  const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: 'Imágenes © Esri, Maxar, Earthstar Geographics', maxZoom: 20, maxNativeZoom: 18 }).addTo(map);
-  const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© colaboradores de OpenStreetMap', maxZoom: 19 });
-  const lim = L.geoJSON(G.limite, { style: { color: '#ffe680', weight: 3 }, interactive: false }).addTo(map);
-  map.fitBounds(lim.getBounds(), { padding: [10, 10] });
+  const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: 'Imágenes © Esri, Maxar, Earthstar Geographics', maxZoom: 20, maxNativeZoom: 18, className: 'base-apagada' }).addTo(map);
+  const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© colaboradores de OpenStreetMap', maxZoom: 19, className: 'base-apagada' });
+  const lim = L.geoJSON(G.limite, { style: { color: '#FFFFFF', weight: 2.5, opacity: 1 }, interactive: false }).addTo(map);
+  const limSombra = L.geoJSON(G.limite, { style: { color: '#0B3440', weight: 5, opacity: .55 }, interactive: false }).addTo(map); limSombra.bringToBack();
+  map.fitBounds(lim.getBounds(), { padding: [16, 16] });
   const C = {};
-  C.unidades = L.geoJSON(G.unidades, { style: f => ({ color: GRUPOS[f.properties.grupo][1], weight: 1, fillColor: GRUPOS[f.properties.grupo][1], fillOpacity: .42 }),
+  C.unidades = L.geoJSON(G.unidades, { style: f => ({ color: '#FFFFFF', weight: .8, opacity: .7, fillColor: GRUPOS[f.properties.grupo][1], fillOpacity: .62 }),
     onEachFeature: (f, l) => l.bindPopup(() => { const u = usoUnidad(D, f, state.p), pr = f.properties;
       const txt = pr.grupo === 'bosque' ? `Se conserva, con apiarios en el borde. El sitio de granjas propuesto está dentro del bosque y requiere decisión de la Orden.${u.length ? `<br><b>Granjas de la estrategia ${state.p}, si se autoriza el sitio:</b><br>${u.join('<br>')}` : ''}`
         : u.length ? `<b>Uso en la estrategia ${state.p}</b> (toda la clase de tierra del modelo):<br>${u.join('<br>')}` : 'Sin uso productivo en el plan.';
-      return `<h4>${pr.nombre}</h4><b>${fmt(pr.ha, 2)} ha</b> · ${GRUPOS[pr.grupo][0]}<br>${txt}<br><span style="color:#5a574e">Confianza del relevamiento: ${pr.confianza}</span>`; }) }).addTo(map);
-  C.sitio = L.geoJSON(G.sitio_sse, { style: f => ({ color: '#e0901f', weight: 2, dashArray: '6 5', fillOpacity: .08 }) })
-    .bindPopup(l => `<h4>Sitio de granjas sur-sudeste</h4>${l.feature.properties.nombre}: ${fmt(+l.feature.properties.ha, 2)} ha, estimado.<br>Tiene bosque. Pendiente de decisión de la Orden y de permiso ambiental.`).addTo(map);
-  const SU = seccionesUsadas(D, pid); C.galpones = L.layerGroup().addTo(map); let n = 0;
+      return `<h4>${pr.nombre}</h4><b>${fmt(pr.ha, 2)} ha</b>. ${GRUPOS[pr.grupo][0]}.<br>${txt}<br><span style="color:#4A535B">Confianza del relevamiento: ${pr.confianza}</span>`; }) });
+  C.sitio = L.geoJSON(G.sitio_sse, { style: () => ({ color: PEND, weight: 2.5, dashArray: '7 5', fillColor: PEND, fillOpacity: .12 }) })
+    .bindPopup(l => `<h4>Sitio de granjas sur-sudeste</h4>${l.feature.properties.nombre}: ${fmt(+l.feature.properties.ha, 2)} ha, estimado.<br>Tiene bosque. Pendiente de decisión de la Orden y de permiso ambiental.`);
+  const SU = seccionesUsadas(D, pid); C.galpones = L.layerGroup(); let n = 0;
   const tercios = f => { const c = f.geometry.coordinates[0], l = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
     return [0, 1, 2].map(k => [l(c[0], c[1], k / 3), l(c[0], c[1], (k + 1) / 3), l(c[3], c[2], (k + 1) / 3), l(c[3], c[2], k / 3)].map(q => [q[1], q[0]])); };
   G.galpones.features.filter(f => f.properties.tipo === 'galpon').flatMap(tercios).forEach(poly => {
     n++; const usa = n <= SU.n;
-    L.polygon(poly, { color: '#7c2d12', weight: 1.4, fillColor: usa ? '#ea580c' : '#fde3c8', fillOpacity: usa ? .85 : .3, dashArray: usa ? null : '3 3' })
+    L.polygon(poly, { color: PROY, weight: 1.5, dashArray: '4 3', fillColor: usa ? COLP[pid] : '#FFFFFF', fillOpacity: usa ? .9 : .25 })
       .bindPopup(`<h4>Sección ${n} de 12 × 30 m</h4>Proyectada y condicionada. ${usa ? `La usa la estrategia ${pid}.` : `No la usa la estrategia ${pid}.`}<br>La estrategia ${pid} necesita unos ${fmt(SU.m2)} m² de galpón, ${SU.n} secciones de las 9 que admite el diseño del sitio.`).addTo(C.galpones);
   });
-  C.zonas = L.geoJSON(G.zonas, { style: f => ({ color: f.properties.tipo === 'busqueda' ? '#e0901f' : '#b07ad8', weight: 1.5, dashArray: '8 6', fill: false }) }).bindTooltip(l => `${l.feature.properties.nombre}. ${l.feature.properties.nota}`, { sticky: true }).addTo(map);
-  C.teca = L.geoJSON(G.teca, { style: { color: '#e9c46a', weight: 4, dashArray: '8 6' } }).bindTooltip('Teca en línea sobre el lindero (proyectada)');
-  C.ref = L.geoJSON({ type: 'FeatureCollection', features: G.puntos.features.filter(f => f.properties.tipo === 'referencia') }, { pointToLayer: (f, ll) => L.circleMarker(ll, { radius: 7, color: '#111', weight: 2, fillColor: '#fff', fillOpacity: 1 }) })
-    .bindTooltip(l => `${l.feature.properties.nombre}${l.feature.properties.nota ? '. ' + l.feature.properties.nota : ''}`).addTo(map);
-  C.obs = L.geoJSON({ type: 'FeatureCollection', features: G.puntos.features.filter(f => f.properties.tipo === 'observacion') }, { pointToLayer: (f, ll) => L.circleMarker(ll, { radius: 5, color: '#0b6fa4', weight: 1, fillColor: '#7cc6ec', fillOpacity: .95 }) })
+  C.zonas = L.geoJSON(G.zonas, { style: f => ({ color: PEND, weight: 1.5, dashArray: '2 6', fill: false }) }).bindTooltip(l => `${l.feature.properties.nombre}. ${l.feature.properties.nota}`, { sticky: true });
+  C.teca = L.geoJSON(G.teca, { style: { color: PROY, weight: 3, dashArray: '8 6' } }).bindTooltip('Teca en línea sobre el lindero (proyectada)');
+  const refs = G.puntos.features.filter(f => f.properties.tipo === 'referencia');
+  C.ref = L.geoJSON({ type: 'FeatureCollection', features: refs }, { pointToLayer: (f, ll) => L.circleMarker(ll, { radius: 6, color: '#1A1F24', weight: 2, fillColor: '#FFFFFF', fillOpacity: 1 })
+    .bindTooltip(f.properties.nombre, { permanent: true, direction: DIR[f.properties.nombre] || 'right', offset: DIR[f.properties.nombre] === 'left' ? [-8, 0] : [8, 0], className: 'et-mapa' }) })
+    .bindPopup(l => `<h4>${l.feature.properties.nombre}</h4>${l.feature.properties.nota || 'Existente.'}`);
+  C.obs = L.geoJSON({ type: 'FeatureCollection', features: G.puntos.features.filter(f => f.properties.tipo === 'observacion') }, { pointToLayer: (f, ll) => L.circleMarker(ll, { radius: 4.5, color: '#FFFFFF', weight: 1.5, fillColor: '#2A86B8', fillOpacity: 1 }) })
     .bindPopup(l => `<h4>${l.feature.properties.nombre}</h4>${l.feature.properties.subtipo}<br>${l.feature.properties.nota}`);
-  C.fotos = L.layerGroup(G.fotos.filter(f => f.coord).map(f => L.circleMarker([f.coord[1], f.coord[0]], { radius: 7, color: '#fff', weight: 2, fillColor: '#a87f2a', fillOpacity: 1 })
+  C.fotos = L.layerGroup(G.fotos.filter(f => f.coord).map(f => L.circleMarker([f.coord[1], f.coord[0]], { radius: 6, color: '#FFFFFF', weight: 2, fillColor: '#1A1F24', fillOpacity: 1 })
     .bindPopup(`<h4>${f.titulo}</h4>${f.lote}<br><img src="${f.min}" alt="${f.titulo}" style="max-width:220px;margin:6px 0"><br><a href="#" data-foto="${f.id}">Ver grande</a>`)));
-  C.curvas = L.geoJSON(G.curvas, { style: f => ({ color: '#fbf6e8', weight: f.properties.z % 10 === 0 ? 1.2 : .5, opacity: .85 }), interactive: false });
-  const imgs = Object.fromEntries(IMG.map(([f, , b]) => [f, L.imageOverlay('data/img/' + f, G.lim[b], { opacity: .75 })]));
+  C.curvas = L.geoJSON(G.curvas, { style: f => ({ color: '#FFFFFF', weight: f.properties.z % 10 === 0 ? 1.1 : .5, opacity: .8 }), interactive: false });
+  const imgs = Object.fromEntries(IMG.map(([f, , b]) => [f, L.imageOverlay('data/img/' + f, G.lim[b], { opacity: .8 })]));
   map.on('popupopen', e => { const a = e.popup.getElement().querySelector('[data-foto]'); if (a) a.addEventListener('click', ev => { ev.preventDefault(); lightbox(G.fotos.find(f => f.id === a.dataset.foto)); }); });
 
-  const chk = (txt, capa, on, sw, nota) => { const cb = h('input', { type: 'checkbox', checked: on || null }); cb.addEventListener('change', () => cb.checked ? capa.addTo(map) : map.removeLayer(capa));
-    return h('label', {}, cb, sw ? h('span', { class: 'sw', style: sw }) : null, h('span', {}, txt, nota ? h('small', { class: 'mute', style: 'display:block' }, nota) : null)); };
-  const base = h('select', { 'aria-label': 'Imagen de base' }, h('option', { value: 's' }, 'Imagen satelital'), h('option', { value: 'o' }, 'OpenStreetMap'), h('option', { value: 'n' }, 'Sin imagen de base'));
+  // capas y modos
+  const casillas = {};
+  const capa = (k, txt, muestra, nota2) => { const cb = h('input', { type: 'checkbox' }); casillas[k] = cb; cb.addEventListener('change', () => cb.checked ? C[k].addTo(map) : map.removeLayer(C[k]));
+    return h('label', { class: 'capa' }, cb, muestra, h('span', {}, txt, nota2 ? h('small', {}, nota2) : null)); };
+  Object.entries(imgs).forEach(([f, l]) => { C['img:' + f] = l; });
+  const mm = (estilo) => h('span', { class: 'mm', style: estilo, 'aria-hidden': 'true' });
+  const MODOS = {
+    existe: ['unidades', 'ref'], proyecta: ['unidades', 'ref', 'galpones', 'teca'], decidir: ['ref', 'sitio', 'zonas'], relevamiento: ['ref', 'fotos', 'obs', 'curvas'] };
+  const aplicar = m => { Object.keys(casillas).forEach(k => { const on = MODOS[m].includes(k); casillas[k].checked = on; if (on) C[k].addTo(map); else map.removeLayer(C[k]); });
+    if (C.ref._map) C.ref.bringToFront(); explic.replaceChildren(...EXPL[m]()); };
+  const EXPL = {
+    existe: () => [h('p', {}, 'Uso actual de la tierra según el levantamiento de 2025 y las imágenes satelitales. Los puntos blancos son construcciones existentes.')],
+    proyecta: () => [h('p', {}, `Lo que el plan construye con la estrategia ${pid}. Las secciones de galpón en color son las que usa ${pid}; las claras completan el diseño del sitio y no se construyen. Todo lo proyectado se dibuja con borde blanco punteado.`)],
+    decidir: () => [h('p', {}, 'El amarillo punteado marca lo que espera una decisión de la Orden o un permiso.'), h('p', {}, h('b', {}, 'Sin ubicación definida, no se dibujan: '), 'reservorios, albarrada, camino al sitio de granjas y segundo sitio de granjas.')],
+    relevamiento: () => [h('p', {}, 'Fotos de las recorridas del 7 y del 9 de diciembre de 2026, observaciones de campo y curvas de nivel cada 2 m del bloque norte.')] };
+  const explic = h('div', { class: 'atlas-ex' }); let capasDet;
+  const base = h('select', { 'aria-label': 'Imagen de base' }, h('option', { value: 's' }, 'Imagen satelital atenuada'), h('option', { value: 'o' }, 'OpenStreetMap'), h('option', { value: 'n' }, 'Sin imagen de base'));
   base.addEventListener('change', () => { [sat, osm].forEach(l => map.removeLayer(l)); if (base.value === 's') sat.addTo(map); if (base.value === 'o') osm.addTo(map); });
-  ley.append(h('h4', { style: 'margin-top:0' }, 'Uso de la tierra'), chk('Unidades de terreno', C.unidades, true),
-    ...Object.entries(GRUPOS).map(([, [t, c]]) => h('div', { style: 'display:flex;gap:9px;margin:4px 0 4px 26px;font-size:13.5px' }, h('span', { class: 'sw', style: `background:${c}` }), t)),
-    h('h4', {}, 'Existente'), chk('Seminario, obra de Lepanto, bomba y entrada', C.ref, true, 'background:#fff;border-radius:50%'),
-    h('h4', {}, 'Proyectado'), chk(`Galpones: secciones que usa la estrategia ${pid}`, C.galpones, true, 'background:#ea580c', 'Las secciones claras completan el diseño del sitio y no se construyen en esta estrategia.'),
-    chk('Teca en el lindero', C.teca, false, 'background:#e9c46a'),
-    h('h4', {}, 'Pendiente de decisión'), chk('Sitio de granjas sur-sudeste, con bosque', C.sitio, true, 'background:transparent;border:2px dashed #e0901f'),
-    chk('Distancias mínimas por olor y zona de búsqueda del segundo sitio', C.zonas, true, 'background:transparent;border:2px dashed #b07ad8'),
-    h('p', { class: 'peq mute', style: 'margin:6px 0 0' }, 'Sin ubicación definida, no se dibujan: reservorios, albarrada, camino al sitio de granjas y segundo sitio de granjas.'),
-    h('h4', {}, 'Relevamiento'), chk('Fotos de las recorridas', C.fotos, false, 'background:#a87f2a;border-radius:50%'), chk('Observaciones de campo', C.obs, false, 'background:#7cc6ec;border-radius:50%'), chk('Curvas de nivel cada 2 m', C.curvas, false),
-    h('h4', {}, 'Imágenes satelitales'), ...IMG.map(([f, t]) => chk(t, imgs[f], false)), h('h4', {}, 'Imagen de base'), base);
+  lado.append(h('h3', {}, 'Qué mostrar'),
+    seg([{ k: 'existe', t: 'Existe' }, { k: 'proyecta', t: 'Se proyecta' }, { k: 'decidir', t: 'Falta decidir' }, { k: 'relevamiento', t: 'Relevamiento' }], 'existe', aplicar, 'Modo del mapa'),
+    explic,
+    capasDet = h('details', { class: 'capas-det', open: window.innerWidth > 860 || null }, h('summary', {}, 'Capas del mapa'),
+    h('div', { class: 'atlas-g' }, h('h4', {}, 'Existe'), capa('unidades', 'Unidades de terreno', mm('background:linear-gradient(90deg,#E2CC85 0 33%,#86A36F 33% 66%,#3C5A44 66%)')),
+      h('div', { class: 'ley-uso' }, Object.values(GRUPOS).flatMap(([t, c]) => [h('i', { class: 'mm', style: `background:${c}` }), h('span', {}, t)])),
+      capa('ref', 'Seminario, obra de Lepanto, bomba y entrada', mm('background:#fff;border:2px solid #1A1F24;border-radius:50%'))),
+    h('div', { class: 'atlas-g' }, h('h4', {}, 'Se proyecta'), capa('galpones', `Galpones: secciones que usa ${pid}`, mm(`background:${COLP[pid]};outline:1.5px dashed #fff;outline-offset:-3px`), 'Condicionados a la decisión de 2036.'),
+      capa('teca', 'Teca en el lindero', mm('background:transparent;border-top:3px dashed #1A1F24;height:0;margin-top:8px'))),
+    h('div', { class: 'atlas-g' }, h('h4', {}, 'Falta decidir'), capa('sitio', 'Sitio de granjas sur-sudeste, con bosque', mm(`background:transparent;border:2px dashed ${PEND}`)),
+      capa('zonas', 'Distancias mínimas por olor y zona de búsqueda del segundo sitio', mm(`background:transparent;border:2px dotted ${PEND};border-radius:50%`))),
+    h('div', { class: 'atlas-g' }, h('h4', {}, 'Relevamiento'), capa('fotos', 'Fotos de las recorridas', mm('background:#1A1F24;border:2px solid #fff;border-radius:50%')),
+      capa('obs', 'Observaciones de campo', mm('background:#2A86B8;border:1.5px solid #fff;border-radius:50%')), capa('curvas', 'Curvas de nivel cada 2 m', mm('background:transparent;border-top:1px solid #1A1F24;height:0;margin-top:8px'))),
+    h('div', { class: 'atlas-g' }, h('h4', {}, 'Imágenes satelitales'), ...IMG.map(([f, t]) => capa('img:' + f, t, null)), h('h4', {}, 'Imagen de base'), base)));
+  aplicar('existe');
 
-  // superficies
+  // ---------------- superficies
   const cls = Object.entries(D.territorio.clases).filter(([, v]) => v.disponible > 0);
   el.append(bloque('superficies', 'Superficies',
-    P('La tabla usa las clases de tierra del modelo. Cada clase suma partes de varias unidades del mapa. La superficie usada es la del régimen.'),
+    prosa('La tabla usa las clases de tierra del modelo. Cada clase suma partes de varias unidades del mapa. La superficie usada es la del régimen.'),
+    figSup(cls),
     tabla([{ t: 'Clase de tierra' }, { t: 'Disponible (ha)', n: 1 }, { t: 'Usada por A', n: 1 }, { t: 'Usada por B y C', n: 1 }],
       [...cls.map(([, v]) => [v.n, fmt(v.disponible, 2), fmt(v.usada.A, 2), fmt(v.usada.B, 2)]),
-        ['Total de las clases productivas', fmt(cls.reduce((s, [, v]) => s + v.disponible, 0), 2), fmt(cls.reduce((s, [, v]) => s + v.usada.A, 0), 2), fmt(cls.reduce((s, [, v]) => s + v.usada.B, 0), 2)]], { total: true, caption: 'Tierra disponible y usada por clase, régimen' }),
-    tabla([{ t: 'Unidad del mapa' }, { t: 'ha', n: 1 }, { t: 'Destino' }, { t: 'Confianza del relevamiento' }],
-      G.unidades.features.map(f => f.properties).sort((a, b) => b.ha - a.ha).map(u => [u.nombre, fmt(u.ha, 2), GRUPOS[u.grupo][0], u.confianza]), { caption: 'Unidades de terreno del relevamiento' })));
+        ['Total de las clases productivas', fmt(cls.reduce((a, [, v]) => a + v.disponible, 0), 2), fmt(cls.reduce((a, [, v]) => a + v.usada.A, 0), 2), fmt(cls.reduce((a, [, v]) => a + v.usada.B, 0), 2)]], { total: true, caption: 'Tierra disponible y usada por clase, régimen' }),
+    mas('Unidades de terreno del relevamiento', tabla([{ t: 'Unidad del mapa' }, { t: 'ha', n: 1 }, { t: 'Destino' }, { t: 'Confianza del relevamiento' }],
+      G.unidades.features.map(f => f.properties).sort((a, b) => b.ha - a.ha).map(u => [u.nombre, fmt(u.ha, 2), GRUPOS[u.grupo][0], u.confianza]), { caption: 'Unidades de terreno del relevamiento' }))));
 
-  // incompatibilidades
+  // ---------------- pendientes
   el.append(bloque('pendientes', 'Lo que todavía no tiene ubicación o autorización',
-    P('El modelo cierra su balance de tierra. El terreno todavía no lo confirma en cuatro puntos. Ninguno se resuelve inventando una ubicación.'),
-    h('div', { class: 'grid2' }, D.territorio.incompatibilidades.map(x => h('div', { class: 'tarjeta' }, h('h3', {}, x.n), P(x.detalle), h('span', { class: 'chip pend' }, x.estado)))),
-    aviso('riesgo', h('b', {}, 'Bosque. '), D.territorio.autorizacion.institucional, ' ', D.territorio.autorizacion.ambiental)));
+    prosa('El modelo cierra su balance de tierra. El terreno todavía no lo confirma en cuatro puntos. Ninguno se resuelve inventando una ubicación.'),
+    h('dl', { class: 'dl-filas riesgos' }, D.territorio.incompatibilidades.flatMap(x => [h('dt', {}, x.n), h('dd', {}, h('p', {}, x.detalle), estado('pend', x.estado))])),
+    nota('riesgo', h('b', {}, 'Bosque. '), D.territorio.autorizacion.institucional, ' ', D.territorio.autorizacion.ambiental)));
 
-  // relieve 3D
-  const v3 = h('div', { id: 'vista3d', style: 'display:grid;place-items:center;background:#ece6d8' }, h('button', { class: 'btn', onclick: async () => { v3.innerHTML = ''; v3.style.display = 'block'; const m = await import('./relieve3d.js'); limpiar3d = await m.montar(v3, D); } }, 'Cargar el relieve en 3D'));
-  el.append(bloque('relieve', 'Relieve en tres dimensiones', P('El bloque norte usa el levantamiento topográfico de 2025. El relieve del bloque sur es estimado, con error de varios metros. Donde no hay dato el terreno no se dibuja.'), v3));
+  // ---------------- relieve 3D
+  let limpiar3d = null;
+  const v3 = h('div', { id: 'vista3d', class: 'v3-espera' }, h('button', { class: 'btn', onclick: async () => { v3.innerHTML = ''; v3.classList.remove('v3-espera'); const m = await import('./relieve3d.js'); limpiar3d = await m.montar(v3, D); } }, 'Cargar el relieve en 3D'));
+  el.append(bloque('relieve', 'Relieve en tres dimensiones', prosa('El bloque norte usa el levantamiento topográfico de 2025. El relieve del bloque sur es estimado, con error de varios metros. Donde no hay dato el terreno no se dibuja.'), v3));
 
-  // fotos
+  // ---------------- fotos
   const gal = h('div', { class: 'galeria' });
   G.fotos.forEach(f => gal.append(h('button', { type: 'button', onclick: () => lightbox(f, G.fotos), 'aria-label': 'Ampliar: ' + f.titulo }, h('img', { src: f.min, alt: '', loading: 'lazy' }), h('span', {}, f.titulo))));
-  el.append(bloque('fotos', 'Fotografías de las recorridas', P('Recorridas de la Orden del 7 y del 9 de diciembre de 2026, en la estación de lluvias. Muestran el bajo anegado, el maíz sembrado, el gallinero existente y la obra de Lepanto.'), gal,
+  el.append(bloque('fotos', 'Fotografías de las recorridas', prosa('Recorridas de la Orden del 7 y del 9 de diciembre de 2026, en la estación de lluvias. Muestran el bajo anegado, el maíz sembrado, el gallinero existente y la obra de Lepanto.'), gal,
     siguiente(['Producción', 'Qué se produce en cada parte del predio', 'produccion'], ['Implementación', 'Validaciones territoriales y calendario', 'implementacion'])));
-  let limpiar3d = null;
   return () => { map.remove(); if (limpiar3d) limpiar3d(); };
+}
+
+// tierra disponible y usada por clase
+function figSup(cls) {
+  const CL = { PL: '#E2CC85', LAD: '#B59A52', BAJ: '#86B6D1', BJD: '#86B6D1', RIP: '#5E9C96', REC: '#A7A99E', SEC: '#86A36F', GRJ: '#7A7F78', GR2: '#7A7F78' };
+  const filas = cls.slice().sort((a, b) => b[1].disponible - a[1].disponible);
+  const libre = filas.find(([k]) => k === 'SEC');
+  return figura({ titulo: `La tierra abierta, el bajo, las laderas y las riberas se usan casi por completo${libre ? `; la vegetación secundaria conserva ${fmt(libre[1].disponible - libre[1].usada.B, 1)} ha libres con B` : ''}`,
+    bajada: 'Hectáreas disponibles (barra clara) y usadas en régimen por A y por B y C, por clase de tierra del modelo.', alto: w => filas.length * (w < 640 ? 52 : 36) + 30,
+    leyenda: [{ t: 'Disponible', color: T.piedra2 }, { t: 'Usada por A', color: COLP.A }, { t: 'Usada por B y C', color: COLP.B }],
+    datos: { cols: ['Clase', 'Disponible', 'A', 'B y C'], filas: filas.map(([, v]) => [v.n, v.disponible, v.usada.A, v.usada.B]) }, fuente: 'Fuente: modelo del proyecto y levantamiento de 2025.' },
+  ({ svg, w, tip }) => {
+    const angosto = w < 640, lab = angosto ? 0 : 230, fh = angosto ? 52 : 36, x = scaleLinear().domain([0, Math.max(...filas.map(([, v]) => v.disponible))]).range([lab + 4, w - 120]);
+    filas.forEach(([k, v], i) => { const y = i * fh + (angosto ? 22 : 6);
+      svg.append(s('rect', { x: 0, y: angosto ? y - 13 : y + 4, width: 10, height: 10, fill: CL[k] || '#A7A99E' }));
+      svg.append(s('text', { x: 16, y: angosto ? y - 4 : y + 13, 'font-size': 13, fill: T.tinta }, v.n));
+      svg.append(s('rect', { x: x(0), y, width: x(v.disponible) - x(0), height: 20, fill: T.piedra2 }));
+      svg.append(s('rect', { x: x(0), y: y + 2, width: Math.max(0, x(v.usada.A) - x(0)), height: 7, fill: COLP.A }));
+      svg.append(s('rect', { x: x(0), y: y + 11, width: Math.max(0, x(v.usada.B) - x(0)), height: 7, fill: COLP.B }));
+      svg.append(s('text', { x: x(v.disponible) + 8, y: y + 15, 'font-size': 13, fill: T.tinta }, `${fmt(v.disponible, v.disponible < 1 ? 2 : 1)} ha`));
+      const hit = s('rect', { class: 'g-hit', x: 0, y, width: w, height: fh - 4 });
+      hit.addEventListener('mousemove', () => tip.mostrar(`<b>${v.n}</b><div class="f"><span>Disponible</span><span>${fmt(v.disponible, 2)} ha</span></div><div class="f"><span>A</span><span>${fmt(v.usada.A, 2)} ha</span></div><div class="f"><span>B y C</span><span>${fmt(v.usada.B, 2)} ha</span></div>`, x(v.disponible), y)); hit.addEventListener('mouseleave', () => tip.ocultar()); svg.append(hit); });
+  });
 }
