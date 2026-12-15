@@ -47,6 +47,11 @@ async def main():
         # teléfono: pasos
         pg2=await b.new_page(viewport={'width':390,'height':844}); await pg2.goto(B+'#/produccion?p=A&c=aves'); await pg2.wait_for_timeout(2000)
         ok.append(('teléfono muestra pasos', await pg2.locator('.pasos-cad').count()==1, ''))
+        # fichas de actividad: sin cantidades negativas y con la función real del maíz
+        await pg.goto(B+'#/actividad/MZB?p=A'); await pg.wait_for_timeout(1200)
+        fi=await pg.locator('.ficha').inner_text(); ld=await pg.locator('.lede').inner_text()
+        ok.append(('ficha de maíz sin negativos', '−' not in fi and 'balanceado' in ld, ld[:50]))
+        ej=await pg.locator('#serie .g-eje text').all_inner_texts(); ok.append(('eje de escala con decimales', len(set(ej)) > 6, ej[:6]))
         # presentación
         await pg.goto(B+'#/presentacion?p=A'); await pg.wait_for_timeout(1200)
         for _ in range(4): await pg.locator('.deck-ctl .btn', has_text='Siguiente').click(); await pg.wait_for_timeout(300)
