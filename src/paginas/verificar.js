@@ -2,11 +2,11 @@ import { h, fmt, usd, pct, state, ruta, ANIOS, PROPS, COLP, cabecera, bloque, ta
 import { enVista } from './comun.js';
 
 const SERIES = [['ventas', 'Facturación'], ['costos', 'Costos directos'], ['mano_obra', 'Mano de obra contratada'], ['estructura', 'Estructura y coordinación'], ['camal', 'Faena porcina contratada'],
-  ['excedente', 'Excedente operativo'], ['inversion', 'Inversión'], ['reposicion', 'Reposición'], ['capital_trabajo', 'Capital de trabajo'], ['flujo', 'Flujo monetario de la explotación'],
+  ['excedente', 'Excedente operativo'], ['inversion', 'Inversión pagada en el año'], ['reposicion', 'Reposición'], ['capital_trabajo', 'Capital de trabajo'], ['flujo', 'Flujo monetario de la explotación'],
   ['aporte_externo', 'Aporte de la Orden'], ['transferencia', 'Transferencia al seminario'], ['autoconsumo', 'Autoconsumo'], ['gasto', 'Gasto del seminario'], ['cobertura', 'Cobertura del gasto'],
   ['reserva', 'Reserva operativa'], ['fondo_reposicion', 'Fondo de reposición'], ['saldo', 'Saldo de caja al cierre'], ['empleo', 'Puestos contratados'], ['empleo_comercial', 'Puestos comerciales'],
   ['jornales', 'Jornales totales'], ['jornales_orden', 'Jornales de la Orden'], ['cana_cosecha', 'Cañas cosechadas'], ['cana_obra', 'Cañas usadas en obras propias'], ['maiz_prod', 'Maíz propio (kg)'], ['maiz_comp', 'Maíz comprado (kg)'],
-  ['agua_dem', 'Demanda de agua (m³ por mes)'], ['agua_disp', 'Agua disponible (m³ por mes)']];
+  ['agua_dem', 'Demanda de agua (m³ por mes)'], ['agua_disp', 'Agua disponible (m³ por mes)'], ['inversion_puesta_en_marcha', 'Inversión por año de puesta en marcha (presupuesto, no es caja)']];
 const fmtSerie = (k, v) => k === 'cobertura' ? pct(v) : ['empleo', 'empleo_comercial'].includes(k) ? fmt(v, 1) : fmt(v);
 
 function valorGlos(D, g, p) {
@@ -48,19 +48,20 @@ export async function render(el, { D, q }) {
     `Los valores se descuentan al ${pct(D.meta.tasa, 0)} anual. Todo está en dólares constantes.`,
     'El trabajo de las siete personas de la Orden se valora a USD 20 por jornal en el VAN económico. El autoconsumo se valora a precio de compra y no entra en la caja.',
     'Las estrategias salen de una búsqueda heurística sobre el modelo. No hay un certificado matemático de que sean el óptimo global.',
-    'La regla de crecimiento condicionado decide en 2036 con la información observable a esa fecha. Los escenarios adversos se calculan cada uno desde los mismos parámetros base.'])));
+    'La regla de crecimiento condicionado decide en 2036, antes de julio, con la información observable a esa fecha y antes de pagar las obras de la etapa. Si no la ejecuta, se eliminan las obras, rutas de reparto y costos futuros que solo servían a la etapa; lo ya pagado se conserva.',
+    'Las obras se pagan en la estación seca anterior a su puesta en marcha. El flujo anual, el VAN monetario y la TIR de la explotación usan la caja de cada año calendario. La inversión por año de puesta en marcha se informa aparte como presupuesto.',
+    'Los escenarios adversos se calculan cada uno desde los mismos parámetros base.'])));
 
   el.append(bloque('limitaciones', 'Limitaciones conocidas', lista([
     'El caso central no incluye impuesto a la renta. El régimen tributario de la Orden está sin confirmar.',
     'La tarifa de faena porcina de USD 8 por cerdo es un supuesto, no una cotización.',
-    'La unidad comercial de la guadua, su rendimiento y el precio de USD 7 no están probados. No hay un cálculo con USD 5 por caña.',
-    'Cuando la regla no ejecuta la etapa pecuaria, el modelo cancela las granjas, la faena, la sala de chacinados y los locales, y mantiene el acondicionamiento de los sitios de granjas, el camino, la planta de balanceado, la tostadora y las pruebas comerciales. Los resultados de esos escenarios son conservadores.',
+    'La unidad comercial de la guadua, su rendimiento y el precio de USD 7 no están probados.',
+    'Si la etapa pecuaria no se ejecuta, la cisterna de techos de galpones ya está pagada y queda sin galpones que la alimenten. Sin la etapa, el balance de agua no la necesita.',
     'La participación en el mercado de carnes, el precio del pollo y los compradores de chorizo no se pueden observar antes de la decisión de 2036.',
     'El relieve del bloque sur es estimado, con error de varios metros. Las superficies del sitio de granjas son estimaciones.',
     'La ubicación de reservorios y albarrada no está definida. El sitio de granjas tiene bosque y no tiene autorización.',
     'La antigüedad de los seminaristas actuales y el mes de ingreso y egreso son supuestos provisionales.',
-    'Los permisos sanitarios y ambientales están pendientes.',
-    'La caja mensual adelanta parte de los pagos de obras a los meses previos a su funcionamiento. El VAN monetario usa el flujo anual y el efectivo externo usa la caja mensual. Los totales del horizonte coinciden.'])));
+    'Los permisos sanitarios y ambientales están pendientes.'])));
 
   // pruebas
   el.append(bloque('pruebas', 'Pruebas del modelo',
@@ -85,7 +86,7 @@ export async function render(el, { D, q }) {
     cajaM.append(tabla([{ t: 'Mes' }, { t: 'Flujo del mes', n: 1 }, { t: 'Aporte de la Orden', n: 1 }, { t: 'Saldo de caja', n: 1 }, { t: 'Reserva exigida', n: 1 }],
       MES3.map((n, i) => [n, usd(m.flujo[k0 + i]), usd(m.aporte[k0 + i]), usd(m.saldo[k0 + i]), usd(m.reserva[k0 + i])]), { caption: `Caja mensual de ${y}, estrategia ${p}` })); };
   selM.addEventListener('change', pintaM); selA.addEventListener('change', pintaM); pintaM();
-  el.append(bloque('mensual', 'Caja mensual', P('El flujo del mes no incluye la transferencia de diciembre. El saldo de caja es el de cierre de cada mes. La caja mensual paga parte de las obras en los meses previos al año en que empiezan a funcionar: por eso la suma de un año calendario puede diferir del flujo anual de ese año. En el horizonte completo los totales coinciden.'),
+  el.append(bloque('mensual', 'Caja mensual', P('El flujo del mes no incluye la transferencia de diciembre. El saldo de caja es el de cierre de cada mes. La suma de los doce meses de un año es el flujo anual de ese año. Las obras desde 2028 se pagan en la estación seca anterior al año en que empiezan a funcionar; las de 2027 se pagan durante 2027.'),
     h('div', { style: 'display:flex;gap:12px;align-items:center;flex-wrap:wrap' }, selM, selA,
       h('button', { class: 'btn sec', onclick: () => { const p = selM.value, m = D.props[p].mensual; descargarCSV(`caja mensual estrategia ${p}.csv`, ['Mes', 'Flujo', 'Aporte', 'Saldo', 'Reserva'], m.flujo.map((v, i) => [mesTxt(i + 1), v, m.aporte[i], m.saldo[i], m.reserva[i]])); } }, 'Descargar los 300 meses')), cajaM));
 

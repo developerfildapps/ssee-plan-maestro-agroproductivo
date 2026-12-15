@@ -11,8 +11,8 @@ fallas = 0
 for pid in 'ABC':
     o = M.evalua(pid)
     R, T, inj, ev = o['_R'], o['_T'], o['_inj'], o['_ev']
-    caja = np.array(R['caja_unidad'][:25], float)
-    calc = dict(ext=float(inj.sum()), vancj=float((caja * M.DF).sum()), treg=float(T[15:25].mean()), evit=float(ev[15:25].mean()))
+    caja = np.array(o['_F'], float)
+    calc = dict(ext=float(inj.sum()), vancj=float((caja * M.DF).sum()), e20=float(o['e20']), treg=float(T[15:25].mean()), evit=float(ev[15:25].mean()))
     linea = [f'{pid}:'] + [f'{k} {v:,.0f}'.replace(',', '.') for k, v in calc.items()]
     if D:
         for k, v in calc.items():

@@ -9,15 +9,16 @@ CAP = sys.argv[2] if len(sys.argv) > 2 else '/tmp/capturas'
 os.makedirs(CAP, exist_ok=True)
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 AXE = open(os.path.join(RAIZ, 'node_modules', 'axe-core', 'axe.min.js')).read()
+D = json.load(open(os.path.join(RAIZ, 'public', 'data', 'proyecto.json')))
 RUTAS = ['', 'proyecto', 'predio', 'produccion', 'actividad/GUR', 'actividad/POC', 'guadua', 'estrategias', 'economia', 'riesgos', 'implementacion', 'verificar', 'presentacion']
 VISTAS = {'escritorio': (1440, 900), 'notebook': (1280, 760), 'tableta': (820, 1180), 'celular': (390, 844)}
 IGNORAR = ('ERR_TUNNEL', 'arcgisonline', 'tile.openstreetmap', 'Failed to load resource')
 # tareas: (pregunta, estrategia, pasos de navegación por texto de enlace o botón, texto que debe verse)
 TAREAS = [
-    ('¿Cuánto capital aporta la Orden con la estrategia B?', 'B', ['Estrategias'], 'USD 182.178'),
+    ('¿Cuánto capital aporta la Orden con la estrategia B?', 'B', ['Estrategias'], 'USD ' + format(round(D['props']['B']['ind']['ext']), ',').replace(',', '.')),
     ('¿Qué cobertura del gasto logra A hasta 2041?', 'A', ['Economía'], '10,7 %'),
     ('¿Desde qué año transfiere dinero la estrategia A?', 'A', [], '2032'),
-    ('¿Cuántos escenarios adversos cumple A con USD 200.000?', 'A', ['Riesgos'], '22 de los 23'),
+    ('¿Cuántos escenarios adversos cumple A con USD 200.000?', 'A', ['Riesgos'], '%d de los 23' % D['escenarios']['resumen']['A200']['cumplen_todos']),
     ('¿Qué hay que validar antes de ampliar la guadua?', 'A', ['Producción', 'Guadua: unidades, rendimiento y crecimiento condicionado'], 'Antes de ampliar la plantación'),
     ('¿El agua es una validación pendiente?', 'A', ['Implementación'], 'El agua no figura entre las validaciones'),
     ('¿Qué rinde el capital adicional de B?', 'B', ['Estrategias'], '0,7 %'),

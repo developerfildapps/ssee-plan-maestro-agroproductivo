@@ -14,7 +14,7 @@ export function render(el, { D }) {
       h('li', {}, h('b', {}, '2027. Antes de comenzar.'), 'Régimen tributario e inventario del guadual existente. Maíz, arroz, maní, plátano, huerta, café, apicultura y gallinero. Primeras obras del núcleo: bodega, molino, riego y vivero.'),
       h('li', {}, h('b', {}, '2028 a 2031. Plantación y agua.'), 'Validación comercial de la caña antes de ampliar la plantación. Plantación de 17,5 ha de guadua, cacao con riego, albarrada y nuevos pozos.'),
       h('li', {}, h('b', {}, '2032 a 2035. Primera cosecha y preservado.'), `Cosecha de prueba y acuerdo de compra antes de construir la planta. Planta de preservado por módulos entre 2032 y 2034. Reservorios y cisterna según la estrategia. ${p === 'A' ? 'A transfiere desde 2032.' : `${p} acumula caja para la etapa pecuaria.`}`),
-      h('li', {}, h('b', {}, '2036. Decisión de crecimiento.'), 'La Orden aplica la regla: sitio de granjas autorizado, permisos sanitarios, mercado, presupuesto y valor. Tilapia en el bajo.'),
+      h('li', {}, h('b', {}, '2036. Decisión de crecimiento.'), 'Antes de julio, la Orden aplica la regla: sitio de granjas autorizado, permisos sanitarios, mercado, presupuesto y valor. Tilapia en el bajo.'),
       h('li', {}, h('b', {}, '2037 a 2041. Etapa pecuaria, si se aprueba.'), 'Galpones de pollos, granja porcina, sala de faena y chacinados, molino de balanceado y locales de venta. Segundo sitio porcino en 2041.'),
       h('li', {}, h('b', {}, '2042 a 2051. Régimen.'), 'Todas las actividades en marcha. Transferencias estables y reposición de equipos con el fondo propio.'))));
 
@@ -38,8 +38,9 @@ export function render(el, { D }) {
       series: [{ type: 'bar', stack: 'g', silent: true, itemStyle: { color: 'transparent' }, data: acts.map(([, x]) => x.inicio) , tooltip: { show: false } },
         { name: 'Incluida', type: 'bar', stack: 'g', barWidth: 12, data: acts.map(([k, x]) => estadoAct(D, k, p).k === 'si' ? 2052 - x.inicio : 0), itemStyle: { color: COL.oliva } },
         { name: 'Condicionada a la decisión de 2036', type: 'bar', stack: 'g', barWidth: 12, data: acts.map(([k, x]) => estadoAct(D, k, p).k === 'cond' ? 2052 - x.inicio : 0), itemStyle: { color: COL.oro } }] }),
-    tabla([{ t: 'Año', n: 1 }, { t: 'Obra' }, { t: 'Costo', n: 1 }, { t: 'Vida útil', n: 1 }, { t: 'Condición' }],
-      PR.obras.slice().sort((a, b) => a.anio - b.anio).map(o => [String(o.anio), o.n, o.costo ? usd(o.costo) : 'Ver nota', o.vida ? o.vida + ' años' : '', o.condicion || 'Sin condición']), { caption: `Obras e instalaciones, estrategia ${p}` }),
+    tabla([{ t: 'Puesta en marcha', n: 1 }, { t: 'Obra' }, { t: 'Pago' }, { t: 'Costo', n: 1 }, { t: 'Vida útil', n: 1 }, { t: 'Condición' }],
+      PR.obras.slice().sort((a, b) => a.anio - b.anio).map(o => [String(o.anio), o.n, o.pago || '', o.costo ? usd(o.costo) : 'Ver nota', o.vida ? o.vida + ' años' : '', o.condicion || 'Sin condición']), { caption: `Obras e instalaciones, estrategia ${p}` }),
+    h('p', { class: 'peq mute' }, 'Desde 2028, cada obra se paga en la estación seca anterior a su puesta en marcha; las de 2027 se pagan durante 2027. Las obras de la etapa pecuaria empiezan a pagarse en julio de 2036: la decisión de crecimiento se toma antes.'),
     h('p', { class: 'peq mute' }, 'Los locales de venta no tienen un costo de obra propio en el modelo: su alquiler, equipamiento y personal están en los costos comerciales. Las inversiones de cada actividad (plantas, animales, equipos menores) se cuentan en su ficha.')));
 
   // hitos

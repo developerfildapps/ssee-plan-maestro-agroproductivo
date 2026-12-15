@@ -44,7 +44,7 @@ export function render(el, { D }) {
 
   el.append(h('section', { class: 'bloque', 'aria-labelledby': 'dec-t' }, h('h2', { id: 'dec-t' }, 'Qué tiene que decidir la Orden'),
     h('ol', { class: 'pasos' },
-      h('li', {}, h('b', {}, 'El presupuesto que autoriza.'), 'USD 100.000 para A, USD 200.000 para B o USD 300.000 para C. Con USD 200.000, la estrategia A cumple todos los criterios evaluados en 22 de los 23 escenarios adversos.'),
+      h('li', {}, h('b', {}, 'El presupuesto que autoriza.'), `USD 100.000 para A, USD 200.000 para B o USD 300.000 para C. Con USD 200.000, la estrategia A cumple todos los criterios evaluados en ${D.escenarios.resumen.A200.cumplen_todos} de los ${D.escenarios.lista.length} escenarios adversos.`),
       h('li', {}, h('b', {}, 'La prioridad entre eficiencia y cobertura.'), `A rinde más por dólar invertido. B cubre más gasto en régimen y emplea más personas, con un efectivo externo mayor y transferencias desde ${pr.B.ind.prim}.`),
       h('li', {}, h('b', {}, 'El sitio de las granjas.'), 'El sitio sur-sudeste tiene bosque. Antes de la etapa pecuaria la Orden decide si lo autoriza o si se busca otro sitio.'),
       h('li', {}, h('b', {}, 'Las validaciones de los primeros años.'), 'Régimen tributario, comprador y unidad de la caña, inventario del guadual y ubicación de reservorios y albarrada.')),

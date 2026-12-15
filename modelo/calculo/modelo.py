@@ -10,10 +10,11 @@ G = S.G
 DF = 1 / 1.1 ** np.arange(1, 26)
 RAIZ = os.path.dirname(os.path.abspath(__file__))
 PLANES = os.path.join(RAIZ, 'datos') + os.sep
-CORR = {'retencion_futura', 'reserva_sin_duplicar', 'transferencia_prudente', 'valor_trabajo_administrativo', 'caja_mensual_completa'}
+CORR = {'retencion_futura', 'reserva_sin_duplicar', 'transferencia_prudente', 'valor_trabajo_administrativo', 'caja_mensual_completa', 'dependencias', 'calendario', 'redondeo', 'fechas_reales'}
 CAMAL = {'tarifa': 8.0}
 PROPUESTAS = {'A': dict(plan=PLANES + 'plan_A.json', tope=100000.0, nombre='Eficiencia económica'), 'B': dict(plan=PLANES + 'plan_B.json', tope=200000.0, nombre='Mayor cobertura y empleo'), 'C': dict(plan=PLANES + 'plan_B.json', tope=300000.0, nombre='Mayor respaldo financiero', misma_explotacion_que='B')}
 GRUPO_CARNES = ('POC', 'POB', 'CEC', 'CEK', 'CHP')
+ETAPA = GRUPO_CARNES + ('CHL', 'CHC', 'CHA', 'CEE', 'CEB', 'GAC', 'GAB', 'LEC')
 EST = dict(adm=None, camal=np.zeros(25), choque={}, fc={})
 MODS_CM = [m for m in list(sys.modules.values()) if m is not None and str(getattr(m, '__file__', '')).startswith(RAIZ) and hasattr(m, 'caja_mensual')]
 MODS_SIM = [m for m in list(sys.modules.values()) if m is not None and str(getattr(m, '__file__', '')).startswith(RAIZ) and hasattr(m, 'simular')]
@@ -49,6 +50,23 @@ def caja_mensual_c(plan, esc='esperado', meses=36, **kw):
     un = np.array(r['unidad'], float)
     ap = np.array(r['aporte'], float)
     cambio = False
+    if 'fechas_reales' in CORR and G.get('cal_real') and G.get('poc_mixto') and ('POC' in plan['b']):
+        pm = G['poc_mixto']
+        ms = S.CAL_REAL[S.CAL_TIPO.get('POC', 'q1')]
+        q1 = S.CAL_REAL['q1']
+        for y in range(max(1, pm['desde']), min(len(plan['b']['POC']), meses // 12)):
+            adj = float(plan['b']['POC'][y]) * pm['dinv']
+            if abs(adj) < 1e-09 or tuple(ms) == tuple(q1):
+                continue
+            for m in q1:
+                un[y * 12 + m] += adj / len(q1)
+                ap[y * 12 + m] += adj / len(q1)
+            for m in ms:
+                i = y * 12 + m
+                if 0 <= i < len(un):
+                    un[i] -= adj / len(ms)
+                    ap[i] -= adj / len(ms)
+            cambio = True
     if 'caja_mensual_completa' in CORR and plan.get('teca', True):
         jr = teca_jornales()
         cambio = True
@@ -234,6 +252,34 @@ def _suma_choque(y, ms, amt):
 def plan_donante(pid):
     return json.load(open(PROPUESTAS[pid]['plan']))['plan']
 
+def primer_anio(b, a):
+    return next((i for i, x in enumerate(b.get(a, [])) if x > 1e-09), None)
+
+def ajusta_dependencias(pl, y1):
+    b = pl['b']
+    FIX = S.FIX
+    for k, y in list(pl['fix'].items()):
+        if y is None or y < y1 or k not in FIX:
+            continue
+        usan = [a for a in FIX[k].get('req', []) if a in b and sum(b[a]) > 1e-09]
+        if not usan:
+            pl['fix'][k] = None
+            continue
+        if all((a in ETAPA for a in usan)):
+            ini = min((primer_anio(b, a) for a in usan))
+            if y < ini:
+                pl['fix'][k] = ini
+    return pl
+
+def sin_galpones(pl):
+    b = pl['b']
+    if pl['wat'].get('TEC') is not None and (not any((sum(b.get(a, [])) > 1e-09 for a in ('POC', 'POB')))):
+        for mod in list(sys.modules.values()):
+            W = getattr(mod, 'WAT', None) if mod is not None and str(getattr(mod, '__file__', '')).startswith(RAIZ) else None
+            if isinstance(W, dict) and 'TEC' in W:
+                W['TEC']['vida'] = 99
+    return pl
+
 def aplica(pl, mods):
     b = pl['b']
     nd = len(b['GUR'])
@@ -241,16 +287,31 @@ def aplica(pl, mods):
         if m.startswith('carnes') and m[6:].isdigit():
             k = int(m[6:])
             if k:
-                for g in ('pl', 'cer', 'chac'):
+                y1 = anio_carnes(pl)
+                bloques = ('pl', 'cer') if 'dependencias' in CORR else ('pl', 'cer', 'chac')
+                for g in bloques:
                     pl = L.mueve(pl, (g, 'sh', k))
                 pl = L.mueve(pl, ('L1', 'PAJ', k))
                 b = pl['b']
-        elif m == 'sincarnes':
-            for a in GRUPO_CARNES:
+                if 'dependencias' in CORR and y1 is not None:
+                    pl = ajusta_dependencias(pl, y1)
+                    sf = pl['com'].get('srv_fijo')
+                    if sf:
+                        pl['com']['srv_fijo'] = {l: y + k if y >= y1 else y for l, y in sf.items()}
+        elif m in ('sincarnes', 'sincarnes_rutas'):
+            y1 = anio_carnes(pl)
+            for a in ETAPA if 'dependencias' in CORR else GRUPO_CARNES:
                 if a in b:
                     b[a] = [0.0] * len(b[a])
-            for o_ in ('SALm', 'SALA'):
-                pl['fix'][o_] = None
+            if 'dependencias' in CORR and y1 is not None:
+                pl = sin_galpones(ajusta_dependencias(pl, y1))
+                if m == 'sincarnes':
+                    sf = pl['com'].get('srv_fijo')
+                    if sf:
+                        pl['com']['srv_fijo'] = {l: y for l, y in sf.items() if y < y1}
+            else:
+                for o_ in ('SALm', 'SALA'):
+                    pl['fix'][o_] = None
             pl['com']['locales'] = {l: y for l, y in pl['com']['locales'].items() if l not in ('JIP', 'PAJ')}
             pl['com']['cerdas_compradas'] = []
         elif m == 'carnesB':
@@ -348,7 +409,7 @@ def restaura_inversiones():
 def restaura_jornales():
     for mod, a, j in JOR0.values():
         mod.A[a]['jor'] = j
-PLAN_MODS = ('carnes', 'sincarnes', 'carnesB', 'polloB', 'piloto', 'renta', 'fijo', 'pozo', 'camal')
+PLAN_MODS = ('carnes', 'sincarnes', 'sincarnes_rutas', 'carnesB', 'polloB', 'piloto', 'renta', 'fijo', 'pozo', 'camal')
 
 def tir(cf):
     cf = np.array(cf, float)
@@ -373,6 +434,20 @@ def mide(pl):
     ev = np.array(R['evitado'][:25], float)
     reg = float(T[15:25].mean())
     o.update(cob41=float((T[:15] + ev[:15]).sum() / g[:15].sum()), cob51=float((T + ev).sum() / g.sum()), T41=float(T[:15].sum()), T51=float(T.sum()), ev41=float(ev[:15].sum()), ev51=float(ev.sum()), evit_reg=float(ev[15:25].mean()), madur=next((2027 + y for y in range(25) if all((T[k] >= 0.9 * reg for k in range(y, 25)))), None), tir_mon=tir(T - inj), tir_inst=tir(T - inj + ev), emp=round(o['emp_prod'] + o['emp_com'], 1), camal=float((EST['camal'] * DF).sum()), cerdos_reg=float(np.mean(EST.get('cerdos', np.zeros(25))[15:25])), aprende=EST['fc'].get('yl'))
+    cu = np.array(R['caja_unidad'][:25], float)
+    un = EST.get('un_m')
+    F = np.array(un, float)[:300].reshape(25, 12).sum(1) if un is not None and len(un) >= 300 else cu.copy()
+    o['_F'] = F
+    o['_cu'] = cu
+    o['vancj_imputacion'] = o.get('vancj')
+    if 'calendario' in CORR:
+        o['vancj'] = float((F * DF).sum())
+        o['e20'] = o['e20'] + float(((F - cu) * DF).sum())
+    if 'redondeo' in CORR:
+        o['bind'] = float(((T + ev - inj) * DF).sum())
+        if 'calendario' in CORR:
+            adm = EST['adm'] if 'valor_trabajo_administrativo' in CORR and EST['adm'] is not None else np.zeros(25)
+            o['e20'] = float(((np.array(R['economico'][:25], float) + F - cu) * DF).sum() - 20.0 * (np.array(adm[:25], float) * DF).sum())
     o['_T'] = T
     o['_inj'] = inj
     o['_R'] = R
@@ -421,9 +496,15 @@ def regla(pid, E_obs=None, mods_obs=None, tope=None, kmax=None, archivo=None, pe
     kmax = nd - 1 - y1 if kmax is None else kmax
     base = [m for m in mods_obs or []]
     cancel = evalua(pid, E_obs, base + ['sincarnes'], archivo=archivo, politica=False)
+    mod_cancel = 'sincarnes'
+    if 'dependencias' in CORR:
+        c2 = evalua(pid, E_obs, base + ['sincarnes_rutas'], archivo=archivo, politica=False)
+        if c2['e20'] > cancel['e20']:
+            cancel = c2
+            mod_cancel = 'sincarnes_rutas'
     filas = []
     if not (permisos and validacion_comercial and contratacion):
-        return dict(k=None, decision='no se ejecuta: falta permiso, validación comercial o contratación', anio_decision=2026 + y1, filas=filas, cancel=_res(cancel))
+        return dict(k=None, decision='no se ejecuta: falta permiso, validación comercial o contratación', anio_decision=2026 + y1, filas=filas, cancel=dict(_res(cancel), mod=mod_cancel))
     limite = max(tope, cancel['ext'])
     for k in range(kmax + 1):
         o = evalua(pid, E_obs, base + (['carnes%d' % k] if k else []), archivo=archivo, politica=False)
@@ -432,13 +513,13 @@ def regla(pid, E_obs=None, mods_obs=None, tope=None, kmax=None, archivo=None, pe
         ok3 = not o['fallas']
         filas.append(dict(k=k, ext=o['ext'], e20=o['e20'], ok_tope=ok1, ok_valor=ok2, ok_factible=ok3, fallas=o['fallas']))
         if ok1 and ok2 and ok3:
-            return dict(k=k, decision='se ejecuta' if k == 0 else 'se posterga %d año%s' % (k, '' if k == 1 else 's'), anio_decision=2026 + y1, anio_inicio=2027 + y1 + k, filas=filas, cancel=_res(cancel))
+            return dict(k=k, decision='se ejecuta' if k == 0 else 'se posterga %d año%s' % (k, '' if k == 1 else 's'), anio_decision=2026 + y1, anio_inicio=2027 + y1 + k, filas=filas, cancel=dict(_res(cancel), mod=mod_cancel))
         if not ok2 and k == 0 and (cancel['ext'] <= tope + 0.5):
-            return dict(k=None, decision='no se ejecuta: sin valor prospectivo', anio_decision=2026 + y1, filas=filas, cancel=_res(cancel))
-    return dict(k=None, decision='no se ejecuta en el horizonte del plan', anio_decision=2026 + y1, filas=filas, cancel=_res(cancel))
+            return dict(k=None, decision='no se ejecuta: sin valor prospectivo', anio_decision=2026 + y1, filas=filas, cancel=dict(_res(cancel), mod=mod_cancel))
+    return dict(k=None, decision='no se ejecuta en el horizonte del plan', anio_decision=2026 + y1, filas=filas, cancel=dict(_res(cancel), mod=mod_cancel))
 
 def _res(o):
-    return {k: o.get(k) for k in ('ext', 'e20', 'vancj', 'bind', 'treg', 'cobT')}
+    return {k: o.get(k) for k in ('ext', 'e20', 'vancj', 'bind', 'treg', 'cobT', 'mod')}
 K = ('ext', 'vancj', 'e20', 'bind', 'treg', 'evit', 'evit_reg', 'cobT', 'cob41', 'cob51', 'T41', 'T51', 'ev41', 'ev51', 'emp', 'emp_prod', 'emp_com', 'hpico', 'prim', 'prims', 'madur', 'tir_mon', 'tir_inst', 'camal', 'cerdos_reg', 'fallas', 'aprende')
 
 def corto(o):

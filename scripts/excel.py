@@ -63,14 +63,15 @@ TASA = "Supuestos!$B$5"
 
 # ---------------- Flujos
 SER = [('ventas', 'Facturación'), ('costos', 'Costos directos'), ('mano_obra', 'Mano de obra contratada'), ('estructura', 'Estructura y coordinación'), ('camal', 'Faena porcina contratada'),
-       ('EXC', 'Excedente operativo'), ('reposicion', 'Reposición'), ('capital_trabajo', 'Capital de trabajo'), ('inversion', 'Inversión'), ('FLU', 'Flujo monetario de la explotación'),
+       ('EXC', 'Excedente operativo'), ('reposicion', 'Reposición'), ('capital_trabajo', 'Capital de trabajo'), ('inversion', 'Inversión pagada en el año'), ('FLU', 'Flujo monetario de la explotación'), ('MES', 'Suma de los doce meses de la caja mensual'), ('DIFM', 'Diferencia con el flujo anual'),
        ('aporte_externo', 'Aporte de la Orden'), ('ACU', 'Aporte acumulado de la Orden'), ('transferencia', 'Transferencia al seminario'), ('autoconsumo', 'Autoconsumo'), ('gasto', 'Gasto del seminario'),
        ('COB', 'Cobertura del gasto'), ('INST', 'Transferencia + autoconsumo − aporte'), ('DF', 'Factor de descuento'), ('reserva', 'Reserva operativa'), ('fondo_reposicion', 'Fondo de reposición'),
-       ('saldo', 'Saldo de caja al cierre'), ('empleo', 'Puestos contratados'), ('jornales_orden', 'Jornales de la Orden'), ('cana_cosecha', 'Cañas cosechadas'), ('cana_obra', 'Cañas usadas en obras propias')]
+       ('saldo', 'Saldo de caja al cierre'), ('empleo', 'Puestos contratados'), ('jornales_orden', 'Jornales de la Orden'), ('cana_cosecha', 'Cañas cosechadas'), ('cana_obra', 'Cañas usadas en obras propias'),
+       ('inversion_puesta_en_marcha', 'Inversión por año de puesta en marcha (presupuesto, no es caja)')]
 FILA = {k: 5 + i for i, (k, _) in enumerate(SER)}
 c0 = 3; cR = c0 + NY; cT = cR + 1
 for p in 'ABC':
-    ws = hoja('Flujo ' + p, f'Flujo anual, estrategia {p} · {P[p]["nombre"]}', 'USD constantes. Azul: serie del modelo. Negro: fórmula.' + (' C opera la misma explotación que B.' if p == 'C' else ''))
+    ws = hoja('Flujo ' + p, f'Flujo anual, estrategia {p} · {P[p]["nombre"]}', 'USD constantes, por año calendario. La inversión cuenta en el año en que se paga; la fila final la muestra por año de puesta en marcha como presupuesto. Azul: serie del modelo. Negro: fórmula.' + (' C opera la misma explotación que B.' if p == 'C' else ''))
     cab(ws, 4, ['Concepto', 'Unidad'] + [str(a) for a in AN] + ['Régimen 2042-2051', 'Total 2027-2051'])
     a = P[p]['anual']
     for k, n in SER:
@@ -84,10 +85,12 @@ for p in 'ABC':
             elif k == 'COB': v, fm, ft = f'=IF({R("gasto")}=0,0,({R("transferencia")}+{R("autoconsumo")})/{R("gasto")})', PCT, fB
             elif k == 'INST': v, fm, ft = f'={R("transferencia")}+{R("autoconsumo")}-{R("aporte_externo")}', USD, fB
             elif k == 'DF': v, fm, ft = f'=1/(1+{TASA})^{j + 1}', '0.0000', fB
+            elif k == 'MES': v, fm, ft = f"=SUMIF('Caja mensual'!$B$5:$B$304,{AN[j]},'Caja mensual'!${CL(3 + 4 * 'ABC'.index(p))}$5:${CL(3 + 4 * 'ABC'.index(p))}$304)", USD, fLink
+            elif k == 'DIFM': v, fm, ft = f'={R("FLU")}-{R("MES")}', USD, fB
             else: v, fm, ft = float(a[k][j]), (NUM1 if k == 'empleo' else USD), fIn
             celda(ws, f, c, v, fm, ft)
         Lr0, Lr1, Lt0, Lt1 = CL(c0 + 15), CL(c0 + 24), CL(c0), CL(c0 + 24)
-        if k not in ('DF', 'ACU'):
+        if k not in ('DF', 'ACU', 'MES', 'DIFM'):
             celda(ws, f, cR, f'=AVERAGE({Lr0}{f}:{Lr1}{f})', PCT if k == 'COB' else (NUM1 if k == 'empleo' else USD))
             if k not in ('COB', 'empleo', 'reserva', 'fondo_reposicion', 'saldo'): celda(ws, f, cT, f'=SUM({Lt0}{f}:{Lt1}{f})', USD)
     fi = max(FILA.values()) + 2; rg = lambda k: f'{CL(c0)}{FILA[k]}:{CL(c0 + 24)}{FILA[k]}'
@@ -131,7 +134,7 @@ anchos(ws, {'A': 46, 'B': 26, 'C': 26, 'D': 26})
 wb.move_sheet('Resumen', offset=-(len(wb.sheetnames) - 2))
 
 # ---------------- Caja mensual
-ws = hoja('Caja mensual', 'Caja mensual de las tres estrategias, 2027-2051', 'El flujo del mes no incluye la transferencia de diciembre. Saldo al cierre de cada mes. La caja mensual paga parte de las obras en los meses previos al año en que empiezan a funcionar; los totales del horizonte coinciden con el flujo anual.')
+ws = hoja('Caja mensual', 'Caja mensual de las tres estrategias, 2027-2051', 'El flujo del mes no incluye la transferencia de diciembre. Saldo al cierre de cada mes. La suma de los doce meses de cada año es el flujo anual de las hojas Flujo A, B y C.')
 cab(ws, 4, ['Mes', 'Año'] + [f'{p} · {t}' for p in 'ABC' for t in ('Flujo', 'Aporte', 'Saldo', 'Reserva')])
 for m in range(300):
     f = 5 + m; celda(ws, f, 1, m % 12 + 1, '0'); celda(ws, f, 2, 2027 + m // 12, '0')
@@ -147,19 +150,19 @@ ws = hoja('Obras y calendario', 'Obras, inversiones y calendario por estrategia'
 f = 4
 for p in ('A', 'B'):
     celda(ws, f, 1, f'Estrategia {p}{" y C" if p == "B" else ""}', font=fBold); f += 1
-    cab(ws, f, ['Obra o actividad', 'Año', 'Costo (USD)', 'Condición'] + [str(a) for a in AN]); f += 1
+    cab(ws, f, ['Obra o actividad', 'Puesta en marcha', 'Costo (USD)', 'Condición', 'Pago'] + [str(a) for a in AN]); f += 1
     for o in sorted(P[p]['obras'], key=lambda o: o['anio']):
-        celda(ws, f, 1, o['n']); celda(ws, f, 2, o['anio'], '0'); celda(ws, f, 3, o['costo'] if o['costo'] else 'en costos comerciales', USD, fIn); celda(ws, f, 4, o['condicion'] or 'Sin condición')
-        ws.cell(f, 5 + o['anio'] - 2027).fill = gcond if o['condicion'] else gantt; f += 1
+        celda(ws, f, 1, o['n']); celda(ws, f, 2, o['anio'], '0'); celda(ws, f, 3, o['costo'] if o['costo'] else 'en costos comerciales', USD, fIn); celda(ws, f, 4, o['condicion'] or 'Sin condición'); celda(ws, f, 5, o.get('pago', ''))
+        ws.cell(f, 6 + o['anio'] - 2027).fill = gcond if o['condicion'] else gantt; f += 1
     celda(ws, f, 1, 'Total de obras', font=fBold); celda(ws, f, 3, f'=SUM(C{f - len(P[p]["obras"])}:C{f - 1})', USD); f += 1
     for k, x in sorted(P[p]['actividades'].items(), key=lambda kv: kv[1]['inicio']):
         if x['nivel_reg'] <= 1e-6: continue
         cond = k in ('POC', 'CEC', 'CEK', 'CHP')
         celda(ws, f, 1, 'Actividad: ' + D['actividades_def'][k]['n']); celda(ws, f, 2, x['inicio'], '0'); celda(ws, f, 4, 'Regla de crecimiento condicionado' if cond else 'Incluida')
-        for y in range(x['inicio'], 2052): ws.cell(f, 5 + y - 2027).fill = gcond if cond else gantt
+        for y in range(x['inicio'], 2052): ws.cell(f, 6 + y - 2027).fill = gcond if cond else gantt
         f += 1
     f += 2
-anchos(ws, {'A': 62, 'B': 7, 'C': 14, 'D': 50}); [anchos(ws, {CL(c): 5.5}) for c in range(5, 30)]; ws.freeze_panes = 'E4'
+anchos(ws, {'A': 62, 'B': 10, 'C': 14, 'D': 50, 'E': 26}); [anchos(ws, {CL(c): 5.5}) for c in range(6, 31)]; ws.freeze_panes = 'F4'
 
 # ---------------- Actividades
 ws = hoja('Actividades', 'Fichas de actividades', 'Parámetros por unidad del modelo y escala en régimen de cada estrategia.')
@@ -187,7 +190,7 @@ for p in ('A', 'B'):
 anchos(ws, {'A': 36, 'B': 24, 'C': 14, 'D': 12, 'E': 12, 'F': 14, 'G': 10, 'H': 10, 'I': 16})
 
 # ---------------- Escenarios
-ws = hoja('Escenarios', 'Los 23 escenarios adversos', 'Plan adaptativo: la regla de crecimiento decide en 2036. Los escenarios no son probabilidades.')
+ws = hoja('Escenarios', 'Los 23 escenarios adversos', 'Plan adaptativo: la regla de crecimiento decide antes de julio de 2036. Los escenarios no son probabilidades.')
 VAR = [('A', 'A'), ('B', 'B'), ('C', 'C'), ('A200', 'A con USD 200.000')]
 cab(ws, 4, ['Escenario', 'Grupo', 'Observable antes de 2036'] + [f'{n} · {t}' for _, n in VAR for t in ('Etapa pecuaria', 'Efectivo externo', 'VAN económico', 'Transferencia de régimen', 'Cobertura', 'Cumple todo')])
 E = D['escenarios']; fl = [{'k': 'central', 'nombre': 'Caso central', 'grupo_n': '', 'observable': True}] + E['lista']
@@ -208,7 +211,18 @@ for i, g in enumerate(D['guadua']['grilla'], 5):
     celda(ws, i, 1, 'A' if g['propuesta'] == 'A' else 'B y C'); celda(ws, i, 2, g['rendimiento'], '0%', fIn); celda(ws, i, 3, {'modelo': 'central', 'prudente': 'prudente', 'tardia': 'tardía'}[g['curva']])
     celda(ws, i, 4, g['ext'], USD, fIn); celda(ws, i, 5, g['e20'], USD, fIn); celda(ws, i, 6, g['treg'], USD, fIn); celda(ws, i, 7, g['cobT'], PCT, fIn); celda(ws, i, 8, g['prim'], '0', fIn)
     celda(ws, i, 9, f'=IF(D{i}>{"Supuestos!B8" if g["propuesta"] == "A" else "Supuestos!B9"},"sí","no")')
-anchos(ws, {'A': 10, 'B': 12, 'C': 12, 'D': 16, 'E': 16, 'F': 18, 'G': 14, 'H': 12, 'I': 14})
+f = 5 + len(D['guadua']['grilla']) + 2
+celda(ws, f, 1, 'Precio de la caña preservada: solo cambia el precio (las dos últimas filas combinan USD 5 con la curva prudente o con 80 % del rendimiento)', font=fBold); f += 1
+cab(ws, f, ['Estrategia', 'Escenario', 'Etapa pecuaria', 'Efectivo externo', 'En presupuesto', 'VAN monetario', 'VAN económico', 'Beneficio institucional', 'Transferencia de régimen', 'Cobertura de régimen', 'Puestos', 'Maduración', 'Plan fijo: efectivo externo', 'Plan fijo: VAN económico']); f += 1
+PC = D['guadua']['precios']; NV = dict(A='A', B='B', C='C', A200='A con USD 200.000')
+for v in ('A', 'B', 'C', 'A200'):
+    for e in PC['escenarios']:
+        x = next(r for r in PC['filas'] if r['variante'] == v and r['escenario'] == e['k']); a = x['adaptativa']; fj = x['fijo']
+        for j, (val, fm) in enumerate([(NV[v], None), (e['nombre'], None), (x['decision'], None), (a['ext'], USD), ('sí' if x['criterios']['presupuesto'] else 'no', None), (a['vancj'], USD), (a['e20'], USD), (a['bind'], USD),
+                                       (a['treg'], USD), (a['cobT'], PCT), (a['emp'], NUM1), (a['madur'] or 'sin maduración', '0'), (fj['ext'], USD), (fj['e20'], USD)], 1):
+            celda(ws, f, j, val, fm, fIn if fm else fB)
+        f += 1
+anchos(ws, {'A': 18, 'B': 30, 'C': 34, 'D': 16, 'E': 14, 'F': 16, 'G': 16, 'H': 16, 'I': 16, 'J': 12, 'K': 10, 'L': 12, 'M': 16, 'N': 16})
 
 # ---------------- Alternativas
 ws = hoja('Alternativas', 'Alternativas complementarias', 'Variantes evaluadas con el mismo modelo. No reemplazan a A, B ni C.')

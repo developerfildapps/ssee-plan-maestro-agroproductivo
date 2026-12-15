@@ -19,7 +19,7 @@ export function slides(D) {
         h('img', { src: 'data/img/color_real_20261107.png', alt: 'Imagen satelital del predio', style: 'flex:1;height:17em;width:auto;max-width:40%;object-fit:contain;background:#d8d2c2;border-radius:6px' }))] },
     { c: [h('div', { class: 'eyebrow' }, 'El sistema productivo'), h('h2', {}, 'Primero guadua y cultivos; las granjas, solo si se cumplen condiciones'),
       h('div', { class: 'gk', style: 'grid-template-columns:1fr 1fr 1fr' }, k('2027-2031', 'cultivos, huerta, café, cacao, apicultura y 17,5 ha de guadua'), k('2032-2034', 'cosecha de caña y planta de preservado'),
-        k('2036', 'la Orden decide si ejecuta la etapa pecuaria: pollos, cerdos, faena y chacinados')),
+        k('2036', 'antes de julio, la Orden decide si ejecuta la etapa pecuaria: pollos, cerdos, faena y chacinados')),
       P('Todo lo que se vende es producción propia. El maíz comprado es insumo de las granjas, no se revende.')] },
     { c: [h('div', { class: 'eyebrow' }, 'Tres estrategias'), h('h2', {}, 'La misma tierra, tres niveles de capital'),
       h('table', { class: 'tabla', style: 'font-size:.82em;background:#fff' }, h('thead', {}, h('tr', {}, h('th', {}, ''), PROPS.map(p => h('th', { class: 'n', style: `color:${COLP[p]}` }, `${p} · ${pr[p].nombre}`)))),

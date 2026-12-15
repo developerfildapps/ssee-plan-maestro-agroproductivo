@@ -23,5 +23,9 @@ for p in 'ABC':
         d = ws.cell(r, 4).value
         if ws.cell(r, 3).font and isinstance(d, (int, float)) and isinstance(ws.cell(r, 2).value, (int, float)) and isinstance(ws.cell(r, 3).value, (int, float)):
             ok(abs(d) < 1e-6 * max(1, abs(ws.cell(r, 3).value)), f'Flujo {p} fila {r} {ws.cell(r, 1).value}: diferencia {d}')
-ws = wb['Escenarios']; ok([ws.cell(ws.max_row, c).value for c in (9, 15, 21, 27)] == [14, 14, 14, 22], 'conteo de escenarios')
+for p in 'ABC':
+    ws = wb['Flujo ' + p]; fm = next(r for r in range(1, ws.max_row + 1) if ws.cell(r, 1).value == 'Diferencia con el flujo anual')
+    for j in range(25): v = ws.cell(fm, 3 + j).value; ok(isinstance(v, (int, float)) and abs(v) < 0.01, f'Flujo {p} {2027 + j}: el flujo anual difiere de la suma de sus meses en {v}')
+RS = D['escenarios']['resumen']
+ws = wb['Escenarios']; ok([ws.cell(ws.max_row, c).value for c in (9, 15, 21, 27)] == [RS[v]['cumplen_todos'] for v in ('A', 'B', 'C', 'A200')], 'conteo de escenarios')
 print(f'{n - fallas} de {n} controles de la planilla pasan'); sys.exit(1 if fallas else 0)

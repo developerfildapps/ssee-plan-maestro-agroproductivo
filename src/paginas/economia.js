@@ -49,11 +49,11 @@ export function render(el, { D }) {
       datos: { cols: ['Año', 'Excedente operativo', 'Inversión + reposición + capital de trabajo', 'Aporte de la Orden', 'Transferencia'], filas: ANIOS.map((y, k) => [String(y), a.excedente[k], a.inversion[k] + a.reposicion[k] + a.capital_trabajo[k], a.aporte_externo[k], a.transferencia[k]]) } },
     { xAxis: ejeAnios(ANIOS), yAxis: ejeUSD(), series: [
       { name: 'Excedente operativo', type: 'bar', data: a.excedente, itemStyle: { color: COL.oliva }, barMaxWidth: 14 },
-      { name: 'Inversión, reposición y capital de trabajo', type: 'bar', data: ANIOS.map((y, k) => -(a.inversion[k] + a.reposicion[k] + a.capital_trabajo[k])), itemStyle: { color: COL.tierra }, barMaxWidth: 14 },
+      { name: 'Inversión pagada, reposición y capital de trabajo', type: 'bar', data: ANIOS.map((y, k) => -(a.inversion[k] + a.reposicion[k] + a.capital_trabajo[k])), itemStyle: { color: COL.tierra }, barMaxWidth: 14 },
       { name: 'Aporte de la Orden', type: 'line', step: 'middle', data: a.aporte_externo, itemStyle: { color: COL.rojo }, symbol: 'none', lineStyle: { width: 2.5 } },
       { name: 'Transferencia al seminario', type: 'line', data: a.transferencia, itemStyle: { color: COL.bosque }, symbol: 'none', lineStyle: { width: 2.5 } }] }),
     h('div', { class: 'kpis' }, kp(usd(PR.tope), 'presupuesto autorizado'), kp(usd(I.ext), 'efectivo externo aportado'), kp(usd(I.sin_comprometer), 'sin comprometer'),
-      kp(usd(I.inversion_total), 'inversión total 2027-2051', 'Incluye las obras pagadas con el excedente'), kp(usd(I.reposicion_total), 'reposición total 2027-2051')),
+      kp(usd(I.inversion_total), 'inversión total 2027-2051', 'Incluye las obras pagadas con el excedente. Desde 2028, cada obra se paga en la estación seca anterior a su puesta en marcha'), kp(usd(I.reposicion_total), 'reposición total 2027-2051')),
     aviso('dato', 'Capital autorizado no es capital aportado. El efectivo externo es la suma de los aportes que la Orden hace mes a mes para mantener la reserva operativa. El capital sin comprometer no se usa en el caso central.')));
 
   // cobertura y horizonte
