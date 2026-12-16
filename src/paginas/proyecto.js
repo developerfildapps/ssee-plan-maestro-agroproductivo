@@ -27,6 +27,7 @@ export function render(el, { D }) {
     h('dl', { class: 'dl-filas' },
       h('dt', {}, 'Tierra'), h('dd', {}, h('span', { class: 'dato' }, `${fmt(D.territorio.total_ha, 2)} ha, 7,3 de tierra abierta`),
         h('p', {}, `${fmt(D.territorio.total_ha, 2)} ha medidas en el levantamiento topográfico de 2025. La mayor parte es bosque, vegetación secundaria, laderas fuertes y riberas. La tierra abierta apta para cultivos anuales suma 7,3 ha: 1,9 ha de plano junto al núcleo, 4,4 ha de ladera abierta y 1,0 ha en el borde del bajo.`),
+        h('p', {}, 'La Orden suma un lote anexado de 11 ha, cercado e independiente, sin relevamiento. Solo la estrategia C lo usa, para la cría bovina. No forma parte de las superficies medidas.'),
         h('a', { href: ruta('predio'), class: 'chico' }, 'Ver el predio')),
       h('dt', {}, 'Agua'), h('dd', {}, h('span', { class: 'dato' }, 'Comprobada'),
         h('p', {}, 'La bomba existente de 2 HP llena en unas 3 horas dos tanques que suman 10.000 litros. El predio admite nuevas perforaciones y lo cruza un arroyo casi permanente.'),
@@ -35,8 +36,8 @@ export function render(el, { D }) {
       h('dt', {}, 'Trabajo'), h('dd', {}, h('span', { class: 'dato' }, `${M.orden_personas} personas de la Orden, ${fmt(M.jornales_orden)} jornales por año`),
         h('p', {}, `${M.orden_personas} personas de la Orden trabajan en la explotación: ${fmt(M.jornales_orden)} jornales por año. Su trabajo se valora a ${usd(M.jornal)} por jornal, igual que el jornal contratado. No se lo considera gratuito ni ilimitado.`),
         h('p', {}, 'La transformación (preservado de caña, faena, chacinados, maní) y la venta usan personal contratado.')),
-      h('dt', {}, 'Capital'), h('dd', {}, h('span', { class: 'dato' }, 'USD 100.000, 200.000 o 300.000'),
-        h('p', {}, 'La Orden decide cuánto autoriza: USD 100.000, 200.000 o 300.000 según la estrategia. El capital se aporta a medida que la explotación lo necesita, no todo al comienzo.'),
+      h('dt', {}, 'Capital'), h('dd', {}, h('span', { class: 'dato' }, 'USD 100.000 o 200.000'),
+        h('p', {}, 'La Orden decide cuánto autoriza: USD 100.000 para A o USD 200.000 para B o para C. El capital se aporta a medida que la explotación lo necesita, no todo al comienzo.'),
         h('a', { href: ruta('economia', { v: 'capital' }), class: 'chico' }, 'Ver cuándo aporta la Orden')))));
 
   el.append(bloque('limites', 'Los límites que se fijó la Orden',
@@ -46,14 +47,15 @@ export function render(el, { D }) {
       'La caña que se usa en obras propias no se cuenta además como caña vendida.',
       'La mano de obra de la Orden tiene un costo y un tope. Los ahorros en alimentos no se cuentan como ingresos de dinero.',
       'La tecnificación no tiene como fin reemplazar trabajadores.']),
-    nota('', 'El plan cubre una parte del gasto. Ninguna estrategia cubre todo: en régimen, A cubre ', pct(D.props.A.ind.cobT), ' y B y C cubren ', pct(D.props.B.ind.cobT), '.')));
+    nota('', 'El plan cubre una parte del gasto. Ninguna estrategia cubre todo: en régimen, A cubre ', pct(D.props.A.ind.cobT), ', B cubre ', pct(D.props.B.ind.cobT), ' y C cubre ', pct(D.props.C.ind.cobT), '.')));
 
   el.append(bloque('posibilidades', 'Qué permite el predio',
     h('dl', { class: 'dl-filas' }, [
       ['Guadua', 'Ocupa laderas fuertes, riberas y el bajo, donde no hay cultivos anuales. Da caña para vender preservada y para las obras propias.'],
       ['Cultivos y frutales', 'Maíz, arroz, maní, fréjol, plátano, yuca y frutales en la tierra abierta. Café bajo sombra y cacao con riego en la vegetación secundaria.'],
       ['Huerta, apicultura y tilapia', 'Huerta con riego para el seminario, colmenas en el borde del bosque y estanques de tilapia en el bajo.'],
-      ['Granjas condicionadas', 'Pollos parrilleros, cerdos de ciclo completo y chacinados, en un sitio alejado del seminario y de Lepanto, solo si se cumplen las condiciones de la regla de crecimiento.'],
+      ['Granjas condicionadas', 'Pollos parrilleros, cerdos y chacinados, en un sitio alejado del seminario y de Lepanto, solo si se cumplen las condiciones de la regla de crecimiento.'],
+      ['Cría bovina, solo en C', 'Dos vacas Cebú con sus crías en el lote anexado de 11 ha. El rodeo crece con sus propias crías y produce carne para la casa. No hay lechería ni quesería.'],
       ['Alimentos para la casa', 'Huevos, hortalizas, frutas, granos, miel, pescado y carne para el comedor del seminario.'],
       ['Trabajo para la zona', 'Puestos contratados en la producción, la transformación y la venta.']].flatMap(([t, d]) => [h('dt', {}, t), h('dd', {}, h('p', {}, d))])),
     siguiente(['El predio', 'Mapa, superficies, relieve y fotos', 'predio'], ['Producción', 'Cómo se relacionan las actividades', 'produccion'], ['Estrategias', 'Las tres opciones de inversión', 'estrategias'])));

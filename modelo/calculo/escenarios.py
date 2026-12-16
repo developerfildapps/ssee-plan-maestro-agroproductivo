@@ -42,7 +42,11 @@ def corre(pid, nombre, tope=None):
 if __name__ == '__main__':
     pid, nombre = (sys.argv[1], sys.argv[2])
     tope = sys.argv[3] if len(sys.argv) > 3 else None
-    r = corre(pid, nombre, tope)
+    if pid == 'C':
+        import config_c
+        r = config_c.corre(nombre, float(tope or config_c.TOPE))
+    else:
+        r = corre(pid, nombre, tope)
     if tope:
         r['variante'] = '%s_tope_%d' % (pid, float(tope))
     import os

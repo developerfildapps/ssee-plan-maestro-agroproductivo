@@ -1,7 +1,7 @@
-import { h, s, fmt, usd, pct, state, ruta, apertura, bloque, tabla, mas, prosa, margen, nota, estado, seg, MES3, sum } from '../util.js';
-import { figura, scaleLinear, scaleBand, line, T, ancho } from '../graf.js';
+import { h, s, fmt, usd, pct, state, ruta, elegir, COLP, ANIOS, apertura, bloque, tabla, mas, prosa, margen, nota, estado, seg, MES3, sum } from '../util.js';
+import { figura, scaleLinear, scaleBand, line, T, ancho, serieTiempo, columnas } from '../graf.js';
 import { enVista, siguiente, FUENTE } from './comun.js';
-import { CADENAS, TRANSVERSALES, DESTINOS, DOM_COLOR, CORTO, OBRA_CORTA, LOCALES, OBRAS_AGUA, CONDICIONADAS, GRUPOS_PROD, estadoAct, resumenCadena, grafoCadena, balance } from '../cadenas.js';
+import { CADENAS, TRANSVERSALES, DESTINOS, DOM_COLOR, CORTO, OBRA_CORTA, LOCALES, OBRAS_AGUA, CONDICIONADAS, GRUPOS_PROD, estadoAct, resumenCadena, grafoCadena, balance, reglaTxt } from '../cadenas.js';
 export { CONDICIONADAS, estadoAct };
 
 const DESTV = DESTINOS.filter(d => d.k !== 'merma');
@@ -30,7 +30,7 @@ export function render(el, { D, q }) {
   const filaCadena = ch => { const r = resumenCadena(D, p, ch);
     const pz = (t, o = {}) => h('span', { class: 'pz' + (o.cond ? ' cond' : '') + (o.compra ? ' compra' : ''), style: o.dom ? `--dom:${o.dom}` : null }, t);
     const b = h('button', { type: 'button', class: 'ex-f' + (r.vacia ? ' fuera' : ''), 'aria-pressed': String(ch.id === elegida), 'aria-controls': 'cadena', onclick: () => abrir(ch.id, true) },
-      h('div', { class: 'ex-nom' }, h('b', {}, ch.n), r.vacia ? estado('no', `No forma parte de ${p}`) : r.cond ? estado('cond', 'Condicionada a 2036') : r.algunaCond ? estado('cond', 'En parte condicionada') : estado('si', 'Incluida')),
+      h('div', { class: 'ex-nom' }, h('b', {}, ch.n), r.vacia ? estado('no', `No forma parte de ${p}`) : r.cond ? estado('cond', p === 'C' ? 'Condicionada a 2027' : 'Condicionada a 2036') : r.algunaCond ? estado('cond', 'En parte condicionada') : estado('si', 'Incluida')),
       h('div', { class: 'ex-c', 'data-et': 'Usa' }, r.clases.map(c => pz(c.n, { dom: c.color })), !r.clases.length ? r.prim.map(a => AD[a].ubicacion ? pz(AD[a].ubicacion, { dom: '#A7A99E' }) : null) : null, r.agua ? pz('Agua', { dom: DOM_COLOR.agua }) : null, r.compra ? pz('Maíz comprado', { compra: true }) : null),
       h('div', { class: 'ex-c', 'data-et': 'Produce' }, r.prim.map(a => pz(CORTO[a], { dom: DOM_COLOR[dom(AD[a].grupo)], cond: CONDICIONADAS.includes(a) }))),
       h('div', { class: 'ex-c', 'data-et': 'Transforma' }, r.tr.length ? r.tr.map(a => pz(a === 'BAL' ? 'Balanceado' : CORTO[a], { cond: CONDICIONADAS.includes(a) })) : h('span', { class: 'vinc' }, 'Sin planta propia')),
@@ -38,9 +38,10 @@ export function render(el, { D, q }) {
     filas.set(ch.id, b); return b; };
   const filaTrans = t => { const b = h('button', { type: 'button', class: 'ex-f trans', 'aria-pressed': String(t.id === elegida), 'aria-controls': 'cadena', onclick: () => abrir(t.id, true) },
     h('div', { class: 'ex-nom' }, h('b', {}, t.n)), h('div', { class: 'ex-c', style: 'grid-column:2/-1' }, h('span', { class: 'vinc' }, t.d))); filas.set(t.id, b); return b; };
-  el.append(bloque('sistema', 'Ocho cadenas sobre la misma tierra',
+  el.append(bloque('sistema', 'Nueve cadenas productivas',
     prosa('Cada fila es una cadena. Muestra la tierra y el agua que usa, su producción, sus plantas de transformación y el destino de lo producido en 2051, un año de régimen. Elegí una fila para ver sus relaciones.'),
-    margen(h('p', {}, 'Las granjas de pollos y cerdos, la faena y los chacinados empiezan en 2037 solo si la regla de crecimiento lo permite en 2036. Todo lo que se vende sale del predio: no hay compra para reventa.')),
+    margen(p === 'C' ? h('p', {}, 'En C la granja porcina empieza en 2028. Los pollos parrilleros, la faena avícola y los chacinados empiezan en 2036. La regla de decisión de fines de 2027 define si se ejecutan. La cría bovina usa el lote anexado de 11 ha, fuera del predio relevado. No hay compra para reventa.')
+      : h('p', {}, 'Las granjas de pollos y cerdos, la faena y los chacinados empiezan en 2037 solo si la regla de crecimiento lo permite en 2036. La cría bovina es solo de C. Todo lo que se vende sale del predio: no hay compra para reventa.')),
     h('div', {}, claveDestinos(),
       h('div', { class: 'explorador', role: 'group', 'aria-label': 'Cadenas productivas' },
         h('div', { class: 'ex-cab', 'aria-hidden': 'true' }, h('div', {}, 'Cadena'), h('div', {}, 'Usa'), h('div', {}, 'Produce'), h('div', {}, 'Transforma'), h('div', {}, 'Destino de lo producido en 2051')),
@@ -102,6 +103,9 @@ export function render(el, { D, q }) {
           x && x.nivel_reg > 1e-6 ? h('span', { style: 'margin-left:10px' }, `Escala en régimen: ${escala(D, a, x.nivel_reg)}`) : null)); }))))),
     h('p', {}, h('a', { class: 'btn sec', href: ruta('guadua') }, 'Guadua: unidades, rendimiento y crecimiento condicionado'))));
 
+  // ---------------- animales propios de C
+  el.append(animalesC(D, p));
+
   // ---------------- destino
   const prods = Object.entries(PR.productos).filter(([, v]) => v.produccion[24] > 0.5);
   const filasD = prods.map(([k, v]) => { const d = D.productos_def[k] || { n: k, u: '' }, i = 24;
@@ -123,7 +127,7 @@ export function render(el, { D, q }) {
     siguiente(['Guadua', 'Unidades, precio y regla de crecimiento', 'guadua'], ['Economía', 'Facturación, costos y transferencias', 'economia'], ['El predio', 'Dónde va cada actividad', 'predio'])));
   return () => window.removeEventListener('resize', alRedim);
 }
-const dom = g => ({ Guadua: 'vegetal', Cultivos: 'vegetal', 'Café y cacao': 'vegetal', Apicultura: 'animal', Acuicultura: 'agua', Avicultura: 'animal', Porcicultura: 'animal' }[g]);
+const dom = g => ({ Guadua: 'vegetal', Cultivos: 'vegetal', 'Café y cacao': 'vegetal', Apicultura: 'animal', Acuicultura: 'agua', Avicultura: 'animal', Porcicultura: 'animal', 'Ganadería bovina': 'animal' }[g]);
 
 // panel lateral de una cadena
 function ladoCadena(D, p, ch, tr, G) {
@@ -147,7 +151,7 @@ function ladoCadena(D, p, ch, tr, G) {
     return h('li', {}, `${b.n}: ${fmt(base)} ${b.u}.${aT} ${partes.length ? partes.join(', ').replace(/^./, c => c.toUpperCase()) + '.' : ''}`); })));
   if (obras.length) par('Obras que necesita', h('ul', {}, obras.map(o => h('li', {}, `${o.n}, ${o.anio}${o.costo ? ', ' + usd(o.costo) : ''}.`))));
   if (conds.length || acts.some(n => CONDICIONADAS.includes(n.act))) par('Condiciones', h('ul', {},
-    acts.some(n => CONDICIONADAS.includes(n.act)) ? h('li', {}, 'La regla de crecimiento de 2036 decide si se ejecuta.') : null, conds.map(c => h('li', {}, c + '.'))));
+    acts.some(n => CONDICIONADAS.includes(n.act)) ? h('li', {}, `${reglaTxt(p).replace(/^./, c => c.toUpperCase())} decide si se ejecuta.`) : null, conds.map(c => h('li', {}, c + '.'))));
   out.push(dl);
   return h('div', {}, ...out);
 }
@@ -240,4 +244,30 @@ function figAgua(ag, p) {
       tip.mostrar(`<b>${MES3[k]}</b><div class="f"><span><i style="background:${T.agua}"></i>Entra</span><span>${fmt(ag.oferta[k])} m³</span></div><div class="f"><span><i style="background:${T.sale}"></i>Se usa</span><span>${fmt(ag.demanda[k])} m³</span></div><div class="f"><span><i style="background:${T.tinta}"></i>Almacenada</span><span>${fmt(ag.nivel[k])} m³</span></div>`, x(MES3[k]) + x.bandwidth() / 2, y(Math.max(ag.oferta[k], ag.nivel[k]))); });
     hit.addEventListener('mouseleave', () => tip.ocultar()); svg.append(hit);
   });
+}
+
+// rodeo bovino, granja porcina y núcleo de aves de C: existencias y carne para la casa
+function animalesC(D, p) {
+  if (p !== 'C') return bloque('animales', 'Cría bovina y animales propios',
+    prosa('La cría bovina, la granja porcina con reproducción propia y el núcleo de aves de doble propósito son de la estrategia C.'),
+    h('p', {}, h('button', { class: 'btn sec', type: 'button', onclick: () => elegir('C') }, 'Ver la plataforma con C')));
+  const C = D.props.C, RO = C.rodeo, t = RO.tabla, cer = C.granjas.cerdos, av = C.granjas.aves, k = a => a - 2027;
+  const est = t.findIndex((r, i) => i > 0 && t.slice(i).every(x => Math.abs(x.stock_final - t[24].stock_final) / t[24].stock_final < .06));
+  const anioEst = est > 0 ? t[est].anio : null, desde = t.findIndex(r => r.auto >= .45);
+  const AN = [2027, 2029, 2031, 2034, 2036, 2038, 2041, 2045, 2051];
+  return bloque('animales', 'Cría bovina y animales propios de C',
+    prosa(`C empieza en 2027 con dos vacas Cebú y sus dos crías en el lote anexado de ${fmt(RO.lote_ha)} ha. El rodeo crece con sus propias crías: retiene hembras como vientres y faena los machos para la casa. Vende solo los animales que el lote no sostiene. No hay lechería ni quesería.`,
+      `La granja porcina cría con madres propias desde 2028. Vende cerdos en pie hasta ${cer.venta_en_pie_hasta} y desde 2035 faena en camal para el chorizo, el comedor y la venta. El núcleo de unas 20 gallinas de doble propósito da huevos y pollo de campo para la casa.`),
+    margen(h('p', {}, h('b', {}, 'Lote sin relevamiento. '), `El modelo supone ${pct(RO.aprovechable, 0)} aprovechable, ${fmt(RO.util_ha, 1)} ha. La forma y la ubicación del lote no están dibujadas en el mapa.`)),
+    serieTiempo({ titulo: `El rodeo crece con sus propias crías: de ${fmt(t[0].stock_inicial)} cabezas en 2027 a entre ${Math.floor(Math.min(...t.slice(15).map(r => r.stock_final)))} y ${Math.ceil(Math.max(...t.slice(15).map(r => r.stock_final)))}${anioEst ? ` desde ${anioEst}` : ''}`, bajada: 'Bovinos al cierre de cada año y vacas en producción, en cabezas. Promedios del modelo: pueden tener decimales.',
+      series: [{ nombre: 'Bovinos al cierre del año', etiqueta: 'bovinos', corto: 'bovinos', valores: t.map(r => r.stock_final), color: COLP.C, ancho: 3 }, { nombre: 'Vacas', etiqueta: 'vacas', corto: 'vacas', valores: t.map(r => r.vacas), color: T.tinta, ancho: 2, guion: true }],
+      fmtV: v => fmt(v, 1) + ' cabezas', fmtEje: v => fmt(v), ymin: 0, regimen: true, decision: false, fuente: 'Fuente: modelo del proyecto, estrategia C, caso central.' }),
+    columnas({ titulo: desde > 0 ? `Desde ${t[desde].anio} el rodeo da cerca de la mitad de la carne vacuna de la casa` : 'Carne vacuna propia frente a lo que consume la casa',
+      bajada: 'Carne vacuna aprovechable del rodeo para la casa (columnas) y consumo de la casa (línea), en kilos por año. Lo que falta se compra.',
+      series: [{ nombre: 'Carne propia para la casa', valores: RO.carne_kg, color: COLP.C }], lineas: [{ nombre: 'Consumo de la casa', valores: RO.demanda_kg, color: T.tinta }],
+      fmtV: v => fmt(v) + ' kg', regimen: true, fuente: 'Fuente: modelo del proyecto, estrategia C, caso central.', alto: w => w < 560 ? 260 : 300 }),
+    tabla([{ t: 'Año', n: 1 }, { t: 'Bovinos al cierre', n: 1 }, { t: 'Vacas', n: 1 }, { t: 'Carne vacuna propia (kg)', n: 1 }, { t: 'Consumo de la casa (kg)', n: 1 }, { t: 'Parte propia', n: 1 }, { t: 'Madres porcinas', n: 1 }, { t: 'Cerdos terminados', n: 1 }, { t: 'Cerdo vendido en pie (kg)', n: 1 }, { t: 'Gallinas', n: 1 }],
+      AN.map(a => [String(a), fmt(t[k(a)].stock_final, 1), fmt(t[k(a)].vacas, 1), fmt(RO.carne_kg[k(a)]), fmt(RO.demanda_kg[k(a)]), pct(RO.carne_kg[k(a)] / RO.demanda_kg[k(a)], 0), fmt(cer.madres[k(a)], 1), fmt(cer.faenados[k(a)]), fmt(cer.kg_pie[k(a)]), fmt(av.gallinas[k(a)])]),
+      { caption: 'Existencias y producción animal de C, años seleccionados' }),
+    h('p', { class: 'chico' }, `Entre 2037 y 2051 el rodeo da ${pct(RO.auto_37_51)} de la carne vacuna de la casa. Las cabezas son promedios del modelo y se cuentan al cierre de cada año. El rodeo pide unos ${fmt(RO.jornales[24])} jornales por año en régimen.`));
 }

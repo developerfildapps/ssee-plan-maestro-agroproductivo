@@ -1,5 +1,5 @@
 /* Sistema visual del Plan Maestro Agroproductivo.
-   Grafito y papel mineral para leer; petróleo para la institución; cobalto para la estrategia A y cobre para B y C.
+   Grafito y papel mineral para leer; petróleo para la institución; cobalto para la estrategia A, cobre para B y verde azulado para C.
    IBM Plex Sans variable: títulos en ancho 80 %, interfaz y datos en ancho 100 %. Source Serif 4 variable para la lectura.
    Seis tamaños de letra: 13, 15, 18, 24, 34 y 56 (teléfono: 13, 15, 17, 22, 28 y 40). */
 :root{
@@ -7,8 +7,8 @@
   --tinta:#1A1F24; --tinta-2:#4A535B; --tinta-3:#5E676F; --papel:#FBFBF9; --blanco:#FFFFFF; --piedra:#EEF0EC; --piedra-2:#E3E6E1; --linea:#D5D9D3;
   /* institución y acción */
   --petroleo:#0B3440; --petroleo-2:#12485A; --accion:#0E5A6B; --accion-2:#0A4654; --foco:#2B5BB5;
-  /* estrategias: B y C comparten la explotación; C se distingue por el contorno */
-  --A:#2B5BB5; --B:#B85C1E; --C:#B85C1E; --A-tinte:#E8EEF8; --B-tinte:#F6ECE3;
+  /* estrategias: cada una con su color */
+  --A:#2B5BB5; --B:#B85C1E; --C:#1F8A70; --A-tinte:#E8EEF8; --B-tinte:#F6ECE3; --C-tinte:#E3F1EC;
   /* valores: entra y sale; polaridad para escalas divergentes; condición y pendiente */
   --entra:#0B8DA0; --sale:#C2872A; --pos:#0B8DA0; --neg:#A3324F; --medio:#ECEEEA; --cond:#7A5200; --cond-tinte:#F5EBD6;
   /* dominios del sistema productivo */
@@ -73,7 +73,6 @@ strong,b{font-weight:600}
 .selprop button{display:flex;align-items:center;gap:var(--e2);border:0;background:none;padding:0 14px 0 10px;min-height:40px;cursor:pointer;font-size:var(--t2);color:var(--tinta-2);border-right:1px solid var(--linea)}
 .selprop button:last-child{border-right:0}
 .selprop button .l{display:inline-grid;place-items:center;width:22px;height:22px;color:#fff;font-weight:600;font-size:var(--t1);border-radius:2px}
-.selprop button[data-p="C"] .l{background:var(--blanco)!important;color:var(--B);box-shadow:inset 0 0 0 2px var(--B)}
 .selprop button[aria-checked="true"]{background:var(--tinta);color:#fff}
 .selprop button[aria-checked="true"] .n{color:#fff}
 .selprop button:hover:not([aria-checked="true"]){background:var(--piedra)}
@@ -140,7 +139,6 @@ main{display:block;min-height:70vh;overflow-x:clip}
 .estado.falla{color:var(--neg)}
 .estado.falla::before{background:var(--neg);border-radius:1px;clip-path:polygon(20% 0,50% 30%,80% 0,100% 20%,70% 50%,100% 80%,80% 100%,50% 70%,20% 100%,0 80%,30% 50%,0 20%)}
 .ep{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:2px;color:#fff;font-weight:600;font-size:var(--t1);vertical-align:-4px}
-.ep.C{background:var(--blanco)!important;color:var(--B);box-shadow:inset 0 0 0 2px var(--B)}
 
 /* ---------- controles */
 .btn{display:inline-flex;align-items:center;align-self:flex-start;flex:0 0 auto;white-space:nowrap;gap:var(--e2);background:var(--accion);color:#fff;text-decoration:none;border:1px solid var(--accion);border-radius:var(--r);padding:10px 18px;font-size:var(--t2);font-weight:500;cursor:pointer;min-height:44px}

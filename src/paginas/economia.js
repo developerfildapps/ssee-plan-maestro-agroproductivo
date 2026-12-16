@@ -53,14 +53,14 @@ export function render(el, { D }) {
     prosa(`Las inversiones se pagan con el excedente de la propia explotación. Los aportes de la Orden cubren los años en que el excedente no alcanza. La Orden aporta ${usd(I.ext)} en total y su último aporte es en ${mesTxt(I.mes_ultimo_aporte)}. Desde entonces las ventas pagan todas las inversiones y reposiciones.`),
     margen(h('p', {}, h('b', {}, 'Capital autorizado no es capital aportado. '), 'El efectivo externo es la suma de los aportes que la Orden hace mes a mes para mantener la reserva operativa. El capital sin comprometer no se usa en el caso central.')),
     h('div', { class: 'cols2 par-fig' },
-      columnas({ titulo: 'La explotación', bajada: 'Excedente operativo (arriba) e inversión, reposición y capital de trabajo (abajo), en dólares por año.', ymin: lo, ymax: hi, decision: true,
+      columnas({ titulo: 'La explotación', bajada: 'Excedente operativo (arriba) e inversión, reposición y capital de trabajo (abajo), en dólares por año.', ymin: lo, ymax: hi, decision: p !== 'C',
         series: [{ nombre: 'Excedente operativo', valores: a.excedente, color: T.entra }, { nombre: 'Inversión, reposición y capital de trabajo', valores: salen, color: T.sale }], fuente: FUENTE,
         leyenda: [{ t: 'Excedente operativo', color: T.entra }, { t: 'Inversión, reposición y capital de trabajo', color: T.sale }] }),
-      columnas({ titulo: 'La Orden y el seminario', bajada: 'Transferencia al seminario (arriba) y aporte de la Orden (abajo), en dólares por año. Misma escala.', ymin: lo, ymax: hi, decision: true,
+      columnas({ titulo: 'La Orden y el seminario', bajada: 'Transferencia al seminario (arriba) y aporte de la Orden (abajo), en dólares por año. Misma escala.', ymin: lo, ymax: hi, decision: p !== 'C',
         series: [{ nombre: 'Transferencia al seminario', valores: a.transferencia, color: T.entra }, { nombre: 'Aporte de la Orden', valores: a.aporte_externo.map(v => -v), color: T.sale }], fuente: FUENTE,
         leyenda: [{ t: 'Transferencia al seminario', color: T.entra }, { t: 'Aporte de la Orden', color: T.sale }],
         anotaciones: [{ anio: I.ultimo_aporte, valor: 0, texto: `último aporte, ${I.ultimo_aporte}`, dy: -40, dx: 8 }] })),
-    h('p', { class: 'chico' }, I.ultimo_aporte < 2037 ? `Los aportes se concentran entre 2027 y ${I.ultimo_aporte}. La etapa pecuaria de 2037 se paga con el excedente acumulado.` : `Los aportes cubren los primeros años y la etapa pecuaria, hasta ${I.ultimo_aporte}. Después, el excedente paga inversiones y reposición.`),
+    h('p', { class: 'chico' }, p === 'C' ? `Los aportes cubren la puesta en marcha de las granjas, de 2027 a ${I.ultimo_aporte}. Desde ${I.ultimo_aporte + 1}, el excedente paga las obras siguientes, incluido el segundo sitio de cerdos de 2039.` : I.ultimo_aporte < 2037 ? `Los aportes se concentran entre 2027 y ${I.ultimo_aporte}. La etapa pecuaria de 2037 se paga con el excedente acumulado.` : `Los aportes cubren los primeros años y la etapa pecuaria, hasta ${I.ultimo_aporte}. Después, el excedente paga inversiones y reposición.`),
     cifras(cifra(usd(PR.tope), 'presupuesto autorizado'), cifra(usd(I.ext), 'efectivo externo aportado'), cifra(usd(I.sin_comprometer), 'sin comprometer'),
       cifra(usd(I.inversion_total), 'inversión total 2027-2051', 'Incluye las obras pagadas con el excedente. Desde 2028, cada obra se paga en la estación seca anterior a su puesta en marcha.'), cifra(usd(I.reposicion_total), 'reposición total 2027-2051'))));
 
@@ -68,8 +68,8 @@ export function render(el, { D }) {
   const pctEje = v => fmt(v * 100, 0) + ' %';
   el.append(bloque('cobertura', 'Cobertura del gasto a lo largo del tiempo',
     prosa('La cobertura compara lo que recibe el seminario, en dinero y en alimentos, con su gasto. Cambia mucho según el período que se mire.',
-      `Las cifras de ${pct(D.props.A.ind.cobT)} y ${pct(D.props.B.ind.cobT)} describen el régimen. En los primeros quince años la cobertura es mucho menor: ${pct(D.props.A.ind.cob41)} en A y ${pct(D.props.B.ind.cob41)} en B y C.`),
-    figSerie(D, { campo: 'cobertura', titulo: 'A sube antes porque transfiere desde 2032; B supera a A desde que sus granjas maduran', bajada: 'Cobertura anual del gasto del seminario, en porcentaje del gasto de cada año. Transferencias más alimentos propios.', fmtV: v => pct(v), fmtEje: pctEje }),
+      `Las cifras de ${pct(D.props.A.ind.cobT)}, ${pct(D.props.B.ind.cobT)} y ${pct(D.props.C.ind.cobT)} describen el régimen de A, B y C. En los primeros quince años la cobertura es mucho menor: ${pct(D.props.A.ind.cob41)} en A, ${pct(D.props.B.ind.cob41)} en B y ${pct(D.props.C.ind.cob41)} en C.`),
+    figSerie(D, { campo: 'cobertura', titulo: 'C cubre más hasta 2041 porque sus granjas empiezan en 2028. Desde 2042 B cubre más que A y que C', bajada: 'Cobertura anual del gasto del seminario, en porcentaje del gasto de cada año. Transferencias más alimentos propios.', fmtV: v => pct(v), fmtEje: pctEje }),
     tabla([{ t: 'Período' }, ...PROPS.map(q => ({ t: q, n: 1 }))], [
       ['Acumulada 2027-2041', ...PROPS.map(q => pct(D.props[q].ind.cob41))], ['Acumulada 2027-2051', ...PROPS.map(q => pct(D.props[q].ind.cob51))], ['Régimen, promedio 2042-2051', ...PROPS.map(q => pct(D.props[q].ind.cobT))],
       ['Primera transferencia', ...PROPS.map(q => String(D.props[q].ind.prim))], ['Transferencias todos los años desde', ...PROPS.map(q => String(D.props[q].ind.prims))], ['Maduración', ...PROPS.map(q => String(D.props[q].ind.madur))]], { caption: 'Cobertura del gasto e hitos por estrategia' }),
@@ -80,7 +80,7 @@ export function render(el, { D }) {
   // ---------------- autoconsumo
   el.append(bloque('autoconsumo', 'Alimentos para el seminario',
     prosa(`El seminario consume alimentos propios por ${usd(I.evit)} por año en régimen, valuados a precio de compra. Es un ahorro del presupuesto de alimentos y no un ingreso de dinero: no paga inversiones ni se suma a las transferencias.`),
-    figSerie(D, { campo: 'autoconsumo', titulo: 'El autoconsumo crece con la comunidad y es casi igual en las tres estrategias', bajada: 'Valor de los alimentos propios que consume el seminario, a precio de compra, en dólares por año.' })));
+    figSerie(D, { campo: 'autoconsumo', titulo: 'En régimen el autoconsumo es casi igual en las tres. Con C se acerca a ese nivel en 2036, dos años antes', bajada: 'Valor de los alimentos propios que consume el seminario, a precio de compra, en dólares por año.' })));
 
   // ---------------- VAN y TIR
   const df = ANIOS.map((y, k) => 1 / 1.1 ** (k + 1));
@@ -103,11 +103,11 @@ export function render(el, { D }) {
   el.append(bloque('reserva', 'Reserva y fondo de reposición',
     prosa(`Antes de transferir, la explotación guarda en caja un mes de egresos operativos y un fondo para reemplazar equipos. En régimen la reserva promedio es de ${usd(r('reserva'))} y el fondo de reposición de ${usd(r('fondo_reposicion'))}.`),
     serieTiempo({ titulo: `La caja retiene en régimen ${usd(r('reserva') + r('fondo_reposicion'))} entre reserva y fondo de reposición`, bajada: `Saldo al cierre de cada año, en dólares. ${nombreP(D, p)}.`,
-      series: [{ nombre: 'Reserva operativa', corto: 'reserva', valores: a.reserva, color: T.tinta, ancho: 2 }, { nombre: 'Fondo de reposición', corto: 'fondo', valores: a.fondo_reposicion, color: '#7A7F78', ancho: 2, guion: true }], decision: true, fuente: FUENTE })));
+      series: [{ nombre: 'Reserva operativa', corto: 'reserva', valores: a.reserva, color: T.tinta, ancho: 2 }, { nombre: 'Fondo de reposición', corto: 'fondo', valores: a.fondo_reposicion, color: '#7A7F78', ancho: 2, guion: true }], decision: p !== 'C', fuente: FUENTE })));
 
   // ---------------- empleo
   el.append(bloque('empleo', 'Empleo',
     prosa(`La estrategia ${p} crea ${fmt(I.emp, 1)} puestos contratados equivalentes de tiempo completo en régimen: ${fmt(I.emp_prod, 1)} en producción y transformación y ${fmt(I.emp_com, 1)} en la venta. Las siete personas de la Orden trabajan además, con ${fmt(D.meta.jornales_orden)} jornales por año.`),
-    figSerie(D, { campo: 'empleo', titulo: 'El empleo crece con la etapa pecuaria; B y C emplean unas nueve personas más que A', bajada: 'Puestos contratados equivalentes de tiempo completo, de 250 jornales por año cada uno.', fmtV: v => fmt(v, 1) + ' puestos', fmtEje: v => fmt(v) }),
+    figSerie(D, { campo: 'empleo', titulo: 'El empleo crece con las granjas. B emplea unas nueve personas más que A. C emplea casi lo mismo que A y empieza antes', bajada: 'Puestos contratados equivalentes de tiempo completo, de 250 jornales por año cada uno.', fmtV: v => fmt(v, 1) + ' puestos', fmtEje: v => fmt(v) }),
     siguiente(['Datos anuales', 'Todas las series del modelo', 'verificar'], ['Riesgos', 'Cómo cambian estas cifras con escenarios adversos', 'riesgos'], ['Estrategias', 'Comparar A, B y C', 'estrategias'])));
 }

@@ -4,49 +4,49 @@
   "t": "Plan maestro",
   "d": "Documento completo: institución, recursos, sistema productivo, estrategias, economía, riesgos, validaciones, calendario, método y diccionario.",
   "formato": "PDF",
-  "tamano": "930 KB"
+  "tamano": "1,3 MB"
  },
  {
   "archivo": "Plan Maestro Agroproductivo.docx",
   "t": "Plan maestro, editable",
   "d": "El mismo documento para editar.",
   "formato": "Word",
-  "tamano": "36 KB"
+  "tamano": "44 KB"
  },
  {
   "archivo": "Plan Maestro Agroproductivo.md",
   "t": "Plan maestro, texto",
   "d": "El mismo documento en texto plano.",
   "formato": "Markdown",
-  "tamano": "60 KB"
+  "tamano": "81 KB"
  },
  {
   "archivo": "Plan Maestro Agroproductivo presentacion ejecutiva.pdf",
   "t": "Presentación ejecutiva",
   "d": "Catorce diapositivas, una idea por diapositiva.",
   "formato": "PDF",
-  "tamano": "457 KB"
+  "tamano": "480 KB"
  },
  {
   "archivo": "Plan Maestro Agroproductivo modelo financiero.xlsx",
   "t": "Planilla del plan",
   "d": "Flujos anuales con fórmulas, caja mensual, obras y diagrama de Gantt, fichas de actividades, balance de productos, escenarios, guadua, alternativas, validaciones, riesgos y diccionario.",
   "formato": "Excel",
-  "tamano": "109 KB"
+  "tamano": "134 KB"
  },
  {
   "archivo": "Plan Maestro Agroproductivo mapa del predio.pdf",
   "t": "Mapa del predio",
   "d": "Uso de la tierra, instalaciones existentes y proyectadas y sitio de granjas pendiente de decisión.",
   "formato": "PDF",
-  "tamano": "154 KB"
+  "tamano": "162 KB"
  },
  {
   "archivo": "Plan Maestro Agroproductivo mapa del predio.png",
   "t": "Mapa del predio, imagen",
   "d": "El mismo mapa como imagen.",
   "formato": "PNG",
-  "tamano": "394 KB"
+  "tamano": "424 KB"
  },
  {
   "archivo": "Consulta a Agrocalidad.docx",
@@ -60,13 +60,13 @@
   "t": "Capas geográficas",
   "d": "Lindero, unidades de terreno, curvas de nivel, sitio de granjas, galpones, zonas y puntos en GeoJSON.",
   "formato": "ZIP",
-  "tamano": "60 KB"
+  "tamano": "66 KB"
  },
  {
   "archivo": "Plan Maestro Agroproductivo motor de calculo.zip",
   "t": "Motor de cálculo",
   "d": "Código Python que reproduce los indicadores y los escenarios adversos.",
   "formato": "ZIP",
-  "tamano": "153 KB"
+  "tamano": "199 KB"
  }
 ]

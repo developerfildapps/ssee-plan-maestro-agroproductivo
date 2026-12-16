@@ -7,7 +7,7 @@ import { h, s, fmt, usd, miles, ANIOS } from './util.js';
 
 export { scaleLinear, scaleBand, line, area, curveLinear, curveStepAfter };
 export const T = { tinta: '#1A1F24', tinta2: '#4A535B', tinta3: '#5E676F', linea: '#D5D9D3', piedra: '#EEF0EC', piedra2: '#E3E6E1', papel: '#FBFBF9', blanco: '#FFFFFF',
-  A: '#2B5BB5', B: '#B85C1E', entra: '#0B8DA0', sale: '#C2872A', pos: '#0B8DA0', neg: '#A3324F', medio: '#ECEEEA', cond: '#7A5200', agua: '#2A86B8', vegetal: '#5E8A3C', animal: '#A0507E', petroleo: '#0B3440' };
+  A: '#2B5BB5', B: '#B85C1E', C: '#1F8A70', entra: '#0B8DA0', sale: '#C2872A', pos: '#0B8DA0', neg: '#A3324F', medio: '#ECEEEA', cond: '#7A5200', agua: '#2A86B8', vegetal: '#5E8A3C', animal: '#A0507E', petroleo: '#0B3440' };
 
 const vivos = new Set();
 export function liberar() { vivos.forEach(o => { try { o.disconnect(); } catch (e) { } }); vivos.clear(); }
@@ -120,7 +120,7 @@ export function serieTiempo(op) {
     if (op.regimen !== false) bandaRegimen(svg, x, m.t - 8, H - m.b);
     ejeY(svg, y, m.l, w - m.r, { fmtF: fmtEje });
     ejeXAnios(svg, x, H - m.b, anios, { w });
-    if (op.decision) marcaAnio(svg, x(2036), m.t - 8, H - m.b, w < 560 ? '' : 'Decisión de 2036', { ancla: 'end' });
+    if (op.decision) marcaAnio(svg, x(2036), m.t - 8, H - m.b, w < 560 ? '' : op.decision === 'AB' ? 'Decisión de A y B, 2036' : 'Decisión de 2036', { ancla: 'end' });
     (op.marcas || []).forEach(mk => marcaAnio(svg, x(mk.anio), m.t - 8, H - m.b, mk.texto, { ancla: mk.ancla || 'start', dy: mk.dy || 28 }));
     (op.refs || []).forEach(r => linRef(svg, m.l, w - m.r, y(r.valor), r.texto));
     const gl = s('g', {});
@@ -177,7 +177,7 @@ export function columnas(op) {
     if (op.regimen) bandaRegimen(svg, x, m.t - 8, H - m.b, { band: true });
     ejeY(svg, y, m.l, w - m.r);
     ejeXAnios(svg, x, H - m.b, anios, { band: true, w });
-    if (op.decision) marcaAnio(svg, x(2036) + x.bandwidth() / 2, m.t - 8, H - m.b, 'Decisión de 2036', { ancla: 'end' });
+    if (op.decision) marcaAnio(svg, x(2036) + x.bandwidth() / 2, m.t - 8, H - m.b, op.decision === 'AB' ? 'Decisión de A y B, 2036' : 'Decisión de 2036', { ancla: 'end' });
     const bw = Math.min(24, x.bandwidth());
     anios.forEach((a, k) => { let p = 0, n = 0; const x0 = x(a) + (x.bandwidth() - bw) / 2;
       op.series.forEach(se => { const v = se.valores[k]; if (!v) return;
@@ -215,12 +215,19 @@ export function filasPuntos(op) {
       svg.append(s('line', { x1: x0, x2: x1, y1: yy, y2: yy, stroke: T.linea, 'stroke-width': 1 }));
       if (dom[0] < 0 && dom[1] > 0) svg.append(s('line', { x1: x(0), x2: x(0), y1: yy - 8, y2: yy + 8, stroke: T.tinta, 'stroke-width': 1 }));
       const ks = Object.keys(f.valores), xs = ks.map(k => x(f.valores[k]));
-      if (ks.length === 2) svg.append(s('line', { x1: Math.min(...xs), x2: Math.max(...xs), y1: yy, y2: yy, stroke: T.tinta3, 'stroke-width': 2 }));
+      if (ks.length >= 2) svg.append(s('line', { x1: Math.min(...xs), x2: Math.max(...xs), y1: yy, y2: yy, stroke: T.tinta3, 'stroke-width': 2 }));
       const orden = ks.map((k, j) => ({ k, x: xs[j] })).sort((a, b) => a.x - b.x);
+      // rótulos: el primero a la izquierda del punto, los demás a la derecha; si se pisan con otro de la misma fila, van debajo del punto
+      const puestos = [];
       orden.forEach((o, j) => {
         const c = op.colores[o.k]; svg.append(s('circle', { cx: o.x, cy: yy, r: 6, fill: c, stroke: T.papel, 'stroke-width': 2 }));
-        const txt = (f.fmtV || usd)(f.valores[o.k]), izq = j === 0 && orden.length > 1;
-        if (!angosto) svg.append(s('text', { x: izq ? o.x - 10 : o.x + 10, y: yy - 9, 'text-anchor': izq ? 'end' : 'start', 'font-size': 13, fill: T.tinta, 'font-weight': 500 }, `${op.etiquetas[o.k]} ${txt}`));
+        if (angosto) return;
+        const t = `${op.etiquetas[o.k]} ${(f.fmtV || usd)(f.valores[o.k])}`, wt = ancho(t, 13, 500), izq = j === 0 && orden.length > 1;
+        const a = izq ? o.x - 10 - wt : o.x + 10, b = a + wt;
+        const pisa = fila => puestos.some(q => q.fila === fila && a < q.b + 6 && b > q.a - 6);
+        const fila = !pisa('arriba') ? 'arriba' : !pisa('abajo') ? 'abajo' : 'arriba';
+        puestos.push({ a, b, fila });
+        svg.append(s('text', { x: izq ? o.x - 10 : o.x + 10, y: fila === 'arriba' ? yy - 9 : yy + 19, 'text-anchor': izq ? 'end' : 'start', 'font-size': 13, fill: T.tinta, 'font-weight': 500 }, t));
       });
       const hit = s('rect', { class: 'g-hit', x: 0, y: y0, width: w, height: angosto ? 50 : 48 });
       hit.addEventListener('mousemove', ev => tip.mostrar(`<b>${f.nombre}</b>${ks.map(k => `<div class="f"><span><i style="background:${op.colores[k]}"></i>${op.etiquetas[k]}</span><span>${(f.fmtV || usd)(f.valores[k])}</span></div>`).join('')}${f.nota ? `<div style="margin-top:6px;color:#4A535B">${f.nota}</div>` : ''}`, ev.clientX - svg.getBoundingClientRect().left, yy));

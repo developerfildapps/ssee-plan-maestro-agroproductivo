@@ -1,5 +1,5 @@
 import L from 'leaflet';
-import { h, s, fmt, state, ruta, COLP, apertura, bloque, tabla, mas, prosa, margen, nota, estado, seg } from '../util.js';
+import { h, s, fmt, pct, state, ruta, PROPS, COLP, apertura, bloque, tabla, mas, prosa, margen, nota, estado, seg } from '../util.js';
 import { figura, scaleLinear, T } from '../graf.js';
 import { enVista, siguiente } from './comun.js';
 export const ancha = true;
@@ -121,7 +121,7 @@ export async function render(el, { D }) {
   const EXPL = {
     existe: () => [h('p', {}, 'Uso actual de la tierra según el levantamiento de 2025 y las imágenes satelitales. Los puntos blancos son construcciones existentes.'), h('p', {}, 'El maíz, el plátano, el desmonte y el camino los marcó la Orden el 16 de diciembre de 2026, con formas aproximadas. El camino va sobre un terraplén de piedra y tierra y no se inunda.')],
     proyecta: () => [h('p', {}, `Lo que el plan construye con la estrategia ${pid}. Las secciones de galpón en color son las que usa ${pid}; las claras completan el diseño del sitio y no se construyen. Todo lo proyectado se dibuja con borde blanco punteado.`), h('p', {}, 'El santuario a San José es un proyecto de la Orden con ubicación aproximada.')],
-    decidir: () => [h('p', {}, 'El amarillo punteado marca lo que espera una decisión de la Orden o un permiso. El segundo sitio de cerdos queda junto a los galpones, dentro del bosque. El relleno amarillo es la parte que la cobertura de noviembre de 2026 no clasifica como bosque.'), h('p', {}, h('b', {}, 'Sin ubicación definida, no se dibujan: '), 'reservorios, albarrada y camino al sitio de granjas.')],
+    decidir: () => [h('p', {}, 'El amarillo punteado marca lo que espera una decisión de la Orden o un permiso. El segundo sitio de cerdos queda junto a los galpones, dentro del bosque. El relleno amarillo es la parte que la cobertura de noviembre de 2026 no clasifica como bosque.'), h('p', {}, h('b', {}, 'Sin ubicación definida, no se dibujan: '), 'reservorios, albarrada y camino al sitio de granjas. El lote anexado de 11 ha que usa C tampoco se dibuja: no tiene relevamiento.')],
     relevamiento: () => [h('p', {}, 'Fotos de las recorridas del 7 y del 9 de diciembre de 2026, observaciones de campo y curvas de nivel cada 2 m del bloque norte.'), h('p', {}, 'Los cauces salen del relieve con una cuenca de 1 ha o más. Los del bloque sur van punteados porque su relieve es estimado.')] };
   const explic = h('div', { class: 'atlas-ex' }); let capasDet;
   const base = h('select', { 'aria-label': 'Imagen de base' }, h('option', { value: 's' }, 'Imagen satelital atenuada'), h('option', { value: 'o' }, 'OpenStreetMap'), h('option', { value: 'n' }, 'Sin imagen de base'));
@@ -151,19 +151,22 @@ export async function render(el, { D }) {
   aplicar('existe');
 
   // ---------------- superficies
-  const cls = Object.entries(D.territorio.clases).filter(([, v]) => v.disponible > 0);
+  const cls = Object.entries(D.territorio.clases).filter(([, v]) => v.disponible > 0 && !v.anexo), anx = D.territorio.anexo, lan = D.territorio.clases.LAN;
+  const tot = q => fmt(cls.reduce((a, [, v]) => a + (q ? v.usada[q] : v.disponible), 0), 2);
   el.append(bloque('superficies', 'Superficies',
     prosa('La tabla usa las clases de tierra del modelo. Cada clase suma partes de varias unidades del mapa. La superficie usada es la del régimen.'),
     figSup(cls),
-    tabla([{ t: 'Clase de tierra' }, { t: 'Disponible (ha)', n: 1 }, { t: 'Usada por A', n: 1 }, { t: 'Usada por B y C', n: 1 }],
-      [...cls.map(([, v]) => [v.n, fmt(v.disponible, 2), fmt(v.usada.A, 2), fmt(v.usada.B, 2)]),
-        ['Total de las clases productivas', fmt(cls.reduce((a, [, v]) => a + v.disponible, 0), 2), fmt(cls.reduce((a, [, v]) => a + v.usada.A, 0), 2), fmt(cls.reduce((a, [, v]) => a + v.usada.B, 0), 2)]], { total: true, caption: 'Tierra disponible y usada por clase, régimen' }),
+    tabla([{ t: 'Clase de tierra' }, { t: 'Disponible (ha)', n: 1 }, { t: 'Usada por A', n: 1 }, { t: 'Usada por B', n: 1 }, { t: 'Usada por C', n: 1 }],
+      [...cls.map(([, v]) => [v.n, fmt(v.disponible, 2), fmt(v.usada.A, 2), fmt(v.usada.B, 2), fmt(v.usada.C, 2)]),
+        ['Total de las clases productivas', tot(), tot('A'), tot('B'), tot('C')]], { total: true, caption: 'Tierra disponible y usada por clase dentro del lindero medido, régimen' }),
+    anx ? nota('', h('b', {}, `Lote anexado de ${fmt(anx.ha, 0)} ha. `), `${anx.nota} Solo C lo usa, entero, para la cría bovina. El modelo supone ${pct(anx.aprovechable_central, 0)} aprovechable, ${fmt(anx.ha * anx.aprovechable_central, 1)} ha. A y B no lo usan.`) : null,
+    h('p', { class: 'chico' }, 'C tiene un segundo sitio de cerdos desde 2039, junto a los galpones. El modelo de C cuenta toda la superficie de sus granjas dentro del sitio sur-sudeste: por eso su fila del segundo sitio da cero.'),
     mas('Unidades de terreno del relevamiento', tabla([{ t: 'Unidad del mapa' }, { t: 'ha', n: 1 }, { t: 'Destino' }, { t: 'Confianza del relevamiento' }],
       G.unidades.features.map(f => f.properties).sort((a, b) => b.ha - a.ha).map(u => [u.nombre, fmt(u.ha, 2), GRUPOS[u.grupo][0], u.confianza]), { caption: 'Unidades de terreno del relevamiento' }))));
 
   // ---------------- pendientes
   el.append(bloque('pendientes', 'Lo que todavía no tiene ubicación o autorización',
-    prosa('El modelo cierra su balance de tierra. El terreno todavía no lo confirma en cuatro puntos. Ninguno se resuelve inventando una ubicación.'),
+    prosa(`El modelo cierra su balance de tierra. El terreno todavía no lo confirma en ${['', 'un punto', 'dos puntos', 'tres puntos', 'cuatro puntos', 'cinco puntos', 'seis puntos'][D.territorio.incompatibilidades.length] || D.territorio.incompatibilidades.length + ' puntos'}. Ninguno se resuelve inventando una ubicación.`),
     h('dl', { class: 'dl-filas riesgos' }, D.territorio.incompatibilidades.flatMap(x => [h('dt', {}, x.n), h('dd', {}, h('p', {}, x.detalle), estado('pend', x.estado))])),
     nota('riesgo', h('b', {}, 'Bosque. '), D.territorio.autorizacion.institucional, ' ', D.territorio.autorizacion.ambiental)));
 
@@ -185,20 +188,20 @@ function figSup(cls) {
   const CL = { PL: '#E2CC85', LAD: '#B59A52', BAJ: '#86B6D1', BJD: '#86B6D1', RIP: '#5E9C96', REC: '#A7A99E', SEC: '#86A36F', GRJ: '#7A7F78', GR2: '#7A7F78' };
   const filas = cls.slice().sort((a, b) => b[1].disponible - a[1].disponible);
   const libre = filas.find(([k]) => k === 'SEC');
-  return figura({ titulo: `La tierra abierta, el bajo, las laderas y las riberas se usan casi por completo${libre ? `; la vegetación secundaria conserva ${fmt(libre[1].disponible - libre[1].usada.B, 1)} ha libres con B` : ''}`,
-    bajada: 'Hectáreas disponibles (barra clara) y usadas en régimen por A y por B y C, por clase de tierra del modelo.', alto: w => filas.length * (w < 640 ? 52 : 36) + 30,
-    leyenda: [{ t: 'Disponible', color: T.piedra2 }, { t: 'Usada por A', color: COLP.A }, { t: 'Usada por B y C', color: COLP.B }],
-    datos: { cols: ['Clase', 'Disponible', 'A', 'B y C'], filas: filas.map(([, v]) => [v.n, v.disponible, v.usada.A, v.usada.B]) }, fuente: 'Fuente: modelo del proyecto y levantamiento de 2025.' },
+  const minLibre = libre ? Math.min(...PROPS.map(q => libre[1].disponible - libre[1].usada[q])) : 0;
+  return figura({ titulo: `La tierra abierta, el bajo, las laderas y las riberas se usan casi por completo${libre ? `; la vegetación secundaria conserva al menos ${fmt(minLibre, 1)} ha libres` : ''}`,
+    bajada: 'Hectáreas disponibles (barra clara) y usadas en régimen por A, B y C, por clase de tierra del modelo, dentro del lindero medido.', alto: w => filas.length * (w < 640 ? 56 : 40) + 30,
+    leyenda: [{ t: 'Disponible', color: T.piedra2 }, ...PROPS.map(q => ({ t: `Usada por ${q}`, color: COLP[q] }))],
+    datos: { cols: ['Clase', 'Disponible', 'A', 'B', 'C'], filas: filas.map(([, v]) => [v.n, v.disponible, v.usada.A, v.usada.B, v.usada.C]) }, fuente: 'Fuente: modelo del proyecto y levantamiento de 2025.' },
   ({ svg, w, tip }) => {
-    const angosto = w < 640, lab = angosto ? 0 : 230, fh = angosto ? 52 : 36, x = scaleLinear().domain([0, Math.max(...filas.map(([, v]) => v.disponible))]).range([lab + 4, w - 120]);
+    const angosto = w < 640, lab = angosto ? 0 : 230, fh = angosto ? 56 : 40, x = scaleLinear().domain([0, Math.max(...filas.map(([, v]) => v.disponible))]).range([lab + 4, w - 120]);
     filas.forEach(([k, v], i) => { const y = i * fh + (angosto ? 22 : 6);
       svg.append(s('rect', { x: 0, y: angosto ? y - 13 : y + 4, width: 10, height: 10, fill: CL[k] || '#A7A99E' }));
-      svg.append(s('text', { x: 16, y: angosto ? y - 4 : y + 13, 'font-size': 13, fill: T.tinta }, v.n));
-      svg.append(s('rect', { x: x(0), y, width: x(v.disponible) - x(0), height: 20, fill: T.piedra2 }));
-      svg.append(s('rect', { x: x(0), y: y + 2, width: Math.max(0, x(v.usada.A) - x(0)), height: 7, fill: COLP.A }));
-      svg.append(s('rect', { x: x(0), y: y + 11, width: Math.max(0, x(v.usada.B) - x(0)), height: 7, fill: COLP.B }));
+      svg.append(s('text', { x: 16, y: angosto ? y - 4 : y + 13, 'font-size': 13, fill: T.tinta }, !angosto && v.n.length > 30 ? v.n.split(',')[0] : v.n));
+      svg.append(s('rect', { x: x(0), y, width: x(v.disponible) - x(0), height: 26, fill: T.piedra2 }));
+      PROPS.forEach((q, j) => svg.append(s('rect', { x: x(0), y: y + 2 + j * 8, width: Math.max(0, x(v.usada[q]) - x(0)), height: 6, fill: COLP[q] })));
       svg.append(s('text', { x: x(v.disponible) + 8, y: y + 15, 'font-size': 13, fill: T.tinta }, `${fmt(v.disponible, v.disponible < 1 ? 2 : 1)} ha`));
       const hit = s('rect', { class: 'g-hit', x: 0, y, width: w, height: fh - 4 });
-      hit.addEventListener('mousemove', () => tip.mostrar(`<b>${v.n}</b><div class="f"><span>Disponible</span><span>${fmt(v.disponible, 2)} ha</span></div><div class="f"><span>A</span><span>${fmt(v.usada.A, 2)} ha</span></div><div class="f"><span>B y C</span><span>${fmt(v.usada.B, 2)} ha</span></div>`, x(v.disponible), y)); hit.addEventListener('mouseleave', () => tip.ocultar()); svg.append(hit); });
+      hit.addEventListener('mousemove', () => tip.mostrar(`<b>${v.n}</b><div class="f"><span>Disponible</span><span>${fmt(v.disponible, 2)} ha</span></div>${PROPS.map(q => `<div class="f"><span>${q}</span><span>${fmt(v.usada[q], 2)} ha</span></div>`).join('')}`, x(v.disponible), y)); hit.addEventListener('mouseleave', () => tip.ocultar()); svg.append(hit); });
   });
 }

@@ -10,7 +10,7 @@ os.makedirs(CAP, exist_ok=True)
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 AXE = open(os.path.join(RAIZ, 'node_modules', 'axe-core', 'axe.min.js')).read()
 D = json.load(open(os.path.join(RAIZ, 'public', 'data', 'proyecto.json')))
-RUTAS = ['', 'proyecto', 'predio', 'produccion', 'actividad/GUR', 'actividad/POC', 'guadua', 'estrategias', 'economia', 'riesgos', 'implementacion', 'verificar', 'presentacion']
+RUTAS = ['', 'proyecto', 'predio', 'produccion', 'actividad/GUR', 'actividad/POC', 'actividad/CRP', 'actividad/BOV', 'guadua', 'estrategias', 'economia', 'riesgos', 'implementacion', 'verificar', 'presentacion']
 VISTAS = {'escritorio': (1440, 900), 'notebook': (1280, 760), 'tableta': (820, 1180), 'celular': (390, 844)}
 IGNORAR = ('ERR_TUNNEL', 'arcgisonline', 'tile.openstreetmap', 'Failed to load resource')
 # tareas: (pregunta, estrategia, pasos de navegación por texto de enlace o botón, texto que debe verse)
@@ -24,7 +24,10 @@ TAREAS = [
     ('¿Qué rinde el capital adicional de B?', 'B', ['Estrategias'], '0,7 %'),
     ('¿Cómo se calcula el VAN económico?', 'A', ['Verificar'], 'jornales de la Orden × USD 20'),
     ('¿Dónde se descarga la planilla?', 'A', ['Verificar'], 'Planilla del plan'),
-    ('¿Qué falta ubicar en el predio?', 'A', ['El predio'], 'Reservorios')]
+    ('¿Qué falta ubicar en el predio?', 'A', ['El predio'], 'Reservorios'),
+    ('¿Desde qué año transfiere dinero la estrategia C?', 'C', [], '2031'),
+    ('¿Qué parte de la carne vacuna de la casa produce C?', 'C', ['Estrategias'], '50,8 %'),
+    ('¿Qué superficie tiene el lote anexado?', 'C', ['El predio'], 'Lote anexado de 11 ha')]
 
 async def main():
     res = dict(rutas={}, axe={}, enlaces=[], descargas=[], tareas=[])

@@ -12,7 +12,7 @@ RAIZ = os.path.dirname(os.path.abspath(__file__))
 PLANES = os.path.join(RAIZ, 'datos') + os.sep
 CORR = {'retencion_futura', 'reserva_sin_duplicar', 'transferencia_prudente', 'valor_trabajo_administrativo', 'caja_mensual_completa', 'dependencias', 'calendario', 'redondeo', 'fechas_reales'}
 CAMAL = {'tarifa': 8.0}
-PROPUESTAS = {'A': dict(plan=PLANES + 'plan_A.json', tope=100000.0, nombre='Eficiencia económica'), 'B': dict(plan=PLANES + 'plan_B.json', tope=200000.0, nombre='Mayor cobertura y empleo'), 'C': dict(plan=PLANES + 'plan_B.json', tope=300000.0, nombre='Mayor respaldo financiero', misma_explotacion_que='B')}
+PROPUESTAS = {'A': dict(plan=PLANES + 'plan_A.json', tope=100000.0, nombre='Eficiencia económica'), 'B': dict(plan=PLANES + 'plan_B.json', tope=200000.0, nombre='Mayor cobertura y empleo'), 'C': dict(plan=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'salidas', 'planes', 'C.json'), tope=200000.0, nombre='Reproducción propia y autoabastecimiento')}
 GRUPO_CARNES = ('POC', 'POB', 'CEC', 'CEK', 'CHP')
 ETAPA = GRUPO_CARNES + ('CHL', 'CHC', 'CHA', 'CEE', 'CEB', 'GAC', 'GAB', 'LEC')
 EST = dict(adm=None, camal=np.zeros(25), choque={}, fc={})
@@ -210,7 +210,7 @@ def prepara(pl):
         EST['adm'] = adm_orden(d['R'])
         G['orden_y'] = [7 - x / G['jor_anio'] for x in EST['adm']]
     Lv = SIM0(pl, detalle=True)['L']
-    cerdos = np.array([10.0 * sum((float(Lv[a][y]) for a in ('CEC', 'CEK', 'CER') if a in Lv)) for y in range(25)])
+    cerdos = np.array([10.0 * sum((float(Lv[a][y]) for a in ('CEC', 'CEK', 'CER') if a in Lv)) + float((G.get('granjas_camal') or [0.0] * 25)[y]) for y in range(25)])
     EST['cerdos'] = cerdos
     EST['camal'] = cerdos * float(CAMAL['tarifa'])
     return pl

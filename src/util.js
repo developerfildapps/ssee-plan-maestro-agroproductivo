@@ -19,9 +19,9 @@ export const MES3 = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'se
 export const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 export const mesTxt = m => `${MESES[(m - 1) % 12]} de ${2027 + Math.floor((m - 1) / 12)}`;
 export const PROPS = ['A', 'B', 'C'];
-// color de cada estrategia: B y C comparten la explotación, C se dibuja con contorno
-export const COLP = { A: '#2B5BB5', B: '#B85C1E', C: '#B85C1E' };
-export const NOMBRE_CORTO = { A: 'Eficiencia', B: 'Cobertura', C: 'Respaldo' };
+// color de cada estrategia (paleta validada para visión de colores alterada: cobalto, cobre y verde azulado)
+export const COLP = { A: '#2B5BB5', B: '#B85C1E', C: '#1F8A70' };
+export const NOMBRE_CORTO = { A: 'Eficiencia', B: 'Cobertura', C: 'Autoabastecimiento' };
 
 export function h(tag, attrs = {}, ...kids) {
   const e = document.createElement(tag);

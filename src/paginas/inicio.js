@@ -24,7 +24,7 @@ export async function mapaCurvas(cont, { rotulos = true } = {}) {
 }
 
 // barra de capital: lo aportado, relleno; lo autorizado sin comprometer, contorno
-export function barraCapital(D, p, max = 300000, { ancho = 260, alto = 26 } = {}) {
+export function barraCapital(D, p, max = 200000, { ancho = 260, alto = 26 } = {}) {
   const I = D.props[p].ind, x = v => v / max * (ancho - 2), c = COLP[p];
   return s('svg', { width: ancho, height: alto, viewBox: `0 0 ${ancho} ${alto}`, role: 'img', 'aria-label': `Estrategia ${p}: aporta ${usd(I.ext)} de un presupuesto de ${usd(D.props[p].tope)}` },
     s('rect', { x: 1, y: 6, width: x(D.props[p].tope), height: 14, fill: 'none', stroke: c, 'stroke-width': 1.5 }),
@@ -53,7 +53,7 @@ export function render(el, { D }) {
       h('div', { class: 'dec-v', role: 'cell' }, fmt(x.emp, 1), h('small', {}, 'puestos contratados'))); };
   el.append(h('section', { class: 'sec', 'aria-labelledby': 'dec-t', style: 'margin-top:var(--e8)' },
     h('h2', { id: 'dec-t' }, 'Tres estrategias según el capital que la Orden autorice'),
-    prosa('Las tres usan la misma tierra y el mismo método. Cambian la escala de las granjas, el capital que piden y lo que devuelven. B y C operan la misma explotación: C solo amplía el presupuesto autorizado.'),
+    prosa('Las tres usan el mismo predio y el mismo método. Cambian las granjas, el capital que piden y lo que devuelven. C cría además ganado vacuno en un lote anexado de 11 ha, fuera del predio relevado.'),
     h('div', { class: 'decision', role: 'table', 'aria-label': 'Capital y resultados de las tres estrategias' },
       h('div', { class: 'dec-f cab', role: 'row' }, h('div', { role: 'columnheader' }, 'Estrategia'), h('div', { role: 'columnheader' }, 'Capital: aportado sobre autorizado'), h('div', { role: 'columnheader' }, 'Transferencia'), h('div', { role: 'columnheader' }, 'Cobertura'), h('div', { role: 'columnheader' }, 'Desde'), h('div', { role: 'columnheader' }, 'Empleo')),
       PROPS.map(fila)),
@@ -66,7 +66,7 @@ export function render(el, { D }) {
   // qué obtiene la Orden
   const pos = q => { const t = acumular(pr[q].anual.transferencia), a = acumular(pr[q].anual.aporte_externo); return t.map((v, k) => v - a[k]); };
   const cruce = q => { const v = pos(q); const k = v.findIndex((x, i) => x > 0 && v.slice(i).every(y => y > 0)); return k >= 0 ? ANIOS[k] : null; };
-  const sel = p === 'C' ? 'B' : p, cr = cruce(sel);
+  const sel = p, cr = cruce(sel);
   el.append(h('section', { class: 'sec', 'aria-labelledby': 'res-t' }, h('h2', { id: 'res-t' }, `Qué obtiene la Orden con la estrategia ${p}`),
     h('div', { class: 'cifras tres' }, cifra(usd(I.treg), 'transferencia anual en régimen', 'Dinero que la explotación entrega cada año, promedio de 2042 a 2051.'),
       cifra(usd(I.evit), 'alimentos propios por año', 'Lo que el seminario deja de comprar.'),
@@ -74,19 +74,19 @@ export function render(el, { D }) {
       cifra(pct(I.cob41), 'del gasto cubierto hasta 2041', 'Los primeros quince años cubren poco: la producción madura.'),
       cifra(usd(I.ext), 'aporte de la Orden', `Último aporte en ${I.ultimo_aporte}.`),
       cifra(fmt(I.emp, 1), 'puestos contratados', 'Además de las siete personas de la Orden.')),
-    serieTiempo({ titulo: cr ? `Con ${sel === 'A' ? 'A' : 'B y C'}, el dinero recibido por la Orden supera a sus aportes desde ${cr}` : 'Lo que recibe la Orden frente a lo que aporta',
+    serieTiempo({ titulo: cr ? `Con ${sel}, el dinero recibido por la Orden supera a sus aportes desde ${cr}` : 'Lo que recibe la Orden frente a lo que aporta',
       bajada: 'Transferencias acumuladas menos aportes acumulados, en dólares sin descontar. Debajo de cero, la Orden puso más de lo que recibió. No incluye los alimentos propios.',
-      series: ['A', 'B'].map(q => ({ nombre: q === 'A' ? 'A' : 'B y C', etiqueta: q === 'A' ? 'A' : 'B y C', valores: pos(q), color: COLP[q], ancho: q === sel ? 3 : 2 })),
-      decision: true, marcas: [{ anio: pr[sel].ind.prim, texto: `Primera transferencia de ${sel === 'A' ? 'A' : 'B y C'}`, dy: 30 }], fuente: FUENTE }),
+      series: PROPS.map(q => ({ nombre: q, etiqueta: q, valores: pos(q), color: COLP[q], ancho: q === sel ? 3 : 2 })),
+      decision: 'AB', marcas: [{ anio: pr[sel].ind.prim, texto: `Primera transferencia de ${sel}`, dy: 30 }], fuente: FUENTE }),
     h('p', {}, h('a', { href: ruta('economia') }, 'Cómo se llega a estas cifras'), '. ', h('a', { href: ruta('riesgos') }, 'Qué pasa si algo sale peor'), '.')));
 
   // qué tiene que decidir la Orden
   el.append(h('section', { class: 'sec', 'aria-labelledby': 'que-t' }, h('h2', { id: 'que-t' }, 'Qué tiene que decidir la Orden'),
     h('ol', { class: 'pasos' },
-      h('li', {}, h('b', {}, 'El presupuesto que autoriza'), h('span', {}, 'USD 100.000 para A, USD 200.000 para B o USD 300.000 para C. El presupuesto es un techo: la Orden aporta solo lo que la explotación necesita.')),
-      h('li', {}, h('b', {}, 'La prioridad entre eficiencia y cobertura'), h('span', {}, `A rinde más por dólar invertido. B cubre más gasto en régimen y emplea más personas, con un aporte mayor y transferencias desde ${pr.B.ind.prim}.`)),
-      h('li', {}, h('b', {}, 'El sitio de las granjas'), h('span', {}, 'El sitio sur-sudeste tiene bosque. Antes de la etapa pecuaria la Orden decide si lo autoriza o si se busca otro sitio.')),
-      h('li', {}, h('b', {}, 'Las validaciones de los primeros años'), h('span', {}, 'Régimen tributario, comprador y unidad de la caña, inventario del guadual y ubicación de reservorios y albarrada.'))),
+      h('li', {}, h('b', {}, 'El presupuesto que autoriza'), h('span', {}, 'USD 100.000 para A o USD 200.000 para B o para C. El presupuesto es un techo: la Orden aporta solo lo que la explotación necesita.')),
+      h('li', {}, h('b', {}, 'La prioridad de la explotación'), h('span', {}, `A rinde más por dólar invertido. B cubre más gasto en régimen y emplea más personas, con transferencias desde ${pr.B.ind.prim}. C transfiere desde ${pr.C.ind.prim} y produce carne para la casa, con el menor VAN económico de las tres.`)),
+      h('li', {}, h('b', {}, 'El sitio de las granjas'), h('span', {}, 'El sitio sur-sudeste tiene bosque. La Orden decide si lo autoriza antes de la primera obra de granjas: en 2027 con C, hasta 2036 con A o B.')),
+      h('li', {}, h('b', {}, 'Las validaciones de los primeros años'), h('span', {}, 'Régimen tributario, comprador y unidad de la caña, inventario del guadual y ubicación de reservorios y albarrada. Con C, además, rodeo inicial, genética porcina y compradores de cerdo en pie.'))),
     h('p', { style: 'margin-top:var(--e4)' }, h('a', { href: ruta('implementacion') }, 'Ver todas las validaciones y el calendario'))));
 
   // la comunidad y el predio
@@ -94,7 +94,7 @@ export function render(el, { D }) {
     h('div', { class: 'cols2' },
       h('div', {}, prosa(`La comunidad gasta hoy ${usd(M.gasto_actual)} por año. Con ocho seminaristas que ingresan cada año y nueve años de formación, el gasto llega a un promedio de ${usd(M.gasto_regimen)} por año entre 2042 y 2051.`,
         `El bloque norte reúne el seminario, la obra de Lepanto, el núcleo con la bomba y los tanques, la tierra abierta y un bajo que se anega con lluvias fuertes. El bloque sur está cubierto de bosque en ${fmt(48.83, 2)} ha y se conserva.`,
-        'La tierra abierta es poca. Por eso la guadua ocupa laderas, riberas y el bajo, y los cultivos anuales quedan en el plano y la ladera abierta. Todo lo que se vende sale del predio.'),
+        'La tierra abierta es poca. Por eso la guadua ocupa laderas, riberas y el bajo, y los cultivos anuales quedan en el plano y la ladera abierta. Todo lo que se vende es producción propia.'),
         h('p', {}, h('a', { class: 'btn sec', href: ruta('predio') }, 'Abrir el mapa del predio'))),
       h('figure', { style: 'margin:0' }, h('img', { src: 'data/img/color_real_20261107.png', alt: 'Imagen satelital en color real del predio, 7 de noviembre de 2026', style: 'width:100%;max-height:520px;object-fit:contain;background:#E4E7E2' }),
         h('figcaption', { class: 'chico', style: 'margin-top:8px' }, 'Imagen satelital en color real del 7 de noviembre de 2026, Sentinel-2.')))));

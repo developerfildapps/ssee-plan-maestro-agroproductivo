@@ -3,31 +3,37 @@
 // maíz comprado, cañas usadas en obras propias y la lista de actividades que necesita cada obra según el motor de cálculo.
 import { fmt, sum } from './util.js';
 
-export const CONDICIONADAS = ['POC', 'CEC', 'CEK', 'CER', 'CHP', 'POL'];
+// actividades que dependen de la regla de crecimiento: en A y B la de 2036; en C la de fines de 2027
+export const CONDICIONADAS = ['POC', 'CEC', 'CEK', 'CER', 'CHP', 'POL', 'CRP'];
+export const reglaTxt = p => p === 'C' ? 'la regla de decisión de fines de 2027' : 'la regla de crecimiento de 2036';
 export function estadoAct(D, a, p) {
   const x = D.props[p].actividades[a];
   if (!x || x.nivel_reg <= 1e-6) return { k: 'no', t: `No forma parte de la estrategia ${p}` };
-  if (CONDICIONADAS.includes(a)) return { k: 'cond', t: `Condicionada a la regla de crecimiento, desde ${x.inicio}` };
+  if (CONDICIONADAS.includes(a)) return { k: 'cond', t: `Condicionada a ${reglaTxt(p)}, desde ${x.inicio}` };
   return { k: 'si', t: `Incluida desde ${x.inicio}` };
 }
 
 // actividades que necesita cada obra, tal como las usa el motor de cálculo del modelo
 export const REQUIERE = { BOD: ['ARR', 'CEC', 'POC', 'CEK', 'GAP'], MOL: ['POL', 'CER', 'GAP'], BEN: ['CAF'], EXT: ['MIE'], VIV: ['CAF', 'FRU', 'CAC'], RIE: ['HUE', 'CAC'],
-  MOL2: ['CEC', 'POC', 'CEK'], SALA: ['CHP'], TOS: ['MAN'], PRES: ['PRE'], SIT: ['CEC', 'POC'], CAM: ['CEC', 'POC'], SALm: ['POC'], PIL: ['POC', 'CEC', 'CEK', 'CHP'], SIT2: ['CEK'] };
+  MOL2: ['CEC', 'POC', 'CEK', 'CRP'], SALA: ['CHP'], TOS: ['MAN'], PRES: ['PRE'], SIT: ['CEC', 'POC'], CAM: ['CEC', 'POC'], SALm: ['POC'], PIL: ['POC', 'CEC', 'CEK', 'CHP', 'CRP'], SIT2: ['CEK', 'CRP'],
+  SITc1: ['CRP', 'POC'], SITc2: ['CRP', 'POC'], INCc: ['NDP'], BOVcer: ['BOV'], BOVagu: ['BOV'], BOVtra: ['BOV'], BOVcor: ['BOV'], BOVdiv: ['BOV'], BOVpas2032: ['BOV'], BOVpas2035: ['BOV'], BOVfrz: ['BOV'] };
 export const OBRAS_AGUA = ['ALB', 'POZO2', 'POZO3', 'TEC', 'RES1', 'RES2'];
 export const LOCALES = ['LOC_JIP', 'LOC_PAJ'];
 
 export const CORTO = { GUR: 'Guadua en riberas', GUL: 'Guadua en laderas fuertes', GUB: 'Guadua en el bajo', PRE: 'Preservado y secado de caña', MZP: 'Maíz en plano', MZB: 'Maíz en el borde del bajo',
   ARR: 'Arroz de invierno', MNI: 'Maní de invierno', LEG: 'Fréjol o maní intercalado', MAN: 'Procesado de maní', FRU: 'Frutales', HUE: 'Huerta con riego', PLA: 'Plátano y yuca',
   CAF: 'Café bajo sombra', CAC: 'Cacao con riego', MIE: 'Apicultura', TIL: 'Tilapia en estanques', GAP: 'Gallinas ponedoras', POC: 'Pollos parrilleros', POL: 'Pollos en el núcleo',
-  CEC: 'Cerdos de ciclo completo', CEK: 'Cerdos en el segundo sitio', CER: 'Cerdos de engorde', CHP: 'Chorizo parrillero' };
+  CEC: 'Cerdos de ciclo completo', CEK: 'Cerdos en el segundo sitio', CER: 'Cerdos de engorde', CHP: 'Chorizo parrillero',
+  CRP: 'Cerdos con reproducción propia', NDP: 'Aves de doble propósito', BOV: 'Cría bovina' };
 export const OBRA_CORTA = { BOD: 'Bodega y silos', MOL: 'Molino y mezcladora', MOL2: 'Planta de balanceado', BEN: 'Despulpadora y secado', EXT: 'Extractor apícola', VIV: 'Vivero',
   RIE: 'Cabezal de riego', SALA: 'Sala de despiece', TOS: 'Tostadora', PRES: 'Planta de preservado', SIT: 'Sitio de granjas', CAM: 'Camino a las granjas', SALm: 'Faena avícola',
   PIL: 'Pruebas piloto', SIT2: 'Segundo sitio de granjas', LOC_JIP: 'Local en Jipijapa', LOC_PAJ: 'Local en Paján', ALB: 'Albarrada', POZO2: 'Pozo somero', POZO3: 'Segundo pozo somero',
-  TEC: 'Cosecha de lluvia de techos', RES1: 'Reservorio de 6.000 m³', RES2: 'Segundo reservorio' };
+  TEC: 'Cosecha de lluvia de techos', RES1: 'Reservorio de 6.000 m³', RES2: 'Segundo reservorio',
+  SITc1: 'Sitio de granjas, primera etapa', SITc2: 'Sitio de granjas, segunda etapa', INCc: 'Incubadora', BOVcer: 'Cerco del lote anexado', BOVagu: 'Bebedero del lote anexado',
+  BOVtra: 'Tranqueras del lote anexado', BOVcor: 'Corral y manga', BOVdiv: 'Potreros del lote anexado', BOVpas2032: 'Pastura mejorada de 2032', BOVpas2035: 'Pastura mejorada de 2035', BOVfrz: 'Freezer de carne vacuna' };
 // color de cada clase de tierra, el mismo del mapa del predio
-export const CLASE_COLOR = { PL: '#E2CC85', LAD: '#B59A52', BAJ: '#86B6D1', BJD: '#86B6D1', RIP: '#5E9C96', REC: '#A7A99E', SEC: '#86A36F', GRJ: '#7A7F78', GR2: '#7A7F78' };
-const DOM = { Guadua: 'vegetal', Cultivos: 'vegetal', 'Café y cacao': 'vegetal', Apicultura: 'animal', Acuicultura: 'agua', Avicultura: 'animal', Porcicultura: 'animal', Agroindustria: null };
+export const CLASE_COLOR = { PL: '#E2CC85', LAD: '#B59A52', BAJ: '#86B6D1', BJD: '#86B6D1', RIP: '#5E9C96', REC: '#A7A99E', SEC: '#86A36F', GRJ: '#7A7F78', GR2: '#7A7F78', LAN: '#B9C49B' };
+const DOM = { Guadua: 'vegetal', Cultivos: 'vegetal', 'Café y cacao': 'vegetal', Apicultura: 'animal', Acuicultura: 'agua', Avicultura: 'animal', Porcicultura: 'animal', 'Ganadería bovina': 'animal', Agroindustria: null };
 export const DOM_COLOR = { vegetal: '#5E8A3C', animal: '#A0507E', agua: '#2A86B8' };
 // destinos del balance físico
 export const DESTINOS = [
@@ -45,8 +51,9 @@ export const CADENAS = [
   { id: 'cafe', n: 'Café y cacao', acts: ['CAF', 'CAC'], barras: [{ t: 'Café oro', u: 'kg', keys: ['cafe'] }, { t: 'Cacao seco', u: 'quintales', keys: ['cacao'] }] },
   { id: 'miel', n: 'Apicultura', acts: ['MIE'], barras: [{ t: 'Miel', u: 'kg', keys: ['miel'] }] },
   { id: 'tilapia', n: 'Acuicultura', acts: ['TIL'], barras: [{ t: 'Tilapia', u: 'kg', keys: ['tilapia'] }] },
-  { id: 'aves', n: 'Avícola', acts: ['GAP', 'POC', 'POL'], barras: [{ t: 'Pollo en canal', u: 'kg', keys: ['pollo'] }, { t: 'Huevos', u: 'cubetas', keys: ['huevo'] }] },
-  { id: 'cerdos', n: 'Porcina', acts: ['CEC', 'CEK', 'CER', 'CHP'], barras: [{ t: 'Cerdo en canal', u: 'kg', keys: ['cerdo'] }, { t: 'Chorizo parrillero', u: 'kg', keys: ['chp'] }] }];
+  { id: 'aves', n: 'Avícola', acts: ['GAP', 'NDP', 'POC', 'POL'], barras: [{ t: 'Pollo en canal', u: 'kg', keys: ['pollo'] }, { t: 'Huevos', u: 'cubetas', keys: ['huevo'] }] },
+  { id: 'cerdos', n: 'Porcina', acts: ['CEC', 'CEK', 'CER', 'CRP', 'CHP'], barras: [{ t: 'Cerdo en canal', u: 'kg', keys: ['cerdo'] }, { t: 'Cerdo en pie', u: 'kg', keys: ['cerdo_pie'] }, { t: 'Chorizo parrillero', u: 'kg', keys: ['chp'] }] },
+  { id: 'bovinos', n: 'Cría bovina', acts: ['BOV'], barras: [{ t: 'Carne vacuna para la casa', u: 'kg', keys: ['res'] }, { t: 'Animales vendidos', u: 'USD', keys: ['ganado'] }] }];
 export const TRANSVERSALES = [
   { id: 'transformacion', n: 'Transformación', d: 'Lo que pasa por una planta del predio antes de salir: caña preservada, maní procesado, chorizo y balanceado.' },
   { id: 'venta', n: 'Comercialización', d: 'Todo lo que se vende y por qué locales sale.' },
@@ -92,7 +99,7 @@ export function grafoCadena(D, p, cid) {
   // actividades
   acts.forEach(a => { const d = AD[a], x = PR.actividades[a], esT = d.grupo === 'Agroindustria';
     nodo('A:' + a, { tipo: esT ? 'transf' : 'actividad', n: CORTO[a] || d.n, sub: `desde ${x.inicio}`, dom: DOM[d.grupo], cond: CONDICIONADAS.includes(a), act: a,
-      det: `${d.n}. Desde ${x.inicio}.${CONDICIONADAS.includes(a) ? ' Condicionada a la regla de crecimiento de 2036.' : ''}` }); });
+      det: `${d.n}. Desde ${x.inicio}.${CONDICIONADAS.includes(a) ? ` Condicionada a ${reglaTxt(p)}.` : ''}` }); });
   // tierra
   if (ch) acts.forEach(a => { const d = AD[a]; if (!d.clase) return; const x = PR.actividades[a], ha = x.superficie ? x.superficie[K] : 0;
     const t = nodo('T:' + d.clase, { tipo: 'recurso', n: d.clase_n, ha: 0, color: CLASE_COLOR[d.clase] || '#A7A99E' }); t.ha += ha; t.sub = `${fmt(t.ha, t.ha < 1 ? 2 : 1)} ha`; t.det = `${d.clase_n}: ${t.sub} ocupadas por la cadena en 2051.`;
@@ -117,7 +124,7 @@ export function grafoCadena(D, p, cid) {
   if (activa(PR, 'MAN')) entra('MAN', 'manic', 1538.4615384615383);
   if (activa(PR, 'CHP')) { if (trans) prodNodo('cerdo'); entra('CHP', 'cerdo', 1200); }
   // balanceado: maíz propio y comprado hacia aves y cerdos
-  const comen = ['GAP', 'POC', 'POL', 'CEC', 'CEK', 'CER'].filter(a => activa(PR, a) && AD[a].maiz > 0);
+  const comen = ['GAP', 'NDP', 'POC', 'POL', 'CEC', 'CEK', 'CER', 'CRP'].filter(a => activa(PR, a) && AD[a].maiz > 0);
   if (usaBal && comen.length && (cid !== 'granos')) {
     nodo('BAL', { tipo: 'transf', n: 'Balanceado', sub: 'molino del núcleo', det: 'Alimento balanceado elaborado con maíz propio y comprado en el molino y la planta de balanceado.' });
     if (an.maiz_prod[K] > .5) { prodNodo('maiz'); rel('P:maiz', 'BAL', 'insumo', { cant: an.maiz_prod[K], u: 'kg' }); }

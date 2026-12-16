@@ -55,7 +55,7 @@ def pisos_ok(pl, tol=1e-06):
     b = pl['b']
     mal = []
     for y in range(ND):
-        for a, lo in (('HUE', 0.15 if y == 0 else 0.23), ('GAP', 1.0), ('MIE', 5.0 if y >= 4 else 0.0), ('CAF', min(1.0, 0.5 * (y + 1))), ('CAC', min(1.75, 0.5 * y) if y >= 1 else 0.0)):
+        for a, lo in (('HUE', 0.15 if y == 0 else 0.23), ('GAP', 0.0 if __import__('sistema').G.get('granjas_aves') else 1.0), ('MIE', 5.0 if y >= 4 else 0.0), ('CAF', min(1.0, 0.5 * (y + 1))), ('CAC', min(1.75, 0.5 * y) if y >= 1 else 0.0)):
             if lo > 0 and nivel(b, a, y) < lo - tol:
                 mal.append((a, 2027 + y, round(nivel(b, a, y), 3), lo))
     if nivel(b, 'TIL', ND - 1) < 2.0 - tol:

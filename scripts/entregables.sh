@@ -12,5 +12,5 @@ python3 scripts/consulta.py /tmp/consulta.md && pandoc /tmp/consulta.md -o "$D/C
 python3 scripts/presentacion_pdf.py "${BASE:-http://localhost:4173/}" "$D/Plan Maestro Agroproductivo presentacion ejecutiva.pdf"
 rm -f "$D/Plan Maestro Agroproductivo capas geograficas.zip" "$D/Plan Maestro Agroproductivo motor de calculo.zip"
 (cd public/data/geo && zip -qX "../../../$D/Plan Maestro Agroproductivo capas geograficas.zip" *.geojson)
-zip -qrX "$D/Plan Maestro Agroproductivo motor de calculo.zip" modelo -x "*__pycache__*"
+zip -qrX "$D/Plan Maestro Agroproductivo motor de calculo.zip" modelo -x "*__pycache__*" "*/salidas/*"
 python3 scripts/indice.py

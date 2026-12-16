@@ -14,7 +14,8 @@ function valorGlos(D, g, p) {
   let v = null;
   if (raiz === 'ind') v = D.props[p].ind[r[0]];
   else if (raiz === 'anual') v = regimen(D.props[p].anual[r[0]]);
-  else if (raiz === 'comparacion') return p === 'A' ? '' : p === 'B' ? pct(D.comparacion.BA[r[1]]) + ' (de A a B)' : 'igual que B';
+  else if (raiz === 'comparacion') { if (p === 'A') return ''; const c = D.comparacion[p + 'A'][r[1]]; return c === null || c === undefined ? `sin tasa: el dinero adicional no se recupera (de A a ${p})` : pct(c) + ` (de A a ${p})`; }
+  else if (raiz === 'props') { if (r[0] !== p || r[2] === 'tabla') return ''; v = r.slice(1).reduce((o, k) => o && o[k], D.props[p]); }
   if (v === null || v === undefined) return 'Ver la ficha de cada actividad';
   return g.u.startsWith('%') ? pct(v) : g.u === 'año' ? String(v) : g.u === 'puestos' ? fmt(v, 1) : usd(v);
 }
@@ -34,7 +35,7 @@ export async function render(el, { D, q }) {
     h('div', { class: 'glosas' }, D.glosario.map(g => h('article', { class: 'glosa', id: 'g-' + g.k },
       h('div', {}, h('h3', {}, g.n), h('p', {}, g.d),
         h('p', { class: 'chico' }, h('b', {}, 'Cálculo. '), g.f, '. ', h('b', {}, 'Unidad. '), g.u, '. ', g.per ? [h('b', {}, 'Período. '), g.per, '.'] : null)),
-      g.k === 'conversion' ? h('div', {}) : h('div', { class: 'vals' }, PROPS.map(p => { const v = valorGlos(D, g, p); return v ? h('div', {}, h('span', {}, ep(p)), h('span', {}, v)) : null; })))))));
+      g.k === 'conversion' || g.k === 'ua' ? h('div', {}) : h('div', { class: 'vals' }, PROPS.map(p => { const v = valorGlos(D, g, p); return v ? h('div', {}, h('span', {}, ep(p)), h('span', {}, v)) : null; })))))));
 
   // parámetros
   ap(bloque('parametros', 'Supuestos principales y su certidumbre',

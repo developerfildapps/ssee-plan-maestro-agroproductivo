@@ -1,4 +1,4 @@
-import { h, s, fmt, usd, pct, state, ruta, ANIOS, COLP, apertura, bloque, tabla, mas, prosa, margen, nota, listaReglada, tabs, miles } from '../util.js';
+import { h, s, fmt, usd, pct, state, ruta, ANIOS, PROPS, COLP, apertura, bloque, tabla, mas, prosa, margen, nota, listaReglada, tabs, miles } from '../util.js';
 import { figura, columnas, scaleLinear, scaleBand, line, T, ancho } from '../graf.js';
 import { siguiente } from './comun.js';
 
@@ -14,7 +14,7 @@ export function render(el, { D }) {
 
   el.append(bloque('plantacion', 'La plantación',
     prosa(`Las estrategias A, B y C plantan 17,5 ha en 2028 y 2029: ${fmt(A.actividades.GUR.nivel_reg, 1)} ha en riberas y fondos de valle, ${fmt(A.actividades.GUL.nivel_reg, 1)} ha en laderas fuertes y ${fmt(A.actividades.GUB.nivel_reg, 1)} ha en el bajo. Es tierra donde no entran cultivos anuales.`,
-      'La cosecha empieza en el quinto año de la plantación y llega a pleno en el sexto. La planta de preservado se construye por módulos entre 2032 y 2034. Una parte de la caña se usa en obras propias y no se cuenta como vendida.')));
+      'La cosecha empieza en el quinto año de la plantación y llega a pleno en el sexto. La planta de preservado empieza a operar en 2032. Una parte de la caña se usa en obras propias y no se cuenta como vendida.')));
 
   // ---------------- de culmo a unidad
   el.append(bloque('unidad', 'Qué se cuenta como una caña',
@@ -44,9 +44,9 @@ export function render(el, { D }) {
   el.append(bloque('sensibilidad', 'Qué pasa si la guadua rinde menos o madura más tarde',
     prosa('Cada celda mantiene el plan fijo y cambia el rendimiento y la curva de maduración. Sin regla de crecimiento: muestra el efecto directo. El fondo es el VAN económico; el borde marca el efectivo externo que supera el presupuesto de la estrategia.'),
     margen(h('p', {}, avisoGrilla(G.grilla))),
-    mapaCalor(G.grilla),
+    mapaCalor(G.grilla, D),
     mas('Ver la sensibilidad como tabla', tabla([{ t: 'Estrategia, rendimiento y maduración' }, { t: 'Efectivo externo', n: 1 }, { t: 'VAN económico', n: 1 }, { t: 'Transferencia de régimen', n: 1 }, { t: 'Cobertura de régimen', n: 1 }, { t: 'Primera transferencia', n: 1 }],
-      G.grilla.map(x => [`${x.propuesta === 'A' ? 'A' : 'B y C'}, ${pct(x.rendimiento, 0)}, ${CURVA_N[x.curva]}`, usd(x.ext), usd(x.e20), usd(x.treg), pct(x.cobT), String(x.prim)]), { caption: 'Sensibilidad de la guadua con el plan fijo' }))));
+      G.grilla.map(x => [`${x.propuesta}, ${pct(x.rendimiento, 0)}, ${CURVA_N[x.curva]}`, usd(x.ext), usd(x.e20), usd(x.treg), pct(x.cobT), String(x.prim)]), { caption: 'Sensibilidad de la guadua con el plan fijo' }))));
 
   // ---------------- precio de la caña
   const PC = G.precios, VAR = [['A', 'A'], ['B', 'B'], ['C', 'C'], ['A200', 'A con USD 200.000']];
@@ -66,11 +66,12 @@ export function render(el, { D }) {
   t.ir(state.p);
 
   // ---------------- regla
-  const R = D.regla;
+  const R = D.regla, RC = R.C;
   el.append(bloque('regla', 'La regla de crecimiento condicionado',
-    prosa(`En ${R.anio_decision}, antes de julio y de los primeros pagos de sus obras, la Orden decide si ejecuta la etapa pecuaria: granjas de pollos y cerdos, faena, chacinados y locales de venta. La etapa se ejecuta solo si se cumplen las cuatro condiciones.`),
+    prosa(`En A y B, en ${R.anio_decision}, antes de julio y de los primeros pagos de sus obras, la Orden decide si ejecuta la etapa pecuaria: granjas de pollos y cerdos, faena, chacinados y locales de venta. La etapa se ejecuta solo si se cumplen las cuatro condiciones.`),
     diagramaRegla(R),
-    h('div', { class: 'cols2' }, h('div', {}, h('h3', { class: 'h-lista' }, 'Lo que se conoce en 2036'), listaReglada(R.observables)),
+    h('div', { class: 'nota' }, h('p', {}, h('b', {}, `En C la regla decide en ${RC.anio_decision}. `), `${RC.momento}. ${RC.que}`), listaReglada(RC.condiciones), h('p', {}, RC.rodeo)),
+    h('div', { class: 'cols2' }, h('div', {}, h('h3', { class: 'h-lista' }, 'Lo que A y B conocen en 2036'), listaReglada(R.observables)),
       h('div', {}, h('h3', { class: 'h-lista' }, 'Lo que todavía no se conoce'), listaReglada(R.no_observables))),
     prosa('Si alguna condición falla, la etapa se posterga o no se ejecuta. Postergarla corre también sus obras, rutas de reparto y personal. No ejecutarla elimina las obras y costos futuros que solo servían a la etapa; lo ya pagado se conserva. Las rutas de reparto previstas se mantienen solo si las actividades que siguen las aprovechan. La guadua, los cultivos y la tilapia siguen igual.')));
 
@@ -136,33 +137,38 @@ function curvas(G) {
 }
 
 // mapa de calor: VAN económico por rendimiento y maduración, plan fijo
-function mapaCalor(g) {
-  const rends = [...new Set(g.map(x => x.rendimiento))].sort((a, b) => b - a), cvs = ['modelo', 'prudente', 'tardia'], props = ['A', 'B'];
+function mapaCalor(g, D) {
+  const rends = [...new Set(g.map(x => x.rendimiento))].sort((a, b) => b - a), cvs = ['modelo', 'prudente', 'tardia'], props = PROPS.filter(p => g.some(x => x.propuesta === p));
   const max = Math.max(...g.map(x => Math.abs(x.e20)));
-  const tope = p => p === 'A' ? 100000 : 200000;
-  return figura({ titulo: 'Con 73 % del rendimiento o menos, el VAN económico se vuelve negativo en las dos explotaciones', bajada: 'VAN económico con el plan fijo, en dólares, por rendimiento de la guadua (filas) y curva de maduración (columnas). Borde negro: el efectivo externo supera el presupuesto de la estrategia.',
-    alto: w => w < 640 ? 2 * (rends.length * 44 + 54) : rends.length * 44 + 60, fuente: 'Fuente: modelo del proyecto, plan fijo.',
-    datos: { cols: ['Estrategia', 'Rendimiento', 'Maduración', 'VAN económico', 'Efectivo externo'], filas: g.map(x => [x.propuesta === 'A' ? 'A' : 'B y C', x.rendimiento * 100, CURVA_N[x.curva], x.e20, x.ext]) } },
+  const tope = p => D.props[p].tope;
+  const celda = (p, r) => g.find(z => z.propuesta === p && z.rendimiento === r && z.curva === 'modelo');
+  const neg73 = props.filter(p => celda(p, .73).e20 < 0), neg80 = props.filter(p => celda(p, .8).e20 < 0);
+  const yy = xs => xs.length > 1 ? xs.slice(0, -1).join(', ') + ' y ' + xs[xs.length - 1] : xs.join('');
+  const titulo = (neg73.length === props.length ? 'Con 73 % del rendimiento el VAN económico es negativo en las tres estrategias' : `Con 73 % del rendimiento el VAN económico es negativo en ${yy(neg73)}`) + (neg80.length ? `. Con 80 % ya lo es en ${yy(neg80)}` : '');
+  const filasPanel = rends.length * 44 + 54, cols = w => w < 1000 ? 1 : props.length;
+  return figura({ titulo, bajada: 'VAN económico con el plan fijo, en dólares, por rendimiento de la guadua (filas) y curva de maduración (columnas). Debajo de cada valor, el aporte de la Orden. Borde negro: el aporte supera el presupuesto de la estrategia.',
+    alto: w => Math.ceil(props.length / cols(w)) * filasPanel + 6, fuente: 'Fuente: modelo del proyecto, plan fijo.',
+    datos: { cols: ['Estrategia', 'Rendimiento', 'Maduración', 'VAN económico', 'Efectivo externo'], filas: g.map(x => [x.propuesta, x.rendimiento * 100, CURVA_N[x.curva], x.e20, x.ext]) } },
   ({ svg, w, tip }) => {
-    const angosto = w < 640, gap = 32, pw = angosto ? w : (w - gap) / 2, lab = 54, cw = (pw - lab) / 3;
-    props.forEach((p, i) => { const cx = angosto ? 0 : i * (pw + gap), cy = angosto ? i * (rends.length * 44 + 54) : 0;
-      svg.append(s('text', { x: cx, y: cy + 14, 'font-size': 15, 'font-weight': 600, fill: T.tinta }, p === 'A' ? 'A' : 'B y C'));
+    const nc = cols(w), gap = 28, pw = (w - gap * (nc - 1)) / nc, lab = 54, cw = (pw - lab) / 3;
+    props.forEach((p, i) => { const cx = (i % nc) * (pw + gap), cy = Math.floor(i / nc) * filasPanel;
+      svg.append(s('text', { x: cx, y: cy + 14, 'font-size': 15, 'font-weight': 600, fill: T.tinta }, `Estrategia ${p}`));
       cvs.forEach((c, j) => svg.append(s('text', { class: 'g-et', x: cx + lab + j * cw + 6, y: cy + 36 }, (cw < 120 ? '' : 'maduración ') + CURVA_N[c])));
       rends.forEach((r, k) => { const y = cy + 44 + k * 44;
         svg.append(s('text', { x: cx, y: y + 25, 'font-size': 13, fill: T.tinta }, pct(r, 0)));
         cvs.forEach((c, j) => { const x = g.find(z => z.propuesta === p && z.rendimiento === r && z.curva === c), xx = cx + lab + j * cw, fuera = x.ext > tope(p);
           const rect = s('rect', { x: xx + 1, y: y + 1, width: cw - 2, height: 40, fill: tinte(x.e20, max), stroke: fuera ? T.tinta : 'none', 'stroke-width': fuera ? 2 : 0 });
-          rect.addEventListener('mousemove', () => tip.mostrar(`<b>${p === 'A' ? 'A' : 'B y C'}, ${pct(r, 0)}, maduración ${CURVA_N[c]}</b><div class="f"><span>VAN económico</span><span>${usd(x.e20)}</span></div><div class="f"><span>Efectivo externo</span><span>${usd(x.ext)}</span></div><div class="f"><span>Primera transferencia</span><span>${x.prim}</span></div>`, xx + cw / 2, y)); rect.addEventListener('mouseleave', () => tip.ocultar());
+          rect.addEventListener('mousemove', () => tip.mostrar(`<b>${p}, ${pct(r, 0)}, maduración ${CURVA_N[c]}</b><div class="f"><span>VAN económico</span><span>${usd(x.e20)}</span></div><div class="f"><span>Efectivo externo</span><span>${usd(x.ext)}</span></div><div class="f"><span>Primera transferencia</span><span>${x.prim}</span></div>`, xx + cw / 2, y)); rect.addEventListener('mouseleave', () => tip.ocultar());
           svg.append(rect);
           svg.append(s('text', { x: xx + 8, y: y + 18, 'font-size': 13, 'font-weight': 600, fill: T.tinta, 'pointer-events': 'none' }, miles(x.e20)));
-          svg.append(s('text', { x: xx + 8, y: y + 34, 'font-size': 13, fill: T.tinta2, 'pointer-events': 'none' }, 'aporte ' + miles(x.ext))); }); });
+          svg.append(s('text', { x: xx + 8, y: y + 34, 'font-size': 13, fill: T.tinta2, 'pointer-events': 'none' }, (cw < 110 ? '' : 'aporte ') + miles(x.ext))); }); });
     });
   });
 }
 
 // VAN económico según el precio de la caña, con la regla de crecimiento
 function pendientePrecio(D) {
-  const PC = D.guadua.precios, VAR = [['A', 'A'], ['B', 'B'], ['C', 'C'], ['A200', 'A con USD 200.000']], COLV = { A: COLP.A, B: COLP.B, C: COLP.B, A200: COLP.A };
+  const PC = D.guadua.precios, VAR = [['A', 'A'], ['B', 'B'], ['C', 'C'], ['A200', 'A con USD 200.000']], COLV = { A: COLP.A, B: COLP.B, C: COLP.C, A200: COLP.A };
   const val = (k, e) => PC.filas.find(r => r.variante === k && r.escenario === e).adaptativa.e20;
   const esc = PC.escenarios;
   const todos = VAR.flatMap(([k]) => esc.map(e => val(k, e.k)));
@@ -172,7 +178,7 @@ function pendientePrecio(D) {
   return figura({ titulo: p5.length ? `A USD 5 mantienen VAN económico positivo ${y(p5)}` : `A USD 5 ninguna estrategia tiene VAN económico positivo; a USD 6 lo mantienen ${y(p6)}`,
     bajada: 'VAN económico por precio de la caña preservada, con la regla de crecimiento, en dólares. Cada fila es un caso de precio.',
     alto: w => esc.length * (w < 640 ? 56 : 40) + 40, fuente: 'Fuente: modelo del proyecto, política adaptativa.',
-    leyenda: VAR.map(([k, n]) => ({ t: n, color: COLV[k], tipo: k === 'A200' || k === 'C' ? 'hueco' : 'punto' })),
+    leyenda: VAR.map(([k, n]) => ({ t: n, color: COLV[k], tipo: k === 'A200' ? 'hueco' : 'punto' })),
     datos: { cols: ['Precio', ...VAR.map(v => v[1])], filas: esc.map(e => [e.nombre, ...VAR.map(([k]) => val(k, e.k))]) } },
   ({ svg, w, tip }) => {
     const angosto = w < 640, lab = angosto ? 0 : 260, fh = angosto ? 56 : 40;
@@ -182,7 +188,7 @@ function pendientePrecio(D) {
       svg.append(s('text', { x: 0, y: angosto ? y - 14 : y + 5, 'font-size': 13, fill: T.tinta, 'font-weight': e.k === 'central' ? 600 : 400 }, e.nombre));
       const xs = VAR.map(([k]) => x(val(k, e.k)));
       svg.append(s('line', { x1: Math.min(...xs), x2: Math.max(...xs), y1: y, y2: y, stroke: T.linea, 'stroke-width': 2 }));
-      VAR.forEach(([k, n], j) => { const v = val(k, e.k), hueco = k === 'A200' || k === 'C';
+      VAR.forEach(([k, n], j) => { const v = val(k, e.k), hueco = k === 'A200';
         const c = s('circle', { cx: x(v), cy: y + (j % 2 ? 3 : -3), r: 5.5, fill: hueco ? T.papel : COLV[k], stroke: COLV[k], 'stroke-width': 2 });
         c.addEventListener('mousemove', () => tip.mostrar(`<b>${e.nombre}</b>${n}: VAN económico ${usd(v)}`, x(v), y)); c.addEventListener('mouseleave', () => tip.ocultar()); svg.append(c); }); });
   });
@@ -203,6 +209,7 @@ function avisoGrilla(g) {
   const a1 = gx('A', 1, 'prudente'), a8 = gx('A', 0.8, 'prudente'), r45 = g.filter(x => Math.abs(x.rendimiento - 0.45) < 1e-9);
   const t = [`Con rendimiento central y maduración prudente, A necesita ${usd(a1.ext)}${a1.ext > 100000 ? ' y supera los USD 100.000' : ' dentro de USD 100.000'}.`,
     `Con 80 % del rendimiento y maduración prudente necesita ${usd(a8.ext)}${a8.ext <= 200000 ? ' dentro de USD 200.000' : ' y supera los USD 200.000'}, con un VAN económico de ${usd(a8.e20)}.`];
+  const c8 = gx('C', 0.8, 'modelo'); if (c8) t.push(`Con 80 % del rendimiento y maduración central, C necesita ${usd(c8.ext)} y su VAN económico es ${usd(c8.e20)}.`);
   if (r45.length && r45.every(x => x.e20 < 0)) t.push('Con 45 % del rendimiento ninguna estrategia tiene VAN económico positivo.');
   return t.join(' ');
 }

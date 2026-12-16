@@ -35,9 +35,9 @@ txt = ['Planilla de cálculo del plan. Diciembre de 2026. USD constantes. Tasa d
        'Convención de colores: texto azul, dato del modelo o supuesto editable; texto negro, fórmula; texto verde, vínculo a otra hoja; fondo amarillo, supuesto principal.',
        'Las hojas Flujo A, Flujo B y Flujo C recalculan excedente, flujo, cobertura, VAN, beneficio institucional y TIR con fórmulas a partir de las series del modelo.',
        'La hoja Resumen compara esas fórmulas con los indicadores del modelo en la columna de control.', '',
-       'Hojas:', 'Supuestos: tasa de descuento, jornal, presupuestos y gasto.', 'Resumen: indicadores de las tres estrategias y diferencias de A a B.',
+       'Hojas:', 'Supuestos: tasa de descuento, jornal, presupuestos y gasto.', 'Resumen: indicadores de las tres estrategias y diferencias de A a B y de A a C.',
        'Flujo A, Flujo B, Flujo C: series anuales 2027-2051 con fórmulas.', 'Caja mensual: los 300 meses de cada estrategia.', 'Obras y calendario: obras, costos, condiciones y diagrama de Gantt.',
-       'Actividades: fichas con parámetros y escala por estrategia.', 'Productos 2051: balance físico de un año de régimen.', 'Escenarios: los 23 escenarios adversos.',
+       'Actividades: fichas con parámetros y escala por estrategia.', 'Animales C: rodeo bovino, granja porcina y núcleo de aves de la estrategia C.', 'Productos 2051: balance físico de un año de régimen.', 'Escenarios: los 23 escenarios adversos.',
        'Guadua: sensibilidad de rendimiento y maduración.', 'Alternativas: variantes complementarias.', 'Validaciones: matriz por etapa.', 'Riesgos: matriz de riesgos y manejo.', 'Diccionario: definición y cálculo de cada indicador.',
        '', 'Plataforma: https://developerfildapps.github.io/ssee-plan-maestro-agroproductivo/']
 for i, t in enumerate(txt, 3): ws.cell(i, 1, t).font = fB
@@ -71,7 +71,7 @@ SER = [('ventas', 'Facturación'), ('costos', 'Costos directos'), ('mano_obra', 
 FILA = {k: 5 + i for i, (k, _) in enumerate(SER)}
 c0 = 3; cR = c0 + NY; cT = cR + 1
 for p in 'ABC':
-    ws = hoja('Flujo ' + p, f'Flujo anual, estrategia {p} · {P[p]["nombre"]}', 'USD constantes, por año calendario. La inversión cuenta en el año en que se paga; la fila final la muestra por año de puesta en marcha como presupuesto. Azul: serie del modelo. Negro: fórmula.' + (' C opera la misma explotación que B.' if p == 'C' else ''))
+    ws = hoja('Flujo ' + p, f'Flujo anual, estrategia {p} · {P[p]["nombre"]}', 'USD constantes, por año calendario. La inversión cuenta en el año en que se paga; la fila final la muestra por año de puesta en marcha como presupuesto. Azul: serie del modelo. Negro: fórmula.' + (' C incluye la cría bovina del lote anexado de 11 ha.' if p == 'C' else ''))
     cab(ws, 4, ['Concepto', 'Unidad'] + [str(a) for a in AN] + ['Régimen 2042-2051', 'Total 2027-2051'])
     a = P[p]['anual']
     for k, n in SER:
@@ -110,7 +110,7 @@ for p in 'ABC':
 
 # ---------------- Resumen
 ws = hoja('Resumen', 'Indicadores de las tres estrategias', 'Caso central. Régimen: promedio 2042-2051. Las celdas verdes vienen de las hojas de flujo.')
-cab(ws, 4, ['Indicador', 'A · Eficiencia económica', 'B · Mayor cobertura y empleo', 'C · Mayor respaldo financiero'])
+cab(ws, 4, ['Indicador'] + [f'{p} · {P[p]["nombre"]}' for p in 'ABC'])
 FIL = [('Presupuesto autorizado', 'tope', USD), ('Efectivo externo necesario', 'ext', USD), ('Capital sin comprometer', 'sin_comprometer', USD), ('VAN monetario de la explotación', 'vancj', USD),
        ('VAN económico', 'e20', USD), ('Beneficio institucional neto descontado', 'bind', USD), ('Transferencia anual en régimen', 'treg', USD), ('Autoconsumo anual en régimen', 'evit', USD),
        ('Cobertura del gasto en régimen', 'cobT', PCT), ('Cobertura acumulada 2027-2041', 'cob41', PCT), ('Cobertura acumulada 2027-2051', 'cob51', PCT), ('Transferencias acumuladas 2027-2041', 'T41', USD),
@@ -130,6 +130,11 @@ for r, (n, fo, fm) in enumerate([('Efectivo externo adicional', '=C6-B6', USD), 
                                  ('Cobertura de régimen, puntos', '=(C13-B13)*100', NUM1), ('Beneficio institucional neto descontado', '=C10-B10', USD), ('VAN económico', '=C9-B9', USD),
                                  ('Rentabilidad incremental, en dinero (modelo)', float(BA['tir_mon']), PCT), ('Rentabilidad incremental, con autoconsumo (modelo)', float(BA['tir_inst']), PCT)], i + 2):
     celda(ws, r, 1, n); celda(ws, r, 2, fo, fm, fIn if isinstance(fo, float) else fB)
+i = r + 2; celda(ws, i, 1, 'De A a C', font=fBold); cab(ws, i + 1, ['Diferencia', 'Valor'])
+for r, (n, fo, fm) in enumerate([('Efectivo externo adicional', '=D6-B6', USD), ('Transferencia anual en régimen', '=D11-B11', USD), ('Puestos adicionales', '=D25-B25', NUM1),
+                                 ('Cobertura de régimen, puntos', '=(D13-B13)*100', NUM1), ('Cobertura acumulada 2027-2041, puntos', '=(D14-B14)*100', NUM1), ('Beneficio institucional neto descontado', '=D10-B10', USD), ('VAN económico', '=D9-B9', USD),
+                                 ('Rentabilidad incremental', 'sin tasa: el capital adicional no se recupera', None)], i + 2):
+    celda(ws, r, 1, n); celda(ws, r, 2, fo, fm, fB)
 anchos(ws, {'A': 46, 'B': 26, 'C': 26, 'D': 26})
 wb.move_sheet('Resumen', offset=-(len(wb.sheetnames) - 2))
 
@@ -148,17 +153,17 @@ ws.freeze_panes = 'C5'; anchos(ws, {'A': 7, 'B': 7}); [anchos(ws, {CL(c): 12}) f
 # ---------------- Obras y calendario
 ws = hoja('Obras y calendario', 'Obras, inversiones y calendario por estrategia', 'Verde: incluida. Ocre: condicionada a la regla de crecimiento, a la validación de la guadua o a la verificación de la ubicación.')
 f = 4
-for p in ('A', 'B'):
-    celda(ws, f, 1, f'Estrategia {p}{" y C" if p == "B" else ""}', font=fBold); f += 1
+for p in 'ABC':
+    celda(ws, f, 1, f'Estrategia {p}', font=fBold); f += 1
     cab(ws, f, ['Obra o actividad', 'Puesta en marcha', 'Costo (USD)', 'Condición', 'Pago'] + [str(a) for a in AN]); f += 1
     for o in sorted(P[p]['obras'], key=lambda o: o['anio']):
-        celda(ws, f, 1, o['n']); celda(ws, f, 2, o['anio'], '0'); celda(ws, f, 3, o['costo'] if o['costo'] else 'en costos comerciales', USD, fIn); celda(ws, f, 4, o['condicion'] or 'Sin condición'); celda(ws, f, 5, o.get('pago', ''))
+        celda(ws, f, 1, o['n']); celda(ws, f, 2, o['anio'], '0'); celda(ws, f, 3, o['costo'] if o['costo'] else 'en costos comerciales', USD, fIn); celda(ws, f, 4, o['condicion'] or 'Sin condición'); celda(ws, f, 5, o.get('pago') or 'sin ventana mensual')
         ws.cell(f, 6 + o['anio'] - 2027).fill = gcond if o['condicion'] else gantt; f += 1
     celda(ws, f, 1, 'Total de obras', font=fBold); celda(ws, f, 3, f'=SUM(C{f - len(P[p]["obras"])}:C{f - 1})', USD); f += 1
     for k, x in sorted(P[p]['actividades'].items(), key=lambda kv: kv[1]['inicio']):
         if x['nivel_reg'] <= 1e-6: continue
-        cond = k in ('POC', 'CEC', 'CEK', 'CHP')
-        celda(ws, f, 1, 'Actividad: ' + D['actividades_def'][k]['n']); celda(ws, f, 2, x['inicio'], '0'); celda(ws, f, 4, 'Regla de crecimiento condicionado' if cond else 'Incluida')
+        cond = k in ('POC', 'CEC', 'CEK', 'CHP', 'CRP')
+        celda(ws, f, 1, 'Actividad: ' + D['actividades_def'][k]['n']); celda(ws, f, 2, x['inicio'], '0'); celda(ws, f, 4, ('Regla de decisión de fines de 2027' if p == 'C' else 'Regla de crecimiento condicionado de 2036') if cond else 'Incluida')
         for y in range(x['inicio'], 2052): ws.cell(f, 6 + y - 2027).fill = gcond if cond else gantt
         f += 1
     f += 2
@@ -166,18 +171,34 @@ anchos(ws, {'A': 62, 'B': 10, 'C': 14, 'D': 50, 'E': 26}); [anchos(ws, {CL(c): 5
 
 # ---------------- Actividades
 ws = hoja('Actividades', 'Fichas de actividades', 'Parámetros por unidad del modelo y escala en régimen de cada estrategia.')
-cab(ws, 4, ['Código', 'Actividad', 'Grupo', 'Unidad', 'Ubicación', 'Inversión por unidad', 'Costo por unidad y año', 'Jornales por unidad', 'Agua (m³ por mes)', 'Escala A', 'Inicio A', 'Escala B y C', 'Inicio B y C'])
+cab(ws, 4, ['Código', 'Actividad', 'Grupo', 'Unidad', 'Ubicación', 'Inversión por unidad', 'Costo por unidad y año', 'Jornales por unidad', 'Agua (m³ por mes)', 'Escala A', 'Inicio A', 'Escala B', 'Inicio B', 'Escala C', 'Inicio C'])
 for i, (k, a) in enumerate(sorted(D['actividades_def'].items(), key=lambda kv: kv[1]['grupo']), 5):
-    xa, xb = P['A']['actividades'].get(k), P['B']['actividades'].get(k)
-    vals = [k, a['n'], a['grupo'], a['u'], a['ubicacion'] or '', a['inv'], a['costo'], a['jor'], a['agua'], xa['nivel_reg'] if xa else 0, xa['inicio'] if xa and xa['nivel_reg'] > 0 else '', xb['nivel_reg'] if xb else 0, xb['inicio'] if xb and xb['nivel_reg'] > 0 else '']
-    for j, v in enumerate(vals, 1): celda(ws, i, j, v, (USD if j in (6, 7) else NUM1 if j in (8, 9, 10, 12) else '0' if j in (11, 13) else None), fIn if j >= 6 else fB)
-anchos(ws, {'A': 8, 'B': 52, 'C': 16, 'D': 22, 'E': 46, 'F': 12, 'G': 12, 'H': 11, 'I': 11, 'J': 11, 'K': 9, 'L': 11, 'M': 9})
+    xs = [P[p]['actividades'].get(k) for p in 'ABC']
+    vals = [k, a['n'], a['grupo'], a['u'], a['ubicacion'] or '', a['inv'], a['costo'], a['jor'], a['agua']] + [v for x in xs for v in (x['nivel_reg'] if x else 0, x['inicio'] if x and x['nivel_reg'] > 0 else '')]
+    for j, v in enumerate(vals, 1): celda(ws, i, j, v, (USD if j in (6, 7) else NUM1 if j in (8, 9, 10, 12, 14) else '0' if j in (11, 13, 15) else None), fIn if j >= 6 else fB)
+celda(ws, i + 2, 1, 'En las actividades propias de C (cerdos con reproducción propia, aves de doble propósito y cría bovina) inversión, costo y jornales por unidad son promedios de régimen.', font=fNota)
+anchos(ws, {'A': 8, 'B': 52, 'C': 16, 'D': 22, 'E': 46, 'F': 12, 'G': 12, 'H': 11, 'I': 11, 'J': 11, 'K': 9, 'L': 11, 'M': 9, 'N': 11, 'O': 9})
+
+# ---------------- Animales de C
+ws = hoja('Animales C', 'Rodeo bovino, granja porcina y núcleo de aves de la estrategia C', 'Cabezas: promedios del modelo al cierre de cada año. Carne vacuna en kilos aprovechables. El lote anexado de 11 ha no tiene relevamiento.')
+RO = P['C']['rodeo']; CG = P['C']['granjas']
+cab(ws, 4, ['Año', 'Bovinos al inicio', 'Vacas', 'Nacimientos', 'Muertes', 'Retenidas', 'Faenados para la casa', 'Vendidos', 'Bovinos al cierre', 'Carga (UA)', 'Capacidad del lote (UA)', 'Carne vacuna propia (kg)', 'Consumo de la casa (kg)', 'Parte propia',
+            'Madres porcinas', 'Destetados', 'Cerdos terminados', 'Cerdo vendido en pie (kg)', 'Cerdo en canal (kg)', 'Gallinas', 'Huevos para la casa (cubetas)'])
+for j, t in enumerate(RO['tabla']):
+    r = 5 + j
+    vals = [(t['anio'], '0'), (t['stock_inicial'], NUM1), (t['vacas'], NUM1), (t['nacimientos'], NUM1), (t['muertes'], NUM1), (t['retenidas'], NUM1), (t['casa'], NUM1), (t['vendidos'], NUM1), (t['stock_final'], NUM1),
+            (t['uba'], NUM1), (t['capacidad'], NUM1), (RO['carne_kg'][j], USD), (RO['demanda_kg'][j], USD), (f'=IF(M{r}=0,0,L{r}/M{r})', PCT),
+            (CG['cerdos']['madres'][j], NUM1), (CG['cerdos']['destetados'][j], USD), (CG['cerdos']['faenados'][j], USD), (CG['cerdos']['kg_pie'][j], USD), (CG['cerdos']['kg_canal'][j], USD), (CG['aves']['gallinas'][j], NUM1), (CG['aves']['huevos_mesa_cubetas'][j], USD)]
+    for c, (v, fm) in enumerate(vals, 1): celda(ws, r, c, float(v) if isinstance(v, (int, float)) and c > 1 else v, fm, fB if isinstance(v, str) else fIn)
+r = 5 + len(RO['tabla']) + 1
+celda(ws, r, 1, 'Carne vacuna propia, 2037-2051', font=fBold); celda(ws, r, 12, f'=SUM(L15:L29)/SUM(M15:M29)', PCT); celda(ws, r, 13, float(RO['auto_37_51']), PCT, fIn); celda(ws, r, 14, 'modelo', font=fNota)
+anchos(ws, {'A': 8}); [anchos(ws, {CL(c): 13}) for c in range(2, 22)]; ws.freeze_panes = 'B5'
 
 # ---------------- Productos 2051
 ws = hoja('Productos 2051', 'Destino de la producción en 2051, un año de régimen', 'Producción neta: el cerdo, el maní en cáscara y la caña rolliza se muestran netos de lo que pasa a chorizo, maní tostado y caña preservada.')
 f = 4
-for p in ('A', 'B'):
-    celda(ws, f, 1, f'Estrategia {p}{" y C" if p == "B" else ""}', font=fBold); f += 1
+for p in 'ABC':
+    celda(ws, f, 1, f'Estrategia {p}', font=fBold); f += 1
     cab(ws, f, ['Producto', 'Unidad', 'Producción neta', 'Comedor', 'Venta', 'Uso interno o sin destino', 'Merma', 'Control', 'Facturación (USD)']); f += 1; f0 = f
     for k, v in P[p]['productos'].items():
         if v['produccion'][24] < 0.5: continue
@@ -190,9 +211,9 @@ for p in ('A', 'B'):
 anchos(ws, {'A': 36, 'B': 24, 'C': 14, 'D': 12, 'E': 12, 'F': 14, 'G': 10, 'H': 10, 'I': 16})
 
 # ---------------- Escenarios
-ws = hoja('Escenarios', 'Los 23 escenarios adversos', 'Plan adaptativo: la regla de crecimiento decide antes de julio de 2036. Los escenarios no son probabilidades.')
+ws = hoja('Escenarios', 'Los 23 escenarios adversos', 'Plan adaptativo: en A y B la regla de crecimiento decide antes de julio de 2036; en C decide a fines de 2027. Los escenarios no son probabilidades.')
 VAR = [('A', 'A'), ('B', 'B'), ('C', 'C'), ('A200', 'A con USD 200.000')]
-cab(ws, 4, ['Escenario', 'Grupo', 'Observable antes de 2036'] + [f'{n} · {t}' for _, n in VAR for t in ('Etapa pecuaria', 'Efectivo externo', 'VAN económico', 'Transferencia de régimen', 'Cobertura', 'Cumple todo')])
+cab(ws, 4, ['Escenario', 'Grupo', 'Observable antes de 2036'] + [f'{n} · {t}' for _, n in VAR for t in ('Decisión de la regla', 'Efectivo externo', 'VAN económico', 'Transferencia de régimen', 'Cobertura', 'Cumple todo')])
 E = D['escenarios']; fl = [{'k': 'central', 'nombre': 'Caso central', 'grupo_n': '', 'observable': True}] + E['lista']
 for i, e in enumerate(fl, 5):
     celda(ws, i, 1, e['nombre']); celda(ws, i, 2, e['grupo_n']); celda(ws, i, 3, 'sí' if e['observable'] else 'no')
@@ -208,12 +229,12 @@ anchos(ws, {'A': 46, 'B': 18, 'C': 12}); [anchos(ws, {CL(c): 13}) for c in range
 ws = hoja('Guadua', 'Sensibilidad de la guadua con el plan fijo', f'Precio central USD {D["guadua"]["modelo"]["precio"]:.0f} por caña preservada. {D["guadua"]["precio"]["comprador"]}.')
 cab(ws, 4, ['Estrategia', 'Rendimiento', 'Maduración', 'Efectivo externo', 'VAN económico', 'Transferencia de régimen', 'Cobertura de régimen', 'Primera transferencia', 'Supera el presupuesto'])
 for i, g in enumerate(D['guadua']['grilla'], 5):
-    celda(ws, i, 1, 'A' if g['propuesta'] == 'A' else 'B y C'); celda(ws, i, 2, g['rendimiento'], '0%', fIn); celda(ws, i, 3, {'modelo': 'central', 'prudente': 'prudente', 'tardia': 'tardía'}[g['curva']])
+    celda(ws, i, 1, g['propuesta']); celda(ws, i, 2, g['rendimiento'], '0%', fIn); celda(ws, i, 3, {'modelo': 'central', 'prudente': 'prudente', 'tardia': 'tardía'}[g['curva']])
     celda(ws, i, 4, g['ext'], USD, fIn); celda(ws, i, 5, g['e20'], USD, fIn); celda(ws, i, 6, g['treg'], USD, fIn); celda(ws, i, 7, g['cobT'], PCT, fIn); celda(ws, i, 8, g['prim'], '0', fIn)
-    celda(ws, i, 9, f'=IF(D{i}>{"Supuestos!B8" if g["propuesta"] == "A" else "Supuestos!B9"},"sí","no")')
+    celda(ws, i, 9, f'=IF(D{i}>Supuestos!B{8 + "ABC".index(g["propuesta"])},"sí","no")')
 f = 5 + len(D['guadua']['grilla']) + 2
 celda(ws, f, 1, 'Precio de la caña preservada: solo cambia el precio (las dos últimas filas combinan USD 5 con la curva prudente o con 80 % del rendimiento)', font=fBold); f += 1
-cab(ws, f, ['Estrategia', 'Escenario', 'Etapa pecuaria', 'Efectivo externo', 'En presupuesto', 'VAN monetario', 'VAN económico', 'Beneficio institucional', 'Transferencia de régimen', 'Cobertura de régimen', 'Puestos', 'Maduración', 'Plan fijo: efectivo externo', 'Plan fijo: VAN económico']); f += 1
+cab(ws, f, ['Estrategia', 'Escenario', 'Decisión de la regla', 'Efectivo externo', 'En presupuesto', 'VAN monetario', 'VAN económico', 'Beneficio institucional', 'Transferencia de régimen', 'Cobertura de régimen', 'Puestos', 'Maduración', 'Plan fijo: efectivo externo', 'Plan fijo: VAN económico']); f += 1
 PC = D['guadua']['precios']; NV = dict(A='A', B='B', C='C', A200='A con USD 200.000')
 for v in ('A', 'B', 'C', 'A200'):
     for e in PC['escenarios']:
@@ -239,19 +260,21 @@ ws = hoja('Validaciones', 'Matriz de validaciones', 'El agua está comprobada y 
 cab(ws, 4, ['N.º', 'Tema', 'Alcance', 'Etapa', 'Año', 'Qué', 'Por qué', 'Cómo', 'Quién', 'Cuándo', 'Inversión condicionada', 'Si el resultado es desfavorable'])
 for i, v in enumerate(D['validaciones'], 5):
     for j, k in enumerate(['n', 'tema', 'alcance', 'etapa', 'anio', 'que', 'porque', 'como', 'quien', 'cuando', 'inversion', 'desfavorable'], 1):
-        c = celda(ws, i, j, ('General' if v[k] == 'general' else 'De etapa') if k == 'alcance' else v[k]); c.alignment = Alignment(wrap_text=True, vertical='top')
+        c = celda(ws, i, j, ('General' if v[k] == 'general' else 'Solo C' if v[k] == 'C' else 'De etapa') if k == 'alcance' else v[k]); c.alignment = Alignment(wrap_text=True, vertical='top')
 anchos(ws, {'A': 5, 'B': 30, 'C': 10, 'D': 26, 'E': 7, 'F': 40, 'G': 40, 'H': 36, 'I': 26, 'J': 28, 'K': 30, 'L': 40})
 
 # ---------------- Riesgos
 ws = hoja('Riesgos', 'Matriz de riesgos', 'Riesgos principales, escenarios que los representan y manejo previsto.')
 cab(ws, 4, ['Riesgo', 'Descripción', 'Escenarios relacionados', 'Manejo', 'Validación'])
 RI = [('Guadua', 'Rendimiento, unidad comercial, precio de USD 7 y comprador sin probar.', 'Maduración lenta; 80 % y 73 % del rendimiento; doble de jornales', 'Validaciones antes de ampliar la plantación y antes de la planta de preservado.', '2, 3, 4, 5'),
-      ('Mercado de carnes', 'Participación, precio del pollo y compradores de chorizo, no observables antes de 2036.', 'Participación 70 % y 85 %; tiendas al 80 %; pollo 90 % y 95 %; sin mayoristas de chorizo', 'Regla de crecimiento condicionado en 2036.', '10'),
+      ('Mercado de carnes', 'Participación, precio del pollo y compradores de chorizo, no observables antes de 2036.', 'Participación 70 % y 85 %; tiendas al 80 %; pollo 90 % y 95 %; sin mayoristas de chorizo', 'Regla de crecimiento condicionado en 2036 para A y B. C decide en 2027, antes de observar el mercado.', '10'),
+      ('Venta de cerdo en pie', 'C vende cerdos en pie de 2029 a 2034 sin compradores confirmados ni precios cotizados.', 'No modelado como escenario', 'Validar compradores y precio antes de la primera cerda.', '11'),
+      ('Cría bovina en el lote anexado', 'Lote sin relevamiento; jornales del rodeo y consumo de carne sin registrar.', 'Alternativas de C sin cría bovina y con rodeo chico', 'Relevamiento y registro antes de la decisión de fines de 2031 sobre las pasturas.', '13, 14, 15, 16'),
       ('Régimen tributario', 'El caso central no incluye impuesto a la renta.', 'Impuesto a la renta de 25 % (condicional)', 'Dictamen tributario antes de la primera venta.', '1'),
       ('Faena porcina', 'Tarifa de USD 8 por cerdo supuesta, sin cotización.', 'Faena a USD 13,35 por cerdo', 'Cotización con el camal antes de la etapa pecuaria.', '9'),
-      ('Sitio de granjas y bosque', 'El sitio sur-sudeste tiene bosque, sin autorización de la Orden ni permiso ambiental.', 'No modelado como escenario', 'Decisión de la Orden antes de 2036.', '7'),
+      ('Sitio de granjas y bosque', 'El sitio sur-sudeste tiene bosque, sin autorización de la Orden ni permiso ambiental.', 'No modelado como escenario', 'Decisión de la Orden antes de la primera obra de granjas: fines de 2027 con C, antes de 2036 con A o B.', '7'),
       ('Permisos sanitarios', 'Exenciones de distancia de Agrocalidad sin confirmar por escrito.', 'No modelado como escenario', 'Consulta a Agrocalidad con la ubicación definida.', '8'),
-      ('Costos e inversiones', 'Inversiones, costos, maíz y costos fijos mayores.', 'Inversiones 110 % y 120 %; costos 110 %; maíz 120 %; costo fijo de USD 2.000 y USD 5.000', 'Respaldo de presupuesto de A con USD 200.000 o de C.', '—'),
+      ('Costos e inversiones', 'Inversiones, costos, maíz y costos fijos mayores.', 'Inversiones 110 % y 120 %; costos 110 %; maíz 120 %; costo fijo de USD 2.000 y USD 5.000', 'A con USD 200.000 y C quedan dentro de su presupuesto en los 23 escenarios.', '—'),
       ('Choques imprevistos', 'Pérdida de un mes de pollo, seis meses sin vender cerdo o un año sin tilapia.', 'Tres choques en 2040', 'Reserva operativa y fondo de reposición.', '—')]
 for i, r in enumerate(RI, 5):
     for j, v in enumerate(r, 1): c = celda(ws, i, j, v); c.alignment = Alignment(wrap_text=True, vertical='top')

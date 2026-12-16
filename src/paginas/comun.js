@@ -8,10 +8,9 @@ export const enlace = (texto, r, extra) => h('a', { href: ruta(r, extra) }, text
 export const siguiente = (...items) => h('nav', { class: 'seguir', 'aria-label': 'Para seguir' }, h('p', { class: 'rotulo' }, 'Para seguir'),
   h('div', { class: 'rutas' }, items.map(([t, d, r]) => h('a', { class: 'ruta', href: ruta(r) }, h('b', {}, t), h('span', {}, d)))));
 
-// Línea de la estrategia en vista, con la aclaración de C cuando corresponde
+// Línea de la estrategia en vista
 export function enVista(D, extra) {
   const p = state.p, msg = [`Estrategia en vista: ${p}, ${D.props[p].nombre.toLowerCase()}.`];
-  if (p === 'C') msg.push(' Su explotación es la misma que la de B; cambia solo el presupuesto autorizado.');
   if (extra) msg.push(' ' + extra);
   return h('p', { class: 'chico', style: 'display:flex;gap:10px;align-items:center;margin:0 0 var(--e5)' }, ep(p), h('span', {}, ...msg));
 }
@@ -21,12 +20,13 @@ export function horizonte(D, p, { ancho = 520, oscuro = false, alto = 46 } = {})
   const I = D.props[p].ind, x = a => 8 + (a - 2027) / 24 * (ancho - 16), tinta = oscuro ? '#DCE6E8' : T.tinta, c = COLP[p];
   const hitos = [[Math.floor((I.mes_ultimo_aporte - 1) / 12) + 2027, 'último aporte', 'arriba'], [I.prim, 'primera transferencia', 'abajo'], [I.madur, 'maduración', 'arriba']];
   const svg = s('svg', { class: 'horizonte', viewBox: `0 0 ${ancho} ${alto}`, width: ancho, height: alto, role: 'img',
-    'aria-label': `Horizonte de 2027 a 2051 para la estrategia ${p}: último aporte en ${hitos[0][0]}, primera transferencia en ${I.prim}, decisión de crecimiento en 2036, maduración en ${I.madur}, régimen de 2042 a 2051.` });
+    'aria-label': `Horizonte de 2027 a 2051 para la estrategia ${p}: último aporte en ${hitos[0][0]}, primera transferencia en ${I.prim}, decisión de crecimiento en ${p === 'C' ? 'fines de 2027' : 2036}, maduración en ${I.madur}, régimen de 2042 a 2051.` });
   const y = alto / 2;
   svg.append(s('rect', { x: x(2042), y: y - 6, width: x(2051) - x(2042), height: 12, fill: tinta, opacity: oscuro ? .18 : .1 }));
   svg.append(s('line', { x1: x(2027), x2: x(2051), y1: y, y2: y, stroke: tinta, 'stroke-width': 1 }));
-  svg.append(s('line', { x1: x(2036), x2: x(2036), y1: y - 9, y2: y + 9, stroke: tinta, 'stroke-width': 1.5 }));
-  svg.append(s('text', { x: x(2036), y: alto - 2, 'text-anchor': 'middle', fill: tinta, 'font-size': 13 }, '2036'));
+  const aDec = p === 'C' ? 2027.9 : 2036;
+  svg.append(s('line', { x1: x(aDec), x2: x(aDec), y1: y - 9, y2: y + 9, stroke: tinta, 'stroke-width': 1.5 }));
+  if (p !== 'C') svg.append(s('text', { x: x(2036), y: alto - 2, 'text-anchor': 'middle', fill: tinta, 'font-size': 13 }, '2036'));
   svg.append(s('text', { x: x(2027), y: alto - 2, 'text-anchor': 'start', fill: tinta, 'font-size': 13 }, '2027'));
   svg.append(s('text', { x: x(2051), y: alto - 2, 'text-anchor': 'end', fill: tinta, 'font-size': 13 }, '2051'));
   svg.append(s('text', { x: (x(2042) + x(2051)) / 2, y: 12, 'text-anchor': 'middle', fill: tinta, 'font-size': 13 }, 'régimen'));
@@ -35,11 +35,11 @@ export function horizonte(D, p, { ancho = 520, oscuro = false, alto = 46 } = {})
   return svg;
 }
 
-// Series anuales: una línea por estrategia. C replica a B: se dibuja A y la línea de B se rotula «B y C».
+// Series anuales: una línea por estrategia; la elegida va más gruesa.
 export function figSerie(D, { campo, titulo, bajada, fmtV = usd, fmtEje, escala = 1, regimen: reg = true, decision = true, marcas, area = false, ymin, fuente, datosExtra }) {
-  const sel = state.p === 'C' ? 'B' : state.p;
-  const series = ['A', 'B'].map(p => ({ nombre: p === 'A' ? 'A' : 'B y C', corto: p === 'A' ? 'A' : 'B y C', etiqueta: p === 'A' ? 'A' : 'B y C', valores: D.props[p].anual[campo].map(v => v * escala), color: COLP[p], ancho: p === sel ? 3 : 2, area }));
-  return serieTiempo({ titulo, bajada, series, fmtV, fmtEje, regimen: reg, decision, marcas, ymin, fuente: fuente || FUENTE });
+  const sel = state.p;
+  const series = PROPS.map(p => ({ nombre: p, corto: p, etiqueta: p, valores: D.props[p].anual[campo].map(v => v * escala), color: COLP[p], ancho: p === sel ? 3 : 2, area }));
+  return serieTiempo({ titulo, bajada, series, fmtV, fmtEje, regimen: reg, decision: decision ? 'AB' : false, marcas, ymin, fuente: fuente || FUENTE });
 }
 
 // Tabla de control de las tres estrategias, con todas las cifras del modelo

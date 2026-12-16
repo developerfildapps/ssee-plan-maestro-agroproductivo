@@ -2,8 +2,8 @@ import { h, s, fmt, usd, pct, state, ruta, COLP, apertura, bloque, tabla, mas, p
 import { figura, scaleLinear, T, ancho } from '../graf.js';
 import { siguiente } from './comun.js';
 
-const VAR = [['A', 'A', 100000], ['B', 'B', 200000], ['C', 'C', 300000], ['A200', 'A con USD 200.000', 200000]];
-const COLV = { A: COLP.A, B: COLP.B, C: COLP.B, A200: COLP.A };
+const VAR = [['A', 'A', 100000], ['B', 'B', 200000], ['C', 'C', 200000], ['A200', 'A con USD 200.000', 200000]];
+const COLV = { A: COLP.A, B: COLP.B, C: COLP.C, A200: COLP.A };
 const DEC = d => d.startsWith('se ejecuta') ? 'Se ejecuta' : d.startsWith('se posterga') ? 'Se posterga' : 'No se ejecuta';
 const DECL = d => d.startsWith('se posterga') ? 'Se posterga ' + d.slice(12) : DEC(d);
 const DEC_COL = { 'Se ejecuta': '#0B8DA0', 'Se posterga': '#C2872A', 'No se ejecuta': '#B8BEB6' };
@@ -26,14 +26,16 @@ export function render(el, { D }) {
     'Cada estrategia se calculó de nuevo con 23 escenarios adversos. Cada escenario cambia un solo supuesto: la guadua rinde menos, el mercado compra menos, las inversiones cuestan más, aparece un impuesto o un choque imprevisto.'));
   el.append(bloque('leer', 'Cómo leer estos resultados', listaReglada([
     'Los escenarios no son probabilidades. Muestran qué tan lejos puede ir un supuesto antes de que la estrategia deje de cumplir un criterio.',
-    'Plan fijo: la explotación sigue el calendario central pase lo que pase. Plan adaptativo: en 2036, antes de julio y de los primeros pagos de la etapa, la regla de crecimiento decide si ejecuta, posterga o no ejecuta la etapa pecuaria con lo que ya se observó. Si no la ejecuta, se eliminan las obras, rutas de reparto y costos que solo servían a esa etapa; lo ya pagado se conserva.',
+    'Plan fijo: la explotación sigue el calendario central pase lo que pase. Plan adaptativo de A y B: en 2036, antes de julio y de los primeros pagos de la etapa, la regla de crecimiento decide si ejecuta, posterga o no ejecuta la etapa pecuaria con lo que ya se observó. Si no la ejecuta, se eliminan las obras, rutas de reparto y costos que solo servían a esa etapa; lo ya pagado se conserva.',
+    'En C la regla decide a fines de 2027, antes de acondicionar el sitio de granjas y de comprar la primera cerda. Decide ejecutar en los 23 escenarios. Por eso el plan adaptativo de C coincide con su plan fijo.',
     'Que una estrategia sea factible en el modelo no prueba que lo sea en el terreno ni ante Agrocalidad. El modelo verifica su balance de tierra y sus reglas productivas; la ubicación de obras y los permisos se validan aparte.',
     'Los criterios se evalúan por separado. Una estrategia puede quedar dentro del presupuesto y tener VAN económico negativo en el mismo escenario.',
     'Los precios de la caña a USD 6 y USD 5 forman un conjunto aparte, en la página de guadua. No se suman a estos 23.'])));
 
   // ---------------- resumen: plan fijo frente a plan adaptativo
   el.append(bloque('resumen', 'Cuántos escenarios cumple cada estrategia',
-    prosa(`El presupuesto es el criterio que más se rompe. La regla de crecimiento recupera escenarios porque deja de invertir en la etapa pecuaria cuando lo observado no la justifica. A con USD 200.000 cumple todos los criterios en ${R.A200.cumplen_todos} de los 23 escenarios.`),
+    prosa(`El presupuesto es el criterio que más se rompe en A y B. La regla de crecimiento recupera escenarios porque deja de invertir en la etapa pecuaria cuando lo observado no la justifica. A con USD 200.000 cumple todos los criterios en ${R.A200.cumplen_todos} de los 23 escenarios.`,
+      `C queda dentro del presupuesto en los 23 escenarios, con un máximo de ${usd(R.C.ext_max)}. Su criterio más débil es el VAN económico: es positivo en ${R.C.cumplen.van_economico} de 23.`),
     margen(h('p', {}, h('b', {}, 'Es un conteo, no una probabilidad. '), 'Cada escenario pesa lo mismo; no dice qué tan posible es.')),
     pesas(D),
     decisiones(D),
@@ -75,16 +77,18 @@ export function render(el, { D }) {
   // ---------------- riesgos principales
   const lista = [
     ['Guadua', 'Rendimiento, unidad comercial, precio de USD 7 y comprador sin probar.', `Validaciones antes de ampliar la plantación y antes de la planta de preservado. Con caña a USD 5, el VAN económico de A queda en ${usd(precio(D, 'A', 'precio_cana_5').e20)} con la regla de crecimiento.`, 'guadua'],
-    ['Mercado de carnes', 'Participación en el mercado, precio del pollo y compradores de chorizo. No se pueden observar antes de 2036.', `La regla de crecimiento no ejecuta la etapa pecuaria si pierde valor. La regla no la ejecuta en ${noEjec(D, 'A')} escenarios de A, ${noEjec(D, 'B')} de B y ${noEjec(D, 'C')} de C.`, 'estrategias'],
+    ['Mercado de carnes', 'Participación en el mercado, precio del pollo y compradores de chorizo. No se pueden observar antes de 2036.', `La regla de crecimiento no ejecuta la etapa pecuaria de A o B si pierde valor. No la ejecuta en ${noEjec(D, 'A')} escenarios de A y ${noEjec(D, 'B')} de B. C decide en 2027, antes de observar el mercado.`, 'estrategias'],
+    ['Venta de cerdo en pie', 'C vende cerdos en pie de 2029 a 2034, antes de tener camal y chorizo. No hay compradores confirmados ni precios cotizados para esa venta.', 'Validar compradores y precio del cerdo en pie antes de comprar la primera cerda, a fines de 2027.', 'implementacion'],
+    ['Cría bovina en el lote anexado', `El lote anexado de 11 ha no tiene relevamiento de suelos, pendientes ni pasturas. El rodeo pide unos ${fmt(D.props.C.rodeo.jornales[24])} jornales por año en régimen y cubre ${pct(D.props.C.rodeo.auto_37_51, 0)} de la carne vacuna de la casa entre 2037 y 2051.`, 'Relevar el lote y registrar los jornales del rodeo antes de la decisión de fines de 2031 sobre la mejora de pasturas. La variante de C sin cría bovina está entre las alternativas.', 'estrategias'],
     ['Régimen tributario', 'El caso central no incluye impuesto a la renta. Con una renta de 25 %, el VAN económico de las tres estrategias es negativo.', 'Dictamen tributario antes de la primera venta. Es la primera validación del plan.', 'implementacion'],
     ['Faena porcina', 'La tarifa de USD 8 por cerdo es un supuesto del modelo. Las tarifas públicas de camales de la región van de USD 3 por cerdo a USD 13,35 (2,77 % del salario básico unificado).', 'El escenario con USD 13,35 está entre los 23 evaluados. Hay que cotizar con el camal antes de la etapa pecuaria.', 'implementacion'],
-    ['Sitio de granjas y bosque', 'El sitio sur-sudeste tiene bosque. No hay autorización de la Orden ni permiso ambiental.', 'La Orden decide antes de 2036. Sin sitio autorizado no hay etapa pecuaria.', 'predio'],
+    ['Sitio de granjas y bosque', 'El sitio sur-sudeste tiene bosque. No hay autorización de la Orden ni permiso ambiental. El segundo sitio de cerdos de C, de 2039, va junto a las granjas.', 'La Orden decide antes de la primera obra de granjas: a fines de 2027 con C, antes de 2036 con A o B. Sin sitio autorizado no hay granjas.', 'predio'],
     ['Permisos sanitarios', 'Las exenciones de distancia de Agrocalidad para granjas del mismo propietario deben confirmarse por escrito.', 'Consulta a Agrocalidad con la ubicación definida. Los permisos pendientes no son autorizaciones.', 'implementacion'],
     ['Choques imprevistos', 'Pérdida de un mes de pollo, seis meses sin vender cerdo o un año sin tilapia.', 'En los tres choques evaluados las tres estrategias llegan a transferencias sostenidas dentro del horizonte.', 'economia'],
-    ['Costos e inversiones', 'Inversiones 10 % o 20 % más caras, costos 10 % más altos, maíz 20 % más caro, costos fijos nuevos.', 'El respaldo de presupuesto de A con USD 200.000 o de C cubre estos desvíos.', 'estrategias']];
+    ['Costos e inversiones', 'Inversiones 10 % o 20 % más caras, costos 10 % más altos, maíz 20 % más caro, costos fijos nuevos.', 'A con USD 200.000 y C quedan dentro de su presupuesto en los 23 escenarios.', 'estrategias']];
   el.append(bloque('principales', 'Riesgos principales y cómo se manejan',
     h('dl', { class: 'dl-filas riesgos' }, lista.flatMap(([t, q, m, r]) => [h('dt', {}, t), h('dd', {}, h('p', {}, q), h('p', {}, h('b', { style: 'font-family:var(--sans);font-size:var(--t2)' }, 'Manejo. '), m), h('a', { href: ruta(r), class: 'chico' }, 'Ver más'))])),
-    siguiente(['Guadua', 'Sensibilidad de rendimiento y maduración', 'guadua'], ['Implementación', 'Validaciones y calendario', 'implementacion'], ['Estrategias', 'Comparar el respaldo de cada estrategia', 'estrategias'])));
+    siguiente(['Guadua', 'Sensibilidad de rendimiento y maduración', 'guadua'], ['Implementación', 'Validaciones y calendario', 'implementacion'], ['Estrategias', 'Comparar las tres estrategias', 'estrategias'])));
 }
 
 // plan fijo y plan adaptativo por criterio, en pequeños múltiplos por estrategia
@@ -92,7 +96,7 @@ function pesas(D) {
   const E = D.escenarios, R = E.resumen, crit = [...E.criterios.map(c => ({ k: c.k, n: c.n })), { k: 'todos', n: 'Todos los criterios a la vez' }];
   const val = (k, c, fijo) => c === 'todos' ? (fijo ? R[k].plan_fijo_todos : R[k].cumplen_todos) : (fijo ? R[k].plan_fijo[c] : R[k].cumplen[c]);
   const FA = 46, FE = 30;
-  return figura({ titulo: `Con la regla de crecimiento, todas las estrategias cumplen más criterios; A con USD 200.000 llega a ${R.A200.cumplen_todos} de 23 escenarios`,
+  return figura({ titulo: `Con la regla de crecimiento, A y B cumplen más criterios. En C la regla no cambia el plan. A con USD 200.000 llega a ${R.A200.cumplen_todos} de 23 escenarios`,
     bajada: 'Escenarios que cumplen cada criterio, de 23. Círculo vacío: plan fijo. Círculo lleno: plan adaptativo.',
     leyenda: [{ t: 'Plan fijo', color: T.tinta, tipo: 'hueco' }, { t: 'Plan adaptativo', color: T.tinta, tipo: 'punto' }],
     datos: { cols: ['Criterio', ...VAR.flatMap(([, n]) => [n + ', fijo', n + ', adaptativo'])], filas: crit.map(c => [c.n, ...VAR.flatMap(([k]) => [val(k, c.k, true), val(k, c.k, false)])]) },
@@ -120,8 +124,8 @@ function pesas(D) {
 function decisiones(D) {
   const R = D.escenarios.resumen, ks = ['Se ejecuta', 'Se posterga', 'No se ejecuta'];
   const cuenta = (k, d) => Object.entries(R[k].decisiones).filter(([x]) => DEC(x) === d).reduce((s2, [, n]) => s2 + n, 0);
-  return figura({ titulo: 'La regla ejecuta la etapa pecuaria en la mayoría de los escenarios y la frena cuando pierde valor',
-    bajada: 'Decisión de la regla de crecimiento en 2036, en número de escenarios de 23.', alto: 4 * 34 + 16,
+  return figura({ titulo: 'La regla ejecuta las granjas en la mayoría de los escenarios de A y B. En C las ejecuta en los 23',
+    bajada: 'Decisión de la regla de crecimiento, en número de escenarios de 23. A y B deciden en 2036; C decide a fines de 2027.', alto: 4 * 34 + 16,
     leyenda: ks.map(d => ({ t: d, color: DEC_COL[d] })),
     datos: { cols: ['Decisión', ...VAR.map(v => v[1])], filas: ks.map(d => [d, ...VAR.map(([k]) => cuenta(k, d))]) }, fuente: 'Fuente: modelo del proyecto, 23 escenarios adversos.' },
   ({ svg, w, tip }) => {
@@ -166,8 +170,8 @@ function detalle(D, k, eK) {
 function dispersion(D) {
   const E = D.escenarios, L = E.lista;
   const todos = VAR.flatMap(([k]) => [...L.map(e => E.resultados[k][e.k].adaptativa), E.resultados[k].central.adaptativa]);
-  const xmax = 300000, ymin = Math.min(...todos.map(a => a.e20)), ymax = Math.max(...todos.map(a => a.e20));
-  return figura({ titulo: 'Con más presupuesto el capital pedido crece; el VAN económico queda negativo en pocos escenarios de cada estrategia',
+  const xmax = 240000, ymin = Math.min(...todos.map(a => a.e20)), ymax = Math.max(...todos.map(a => a.e20));
+  return figura({ titulo: `Con más presupuesto el capital pedido crece. El VAN económico de C queda negativo en ${L.length - E.resumen.C.cumplen.van_economico} de ${L.length} escenarios`,
     bajada: 'Efectivo externo (horizontal) y VAN económico (vertical) de cada escenario, plan adaptativo, en dólares. Lleno: cumple todos los criterios.',
     datos: { cols: ['Escenario', ...VAR.flatMap(([, n]) => [n + ', efectivo externo', n + ', VAN económico'])], filas: [['Caso central', ...VAR.flatMap(([k]) => [E.resultados[k].central.adaptativa.ext, E.resultados[k].central.adaptativa.e20])], ...L.map(e => [e.nombre, ...VAR.flatMap(([k]) => [E.resultados[k][e.k].adaptativa.ext, E.resultados[k][e.k].adaptativa.e20])])] },
     fuente: 'Fuente: modelo del proyecto, 23 escenarios adversos.', alto: w => w < 760 ? 2 * 250 + 30 : 270 },
@@ -182,7 +186,7 @@ function dispersion(D) {
       svg.append(s('line', { class: 'g-ref', x1: x(tope), x2: x(tope), y1: cy + 24, y2: cy + ph - 24 }));
       const der = x(tope) > cx + pw * .6;
       svg.append(s('text', { class: 'g-et', x: x(tope) + (der ? -5 : 5), y: cy + 34, 'text-anchor': der ? 'end' : 'start' }, `presupuesto ${miles(tope)}`));
-      [0, 100000, 200000, 300000].forEach(v => svg.append(s('text', { class: 'g-et', x: x(v), y: cy + ph - 6, 'text-anchor': v === 0 ? 'start' : v === 300000 ? 'end' : 'middle' }, v ? miles(v) : '0')));
+      [0, 100000, 200000].forEach(v => svg.append(s('text', { class: 'g-et', x: x(v), y: cy + ph - 6, 'text-anchor': v === 0 ? 'start' : 'middle' }, v ? miles(v) : '0')));
       [...L.map(e => ({ e, r: E.resultados[k][e.k] })), { e: { nombre: 'Caso central' }, r: E.resultados[k].central, central: true }].forEach(({ e, r, central }) => {
         const a = r.adaptativa, ok = Object.values(r.criterios).every(Boolean);
         const dot = s('circle', { cx: x(a.ext), cy: y(a.e20), r: central ? 6 : 5, fill: ok ? c : T.papel, stroke: c, 'stroke-width': 1.75, 'fill-opacity': ok ? .85 : 1 });

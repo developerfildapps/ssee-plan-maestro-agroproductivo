@@ -319,7 +319,7 @@ def simular(plan, esc='esperado', pers=None, pm=None, ym=None, tipos=None, costo
             bruta_ = prod['leche'][y] + lp_
             base_ = np.maximum(_s16.LECHE_MES * bruta_ / 12.0 - casa_, 0.0) * meses_
             sm_ = disp_ * base_ / base_.sum() if base_.sum() > 0 else np.zeros(12)
-            cerdos_ = sum((L[a_][y] for a_ in ('CEC', 'CEK') if a_ in L)) * 10.0
+            cerdos_ = sum((L[a_][y] for a_ in ('CEC', 'CEK') if a_ in L)) * 10.0 + float((G.get('granjas_cerdos') or [0.0] * NY)[y])
             s16['disp_mes'][y] = sm_
             s16['leche'][y] = lp_
             s16['queso_kg'][y] = qk_
