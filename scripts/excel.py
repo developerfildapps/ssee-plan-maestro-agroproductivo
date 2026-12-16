@@ -157,7 +157,7 @@ for p in 'ABC':
     celda(ws, f, 1, f'Estrategia {p}', font=fBold); f += 1
     cab(ws, f, ['Obra o actividad', 'Puesta en marcha', 'Costo (USD)', 'Condición', 'Pago'] + [str(a) for a in AN]); f += 1
     for o in sorted(P[p]['obras'], key=lambda o: o['anio']):
-        celda(ws, f, 1, o['n']); celda(ws, f, 2, o['anio'], '0'); celda(ws, f, 3, o['costo'] if o['costo'] else 'en costos comerciales', USD, fIn); celda(ws, f, 4, o['condicion'] or 'Sin condición'); celda(ws, f, 5, o.get('pago') or 'sin ventana mensual')
+        celda(ws, f, 1, o['n']); celda(ws, f, 2, o['anio'], '0'); celda(ws, f, 3, o['costo'] if o['costo'] else 'en costos comerciales', USD, fIn); celda(ws, f, 4, o['condicion'] or 'Sin condición'); celda(ws, f, 5, o.get('pago') or 'sin dato')
         ws.cell(f, 6 + o['anio'] - 2027).fill = gcond if o['condicion'] else gantt; f += 1
     celda(ws, f, 1, 'Total de obras', font=fBold); celda(ws, f, 3, f'=SUM(C{f - len(P[p]["obras"])}:C{f - 1})', USD); f += 1
     for k, x in sorted(P[p]['actividades'].items(), key=lambda kv: kv[1]['inicio']):
@@ -167,6 +167,14 @@ for p in 'ABC':
         for y in range(x['inicio'], 2052): ws.cell(f, 6 + y - 2027).fill = gcond if cond else gantt
         f += 1
     f += 2
+# pagos mensuales de las obras propias de C
+celda(ws, f, 1, 'Estrategia C: pagos mes por mes de las obras del lote anexado, la incubadora y el freezer', font=fBold); f += 1
+cab(ws, f, ['Obra', 'Mes de pago', 'Pago (USD)', 'Fase', 'En uso desde']); f += 1
+f0 = f
+for mes, txt, o, fz in sorted(((x['mes'], x['mes_txt'], o, x) for o in P['C']['obras'] if o.get('fases') for x in o['fases']), key=lambda z: z[0]):
+    celda(ws, f, 1, o['n']); celda(ws, f, 2, txt); celda(ws, f, 3, fz['monto'], USD, fIn); celda(ws, f, 4, fz['fase']); celda(ws, f, 5, o.get('puesta_en_marcha') or str(o['anio'])); f += 1
+celda(ws, f, 1, 'Total', font=fBold); celda(ws, f, 3, f'=SUM(C{f0}:C{f - 1})', USD); f += 1
+celda(ws, f, 1, 'Cada monto se reparte en partes iguales entre sus meses de pago. La subdivisión en potreros se paga en 2034 y se pone en marcha en 2035.', font=fNota); f += 2
 anchos(ws, {'A': 62, 'B': 10, 'C': 14, 'D': 50, 'E': 26}); [anchos(ws, {CL(c): 5.5}) for c in range(6, 31)]; ws.freeze_panes = 'F4'
 
 # ---------------- Actividades
@@ -211,7 +219,7 @@ for p in 'ABC':
 anchos(ws, {'A': 36, 'B': 24, 'C': 14, 'D': 12, 'E': 12, 'F': 14, 'G': 10, 'H': 10, 'I': 16})
 
 # ---------------- Escenarios
-ws = hoja('Escenarios', 'Los 23 escenarios adversos', 'Plan adaptativo: en A y B la regla de crecimiento decide antes de julio de 2036; en C decide a fines de 2027. Los escenarios no son probabilidades.')
+ws = hoja('Escenarios', 'Los 23 escenarios adversos', 'Plan adaptativo: en A y B la regla de crecimiento decide antes de julio de 2036 con lo observable a esa fecha; en C decide a fines de 2027 y solo conoce el régimen tributario y las validaciones de 2027. Los escenarios no son probabilidades.')
 VAR = [('A', 'A'), ('B', 'B'), ('C', 'C'), ('A200', 'A con USD 200.000')]
 cab(ws, 4, ['Escenario', 'Grupo', 'Observable antes de 2036'] + [f'{n} · {t}' for _, n in VAR for t in ('Decisión de la regla', 'Efectivo externo', 'VAN económico', 'Transferencia de régimen', 'Cobertura', 'Cumple todo')])
 E = D['escenarios']; fl = [{'k': 'central', 'nombre': 'Caso central', 'grupo_n': '', 'observable': True}] + E['lista']
@@ -267,9 +275,10 @@ anchos(ws, {'A': 5, 'B': 30, 'C': 10, 'D': 26, 'E': 7, 'F': 40, 'G': 40, 'H': 36
 ws = hoja('Riesgos', 'Matriz de riesgos', 'Riesgos principales, escenarios que los representan y manejo previsto.')
 cab(ws, 4, ['Riesgo', 'Descripción', 'Escenarios relacionados', 'Manejo', 'Validación'])
 RI = [('Guadua', 'Rendimiento, unidad comercial, precio de USD 7 y comprador sin probar.', 'Maduración lenta; 80 % y 73 % del rendimiento; doble de jornales', 'Validaciones antes de ampliar la plantación y antes de la planta de preservado.', '2, 3, 4, 5'),
+      *([('Caña barata con C', 'Con la caña a USD 5 y maduración prudente o 80 % del rendimiento, C necesita hasta USD ' + format(round(max(x['adaptativa']['ext'] for x in D['guadua']['precios']['filas'] if x['variante'] == 'C')), ',').replace(',', '.') + ' de efectivo externo, más que su presupuesto. C decide a fines de 2027, antes de conocer esos precios.', 'Caña a USD 5 con maduración prudente; caña a USD 5 con 80 % del rendimiento', 'Validar unidad comercial, precio, comprador y rendimiento de la caña antes de la planta de preservado.', '2, 4, 5')] if any(x['variante'] == 'C' and x['adaptativa']['ext'] > P['C']['tope'] + 0.5 for x in D['guadua']['precios']['filas']) else []),
       ('Mercado de carnes', 'Participación, precio del pollo y compradores de chorizo, no observables antes de 2036.', 'Participación 70 % y 85 %; tiendas al 80 %; pollo 90 % y 95 %; sin mayoristas de chorizo', 'Regla de crecimiento condicionado en 2036 para A y B. C decide en 2027, antes de observar el mercado.', '10'),
       ('Venta de cerdo en pie', 'C vende cerdos en pie de 2029 a 2034 sin compradores confirmados ni precios cotizados.', 'No modelado como escenario', 'Validar compradores y precio antes de la primera cerda.', '11'),
-      ('Cría bovina en el lote anexado', 'Lote sin relevamiento; jornales del rodeo y consumo de carne sin registrar.', 'Alternativas de C sin cría bovina y con rodeo chico', 'Relevamiento y registro antes de la decisión de fines de 2031 sobre las pasturas.', '13, 14, 15, 16'),
+      ('Cría bovina en el lote anexado', 'Lote sin relevamiento; jornales del rodeo y consumo de carne sin registrar.', 'Alternativas de C sin cría bovina y con rodeo chico', 'Relevamiento en el primer semestre de 2027, antes de las obras de 2028; registros antes de la decisión de fines de 2031 sobre las pasturas.', '13, 14, 15, 16'),
       ('Régimen tributario', 'El caso central no incluye impuesto a la renta.', 'Impuesto a la renta de 25 % (condicional)', 'Dictamen tributario antes de la primera venta.', '1'),
       ('Faena porcina', 'Tarifa de USD 8 por cerdo supuesta, sin cotización.', 'Faena a USD 13,35 por cerdo', 'Cotización con el camal antes de la etapa pecuaria.', '9'),
       ('Sitio de granjas y bosque', 'El sitio sur-sudeste tiene bosque, sin autorización de la Orden ni permiso ambiental.', 'No modelado como escenario', 'Decisión de la Orden antes de la primera obra de granjas: fines de 2027 con C, antes de 2036 con A o B.', '7'),

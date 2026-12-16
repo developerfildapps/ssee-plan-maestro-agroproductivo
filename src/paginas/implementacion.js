@@ -21,12 +21,25 @@ const ETAPAS_C = [
 const etapasDe = p => p === 'C' ? ETAPAS_C : ETAPAS;
 
 const ETQ_ETAPA = { 'Antes de comenzar': 'Al comenzar', 'Antes de ampliar la plantación de guadua': 'Ampliar la guadua', 'Antes de construir la planta de preservado': 'Planta de preservado', 'Antes de las obras de agua': 'Obras de agua', 'Antes de la etapa pecuaria': 'Etapa pecuaria',
-  'Antes de la primera venta en pie': 'Venta en pie', 'Antes de la primera cerda': 'Primera cerda', 'Antes de mejorar las pasturas': 'Pasturas', 'Antes del primer servicio': 'Primer servicio' };
-// "julio a octubre de 2036" → [año + mes inicial, año + mes final], en fracción de año
-function ventanaPago(txt) {
+  'Antes de la primera venta en pie': 'Venta en pie', 'Antes de la primera cerda': 'Primera cerda', 'Antes de mejorar las pasturas': 'Pasturas', 'Antes del primer servicio': 'Primer servicio',
+  'Antes de las obras del lote anexado': 'Lote anexado' };
+// "julio a octubre de 2036" → [año + mes inicial, año + mes final], en fracción de año.
+// Las obras de C traen sus fases con el mes de cada pago, contado desde enero de 2027.
+function ventanaPago(txt, fases) {
+  if (fases && fases.length) { const ms = fases.map(f => f.mes); return [2027 + Math.min(...ms) / 12, 2027 + (Math.max(...ms) + 1) / 12]; }
   const m = /^(\w+) a (\w+) de (\d{4})$/.exec(txt || ''); if (!m) return null;
   const i = MESES.indexOf(m[1]), f = MESES.indexOf(m[2]), y = +m[3]; if (i < 0 || f < 0) return null;
   return [y + i / 12, y + (f + 1) / 12];
+}
+
+// obras de C con fases: un renglón por mes de pago
+function pagosC(PR) {
+  const filas = PR.obras.filter(o => o.fases).flatMap(o => o.fases.map(f => [f.mes, f.mes_txt, o.n, f.fase, usd(f.monto), o.puesta_en_marcha || String(o.anio)])).sort((a, b) => a[0] - b[0]).map(r => r.slice(1));
+  return mas('Ver los pagos de C mes por mes', tabla([{ t: 'Mes' }, { t: 'Obra' }, { t: 'Fase' }, { t: 'Pago', n: 1 }, { t: 'En uso desde' }], filas, { caption: 'Pagos mensuales de las obras del lote anexado, la incubadora y el freezer de C' }));
+}
+function notaPagosC(PR) {
+  const o = k => PR.obras.find(x => x.k === k) || {};
+  return `Las obras de C se pagan en los meses en que se ejecutan, en partes iguales por mes. El sitio de granjas se paga de enero a marzo del año en que se pone en marcha, después de la regla de fines de 2027. Las obras del lote anexado se pagan después del relevamiento de 2027: el bebedero en ${o('BOVagu').pago}, el alambrado en ${o('BOVcer').pago} y las tranqueras en ${o('BOVtra').pago}. La subdivisión en potreros se paga en ${o('BOVdiv').pago}, antes del pastoreo rotativo de enero de 2035: la caja la registra en 2034 y el año de puesta en marcha es 2035.`;
 }
 
 export function render(el, { D }) {
@@ -41,11 +54,11 @@ export function render(el, { D }) {
       : 'Seis etapas de 2027 a 2051. La etapa pecuaria depende de la decisión de 2036: si la regla no la aprueba, el plan sigue con las actividades de las etapas anteriores.'),
     resumenEtapas(D, p),
     p === 'C' ? h('ol', { class: 'pasos' },
-      h('li', {}, h('b', {}, '2027. Comienzo y decisión.'), h('span', {}, 'Régimen tributario, inventario del guadual y registro del rodeo inicial: dos vacas Cebú con sus crías en el lote anexado. Cultivos, huerta, café, apicultura y núcleo de aves para la casa. Primeras obras del núcleo. A fines de 2027 la Orden aplica la regla de C: sitio de granjas autorizado, permisos sanitarios, presupuesto y valor.')),
-      h('li', {}, h('b', {}, '2028 a 2031. Plantación, agua y granjas.'), h('span', {}, 'Plantación de 17,5 ha de guadua, cacao con riego, albarrada y nuevos pozos. Sitio de granjas en dos etapas, 2028 y 2030. Primera cerda en abril de 2028 y venta de cerdos en pie desde 2029. Cerco, tranqueras y bebedero del lote anexado. C transfiere desde 2031.')),
-      h('li', {}, h('b', {}, '2032 a 2034. Cosecha y preservado.'), h('span', {}, 'Cosecha de prueba y acuerdo de compra antes de construir la planta de preservado. Cisterna de techos, reservorio y corral bovino. Primera siembra de pastura mejorada en 2032, si la decisión de fines de 2031 la aprueba.')),
-      h('li', {}, h('b', {}, '2035 a 2038. Camal, chorizo y pollos.'), h('span', {}, 'Faena porcina en camal desde 2035. Chorizo, pollos parrilleros, sala de despiece, planta de balanceado y local en Jipijapa desde 2036. Tilapia en el bajo. Segunda siembra de pastura y potreros en 2035.')),
-      h('li', {}, h('b', {}, '2039 a 2041. Segundo sitio de cerdos.'), h('span', {}, 'Obra en 2039, junto a los galpones. Las madres pasan de unas 6 a unas 18.')),
+      h('li', {}, h('b', {}, '2027. Comienzo y decisión.'), h('span', {}, 'Régimen tributario, inventario del guadual y registro del rodeo inicial: dos vacas Cebú con sus crías en el lote anexado. En el primer semestre, relevamiento del lote: superficie aprovechable, agua, pastoreo, capacidad de carga y estado del alambrado perimetral. Cultivos, huerta, café, apicultura y núcleo de aves para la casa. Primeras obras del núcleo. A fines de 2027 la Orden aplica la regla de C con lo que se sabe en ese momento: sitio de granjas autorizado, permisos sanitarios, régimen tributario, presupuesto y valor.')),
+      h('li', {}, h('b', {}, '2028 a 2031. Plantación, agua y granjas.'), h('span', {}, 'Plantación de 17,5 ha de guadua, cacao con riego, albarrada y nuevos pozos. Sitio de granjas en dos etapas, 2028 y 2030. Primera cerda en abril de 2028 y venta de cerdos en pie desde 2029. Bebedero, reparación del alambrado perimetral existente y tranqueras del lote anexado en 2028, después del relevamiento. C transfiere desde 2031.')),
+      h('li', {}, h('b', {}, '2032 a 2034. Cosecha y preservado.'), h('span', {}, 'Cosecha de prueba y acuerdo de compra antes de construir la planta de preservado. Cisterna de techos y reservorio. Primera siembra de pastura mejorada en enero y febrero de 2032, si la decisión de fines de 2031 la aprueba. Corral bovino en 2034 y potreros con cerca eléctrica a fines de 2034.')),
+      h('li', {}, h('b', {}, '2035 a 2038. Camal, chorizo y pollos.'), h('span', {}, 'Faena porcina en camal desde 2035. Chorizo, pollos parrilleros, sala de despiece, planta de balanceado y local en Jipijapa desde 2036. Tilapia en el bajo. Segunda siembra de pastura y pastoreo rotativo en potreros desde 2035.')),
+      h('li', {}, h('b', {}, '2039 a 2041. Segundo sitio de cerdos.'), h('span', {}, 'Obra del sitio en 2039 y corrales en 2040, junto a los galpones. Las madres pasan de unas 6 a unas 18 desde 2040.')),
       h('li', {}, h('b', {}, '2042 a 2051. Régimen.'), h('span', {}, 'Todas las actividades en marcha. Transferencias estables y reposición de equipos con el fondo propio.')))
     : h('ol', { class: 'pasos' },
       h('li', {}, h('b', {}, '2027. Antes de comenzar.'), h('span', {}, 'Régimen tributario e inventario del guadual existente. Maíz, arroz, maní, plátano, huerta, café, apicultura y gallinero. Primeras obras del núcleo: bodega, molino, riego y vivero.')),
@@ -75,8 +88,9 @@ export function render(el, { D }) {
     prosa(`Cada actividad, desde que empieza hasta 2051, con su crecimiento biológico. Cada obra, con la ventana en que se paga y el año en que se pone en marcha. Lo condicionado a ${reglaTxt(p)} lleva borde punteado.`),
     gantt(D, p),
     mas('Ver las obras como tabla', tabla([{ t: 'Puesta en marcha', n: 1 }, { t: 'Obra' }, { t: 'Pago' }, { t: 'Costo', n: 1 }, { t: 'Vida útil', n: 1 }, { t: 'Condición' }],
-      PR.obras.slice().sort((a, b) => a.anio - b.anio).map(o => [String(o.anio), o.n, o.pago || 'Sin ventana mensual', o.costo ? usd(o.costo) : 'Ver nota', o.vida ? o.vida + ' años' : '', o.condicion || 'Sin condición']), { caption: `Obras e instalaciones, estrategia ${p}` })),
-    h('p', { class: 'chico' }, p === 'C' ? 'Desde 2028, cada obra se paga en la estación seca anterior a su puesta en marcha; las de 2027 se pagan durante 2027. El sitio de granjas empieza a pagarse en julio de 2027: la regla de C decide antes. Las obras del lote anexado y la incubadora se cuentan como inversión de su actividad en el año de puesta en marcha, sin ventana mensual propia.'
+      PR.obras.slice().sort((a, b) => a.anio - b.anio).map(o => [String(o.anio), o.n, o.pago || 'Sin dato', o.costo ? usd(o.costo) : 'Ver nota', o.vida ? o.vida + ' años' : '', o.condicion || 'Sin condición']), { caption: `Obras e instalaciones, estrategia ${p}` })),
+ p === 'C' ? pagosC(PR) : null,
+    h('p', { class: 'chico' }, p === 'C' ? notaPagosC(PR)
       : 'Desde 2028, cada obra se paga en la estación seca anterior a su puesta en marcha; las de 2027 se pagan durante 2027. Las obras de la etapa pecuaria empiezan a pagarse en julio de 2036: la decisión de crecimiento se toma antes.'),
     h('p', { class: 'chico' }, 'Los locales de venta no tienen un costo de obra propio en el modelo: su alquiler, equipamiento y personal están en los costos comerciales. Las inversiones de cada actividad (plantas, animales, equipos menores) se cuentan en su ficha.')));
 
@@ -162,13 +176,13 @@ function gantt(D, p) {
       hit.addEventListener('mousemove', () => tip.mostrar(`<b>${AD[k].n}</b>Desde ${xA.inicio}.${cv.length ? ` Plena producción desde ${plena}.` : ''}${cond ? ` Condicionada a ${reglaTxt(p)}.` : ''}`, x(xA.inicio), y)); hit.addEventListener('mouseleave', () => tip.ocultar()); svg.append(hit); });
     svg.append(s('line', { x1: 0, x2: w, y1: yObras - 26, y2: yObras - 26, stroke: T.tinta3 }));
     svg.append(s('text', { x: 0, y: yObras - 8, 'font-size': 13, 'font-weight': 600, fill: T.tinta }, 'Obras e instalaciones'));
-    obras.forEach((o, i) => { const y = yObras + i * fh + (angosto ? 14 : 0), cond = !!o.condicion, v = ventanaPago(o.pago);
+    obras.forEach((o, i) => { const y = yObras + i * fh + (angosto ? 14 : 0), cond = !!o.condicion, v = ventanaPago(o.pago, o.fases);
       svg.append(s('text', { x: 0, y: angosto ? y - 3 : y + 13, 'font-size': 13, fill: T.tinta2 }, (OBRA_CORTA[o.k] || o.n) + (cond && angosto ? ', condicionada' : '')));
       if (v) svg.append(s('rect', { x: x(v[0]), y: y + 5, width: Math.max(3, x(v[1]) - x(v[0])), height: 9, fill: T.sale }));
-      const xm = x(o.anio), d = `M${xm},${y + 3} L${xm + 6},${y + 9.5} L${xm},${y + 16} L${xm - 6},${y + 9.5} Z`;
+      const xm = x(o.puesta_mes != null ? 2027 + o.puesta_mes / 12 : o.anio), d = `M${xm},${y + 3} L${xm + 6},${y + 9.5} L${xm},${y + 16} L${xm - 6},${y + 9.5} Z`;
       svg.append(s('path', { d, fill: cond ? T.blanco : T.tinta, stroke: cond ? T.cond : T.tinta, 'stroke-width': 1.5, 'stroke-dasharray': cond ? '3 2' : null }));
       const hit = s('rect', { class: 'g-hit', x: 0, y, width: w, height: fh });
-      hit.addEventListener('mousemove', () => tip.mostrar(`<b>${o.n}</b>Pago: ${o.pago || 'sin dato'}. En marcha desde ${o.anio}.${o.costo ? ' ' + usd(o.costo) + '.' : ''}${cond ? ' Condición: ' + o.condicion + '.' : ''}`, xm, y)); hit.addEventListener('mouseleave', () => tip.ocultar()); svg.append(hit); });
+      hit.addEventListener('mousemove', () => tip.mostrar(`<b>${o.n}</b>Pago: ${o.pago || 'sin dato'}. En marcha desde ${o.puesta_en_marcha || o.anio}.${o.costo ? ' ' + usd(o.costo) + '.' : ''}${cond ? ' Condición: ' + o.condicion + '.' : ''}`, xm, y)); hit.addEventListener('mouseleave', () => tip.ocultar()); svg.append(hit); });
     // hitos de la estrategia
     [[I.prim, 'primera transferencia'], [I.madur, 'maduración']].forEach(([a, t], j) => { const xx = x(a + .5);
       svg.append(s('line', { x1: xx, x2: xx, y1: 24, y2: H, stroke: COLP[p], 'stroke-width': 1.5, 'stroke-dasharray': '2 3' }));

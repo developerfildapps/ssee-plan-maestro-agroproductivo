@@ -12,10 +12,6 @@ def escenario82(nombre, bosque):
     pl = 1.1 if pr else 1.3
     pg = pl * LB
     gan = (3.5 * 180 + 1.65 * 180 + 1.5 * 400) * pg
-    for a, r in RET.items():
-        A[a]['out'] = dict(leche=18980, ganado=gan)
-        A[r]['out'] = dict(leche=18980, ganado=gan)
-        A[r]['inv'] = 4000 + 10 * (120 + 180 * pg)
     pb = com(0.75, 0.9)
     A['POC']['cost'] = 103 * pb + fc * (136 * P_SOYA + 22.6 * P_NUC + 15 + 5)
     pp = com(1.8, 2.0) + 5.85

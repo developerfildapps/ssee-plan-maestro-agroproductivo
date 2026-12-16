@@ -85,7 +85,7 @@ def agua_prod(pers_y, seco=False):
     if seco:
         return (p1s + nb * p2s - com, nb)
     return (G['pozo_m3h'] * G['pozo_horas'] * 30 + nb * G['pozo2_m3d'] * 30 - com, nb)
-IND_ESP = {'QUE', 'CHP', 'CHL', 'CHC', 'CHA', 'MAN', 'PRE'}
+IND_ESP = {'CHP', 'CHL', 'CHC', 'CHA', 'MAN', 'PRE'}
 
 def cap_hundido(f=1.0):
     return (G['sunk_pers'] * G['sunk_frac'] + G['obra_pers'] * G['obra_frac']) * G['jor_anio'] / 12.0 * f
@@ -140,15 +140,12 @@ def simular(plan, esc='esperado', pers=None, pm=None, ym=None, tipos=None, costo
     D14 = G.get('destino14')
     mer = {p: np.zeros(NY) for p in PK}
     usoi = {p: np.zeros(NY) for p in PK}
-    d14 = dict(que_L=np.zeros(NY), que_queso=np.zeros(NY), que_cost=np.zeros(NY), que_jor=np.zeros(NY), que_agua=np.zeros(NY), red={p: np.zeros(NY) for p in PK}, dev={p: np.zeros(NY) for p in PK}, red_cost={}, red_jor={}, acond={p: np.zeros(NY) for p in PK})
+    d14 = dict(red={p: np.zeros(NY) for p in PK}, dev={p: np.zeros(NY) for p in PK}, red_cost={}, red_jor={}, acond={p: np.zeros(NY) for p in PK})
     jm = np.zeros((NY, 12))
     jm_esp = np.zeros((NY, 12))
     med27 = medio27(plan)
     AG16 = G.get('agricola')
-    S16 = G.get('suero')
-    s16_desde = [None]
     ag16 = {p: dict(casa=np.zeros((NY, 12)), venta=np.zeros((NY, 12)), perdida=np.zeros((NY, 12)), dem=np.zeros((NY, 12))) for p in PK if PROD[p].get('cosecha') is not None}
-    s16 = dict(leche=np.zeros(NY), queso_kg=np.zeros(NY), generado=np.zeros(NY), perdida=np.zeros(NY), disponible=np.zeros(NY), usado=np.zeros(NY), no_usado=np.zeros(NY), mes=np.zeros((NY, 12)), disp_mes=np.zeros((NY, 12)), uso={}, dmaiz=np.zeros(NY), dresto=np.zeros(NY), ahorro=np.zeros(NY), costo=np.zeros(NY), jornales=np.zeros(NY), inversion=np.zeros(NY), cerdos=np.zeros(NY), dias=np.zeros(NY))
     ps_ = G.get('poc_sec')
     bsec = secciones_poc(b['POC']) if ps_ and 'POC' in b else None
     CM = COM17
@@ -290,74 +287,6 @@ def simular(plan, esc='esperado', pers=None, pm=None, ym=None, tipos=None, costo
                     jm[y] -= u * A[a_]['jor'] * A[a_]['mes']
                     d14['red_cost'].setdefault(a_, np.zeros(NY))[y] -= u * A[a_]['cost'] * costo_m
                     d14['red_jor'].setdefault(a_, np.zeros(NY))[y] -= u * A[a_]['jor']
-            if 'QUE' in A and L['QUE'][y] > 0 and (not (y == 0 and 'QUE' in med27)):
-                sob = prod['leche'][y] - PROD['leche']['dem'] * pe[y]
-                if sob > 1e-09:
-                    kq = -A['QUE']['out']['leche']
-                    ex = min(sob, D14['holgura_que'] * L['QUE'][y] * kq)
-                    u = ex / kq
-                    prod['leche'][y] -= ex
-                    prod['queso'][y] += u * A['QUE']['out']['queso']
-                    cost += u * A['QUE']['cost'] * costo_m
-                    jm[y] += u * A['QUE']['jor'] * A['QUE']['mes']
-                    R['agua_dem'][y] += u * A['QUE'].get('agua', 0.0)
-                    d14['que_L'][y] = ex
-                    d14['que_queso'][y] = u * A['QUE']['out']['queso']
-                    d14['que_cost'][y] = u * A['QUE']['cost'] * costo_m
-                    d14['que_jor'][y] = u * A['QUE']['jor']
-                    d14['que_agua'][y] = u * A['QUE'].get('agua', 0.0)
-        if S16 and 'QUE' in qact:
-            import suero as _s16
-            lp_ = qact['QUE'] * -A['QUE']['out']['leche'] + d14['que_L'][y]
-            qk_ = (qact['QUE'] * A['QUE']['out']['queso'] + d14['que_queso'][y]) / 2.20462
-            gen_ = max(lp_ - qk_, 0.0)
-            per_ = gen_ * _s16.LOG['perdida']
-            disp_ = gen_ - per_
-            vac_ = G['demo']['mes_vacaciones'] if G.get('demo') else 12
-            casa_ = PROD['leche']['dem'] * pe[y] / 11.0 * np.array([0.0 if m == vac_ - 1 else 1.0 for m in range(12)])
-            meses_ = np.ones(12) if not (y == 0 and 'QUE' in med27) else np.array([0.0] * 6 + [1.0] * 6)
-            bruta_ = prod['leche'][y] + lp_
-            base_ = np.maximum(_s16.LECHE_MES * bruta_ / 12.0 - casa_, 0.0) * meses_
-            sm_ = disp_ * base_ / base_.sum() if base_.sum() > 0 else np.zeros(12)
-            cerdos_ = sum((L[a_][y] for a_ in ('CEC', 'CEK') if a_ in L)) * 10.0 + float((G.get('granjas_cerdos') or [0.0] * NY)[y])
-            s16['disp_mes'][y] = sm_
-            s16['leche'][y] = lp_
-            s16['queso_kg'][y] = qk_
-            s16['generado'][y] = gen_
-            s16['perdida'][y] = per_
-            s16['disponible'][y] = disp_
-            s16['cerdos'][y] = cerdos_
-            if disp_ > 1e-06 and cerdos_ > 0:
-                asg_ = _s16.asignar(sm_, cerdos_, S16['curvas'], S16['f'])
-                dias_ = float((asg_['usado'] > 1e-09).sum()) * 30.4
-                fijo_ = dias_ * (_s16.LOG['usd_dia'] + _s16.LOG['km_dia'] * S16['usd_km'])
-                jor_ = dias_ * _s16.LOG['jor_dia']
-                if asg_['ahorro'].sum() * costo_m - fijo_ * costo_m - jor_ * G['jornal'] > 0:
-                    maizu -= asg_['dmaiz'].sum() * 1.0
-                    cost -= asg_['dresto'].sum() * costo_m
-                    cost += fijo_ * costo_m
-                    jm[y] += jor_ * (asg_['usado'] > 1e-09) / max((asg_['usado'] > 1e-09).sum(), 1)
-                    if s16_desde[0] is None:
-                        s16_desde[0] = y
-                    if (y - s16_desde[0]) % _s16.LOG['vida'] == 0:
-                        iv_ = sum(_s16.LOG['inv'].values())
-                        R['inversion'][y] += iv_
-                        s16['inversion'][y] = iv_
-                    s16['usado'][y] = asg_['usado'].sum()
-                    s16['no_usado'][y] = asg_['no_usado'].sum()
-                    s16['mes'][y] = asg_['usado']
-                    for c_, v_ in asg_['uso'].items():
-                        s16['uso'].setdefault(c_, np.zeros((NY, 12)))[y] = v_
-                    s16['dmaiz'][y] = asg_['dmaiz'].sum()
-                    s16['dresto'][y] = asg_['dresto'].sum()
-                    s16['ahorro'][y] = asg_['ahorro'].sum() * costo_m
-                    s16['costo'][y] = fijo_ * costo_m
-                    s16['jornales'][y] = jor_
-                    s16['dias'][y] = dias_
-                else:
-                    s16['no_usado'][y] = disp_
-            else:
-                s16['no_usado'][y] = disp_
         if CM:
             rest_ = {}
             for p in PK:
@@ -543,7 +472,7 @@ def simular(plan, esc='esperado', pers=None, pm=None, ym=None, tipos=None, costo
     df = 1 / (1 + G['tasa']) ** np.arange(1, NY + 1)
     K = dict(van_aporte=float((R['aporte'] * df).sum()), van_unidad=float((R['caja_unidad'] * df).sum()), van_econ=float((R['economico'] * df).sum()), van_aporte10=float((R['aporte'][:10] * df[:10]).sum()), van_unidad10=float((R['caja_unidad'][:10] * df[:10]).sum()), van_econ10=float((R['economico'][:10] * df[:10]).sum()), inv_inicial=float(R['inversion'][0]), inv_2a=float(R['inversion'][:2].sum()), inv_10a=float((R['inversion'][:10] + R['reposicion'][:10]).sum()), max_capital=float(-min(0.0, R['acum_aporte'].min())), max_capital_unidad=float(-min(0.0, R['acum_unidad'].min())), anio_caja_pos=int(next((y for y in range(NY) if R['aporte'][y] > 0), -1) + 1), anio_recupero=int(next((y for y in range(NY) if R['acum_aporte'][y] > 0), -1) + 1), anio_unidad_pos=int(next((y for y in range(NY) if R['caja_unidad'][y] > 0 and y > 0), -1) + 1), operativo5=float(R['operativo'][4]), operativo10=float(R['operativo'][9]), aporte5=float(R['aporte'][4]), aporte10=float(R['aporte'][9]), ventas5=float(R['ventas'][4]), ventas10=float(R['ventas'][9]), evitado5=float(R['evitado'][4]), evitado10=float(R['evitado'][9]), cobertura5=float(R['cobertura'][4]), cobertura10=float(R['cobertura'][9]), cob_alim5=float(R['cob_alim'][4]), cob_alim10=float(R['cob_alim'][9]), puestos5=float(R['jornales'][4] / G['jor_anio']), puestos10=float(R['jornales'][9] / G['jor_anio']), jor_contr5=float(R['jor_contratados'][4]), jor_contr10=float(R['jor_contratados'][9]), jor_obra10=float(R['jor_obra'][9]), jor_obra_max=float(R['jor_obra'].max()), coord10=float(R['coord'][9]), patrimonio10=float(R['patrimonio'][9]), patrimonio20=float(R['patrimonio'][19]), agua_ok=bool(np.all(R['agua_dem'] <= R['agua_disp'] + 1e-06)), n_act=int(len(set((FAM[a] for a in AK if L[a][-1] > 1e-06)))))
     if detalle:
-        out_ = dict(R=R, K=K, L=L, prod=prod, auto=auto, v1=v1, v2=v2, desp=desp, jm=jm, jm_esp=jm_esp, pers=pers, mer=mer, uso=usoi, d14=d14, ag16=ag16, s16=s16)
+        out_ = dict(R=R, K=K, L=L, prod=prod, auto=auto, v1=v1, v2=v2, desp=desp, jm=jm, jm_esp=jm_esp, pers=pers, mer=mer, uso=usoi, d14=d14, ag16=ag16)
         if CM:
             out_.update(ing=ingp, com=com, com_estado=cst)
         return out_
@@ -1099,7 +1028,7 @@ def optimizar(modelo, esc='esperado', pers=None, verbose=False):
     if verbose:
         print(res.message, 'obj', -res.fun)
     return plan
-Q1_27 = ('VAS', 'VAB', 'VAK', 'VASr', 'VAKr', 'CAF', 'MIE', 'HUE', 'VIV', 'BEN', 'EXT', 'RIE', 'FRU', 'PLA', 'GUR', 'GUL', 'GUB', 'ARR', 'TOS', 'MZP', 'MZB', 'LEG', 'MNI', 'MAN', 'GAP', 'MOL')
+Q1_27 = ('CAF', 'MIE', 'HUE', 'VIV', 'BEN', 'EXT', 'RIE', 'FRU', 'PLA', 'GUR', 'GUL', 'GUB', 'ARR', 'TOS', 'MZP', 'MZB', 'LEG', 'MNI', 'MAN', 'GAP', 'MOL')
 Q2_27 = ('SIT', 'CAM', 'MOL2', 'BOD', 'SALm', 'CEC', 'PD', 'PD2', 'PIL', 'PV')
 
 def inv27(plan, b):
@@ -1129,7 +1058,7 @@ def inv27(plan, b):
         out.append(((0, 1, 2), ex['inv'][0]))
     return out
 CAL_REAL = dict(sep_nov=(-4, -3, -2), jul_oct=(-6, -5, -4, -3), jun_oct=(-7, -6, -5, -4, -3), jul_sep=(-6, -5, -4), nov_dic=(-2, -1), oct_nov=(-3, -2), q1=(0, 1, 2))
-CAL_TIPO = dict(POC='sep_nov', MAN='sep_nov', TOS='sep_nov', SALm='sep_nov', BOD='sep_nov', MOL='sep_nov', BEN='sep_nov', EXT='sep_nov', VIV='sep_nov', RIE='sep_nov', SIT='jul_oct', SIT2='jul_oct', CAM='jul_oct', PIL='jul_oct', SALA='jul_oct', MOL2='jul_oct', LAC='sep_nov', QUE='sep_nov', PRES='sep_nov', PRE='sep_nov', CHP='oct_nov', CHL='oct_nov', CHC='oct_nov', CHA='oct_nov', TIL='jun_oct')
+CAL_TIPO = dict(POC='sep_nov', MAN='sep_nov', TOS='sep_nov', SALm='sep_nov', BOD='sep_nov', MOL='sep_nov', BEN='sep_nov', EXT='sep_nov', VIV='sep_nov', RIE='sep_nov', SIT='jul_oct', SIT2='jul_oct', CAM='jul_oct', PIL='jul_oct', SALA='jul_oct', MOL2='jul_oct', PRES='sep_nov', PRE='sep_nov', CHP='oct_nov', CHL='oct_nov', CHC='oct_nov', CHA='oct_nov', TIL='jun_oct')
 
 def invreal(plan, b, y, R):
     out = []
@@ -1139,6 +1068,16 @@ def invreal(plan, b, y, R):
         if a == 'POC' and G.get('poc_sec'):
             v += (secciones_poc(b[a])[y] - b[a][y]) * G['poc_sec']['m2_lote'] * G['poc_sec']['cg']
         if v <= 0:
+            continue
+        gc_ = (G.get('granjas_cal') or {}).get((a, y))
+        if gc_:
+            usado_ = 0.0
+            for meses_, w_, _ in gc_:
+                out.append((meses_, w_))
+                usado_ += w_
+            if v - usado_ > 0.01:
+                out.append((CAL_REAL[CAL_TIPO.get(a, 'q1')], v - usado_))
+            tot += v
             continue
         out.append((CAL_REAL[CAL_TIPO.get(a, 'q1')], v))
         tot += v

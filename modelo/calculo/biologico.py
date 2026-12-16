@@ -1,23 +1,8 @@
 import os
 ND = 10
-VA = ['VAB', 'VAK', 'VAS', 'VAF']
-VR = ['VABr', 'VAKr', 'VASr', 'VAFr']
-G_RET = 0.165
 
 def nivel(b, a, y):
     return sum((b.get(a) or [0.0] * ND)[:y + 1])
-
-def vacas_ok(pl, tol=1e-06):
-    b = pl['b']
-    malos = []
-    for y in range(ND):
-        ret = sum(((b.get(r) or [0.0] * ND)[y] for r in VR))
-        tope = 0.2 if y == 0 else 0.0
-        if y >= 3:
-            tope += G_RET * sum((nivel(b, a, y - 3) for a in VA + VR))
-        if ret > tope + tol:
-            malos.append((2027 + y, round(ret, 3), round(tope, 3)))
-    return malos
 
 def cerdas_ok(pl, tol=1e-06):
     b = pl['b']
@@ -28,28 +13,7 @@ if __name__ == '__main__':
     import sys, json
     for f in sys.argv[1:]:
         pl = json.load(open(f))['plan']
-        print(f.split('/')[-1], 'vacas', vacas_ok(pl) or 'ok', 'cerdas', cerdas_ok(pl) or 'ok')
-
-def repara_vacas(pl):
-    import copy
-    pl = copy.deepcopy(pl)
-    b = pl['b']
-    movs = []
-    for r in VR:
-        if r in b:
-            b[r] = list(b[r])
-    for y in range(ND - 1):
-        ret = sum(((b.get(r) or [0.0] * ND)[y] for r in VR))
-        tope = (0.2 if y == 0 else 0.0) + (G_RET * sum((nivel(b, a, y - 3) for a in VA + VR)) if y >= 3 else 0.0)
-        exc = ret - tope
-        if exc > 1e-09:
-            for r in VR:
-                if r in b and b[r][y] > 1e-09:
-                    q = exc * b[r][y] / ret
-                    b[r][y] -= q
-                    b[r][y + 1] += q
-                    movs.append((r, 2027 + y, 2028 + y, round(q, 3)))
-    return (pl, movs)
+        print(f.split('/')[-1], 'cerdas', cerdas_ok(pl) or 'ok')
 
 def pisos_ok(pl, tol=1e-06):
     b = pl['b']

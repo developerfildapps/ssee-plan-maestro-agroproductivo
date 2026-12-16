@@ -20,6 +20,15 @@ function glifoDec(d) {
     k === 'Se ejecuta' ? s('circle', { cx: 7, cy: 7, r: 6, fill: c }) : k === 'Se posterga' ? s('g', {}, s('circle', { cx: 7, cy: 7, r: 5.5, fill: 'none', stroke: c, 'stroke-width': 1.5 }), s('path', { d: 'M7,1.5 A5.5,5.5 0 0 1 7,12.5 Z', fill: c })) : s('circle', { cx: 7, cy: 7, r: 5.5, fill: 'none', stroke: '#5E676F', 'stroke-width': 1.5 }));
 }
 
+// casos de precio de la caña en los que C supera su presupuesto: la regla de fines de 2027 no los puede anticipar
+function canaC(D) {
+  const tope = D.props.C.tope, fuera = D.guadua.precios.filas.filter(f => f.variante === 'C' && f.adaptativa.ext > tope + 0.5);
+  if (!fuera.length) return [];
+  const nom = k => (D.guadua.precios.escenarios.find(e => e.k === k) || { nombre: k }).nombre;
+  return [['Caña barata con C', `Con la caña a ${fuera.map(f => nom(f.escenario)).join(' o ')}, C necesita hasta ${usd(Math.max(...fuera.map(f => f.adaptativa.ext)))} de efectivo externo, más que su presupuesto de ${usd(tope)}. C decide a fines de 2027 y esos precios se conocen después.`,
+    'Validar unidad comercial, precio y comprador de la caña y medir el rendimiento antes de construir la planta de preservado.', 'guadua']];
+}
+
 export function render(el, { D }) {
   const E = D.escenarios, R = E.resumen, crit = E.criterios, L = E.lista;
   el.append(apertura('Riesgos', 'Qué pasa si algo sale peor',
@@ -27,7 +36,7 @@ export function render(el, { D }) {
   el.append(bloque('leer', 'Cómo leer estos resultados', listaReglada([
     'Los escenarios no son probabilidades. Muestran qué tan lejos puede ir un supuesto antes de que la estrategia deje de cumplir un criterio.',
     'Plan fijo: la explotación sigue el calendario central pase lo que pase. Plan adaptativo de A y B: en 2036, antes de julio y de los primeros pagos de la etapa, la regla de crecimiento decide si ejecuta, posterga o no ejecuta la etapa pecuaria con lo que ya se observó. Si no la ejecuta, se eliminan las obras, rutas de reparto y costos que solo servían a esa etapa; lo ya pagado se conserva.',
-    'En C la regla decide a fines de 2027, antes de acondicionar el sitio de granjas y de comprar la primera cerda. Decide ejecutar en los 23 escenarios. Por eso el plan adaptativo de C coincide con su plan fijo.',
+    'En C la regla decide a fines de 2027, antes de acondicionar el sitio de granjas y de comprar la primera cerda. A esa fecha la Orden conoce el régimen tributario y las validaciones de 2027. Los supuestos que cambian los escenarios se conocen después. La regla da el mismo resultado en todos ellos y el plan adaptativo de C coincide con su plan fijo.',
     'Que una estrategia sea factible en el modelo no prueba que lo sea en el terreno ni ante Agrocalidad. El modelo verifica su balance de tierra y sus reglas productivas; la ubicación de obras y los permisos se validan aparte.',
     'Los criterios se evalúan por separado. Una estrategia puede quedar dentro del presupuesto y tener VAN económico negativo en el mismo escenario.',
     'Los precios de la caña a USD 6 y USD 5 forman un conjunto aparte, en la página de guadua. No se suman a estos 23.'])));
@@ -79,10 +88,11 @@ export function render(el, { D }) {
     ['Guadua', 'Rendimiento, unidad comercial, precio de USD 7 y comprador sin probar.', `Validaciones antes de ampliar la plantación y antes de la planta de preservado. Con caña a USD 5, el VAN económico de A queda en ${usd(precio(D, 'A', 'precio_cana_5').e20)} con la regla de crecimiento.`, 'guadua'],
     ['Mercado de carnes', 'Participación en el mercado, precio del pollo y compradores de chorizo. No se pueden observar antes de 2036.', `La regla de crecimiento no ejecuta la etapa pecuaria de A o B si pierde valor. No la ejecuta en ${noEjec(D, 'A')} escenarios de A y ${noEjec(D, 'B')} de B. C decide en 2027, antes de observar el mercado.`, 'estrategias'],
     ['Venta de cerdo en pie', 'C vende cerdos en pie de 2029 a 2034, antes de tener camal y chorizo. No hay compradores confirmados ni precios cotizados para esa venta.', 'Validar compradores y precio del cerdo en pie antes de comprar la primera cerda, a fines de 2027.', 'implementacion'],
-    ['Cría bovina en el lote anexado', `El lote anexado de 11 ha no tiene relevamiento de suelos, pendientes ni pasturas. El rodeo pide unos ${fmt(D.props.C.rodeo.jornales[24])} jornales por año en régimen y cubre ${pct(D.props.C.rodeo.auto_37_51, 0)} de la carne vacuna de la casa entre 2037 y 2051.`, 'Relevar el lote y registrar los jornales del rodeo antes de la decisión de fines de 2031 sobre la mejora de pasturas. La variante de C sin cría bovina está entre las alternativas.', 'estrategias'],
+    ['Cría bovina en el lote anexado', `El lote anexado de 11 ha no tiene relevamiento de superficie aprovechable, agua, pastoreo ni capacidad de carga. El rodeo pide unos ${fmt(D.props.C.rodeo.jornales[24])} jornales por año en régimen y cubre ${pct(D.props.C.rodeo.auto_37_51, 0)} de la carne vacuna de la casa entre 2037 y 2051.`, 'Relevar el lote en el primer semestre de 2027, antes de las obras de 2028, y registrar los jornales del rodeo antes de la decisión de fines de 2031 sobre la mejora de pasturas. La variante de C sin cría bovina está entre las alternativas.', 'estrategias'],
+    ...canaC(D),
     ['Régimen tributario', 'El caso central no incluye impuesto a la renta. Con una renta de 25 %, el VAN económico de las tres estrategias es negativo.', 'Dictamen tributario antes de la primera venta. Es la primera validación del plan.', 'implementacion'],
     ['Faena porcina', 'La tarifa de USD 8 por cerdo es un supuesto del modelo. Las tarifas públicas de camales de la región van de USD 3 por cerdo a USD 13,35 (2,77 % del salario básico unificado).', 'El escenario con USD 13,35 está entre los 23 evaluados. Hay que cotizar con el camal antes de la etapa pecuaria.', 'implementacion'],
-    ['Sitio de granjas y bosque', 'El sitio sur-sudeste tiene bosque. No hay autorización de la Orden ni permiso ambiental. El segundo sitio de cerdos de C, de 2039, va junto a las granjas.', 'La Orden decide antes de la primera obra de granjas: a fines de 2027 con C, antes de 2036 con A o B. Sin sitio autorizado no hay granjas.', 'predio'],
+    ['Sitio de granjas y bosque', 'El sitio sur-sudeste tiene bosque. No hay autorización de la Orden ni permiso ambiental. El segundo sitio de cerdos de C se construye en 2039, recibe madres desde 2040 y va junto a los galpones, en una zona con bosque.', 'La Orden decide antes de la primera obra de granjas: a fines de 2027 con C, antes de 2036 con A o B. Sin sitio autorizado no hay granjas.', 'predio'],
     ['Permisos sanitarios', 'Las exenciones de distancia de Agrocalidad para granjas del mismo propietario deben confirmarse por escrito.', 'Consulta a Agrocalidad con la ubicación definida. Los permisos pendientes no son autorizaciones.', 'implementacion'],
     ['Choques imprevistos', 'Pérdida de un mes de pollo, seis meses sin vender cerdo o un año sin tilapia.', 'En los tres choques evaluados las tres estrategias llegan a transferencias sostenidas dentro del horizonte.', 'economia'],
     ['Costos e inversiones', 'Inversiones 10 % o 20 % más caras, costos 10 % más altos, maíz 20 % más caro, costos fijos nuevos.', 'A con USD 200.000 y C quedan dentro de su presupuesto en los 23 escenarios.', 'estrategias']];

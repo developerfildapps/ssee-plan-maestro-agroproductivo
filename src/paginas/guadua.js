@@ -58,7 +58,7 @@ export function render(el, { D }) {
       { t: 'Transferencia de régimen', n: 1 }, { t: 'Cobertura de régimen', n: 1 }, { t: 'Puestos', n: 1 }, { t: 'Maduración', n: 1 }, { t: 'Plan fijo: efectivo externo', n: 1 }, { t: 'Plan fijo: en presupuesto', n: 1 }, { t: 'Plan fijo: VAN económico', n: 1 }],
       filas, { caption: `Precio de la caña, ${n}. Política adaptativa y plan fijo` })); } })));
   el.append(bloque('precios', 'Qué pasa si la caña se vende a USD 6 o a USD 5',
-    prosa('Cada fila cambia solo el precio de la caña preservada. Las dos últimas combinan USD 5 con la maduración prudente o con 80 % del rendimiento. La política adaptativa aplica la regla de crecimiento; el plan fijo mantiene el calendario central.'),
+    prosa('Cada fila cambia solo el precio de la caña preservada. Las dos últimas combinan USD 5 con la maduración prudente o con 80 % del rendimiento. La política adaptativa aplica la regla de crecimiento; el plan fijo mantiene el calendario central. En C la regla de fines de 2027 no conoce el precio de la caña: su política adaptativa coincide con el plan fijo.'),
     margen(h('p', {}, 'Estos cinco casos forman un conjunto aparte de los 23 escenarios adversos de la página de riesgos.')),
     pendientePrecio(D),
     nota('', 'Un precio menor y un rendimiento menor no son lo mismo. Con un precio menor se cosecha y se preserva la misma cantidad de caña: los costos y el trabajo siguen iguales y baja solo el ingreso. Con un rendimiento menor hay menos cañas: baja el ingreso, la planta de preservado se arma con menos módulos y cuesta menos, y el trabajo de mantenimiento por hectárea sigue igual. ' + `En A, la caña a USD 5 deja un VAN económico de ${usd(PC.filas.find(r => r.variante === 'A' && r.escenario === 'precio_cana_5').adaptativa.e20)} con la regla de crecimiento. Con la caña a USD 7 y 80 % del rendimiento queda en ${usd(D.escenarios.resultados.A['rend_0,8'].adaptativa.e20)}.`),
@@ -70,7 +70,10 @@ export function render(el, { D }) {
   el.append(bloque('regla', 'La regla de crecimiento condicionado',
     prosa(`En A y B, en ${R.anio_decision}, antes de julio y de los primeros pagos de sus obras, la Orden decide si ejecuta la etapa pecuaria: granjas de pollos y cerdos, faena, chacinados y locales de venta. La etapa se ejecuta solo si se cumplen las cuatro condiciones.`),
     diagramaRegla(R),
-    h('div', { class: 'nota' }, h('p', {}, h('b', {}, `En C la regla decide en ${RC.anio_decision}. `), `${RC.momento}. ${RC.que}`), listaReglada(RC.condiciones), h('p', {}, RC.rodeo)),
+    h('div', { class: 'nota' }, h('p', {}, h('b', {}, `En C la regla decide en ${RC.anio_decision}. `), `${RC.momento}. ${RC.que}`), listaReglada(RC.condiciones),
+      RC.observables ? h('div', { class: 'cols2' }, h('div', {}, h('h3', { class: 'h-lista' }, 'Lo que C conoce a fines de 2027'), listaReglada(RC.observables)),
+        h('div', {}, h('h3', { class: 'h-lista' }, 'Lo que C todavía no conoce'), listaReglada(RC.no_observables))) : null,
+      RC.resultado ? h('p', {}, RC.resultado) : null, h('p', {}, RC.rodeo)),
     h('div', { class: 'cols2' }, h('div', {}, h('h3', { class: 'h-lista' }, 'Lo que A y B conocen en 2036'), listaReglada(R.observables)),
       h('div', {}, h('h3', { class: 'h-lista' }, 'Lo que todavía no se conoce'), listaReglada(R.no_observables))),
     prosa('Si alguna condición falla, la etapa se posterga o no se ejecuta. Postergarla corre también sus obras, rutas de reparto y personal. No ejecutarla elimina las obras y costos futuros que solo servían a la etapa; lo ya pagado se conserva. Las rutas de reparto previstas se mantienen solo si las actividades que siguen las aprovechan. La guadua, los cultivos y la tilapia siguen igual.')));

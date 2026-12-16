@@ -3,7 +3,7 @@ import os, sys, json, copy, time, numpy as np
 import capa_g
 from capa_g import *
 P11 = dict(bal_pollo=32 / 40.0, bal_cerdo=32 / 40.0, bal_ponedora=30 / 40.0, lechon=57.5, alim_engorde=255.0, alim_ciclo=300.0, sitio_fijo=8000.0, sitio_m2=5.1, molino_harina=(3470.26 + 3119.85 + 1000) * 1.15, sala_avicola=6000.0, sala_cerdo=23000.0, flete_extra=4800.0, camion=28000.0, til_agua=1500.0, pv_existencias=2000.0, f_ciclo=0.6)
-CICLO = dict(POC=45, POB=45, CEC=180, CEE=120, CEB=120, GAC=30, GAB=30, TIL=210, PRE=60, QUE=10, CHA=10, MAN=30)
+CICLO = dict(POC=45, POB=45, CEC=180, CEE=120, CEB=120, GAC=30, GAB=30, TIL=210, PRE=60, CHA=10, MAN=30)
 NUEVAS = ('POB', 'CEE', 'CEB', 'GAB', 'FLE')
 for a, base in (('POB', 'POC'), ('CEE', 'CEC'), ('CEB', 'CEC'), ('GAB', 'GAC'), ('FLE', 'MAN')):
     if a not in A:
@@ -36,7 +36,7 @@ def escenario11(tec, precio, bosque=False, til_agua=None, pedidos=False, **kw):
     for q in WAT:
         WAT[q]['m3mes'] = WAT0[q]
     if not INVB:
-        INVB.update({a: A[a]['inv'] for a in ('PV', 'CHA', 'MAN', 'QUE', 'PRE', 'TIL')})
+        INVB.update({a: A[a]['inv'] for a in ('PV', 'CHA', 'MAN', 'PRE', 'TIL')})
     for a, v in INVB.items():
         A[a]['inv'] = v
     leg = capa_f.LEG[tec]
@@ -98,7 +98,7 @@ def modelo11(K=None, piso=True, tlim=80, **kw):
     m['extra'] = extra11(piso)
     m.update(kw)
     return m
-CONS = dict(leche='QUE', cana='PRE', cerdo='CHA')
+CONS = dict(cana='PRE', cerdo='CHA')
 
 def ajustar(pl):
     pl = copy.deepcopy(pl)

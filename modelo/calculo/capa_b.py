@@ -5,14 +5,6 @@ from capa_a import *
 LAND.update(BJD=5.9, REC=8.9, RIP=5.0, BO2=0.0)
 base = dict(mes=uni(), mult=(1, 1, 1), fert=0, N=0)
 
-def vaca(n, cl, ha, extra_cost=0, extra_j=0):
-    return dict(base, n=n, u='10 vacas', land=(cl, ha), inv=14000, invj=30, vida=8, repo=0.3, cost=2030 + extra_cost, jor=180 + extra_j, agua=18, maiz=2850, out=dict(leche=18980, ganado=2265), ramp=[0.6, 1])
-A['VAB'] = vaca('Vacas lecheras en el bajo con pasto de inundación', 'BJD', 3.3)
-A['VAK'] = vaca('Vacas lecheras con pasto de corte en ladera', 'LAD', 1.25, 300, 60)
-A['VAS'] = vaca('Vacas lecheras en silvopastura de vegetación secundaria', 'SEC', 7.0)
-A['VAF'] = vaca('Vacas lecheras en silvopastura del bosque de pendiente media', 'BO2', 7.0)
-A['QUE'] = dict(base, n='Quesería', u='10.000 L por año', land=(None, 0), inv=600, invj=5, vida=10, repo=0.5, cost=400, jor=30, agua=5, maiz=0, out=dict(leche=-10000, queso=2500), ramp=[1])
-
 def gua(n, cl, m=1.0):
     return dict(base, n=n, u='ha', land=(cl, 1), inv=600, invj=30, vida=99, repo=0, cost=100, jor=40, agua=0, maiz=0, out=dict(cana=1200 * m), ramp=[0, 0, 0, 0, 0.5, 1], mult=(1, 0.85, 1))
 A['GUR'] = gua('Guadua en riberas y fondos de valle', 'RIP')
@@ -21,25 +13,22 @@ A['GUB'] = gua('Guadua en el bajo', 'BJD')
 A['GUF'] = gua('Guadua en el bosque de pendiente media', 'BO2', 0.8)
 A['PRE'] = dict(base, n='Preservado y secado de caña', u='1.000 cañas por año', land=(None, 0), inv=200, invj=2, vida=10, repo=0.5, cost=600, jor=10, agua=2, maiz=0, out=dict(cana=-1000, canap=1000), ramp=[1])
 A['TIL'] = dict(base, n='Tilapia en estanques del bajo', u='ha de espejo', land=('BJD', 1.15), inv=15000, invj=40, vida=15, repo=0.3, cost=8960, jor=120, agua=0, maiz=0, out=dict(tilapia=6000), ramp=[0.7, 1])
-NEW7 = ['VAB', 'VAK', 'VAS', 'VAF', 'QUE', 'GUR', 'GUL', 'GUB', 'GUF', 'PRE', 'TIL']
+NEW7 = ['GUR', 'GUL', 'GUB', 'GUF', 'PRE', 'TIL']
 for a in NEW7:
     S.AK.append(a)
     FAM[a] = a
     S.FAMK.append(a)
-G0.update(VAB=1, VAK=1, VAS=1, VAF=1, QUE=4, GUR=5, GUL=5, GUB=3, GUF=6, PRE=10, TIL=0.5)
-UB.update(VAB=2, VAK=4, VAS=2, VAF=3, QUE=30, GUR=5, GUL=8.9, GUB=5.9, GUF=17.9, PRE=60, TIL=2)
-S.PASO6.update(VAB=0.5, VAK=0.5, VAS=0.5, VAF=0.5, QUE=0.5, GUR=0.1, GUL=0.1, GUB=0.1, GUF=0.1, PRE=1, TIL=0.25)
-PROD['leche'] = dict(n='Leche', u='L', dem=50.0, pa=0.96, s1=(0, 0), s2=None)
-PROD['queso'] = dict(n='Queso fresco', u='lb', dem=12.0, pa=2.2, s1=(0, 2.1), s2=1.8, q=12000.0)
+G0.update(GUR=5, GUL=5, GUB=3, GUF=6, PRE=10, TIL=0.5)
+UB.update(GUR=5, GUL=8.9, GUB=5.9, GUF=17.9, PRE=60, TIL=2)
+S.PASO6.update(GUR=0.1, GUL=0.1, GUB=0.1, GUF=0.1, PRE=1, TIL=0.25)
 PROD['ganado'] = dict(n='Terneros y vacas de descarte', u='USD', dem=0, pa=0, s1=(0, 0), s2=1.0)
 PROD['cana'] = dict(n='Caña guadua rolliza', u='caña', dem=0, pa=0, s1=(0, 0), s2=1.5)
 PROD['canap'] = dict(n='Caña guadua preservada', u='caña', dem=0, pa=0, s1=(0, 0), s2=4.0)
 PROD['tilapia'] = dict(n='Tilapia', u='kg', dem=3.0, pa=3.3, s1=(0, 3.3), s2=2.4, q=3000.0)
-for p in ('leche', 'queso', 'ganado', 'cana', 'canap', 'tilapia'):
+for p in ('ganado', 'cana', 'canap', 'tilapia'):
     S.PK.append(p)
-FIX['LAC'] = dict(n='Planta láctea con frío y permisos', c=25000, req=['QUE'], vida=15)
 FIX['PRES'] = dict(n='Planta de preservado y secado de caña', c=15000, req=['PRE'], vida=15)
-for k in ('LAC', 'PRES'):
+for k in ('PRES',):
     S.FK.append(k)
 DIR = [p for p in PK if PROD[p].get('q')]
 P0 = {p: PROD[p]['s1'] for p in DIR}

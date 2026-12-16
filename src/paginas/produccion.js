@@ -247,6 +247,13 @@ function figAgua(ag, p) {
 }
 
 // rodeo bovino, granja porcina y núcleo de aves de C: existencias y carne para la casa
+// política aprobada del rodeo: hembras de cría, fechas de las pasturas y carga del lote antes de la mejora
+function politicaRodeo(RO, t) {
+  const P = RO.politica, m = P.mejora, antes = t.filter(r => r.anio < m[0][0] + 1);
+  const usoMax = Math.max(...antes.map(r => r.uso)), compra = antes.reduce((a, r) => a + r.ms_comprada, 0);
+  return `El rodeo mantiene hasta ${P.hembras_obj} hembras reproductivas, entre vacas y vaquillonas. La pastura mejorada se siembra en ${m[0][0]} y en ${m[1][0]}, ${fmt(m[0][1], 1)} ha cada vez, si la decisión de fines de ${P.decision_pasturas} lo aprueba. Cada siembra da pasto desde el año siguiente. El corral se construye en ${P.corral} y el pastoreo rotativo en potreros empieza en enero de ${P.rotativo_desde}. Hasta ${m[0][0]} el pasto actual sostiene el rodeo con la venta de terneros al destete. La carga llega como máximo al ${pct(usoMax, 0)} de la capacidad del lote y el modelo compra ${fmt(compra)} kg de forraje en todo el período.`;
+}
+
 function animalesC(D, p) {
   if (p !== 'C') return bloque('animales', 'Cría bovina y animales propios',
     prosa('La cría bovina, la granja porcina con reproducción propia y el núcleo de aves de doble propósito son de la estrategia C.'),
@@ -258,7 +265,8 @@ function animalesC(D, p) {
   return bloque('animales', 'Cría bovina y animales propios de C',
     prosa(`C empieza en 2027 con dos vacas Cebú y sus dos crías en el lote anexado de ${fmt(RO.lote_ha)} ha. El rodeo crece con sus propias crías: retiene hembras como vientres y faena los machos para la casa. Vende solo los animales que el lote no sostiene. No hay lechería ni quesería.`,
       `La granja porcina cría con madres propias desde 2028. Vende cerdos en pie hasta ${cer.venta_en_pie_hasta} y desde 2035 faena en camal para el chorizo, el comedor y la venta. El núcleo de unas 20 gallinas de doble propósito da huevos y pollo de campo para la casa.`),
-    margen(h('p', {}, h('b', {}, 'Lote sin relevamiento. '), `El modelo supone ${pct(RO.aprovechable, 0)} aprovechable, ${fmt(RO.util_ha, 1)} ha. La forma y la ubicación del lote no están dibujadas en el mapa.`)),
+    margen(h('p', {}, h('b', {}, 'Lote sin relevamiento. '), `El modelo supone ${pct(RO.aprovechable, 0)} aprovechable, ${fmt(RO.util_ha, 1)} ha. El relevamiento está programado para el primer semestre de 2027. La forma y la ubicación del lote no están dibujadas en el mapa.`)),
+    RO.politica ? prosa(politicaRodeo(RO, t)) : null,
     serieTiempo({ titulo: `El rodeo crece con sus propias crías: de ${fmt(t[0].stock_inicial)} cabezas en 2027 a entre ${Math.floor(Math.min(...t.slice(15).map(r => r.stock_final)))} y ${Math.ceil(Math.max(...t.slice(15).map(r => r.stock_final)))}${anioEst ? ` desde ${anioEst}` : ''}`, bajada: 'Bovinos al cierre de cada año y vacas en producción, en cabezas. Promedios del modelo: pueden tener decimales.',
       series: [{ nombre: 'Bovinos al cierre del año', etiqueta: 'bovinos', corto: 'bovinos', valores: t.map(r => r.stock_final), color: COLP.C, ancho: 3 }, { nombre: 'Vacas', etiqueta: 'vacas', corto: 'vacas', valores: t.map(r => r.vacas), color: T.tinta, ancho: 2, guion: true }],
       fmtV: v => fmt(v, 1) + ' cabezas', fmtEje: v => fmt(v), ymin: 0, regimen: true, decision: false, fuente: 'Fuente: modelo del proyecto, estrategia C, caso central.' }),

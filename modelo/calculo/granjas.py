@@ -5,7 +5,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 None
 None
 import modelo as M
-import porcinos as CE, aves_nucleo as AV, bovinos as BO
+import porcinos as CE, aves_nucleo as AV
 import escala_porcina as ES, granja_porcina as GJ
 import cria_bovina as BC
 from param_granjas import v, P
@@ -15,7 +15,7 @@ NY = 25
 ORIGEN_A = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'datos', 'plan_A_h20.json')))
 SALIDA = os.path.join(AQUI, 'salidas', 'planes')
 os.makedirs(SALIDA, exist_ok=True)
-UNIT = {'UMZ': dict(n='Maíz para la ración pecuaria de C', u='kg', maiz=1.0), 'UCO': dict(n='Costos pecuarios de C sin maíz', u='USD', cost=1.0), 'UJO': dict(n='Jornales pecuarios de C', u='jornal', jor=1.0), 'UAG': dict(n='Agua pecuaria de C', u='m³ por mes', agua=1.0), 'UPC': dict(n='Carne de cerdo de C', u='kg', out=dict(cerdo=1.0)), 'UPH': dict(n='Huevos de mesa de C', u='cubeta', out=dict(huevo=1.0)), 'UPP': dict(n='Carne de ave de C', u='kg', out=dict(pollo=1.0)), 'UPL': dict(n='Leche, sin uso en el plan', u='L', out=dict(leche=1.0)), 'UPG': dict(n='Venta de terneros y descarte de C', u='USD', out=dict(ganado=1.0)), 'ULS': dict(n='Silvopastura de C', u='ha', land=('SEC', 1.0)), 'ULL': dict(n='Pasto de corte de C', u='ha', land=('LAD', 1.0)), 'ULG': dict(n='Techo de granjas de C', u='ha', land=('GRJ', 1.0)), 'UI12': dict(n='Instalaciones de cerdos y aves de C', u='USD', inv=1.0, vida=12, repo=0.6, invj=10.0 / 1540.66), 'UI6': dict(n='Incubadoras de C', u='USD', inv=1.0, vida=6, repo=1.0), 'UI8': dict(n='Picadora de forraje de C', u='USD', inv=1.0, vida=8, repo=1.0), 'UI10': dict(n='Pasturas y cercos de C', u='USD', inv=1.0, vida=10, repo=0.5), 'UI20': dict(n='Corral y sala de ordeño de C', u='USD', inv=1.0, vida=20, repo=0.7), 'UI30': dict(n='Sitio de granjas y acceso de C', u='USD', inv=1.0, vida=30, repo=0.7), 'UIAN': dict(n='Animales fundadores de C', u='USD', inv=1.0, vida=99, repo=0.0)}
+UNIT = {'UMZ': dict(n='Maíz para la ración pecuaria de C', u='kg', maiz=1.0), 'UCO': dict(n='Costos pecuarios de C sin maíz', u='USD', cost=1.0), 'UJO': dict(n='Jornales pecuarios de C', u='jornal', jor=1.0), 'UAG': dict(n='Agua pecuaria de C', u='m³ por mes', agua=1.0), 'UPC': dict(n='Carne de cerdo de C', u='kg', out=dict(cerdo=1.0)), 'UPH': dict(n='Huevos de mesa de C', u='cubeta', out=dict(huevo=1.0)), 'UPP': dict(n='Carne de ave de C', u='kg', out=dict(pollo=1.0)), 'UPG': dict(n='Venta de terneros y descarte de C', u='USD', out=dict(ganado=1.0)), 'ULG': dict(n='Techo de granjas de C', u='ha', land=('GRJ', 1.0)), 'UI12': dict(n='Instalaciones de cerdos y aves de C', u='USD', inv=1.0, vida=12, repo=0.6, invj=10.0 / 1540.66), 'UI6': dict(n='Incubadoras de C', u='USD', inv=1.0, vida=6, repo=1.0), 'UI8': dict(n='Potreros con cerca eléctrica de C', u='USD', inv=1.0, vida=8, repo=1.0), 'UI10': dict(n='Pasturas, reparación del alambrado y bebedero de C', u='USD', inv=1.0, vida=10, repo=0.5), 'UI20': dict(n='Corral, manga y tranqueras de C', u='USD', inv=1.0, vida=20, repo=0.7), 'UI30': dict(n='Sitio de granjas y acceso de C', u='USD', inv=1.0, vida=30, repo=0.7), 'UIAN': dict(n='Animales fundadores de C', u='USD', inv=1.0, vida=99, repo=0.0)}
 
 def registra():
     base = dict(n='', u='', land=(None, 0), inv=0.0, invj=0.0, vida=99, repo=0.0, cost=0.0, jor=0.0, mes=np.full(12, 1 / 12.0), agua=0.0, maiz=0.0, out={}, ramp=[1], mult=(1, 1, 1), N=0, fert=0)
@@ -45,8 +45,7 @@ def _producto_pie():
         prm = v('e_precio_pie_m') * v('lb_kg') * fp * G.get('granjas_f_precio_pie', 1.0)
         S.COM17['M']['cerdo_pie_m'] = dict(precios={'ORI': {'pueblo': prm, 'ciudad': prm}}, fuente='Cerdo en pie para faenamiento, SIPA y ASPE', cert='referencia')
         S.COM17['M']['cerdo_pie']['precios'] = {'ORI': {'pueblo': pr * G.get('granjas_f_precio_pie', 1.0), 'ciudad': pr * G.get('granjas_f_precio_pie', 1.0)}}
-        S.COM17['M']['leche'] = dict(precios={'ORI': {'pueblo': v('b_precio_leche_acopio') * fp, 'ciudad': v('b_precio_leche_acopio') * fp}}, fuente='Precio mínimo de sustentación (MAG)', cert='oficial')
-        C17.P['cap_ori'] = dict(C17.P['cap_ori'] or {}, cerdo_pie=v('c_pie_cap'), leche=1000000000.0 if G.get('granjas_acopio') else 0.0)
+        C17.P['cap_ori'] = dict(C17.P['cap_ori'] or {}, cerdo_pie=v('c_pie_cap'))
 import plan_a as _PA
 _SETUP0 = _PA.setup
 
@@ -70,18 +69,16 @@ UNIT['ULG2'] = dict(n='Techo del segundo sitio de granjas de C', u='ha', land=('
 UNIT['UIEF'] = dict(n='Biodigestor y lagunas de efluentes de C', u='USD', inv=1.0, vida=20, repo=0.5)
 UNIT['URS'] = dict(n='Carne bovina propia para la casa', u='kg', out=dict(res=1.0))
 UNIT['UIFR'] = dict(n='Freezer para la carne bovina', u='USD', inv=1.0, vida=10, repo=1.0)
-UNIT['UQS'] = dict(n='Queso fresco, sin uso en el plan', u='lb', out=dict(queso=1.0))
 registra()
-PROD_Q_DEM = float(S.PROD['queso']['dem'])
 _A_CARGADO = M.carga('A')
 DIETA = {}
 
 def dietas():
     if DIETA:
         return DIETA
-    cur = G['suero']['curvas']
+    cur = G['dietas_cerdos']
     for k, kk in (('gest', 'gestacion'), ('crec', 'crecimiento'), ('eng', 'terminacion')):
-        b = cur[kk]['base']
+        b = cur[kk]
         DIETA[k] = (float(b['maiz']) / float(b['seco']), float(b['resto']) / float(b['seco']))
     tot = 294 + 136 + 22.6
     DIETA['pol'] = (294 / tot, (136 * 0.7054673721340388 + 22.6 * 2.5) / tot)
@@ -104,43 +101,8 @@ def costo_m2_cerdo():
     return unidades * float(_A_CARGADO[1] and S.A['CEC']['inv']) / float(pico(r['m2'])[12:20].mean())
 CM2 = costo_m2_cerdo()
 SEC_U = S.G['poc_sec']['m2_sec'] / S.G['poc_sec']['m2_lote']
-CFG0 = dict(cerdos=dict(m_compra=15, prenada=False, servicio='mixto', madres1=7, madres2=12), pollos=dict(inicio=None, secciones=(1, 2, 3), cada=2, fuente='ps', max_unidades=604.5), aves=dict(gallinas_obj=120), bovinos=dict(fundadores=0, tope_uba=None), bovinos_activo=True, aves_activo=True, cerdos_activo=True, chorizo_desde=2037, frac_chorizo=0.8, cerdo_pie_hasta=2036, quesera_desde=None, leche_venta=False, srv_fijo={'PPG': 2036, 'JIP': 2037, 'PAJ': 2037}, locales={'JIP': 2037}, sit2_mes=None, sitio_pleno=None, pollos_mercado=None, gap_a=False, bov2=None, queseria=None, suero=False, leche_cerdos=False, escala=None, cria=None)
+CFG0 = dict(cerdos=dict(m_compra=15, prenada=False, servicio='mixto', madres1=7, madres2=12), pollos=dict(inicio=None, secciones=(1, 2, 3), cada=2, fuente='ps', max_unidades=604.5), aves=dict(gallinas_obj=120), aves_activo=True, cerdos_activo=True, chorizo_desde=2037, frac_chorizo=0.8, cerdo_pie_hasta=2036, srv_fijo={'PPG': 2036, 'JIP': 2037, 'PAJ': 2037}, locales={'JIP': 2037}, sit2_mes=None, sitio_pleno=None, pollos_mercado=None, gap_a=False, escala=None, cria=None)
 
-def oferta_v2(b2):
-    yl = b2.get('lote_desde', 2027) - 2027
-    ys = b2.get('sec_desde', 2027) - 2027
-    util_ha = v('n_ha_lote') * b2.get('util', v('n_util'))
-    corte_ha = min(b2.get('ha_corte', 0.0), util_ha)
-    lote_ha = min(b2.get('ha_lote', util_ha), util_ha - corte_ha) if b2.get('nuevo', True) else 0.0
-    corte_ha = corte_ha if b2.get('nuevo', True) else 0.0
-    sec_ha = b2.get('sec_ha', 0.0)
-    lote = np.zeros(NY)
-    sec = np.zeros(NY)
-    corte = np.zeros(NY)
-    lote[yl:] = lote_ha
-    if b2.get('ha_serie') is not None:
-        lote = np.array([min(util_ha, float(h)) for h in b2['ha_serie']] + [min(util_ha, float(b2['ha_serie'][-1]))] * (NY - len(b2['ha_serie'])))[:NY]
-    corte[yl:] = corte_ha
-    sec[ys:] = sec_ha
-    ap_l = v('n_aprov_rotativo') if b2.get('rotativo', True) else v('b_aprovechamiento')
-    ap_s = v('b_aprovechamiento')
-    ofe = np.zeros(NY)
-    for y in range(NY):
-        ofe[y] = (lote[y - 1] if y >= 1 else 0.0) * ap_l + (sec[y - 1] if y >= 1 else 0.0) * ap_s
-    corte_ef = np.concatenate([[0.0], corte[:-1]])
-    return (list(ofe), dict(lote=lote, sec=sec, corte=corte, corte_ef=corte_ef, util_ha=util_ha))
-
-def capacidad_bovina(bcfg, pe):
-    hi, lo = (60.0, 1.0)
-    best = lo
-    for _ in range(18):
-        mid = 0.5 * (hi + lo)
-        r = BO.simular(dict(bcfg, tope_uba=mid), pe)
-        if anual(r['deficit']).max() <= 1.0:
-            best, lo = (mid, mid)
-        else:
-            hi = mid
-    return best
 CANAL_ANT = None
 
 def canal_anterior():
@@ -295,17 +257,25 @@ def _bloque_cria(cc, f):
     f['UJO'] += jor
     f['UAG'] += A(r['agua_m3']) / 12.0
     f['UI10'] += np.maximum(dm, 0) * v('n_establecer')
+    cal = []
+    for y_ in range(NY):
+        if dm[y_] > 1e-09 and cc.get('cal_pastura'):
+            cal.append(('UI10', y_, float(dm[y_] * v('n_establecer')), 'pastura', cc['cal_pastura']))
     obras = cc.get('obras', {})
+    cuenta = dict(reparacion='UI10', agua='UI10', corral='UI20', tranqueras='UI20', division='UI8')
     for k_, (anio, usd_) in obras.items():
         y_ = anio - 2027
-        if k_ in ('reparacion', 'agua'):
-            f['UI10'][y_] += usd_
-        elif k_ in ('corral', 'tranqueras'):
-            f['UI20'][y_] += usd_
-        elif k_ == 'division':
-            f['UI8'][y_] += usd_
+        f[cuenta[k_]][y_] += usd_
+        if (cc.get('cal_obras') or {}).get(k_):
+            cal.append((cuenta[k_], y_, float(usd_), k_, cc['cal_obras'][k_]))
+    if y_fr is not None:
+        m_fr = int(np.argmax(np.asarray(r['faena_novillo']) + np.asarray(r['faena_vaquillona']) + np.asarray(r['faena_vaca']) > 1e-06))
+        cal.append(('UIFR', y_fr, float(a['freezer_usd']), 'freezer', [((m_fr - 1) // 12 - y_fr, (m_fr - 1) % 12 + 1, 'Compra e instalación del freezer')]))
     f['UIAN'] += A(r['toro_compra']) * a['toro_usd']
-    return dict(r=r, faenas=faenas, usd=usd, jor=jor)
+    tc = np.asarray(r['toro_compra'])
+    for m_ in np.nonzero(tc > 1e-09)[0]:
+        cal.append(('UIAN', int(m_) // 12, float(tc[m_] * a['toro_usd']), 'toro', [(0, int(m_) % 12 + 1, 'Compra del toro')]))
+    return dict(r=r, faenas=faenas, usd=usd, jor=jor, cal=cal)
 
 def construye(cfg=None, nombre='C', guardar=True, demog=None):
     c = copy.deepcopy(CFG0)
@@ -321,36 +291,7 @@ def construye(cfg=None, nombre='C', guardar=True, demog=None):
         demog['cerdos'] = CE.simular(dict(c['cerdos'], mes_sitio2=c['sit2_mes'], madres2=c['cerdos']['madres2'] if c['sit2_mes'] is not None else 0)) if c['cerdos_activo'] and (not c.get('escala')) else None
         demog['escala'] = ES.simular(c['escala']['plantel']) if c.get('escala') else None
         demog['aves'] = AV.simular(dict(c['aves'], carne_mes=c['pollos_mercado']) if c['pollos_mercado'] else c['aves'], pe) if c['aves_activo'] else None
-        if c['bovinos_activo'] and c.get('bov2'):
-            b2 = c['bov2']
-            bc = dict(c['bovinos'], leche_venta=c['leche_venta'])
-            bc['ofe_serie'], c['_areas'] = oferta_v2(b2)
-            bc['ha_corte'] = c['_areas']['corte_ef']
-            q = c.get('queseria')
-            if q and q.get('desde') is not None:
-                bc['quesera_desde'] = (q['desde'] - 2027) * 12
-                cap = q['lote_l'] * q['lotes_sem'] * 52.0 / 12.0
-                pe12 = np.repeat(np.asarray(pe, float)[:25], 12)
-                casa_l = v('q_rend') * PROD_Q_DEM * pe12 / v('lb_kg') / 12.0
-                y_venta = min(c['srv_fijo'].values()) - 2027 if q.get('venta', True) else 99
-                bc['queso_cap'] = np.array([cap if mm // 12 >= y_venta else min(cap, casa_l[mm]) for mm in range(300)])
-            for kk in ('genetica', 'l_extra', 'f_lact', 'f_pasto', 'f_prenez', 'f_mort', 'f_intervalo', 'retraso_parto', 'f_leche', 'm_fundadores', 'm_fundadores_tipo'):
-                if kk in b2:
-                    bc[kk] = b2[kk]
-            if bc.get('tope_uba') is None:
-                bc['tope_uba'] = capacidad_bovina(bc, pe)
-            demog['bovinos'] = BO.simular(bc, pe)
-            demog['bovinos']['tope'] = bc['tope_uba']
-        elif c['bovinos_activo']:
-            bc = dict(c['bovinos'], quesera_desde=None if c['quesera_desde'] is None else (c['quesera_desde'] - 2027) * 12, leche_venta=c['leche_venta'])
-            if bc.get('tope_uba') is None:
-                bc['tope_uba'] = capacidad_bovina(bc, pe)
-            demog['bovinos'] = BO.simular(bc, pe)
-            demog['bovinos']['tope'] = bc['tope_uba']
-        else:
-            demog['bovinos'] = None
-    rc, ra, rb = (demog['cerdos'], demog['aves'], demog['bovinos'])
-    G['granjas_acopio'] = bool(c['leche_venta'])
+    rc, ra = (demog['cerdos'], demog['aves'])
     f = {k: np.zeros(NY) for k in UNIT}
     inv_det = []
     if rc is not None:
@@ -374,6 +315,7 @@ def construye(cfg=None, nombre='C', guardar=True, demog=None):
         cf = rc['cfg']
         pr = v('c_precio_cerda') * (1 + (v('c_extra_prenada') if cf['prenada'] else 0.0))
         f['UIAN'] += anual(rc['compras_cerdas']) * pr
+        cal_cerdos = [('UIAN', int(m_) // 12, float(rc['compras_cerdas'][m_] * pr), 'cerda', [(0, int(m_) % 12 + 1, 'Compra de la cerda')]) for m_ in np.nonzero(np.asarray(rc['compras_cerdas']) > 1e-09)[0]]
         G['granjas_camal'] = list(np.where(msk, 0.0, anual(rc['faenados'] + rc['descarte_cerdas'] + rc['descarte_verracos'])))
         G['granjas_cerdos'] = list(anual(rc['faenados']))
         m2 = pico(rc['m2'])
@@ -394,15 +336,10 @@ def construye(cfg=None, nombre='C', guardar=True, demog=None):
         inv_det.append(('aves_m2', pico(ra['m2'])))
         inc = anual(ra['incubadoras']) * v('a_incubadora')['usd']
         f['UI6'] += inc
+        mi_ = np.asarray(ra['inc_art'])
+        cal_aves = [('UI6', int(m_) // 12, float(ra['incubadoras'][m_] * v('a_incubadora')['usd']), 'incubadora', [((int(np.argmax(mi_[m_:] > 1e-06)) + int(m_) - 1) // 12 - int(m_) // 12, (int(np.argmax(mi_[m_:] > 1e-06)) + int(m_) - 1) % 12 + 1, 'Compra y prueba de la incubadora')]) for m_ in np.nonzero(np.asarray(ra['incubadoras']) > 1e-09)[0]]
     else:
         G['granjas_aves'] = False
-    if rb is not None:
-        f['UCO'] += anual(rb['san'])
-        f['UJO'] += anual(rb['jor'])
-        f['UAG'] += anual(rb['agua_m3']) / 12.0
-        f['UPL'] += anual(rb['leche_casa'] + rb['leche_queso'] + rb['leche_venta'])
-        f['UPG'] += anual(rb['usd_ventas'])
-        f['UIAN'] += anual(rb['compras']) * v('b_precio_vientre')
     U = np.zeros(NY)
     pc = c['pollos']
     if pc.get('inicio') is not None:
@@ -433,6 +370,12 @@ def construye(cfg=None, nombre='C', guardar=True, demog=None):
     k_cria = None
     if c.get('cria'):
         k_cria = _bloque_cria(c['cria'], f)
+    cal_ = (cal_cerdos if rc is not None else []) + (cal_aves if ra is not None else []) + (k_cria['cal'] if k_cria else [])
+    G['granjas_cal'] = {}
+    for u_, y_, w_, k_, fases in (cal_ if c.get('calendario_pagos', True) else []):
+        if w_ <= 1e-09 or not (0 <= y_ < NY):
+            continue
+        G['granjas_cal'].setdefault((u_, y_), []).append((tuple((ry * 12 + mm - 1 for ry, mm, _ in fases)), w_, k_))
     G['granjas_ajuste_m'] = None
     if c.get('escala'):
         k_esc = _bloque_escala(c, demog['escala'], f, dt, U, ra)
@@ -448,7 +391,13 @@ def construye(cfg=None, nombre='C', guardar=True, demog=None):
     dc = np.diff(np.concatenate([[0.0], cap_c]))
     da = np.diff(np.concatenate([[0.0], cap_a]))
     f['UI12'] += dc * cm2 + da * 105.1
-    f['ULG'] = f['ULG'] + (cap_c + cap_a) / 10000.0
+    ys2 = c['sit2_mes'] // 12 if c.get('sit2_mes') is not None and (not c.get('escala')) else None
+    cap_c1 = cap_c.copy()
+    if ys2 is not None and 1 <= ys2 < NY:
+        cap_c1[ys2:] = cap_c[ys2 - 1]
+    cap_c2 = cap_c - cap_c1
+    f['ULG'] = f['ULG'] + (cap_c1 + cap_a) / 10000.0
+    f['ULG2'] = f['ULG2'] + cap_c2 / 10000.0
     feed_mes = None
     if (rc is not None or ra is not None) and (not c.get('escala')):
         tot = np.zeros(300)
@@ -482,83 +431,7 @@ def construye(cfg=None, nombre='C', guardar=True, demog=None):
         c['_sitio_pleno'] = None if yp is None else 2027 + yp
     if c['sit2_mes'] is not None:
         f['UI30'][max(1, c['sit2_mes'] // 12 - 1)] += 30000.0
-    if rb is not None and c.get('bov2'):
-        A_ = c['_areas']
-        b2 = c['bov2']
-        lote, sec, corte = (A_['lote'], A_['sec'], A_['corte'])
-        dl = np.diff(np.concatenate([[0.0], lote]))
-        dsec = np.diff(np.concatenate([[0.0], sec]))
-        dco = np.diff(np.concatenate([[0.0], corte]))
-        f['UI10'] += dl * v('n_establecer') * b2.get('f_establecer', 1.0) + dsec * (v('b_ha_establecer') + v('b_ha_cerco')) + dco * v('b_corte_establecer')
-        y_l = next((y for y in range(NY) if lote[y] > 0), None)
-        if y_l is not None:
-            f['UI10'][y_l] += v('n_reparacion') + v('n_agua') * b2.get('f_agua', 1.0)
-            f['UI20'][y_l] += v('n_tranqueras')
-            if b2.get('rotativo', True):
-                f['UI8'][y_l] += v('n_division')
-            f['UJO'][y_l] += v('n_agua_jor')
-        f['UJO'] += (dl + dsec + dco) * v('b_ha_jor') + (lote + corte) * v('n_ha_mant')[0] + sec * v('b_ha_mant')[0]
-        f['UCO'] += (lote + corte) * v('n_ha_mant')[1] + sec * v('b_ha_mant')[1]
-        f['ULS'] = sec.copy()
-        c['_lote_uso'] = (lote + corte).tolist()
-        f['UI20'][1] += v('b_corral')
-        ya = None if rb['cfg'].get('orientacion') == 'cria' else next((y for y in range(NY) if pico(rb['vacas_lact'])[y] >= 2.5), None)
-        if ya is not None:
-            f['UI20'][max(1, ya)] += v('b_sala_ordeno')
-        if not (rb['cfg'].get('orientacion') == 'cria' and b2.get('ha_corte', 0.0) <= 0):
-            f['UI8'][1] += v('b_picadora')
-        if rb['cfg'].get('genetica') == 'rotacional':
-            f['UCO'] += anual(rb['ia_gyr']) * (v('b_costo_ia_gyr') - v('b_costo_ia'))
-    elif rb is not None:
-        ha = rb['ha_pastura']
-        uba = pico(rb['uba'])
-        tope = max(rb.get('tope', uba.max()), 1e-06)
-        area = np.minimum(ha, np.ceil(np.maximum(0.3 * ha, ha * np.minimum(1.0, uba / tope)) * 2) / 2.0)
-        area[0] = min(ha, np.ceil(0.4 * ha * 2) / 2.0)
-        area = np.maximum.accumulate(area)
-        da = np.diff(np.concatenate([[0.0], area]))
-        f['UI10'] += da * (v('b_ha_establecer') + v('b_ha_cerco'))
-        f['UJO'] += da * v('b_ha_jor') + area * v('b_ha_mant')[0]
-        f['UCO'] += area * v('b_ha_mant')[1]
-        f['ULS'] = area
-        f['UI20'][1] += v('b_corral')
-        ya = None if rb['cfg'].get('orientacion') == 'cria' else next((y for y in range(NY) if pico(rb['vacas_lact'])[y] >= 2.5), None)
-        if ya is not None:
-            f['UI20'][max(1, ya)] += v('b_sala_ordeno')
-        f['UI8'][1] += v('b_picadora')
     k_extra = {}
-    q = c.get('queseria')
-    if rb is not None and q and (q.get('desde') is not None):
-        lq = rb['leche_queso']
-        lb_q = lq / v('q_rend') * v('lb_kg')
-        f['UQS'] += anual(lb_q)
-        lotes = np.ceil(lq / q['lote_l'] - 1e-09)
-        f['UJO'] += anual(lotes * v('q_jor_lote'))
-        yq = q['desde'] - 2027
-        f['UI10'][max(1, yq)] += q['inv']
-        act = anual(lq) > 0
-        f['UCO'] += anual(lq * v('q_insumos_l')) + act * (q['inv'] * v('q_mant') + v('q_permisos'))
-        f['UAG'] += anual(lq * v('q_agua_l') / 1000.0) / 12.0
-        k_extra['suero_gen'] = lq * (1 - 1.0 / v('q_rend'))
-        k_extra['lotes'] = lotes
-    if rc is not None and rb is not None and (c.get('suero') or c.get('leche_cerdos')):
-        capm = (rc['crec'] * v('s_max_crec') + rc['eng'] * v('s_max_eng')) * v('dias_mes')
-        sg = k_extra.get('suero_gen', np.zeros(300)) if c.get('suero') else np.zeros(300)
-        su = np.minimum(sg, capm)
-        lsob = rb['leche_sobrante'] if c.get('leche_cerdos') else np.zeros(300)
-        lu = np.minimum(lsob, np.maximum(0.0, capm - su))
-        kg = su / v('s_l_kg') + lu / v('s_leche_l_kg')
-        tot_feed = rc['kg_crec'] + rc['kg_eng']
-        kg = np.minimum(kg, 0.25 * tot_feed)
-        w_c = np.where(capm > 0, rc['crec'] * v('s_max_crec') * v('dias_mes') / np.maximum(capm, 1e-09), 0.0)
-        kgc, kge = (kg * w_c, kg * (1 - w_c))
-        f['UMZ'] -= anual(kgc * dt['crec'][0] + kge * dt['eng'][0])
-        f['UCO'] -= anual(kgc * dt['crec'][1] + kge * dt['eng'][1])
-        f['UJO'] += anual((su + lu) / 100.0 * v('s_jor_100l'))
-        yu = next((y for y in range(NY) if anual(su + lu)[y] > 0), None)
-        if yu is not None:
-            f['UI10'][max(1, yu)] += v('s_inv')
-        k_extra.update(suero_usado=su, leche_cerdos=lu, kg_sustituido=kg, cap_suero=capm)
     src = copy.deepcopy(ORIGEN_A)
     pl = src['plan']
     nd = len(pl['b']['GUR'])
@@ -582,12 +455,6 @@ def construye(cfg=None, nombre='C', guardar=True, demog=None):
         chp[y0:] = f['UPC'][y0:] * c['frac_chorizo'] / 1200.0
         chp = np.floor(chp * 10) / 10.0
         b['CHP'] = [float(x) for x in np.diff(np.concatenate([[0.0], chp]))]
-    if rb is not None and c['quesera_desde'] is not None:
-        yq = c['quesera_desde'] - 2027
-        lq = anual(rb['leche_queso'])
-        que = np.zeros(NY)
-        que[yq:] = np.ceil(lq[yq:] / 10000.0 * 10) / 10.0
-        b['QUE'] = [float(x) for x in np.diff(np.concatenate([[0.0], que]))]
     for k in ('SIT', 'CAM', 'MOL2', 'SALm', 'PIL', 'SIT2', 'MOL'):
         pl['fix'][k] = None
     if U.sum() > 0:

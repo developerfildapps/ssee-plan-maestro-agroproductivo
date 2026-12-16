@@ -17,7 +17,7 @@ P13 = dict(mercado=12.5, mercado_A=7.65, mercado_B=4.85, local_max=2.0, ped2_f=1
 LLU = np.array([183, 259, 304, 191, 121, 33, 12, 10, 12, 22, 16, 79.0])
 ET0 = np.array([112, 104, 118, 111, 105, 93, 96, 102, 105, 108, 105, 112.0])
 SECO = np.array([0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0.0])
-CONS13 = dict(leche=['QUE'], cana=['PRE'], cerdo=['CHP', 'CHL', 'CHC'], manic=['MAN'])
+CONS13 = dict(cana=['PRE'], cerdo=['CHP', 'CHL', 'CHC'], manic=['MAN'])
 NUEVAS = dict(CEK='CEC', PD2='PD', CHP='CHA', CHL='CHA', CHC='CHA', MNI='LEG', GAP='GAC')
 for _a, _b in NUEVAS.items():
     A[_a] = copy.deepcopy(A[_b])
@@ -43,7 +43,7 @@ WAT['ALB']['desde'] = 1
 G0.update(GAP=3, POB=150, CEE=40, CEB=40, GAB=15, LEC=20, CEK=60, PD2=1.5, CHP=2, CHL=2, CHC=2, MNI=2.0, TIL=1.0)
 BLOQUE13 = [a for a in capa_i.BLOQUE if a != 'CHA'] + ['CEK', 'PD2', 'CHP', 'CHL', 'CHC']
 
-def escenario13(tec='cen', precio='loc', mercado=None, cerdo_com=True, til=None, f_precio=1.0, f_costo=1.0, til_agua=None, cana=True, canal_f=1.0, rampa_f=1.0, galpon=None, f_dem=1.0, f_agua=1.0, techo_extra=0.0, avi=None, demo='central', destino=True, mayorista=True, agro=True, suero=True, comercial=True, canales=None, max_locales=None, forzar_locales=None, f_part=1.0, **kw):
+def escenario13(tec='cen', precio='loc', mercado=None, cerdo_com=True, til=None, f_precio=1.0, f_costo=1.0, til_agua=None, cana=True, canal_f=1.0, rampa_f=1.0, galpon=None, f_dem=1.0, f_agua=1.0, techo_extra=0.0, avi=None, demo='central', destino=True, mayorista=True, agro=True, comercial=True, canales=None, max_locales=None, forzar_locales=None, f_part=1.0, **kw):
     for a in REVENTA:
         A[a] = copy.deepcopy(_stub)
     A['MAN']['cost'] = P13['mani_base']
@@ -145,7 +145,7 @@ def escenario13(tec='cen', precio='loc', mercado=None, cerdo_com=True, til=None,
     else:
         G['agricola'] = None
     if destino:
-        G['destino14'] = dict(holgura_que=P14['holgura_que'], merma=dict(P14['merma']), acond=dict(P14['acond']), uso_interno={'leche'}, procesos=[('chp', 'CHP', 'cerdo'), ('chl', 'CHL', 'cerdo'), ('chc', 'CHC', 'cerdo'), ('mani', 'MAN', 'manic')])
+        G['destino14'] = dict(merma=dict(P14['merma']), acond=dict(P14['acond']), uso_interno=set(), procesos=[('chp', 'CHP', 'cerdo'), ('chl', 'CHL', 'cerdo'), ('chc', 'CHC', 'cerdo'), ('mani', 'MAN', 'manic')])
         if agro:
             for e_, v_ in agricola.ESP.items():
                 G['destino14']['merma'][e_] = v_['merma']
@@ -164,7 +164,7 @@ def escenario13(tec='cen', precio='loc', mercado=None, cerdo_com=True, til=None,
         PROD['legum']['s1'] = (0, 0)
         PROD['legum'].pop('q', None)
     if f_precio != 1.0:
-        for p in ('pollo', 'cerdo', 'queso', 'tilapia', 'huevo'):
+        for p in ('pollo', 'cerdo', 'tilapia', 'huevo'):
             PROD[p]['s1'] = (PROD[p]['s1'][0], PROD[p]['s1'][1] * f_precio)
     if f_costo != 1.0:
         for a in ('POC', 'POB', 'CEC', 'CEK', 'CEE', 'CEB', 'GAC', 'GAB', 'LEC', 'TIL'):
@@ -187,18 +187,14 @@ def escenario13(tec='cen', precio='loc', mercado=None, cerdo_com=True, til=None,
     UB['CEB'] = 0.0
     if avi:
         UB['POB'] = 0.0
-    for a_ in ('GUF', 'VAF', 'VAFr'):
+    for a_ in ('GUF',):
         UB[a_] = 0.0
     A['CEK']['ramp'] = [0.4, 1.0]
     A['CEC']['ramp'] = [0.0, 1.0]
     A['TIL']['ramp'] = [0.5, 1.0]
     FIX['PIL'] = dict(n='Pruebas comercial y productiva con producción propia', c=P12['piloto'], req=[a for a in BLOQUE13 if a not in ('LEC', 'MAN', 'FLE')], vida=99)
-    if suero:
-        import suero
-        fc_ = 1.1 if tec == 'con' else 1.0
-        G['suero'] = dict(curvas=suero.curvas(tec, G['p_maiz_c']), f=capa_i.PRES['mort_cerdo'] * fc_, usd_km=P12['ped']['usd_km'], tec=tec)
-    else:
-        G['suero'] = None
+    import racion_cerdos
+    G['dietas_cerdos'] = racion_cerdos.bases(tec, G['p_maiz_c'])
     if comercial:
         import comercial_a as C17
         M = C17.matriz(PROD)
@@ -207,7 +203,7 @@ def escenario13(tec='cen', precio='loc', mercado=None, cerdo_com=True, til=None,
                 for c_ in M[p_]['precios']:
                     M[p_]['precios'][c_]['pueblo'] = M[p_]['precios'][c_]['ciudad']
         if f_precio != 1.0:
-            for p_ in ('pollo', 'cerdo', 'queso', 'tilapia', 'huevo', 'chp'):
+            for p_ in ('pollo', 'cerdo', 'tilapia', 'huevo', 'chp'):
                 for c_ in M[p_]['precios']:
                     for k_ in M[p_]['precios'][c_]:
                         M[p_]['precios'][c_][k_] *= f_precio

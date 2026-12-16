@@ -9,8 +9,8 @@ const sum = a => a.reduce((s, x) => s + x, 0), reg = a => sum(a.slice(15, 25)) /
 const CTRL = {
   A: { tope: 100000, ext: 93203, sin: 6797, vancj: 240454, e20: 113046, bind: 354285, treg: 133831, evit: 26723, cobT: 42.7, cob41: 10.7, cob51: 24.9, T41: 247753, T51: 1586060, ev51: 525454, prim: 2032, prims: 2038, madur: 2042, tir_mon: 21.6, tir_inst: 34.0, emp: 19.5 },
   B: { tope: 200000, ext: 158507, sin: 41493, vancj: 193935, e20: 65688, bind: 284913, treg: 162378, evit: 26874, cobT: 50.3, cob41: 6.5, cob51: 25.9, T41: 48351, T51: 1672129, ev51: 526382, prim: 2039, prims: 2039, madur: 2042, tir_mon: 15.6, tir_inst: 23.1, emp: 28.5 },
-  // C: última configuración analizada con cría bovina en el lote anexado (16/12/2026)
-  C: { tope: 200000, ext: 149792, sin: 50208, vancj: 195909, e20: 50811, bind: 314991, treg: 118048, evit: 27101, cobT: 38.6, cob41: 12.6, cob51: 24.1, T41: 327354, T51: 1507839, ev51: 537563, prim: 2031, prims: 2038, madur: 2042, tir_mon: 17.9, tir_inst: 26.5, emp: 20.1 } };
+  // C: cría bovina en el lote anexado, con calendario mensual de pagos de sus obras (corrección del 16/12/2026)
+  C: { tope: 200000, ext: 149792, sin: 50208, vancj: 195824, e20: 50726, bind: 314972, treg: 118048, evit: 27101, cobT: 38.6, cob41: 12.6, cob51: 24.1, T41: 327354, T51: 1507839, ev51: 537563, prim: 2031, prims: 2038, madur: 2042, tir_mon: 17.9, tir_inst: 26.5, emp: 20.1 } };
 const PCT = ['cobT', 'cob41', 'cob51', 'tir_mon', 'tir_inst'];
 for (const p of 'ABC') {
   const I = D.props[p].ind, a = D.props[p].anual, c = CTRL[p];
@@ -57,6 +57,21 @@ for (const [r, c, e] of [[1, 'prudente', 'cosecha_lenta'], [0.8, 'modelo', 'rend
   const g = GC.find(x => x.rendimiento === r && x.curva === c), f = D.escenarios.resultados.C[e].fijo;
   ok(g && g.ext === f.ext && Math.abs(g.e20 - f.e20) < 0.01, `grilla de C igual al escenario ${e} con plan fijo`); }
 ok(Object.values(D.escenarios.resultados.C).every(x => JSON.stringify(x.fijo) === JSON.stringify(x.adaptativa)), 'C: plan adaptativo igual al fijo en todos los escenarios');
+ok(D.guadua.precios.filas.filter(x => x.variante === 'C').every(x => JSON.stringify(x.fijo) === JSON.stringify(x.adaptativa)), 'C: la regla de fines de 2027 no conoce el precio de la caña');
+ok(D.regla.C.observables && D.regla.C.no_observables.some(x => /guadua/i.test(x)), 'regla de C con lo observable a fines de 2027');
+// calendario de pagos de las obras propias de C
+const OBC = PCc.obras.filter(o => /^(BOV|INCc)/.test(o.k));
+ok(OBC.length === 9 && OBC.every(o => o.fases && Math.abs(sum(o.fases.map(f => f.monto)) - o.costo) < 0.01 && o.pago && o.puesta_en_marcha), 'obras de C con meses de pago que suman su costo');
+ok(OBC.filter(o => o.k.startsWith('BOV')).every(o => o.fases.every(f => f.mes >= 6)), 'obras del lote anexado pagadas después del relevamiento de 2027');
+ok(OBC.find(o => o.k === 'BOVdiv').fases.every(f => f.mes < 96), 'potreros pagados antes del pastoreo rotativo de 2035');
+ok(PCc.obras.filter(o => /^SIT/.test(o.k)).every(o => /^enero a marzo de \d{4}$/.test(o.pago)), 'sitio de granjas de C pagado de enero a marzo');
+cerca(sum(PCc.mensual.flujo.slice(0, 300)), sum(PCc.anual.flujo), 0.5, 'caja mensual de C igual a la anual');
+const vl = D.validaciones.find(v => /lote anexado/i.test(v.tema)); ok(vl && vl.anio === 2027 && /agua/.test(vl.que) && /capacidad de carga/.test(vl.que), 'relevamiento del lote en 2027 con agua y capacidad de carga');
+ok(RO.politica && RO.politica.hembras_obj === 5 && RO.politica.mejora[0][0] === 2032 && RO.politica.mejora[1][0] === 2035 && RO.politica.rotativo_desde === 2035, 'rodeo con 5 hembras y pasturas en 2032 y 2035');
+// dos sitios de cerdos de C sin doble conteo
+const SC = D.territorio.sitios_cerdos_C;
+ok(SC && SC.sitio2.construida_m2 > 0 && D.territorio.clases.GR2.usada.C > 0, 'segundo sitio de cerdos de C con superficie propia');
+cerca(D.territorio.clases.GRJ.usada.C + D.territorio.clases.GR2.usada.C, 0.13287909196, 1e-6, 'techo de las granjas de C repartido sin cambiar el total');
 ok(!D.territorio.clases.LAN || D.territorio.clases.LAN.anexo === true, 'el lote anexado no se suma al predio relevado');
 ok(D.territorio.clases.LAN && D.territorio.clases.LAN.anexo && D.territorio.total_ha === 106.98, 'lote anexado fuera del predio relevado');
 ok(JSON.stringify(D.props.B.anual) !== JSON.stringify(D.props.C.anual), 'C es una explotación distinta de B');
@@ -69,6 +84,7 @@ const E = D.escenarios; ok(E.lista.length === 23, '23 escenarios');
 for (const v of ['A', 'B', 'C', 'A200']) for (const e of E.lista) ok(E.resultados[v][e.k] && E.resultados[v][e.k].criterios, `${v} ${e.k} sin resultado`);
 ok(E.resumen.A200.cumplen_todos === 19, 'A con USD 200.000 cumple todo en 19');
 ok(E.resumen.A.cumplen_todos === 14 && E.resumen.B.cumplen_todos === 13 && E.resumen.C.cumplen_todos === 12, 'A cumple todo en 14, B en 13 y C en 12');
+ok(E.resumen.C.decisiones['se ejecuta'] === 23, 'C se ejecuta en los 23 escenarios');
 for (const v of ['A', 'B', 'C', 'A200']) ok(Object.values(E.resumen[v].cumplen).every(c => c <= E.lista.length) && Object.values(E.resumen[v].decisiones).reduce((s, x) => s + x, 0) === E.lista.length, `${v} conteos sobre ${E.lista.length} escenarios`);
 // precio de la caña: conjunto aparte, cinco casos por variante
 const PC = D.guadua.precios; ok(PC.escenarios.length === 5 && PC.filas.length === 20, 'cinco casos de precio por variante');

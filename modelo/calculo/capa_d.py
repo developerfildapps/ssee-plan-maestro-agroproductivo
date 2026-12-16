@@ -18,10 +18,6 @@ def escenario81(nombre, bosque):
     pl = 1.3 if pr else 2.25 if fa else 2.0
     pg = pl * LB
     gan = (3.5 * 180 + 1.65 * 180 + 1.5 * 400) * pg
-    for a, r in RET.items():
-        A[a]['out'] = dict(leche=18980, ganado=gan)
-        A[r]['out'] = dict(leche=18980, ganado=gan)
-        A[r]['inv'] = 4000 + 10 * (120 + 180 * pg)
     A['GAC']['inv'] = 100 * 90 + 1500
     horas, alc = (120, 4) if pr else (60, 2)
     FIX['CAM']['c'] = round(CAM_M / 1000 * 4500 + horas * 40 + alc * 600)

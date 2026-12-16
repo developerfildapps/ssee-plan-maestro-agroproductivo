@@ -6,7 +6,7 @@ from motor import *
 O7 = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'salidas') + os.sep
 O8 = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'salidas') + os.sep
 E7 = {'orden': [7], 'p_canap': 7}
-GR = dict(cerdos=(('CEC', 'CEK', 'CER', 'CEB', 'CEE', 'LEC', 'CHP', 'CHL', 'CHC', 'CHA'), ('SIT2', 'SALA')), pollos=(('POC', 'POB'), ('SALm',)), leche=(('VAS', 'VAK', 'VAB', 'VASr', 'VAKr', 'VABr', 'VAF', 'VAFr', 'QUE'), ('LAC',)), tilapia=(('TIL',), ()), guadua=(('GUR', 'GUB', 'GUL', 'GUF', 'PRE'), ('PRES',)), mani=(('MAN', 'MNI'), ('TOS',)), cacao=(('CAC',), ()), frutales=(('FRU',), ()), menores=(('ARR', 'CAC', 'CAF', 'FRU', 'HUE', 'LEG', 'MAN', 'MIE', 'MNI', 'MZB', 'MZP', 'MZL', 'PLA', 'GAP'), ('TOS', 'MOL', 'BEN', 'EXT', 'VIV', 'RIE', 'BOD')))
+GR = dict(cerdos=(('CEC', 'CEK', 'CER', 'CEB', 'CEE', 'LEC', 'CHP', 'CHL', 'CHC', 'CHA'), ('SIT2', 'SALA')), pollos=(('POC', 'POB'), ('SALm',)), tilapia=(('TIL',), ()), guadua=(('GUR', 'GUB', 'GUL', 'GUF', 'PRE'), ('PRES',)), mani=(('MAN', 'MNI'), ('TOS',)), cacao=(('CAC',), ()), frutales=(('FRU',), ()), menores=(('ARR', 'CAC', 'CAF', 'FRU', 'HUE', 'LEG', 'MAN', 'MIE', 'MNI', 'MZB', 'MZP', 'MZL', 'PLA', 'GAP'), ('TOS', 'MOL', 'BEN', 'EXT', 'VIV', 'RIE', 'BOD')))
 _DON = {}
 
 def donante(nom):

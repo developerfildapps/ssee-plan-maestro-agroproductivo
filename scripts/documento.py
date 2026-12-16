@@ -44,8 +44,12 @@ cls = [(v['n'], v['disponible'], v['usada']['A'], v['usada']['B'], v['usada']['C
 w(tabla(['Clase de tierra', 'Disponible (ha)', 'Usada por A', 'Usada por B', 'Usada por C'], [[n, f(a, 2), f(b, 2), f(c, 2), f(d, 2)] for n, a, b, c, d in cls] +
         [['Total', f(sum(x[1] for x in cls), 2), f(sum(x[2] for x in cls), 2), f(sum(x[3] for x in cls), 2), f(sum(x[4] for x in cls), 2)]], der=(1, 2, 3, 4)))
 AX = D['territorio']['anexo']
-w(f'La Orden suma un lote anexado de {f(AX["ha"])} ha. {AX["nota"]} Solo C lo usa, entero, para la cría bovina. El modelo supone {pct(AX["aprovechable_central"], 0)} aprovechable, {f(AX["ha"] * AX["aprovechable_central"], 1)} ha. El lote no se suma a la tabla anterior.\n')
-w('C tiene un segundo sitio de cerdos desde 2039, junto a los galpones. El modelo de C cuenta toda la superficie de sus granjas dentro del sitio sur-sudeste.\n')
+w(f'La Orden suma un lote anexado de {f(AX["ha"])} ha. {AX["nota"]} {AX.get("alambrado", "")} Solo C lo usa, entero, para la cría bovina. El modelo supone {pct(AX["aprovechable_central"], 0)} aprovechable, {f(AX["ha"] * AX["aprovechable_central"], 1)} ha. El lote no se suma a la tabla anterior.\n')
+SC = D['territorio']['sitios_cerdos_C']
+w(tabla(['Sitio de cerdos de C', 'Desde', 'Madres', 'Corrales (m²)', 'Construida (m²)', 'Estado'],
+        [[SC['sitio1']['n'], str(SC['sitio1']['desde']), SC['sitio1']['madres'], f(SC['sitio1']['corrales_m2']), f(SC['sitio1']['construida_m2']), 'Pendiente de decisión de la Orden'],
+         [SC['sitio2']['n'], str(SC['sitio2']['desde']), SC['sitio2']['madres'], f(SC['sitio2']['corrales_m2']), f(SC['sitio2']['construida_m2']), SC['sitio2']['estado']]], der=(1, 3, 4)))
+w(SC['nota'] + '\n')
 w('## Agua\n')
 w('La bomba existente de 2 HP llena en unas 3 horas dos tanques que suman 10.000 litros. El predio admite nuevas perforaciones y lo cruza un arroyo casi permanente. El agua está comprobada. Lo pendiente es la ubicación física de los reservorios y la albarrada previstos.\n')
 w(f'En la estación seca la demanda mensual supera el agua que entra ese mes. La diferencia se cubre con agua almacenada: {f(P["A"]["agua"]["capacidad"])} m³ de capacidad en A, {f(P["B"]["agua"]["capacidad"])} m³ en B y {f(P["C"]["agua"]["capacidad"])} m³ en C. El modelo no registra faltantes.\n')
@@ -102,7 +106,8 @@ for i, s in enumerate(D['regla']['condiciones'], 1): w(f'{i}. {s}')
 RC = D['regla']['C']
 w(f'\nEn C la regla decide a fines de {RC["anio_decision"]}. {RC["momento"]}. {RC["que"]} Condiciones:\n')
 for i, s in enumerate(RC['condiciones'], 1): w(f'{i}. {s}')
-w(f'\n{RC["rodeo"]} En los 23 escenarios adversos la regla de C decide ejecutar.\n')
+w('\nA fines de 2027 C conoce: ' + '; '.join(x[0].lower() + x[1:] for x in RC['observables']) + '. Todavía no conoce: ' + '; '.join(x[0].lower() + x[1:] for x in RC['no_observables']) + '.\n')
+w(f'{RC["resultado"]} {RC["rodeo"]}\n')
 w('\nEn A y B, si alguna condición falla, la etapa se posterga o no se ejecuta. Postergarla corre también sus obras, rutas de reparto y personal. No ejecutarla elimina las obras y costos futuros que solo servían a la etapa; lo ya pagado se conserva. Las rutas de reparto previstas se mantienen solo si las actividades que siguen las aprovechan. La guadua, los cultivos y la tilapia siguen igual.\n')
 
 w('# 4. Las estrategias\n')
@@ -166,11 +171,11 @@ for e in D['escenarios']['lista']:
     filas.append([e['nombre'], e['grupo_n']] + [f'{usd(D["escenarios"]["resultados"][k][e["k"]]["adaptativa"]["ext"])} / {usd(D["escenarios"]["resultados"][k][e["k"]]["adaptativa"]["e20"])}' for k in ('A', 'B', 'C', 'A200')])
 w('## Efectivo externo y VAN económico por escenario\n')
 w(tabla(['Escenario', 'Grupo', 'A', 'B', 'C', 'A con USD 200.000'], filas, der=(2, 3, 4, 5)))
-w('En C la regla decide a fines de 2027 y ejecuta las granjas en los 23 escenarios. Su plan adaptativo coincide con su plan fijo.\n')
+w('En C la regla decide a fines de 2027 con la información de ese momento. Su resultado es el mismo en los 23 escenarios y su plan adaptativo coincide con su plan fijo.\n')
 w('## Riesgos principales\n')
 for t, q in [('Guadua', 'Rendimiento, unidad comercial, precio y comprador sin probar. Con caña a USD 5, el VAN económico de A con la regla de crecimiento es de ' + usd(next(r for r in PC['filas'] if r['variante'] == 'A' and r['escenario'] == 'precio_cana_5')['adaptativa']['e20']) + '.'), ('Mercado de carnes', 'Participación en el mercado, precio del pollo y compradores de chorizo no se pueden observar antes de 2036. C decide en 2027, antes de observar el mercado.'),
              ('Venta de cerdo en pie', 'C vende cerdos en pie de 2029 a 2034. No hay compradores confirmados ni precios cotizados para esa venta.'),
-             ('Cría bovina en el lote anexado', f'El lote no tiene relevamiento de suelos, pendientes ni pasturas. El rodeo pide unos {f(RO["jornales"][24])} jornales por año en régimen. La mejora de pasturas tiene su propia decisión a fines de 2031.'),
+             ('Cría bovina en el lote anexado', f'El lote no tiene relevamiento de superficie aprovechable, agua, pastoreo ni capacidad de carga: está programado para el primer semestre de 2027. El rodeo pide unos {f(RO["jornales"][24])} jornales por año en régimen. La mejora de pasturas tiene su propia decisión a fines de 2031.'),
              ('Régimen tributario', 'El caso central no incluye impuesto a la renta. Con una renta de 25 %, el VAN económico de las tres estrategias es negativo.'), ('Faena porcina', 'La tarifa de USD 8 por cerdo es un supuesto del modelo y no una cotización. Las tarifas públicas de camales de la región van de USD 3 a USD 13,35 por cerdo.'),
              ('Sitio de granjas y bosque', 'El sitio sur-sudeste tiene bosque. No hay autorización de la Orden ni permiso ambiental. Con C la decisión se toma a fines de 2027.'), ('Permisos sanitarios', 'Las exenciones de distancia de Agrocalidad para granjas del mismo propietario deben confirmarse por escrito.')]:
     w(f'- {t}. {q}')
@@ -184,7 +189,7 @@ for v in D['validaciones']:
     w(tabla(['Aspecto', 'Detalle'], [['Alcance', 'General' if v['alcance'] == 'general' else 'Solo C' if v['alcance'] == 'C' else 'De etapa'], ['Etapa', v['etapa']], ['Qué', v['que']], ['Por qué', v['porque']], ['Cómo', v['como']], ['Quién', v['quien']], ['Cuándo', v['cuando']], ['Inversión condicionada', v['inversion']], ['Si el resultado es desfavorable', v['desfavorable']]]))
 for p in 'ABC':
     w(f'## Obras e instalaciones, estrategia {p}\n')
-    w(tabla(['Puesta en marcha', 'Obra', 'Pago', 'Costo', 'Condición'], [[str(o['anio']), o['n'], o.get('pago') or 'sin ventana mensual', usd(o['costo']) if o['costo'] else 'en costos comerciales', o['condicion'] or 'sin condición'] for o in sorted(P[p]['obras'], key=lambda o: o['anio'])], der=(0, 3)))
+    w(tabla(['Puesta en marcha', 'Obra', 'Pago', 'Costo', 'Condición'], [[str(o['anio']), o['n'], o.get('pago') or 'sin dato', usd(o['costo']) if o['costo'] else 'en costos comerciales', o['condicion'] or 'sin condición'] for o in sorted(P[p]['obras'], key=lambda o: o['anio'])], der=(0, 3)))
 w('## Permisos y autorizaciones pendientes\n')
 for s in ['Agrocalidad: registro y certificación de las granjas, con confirmación escrita de las exenciones de distancia.', 'Autoridad ambiental: permiso para el sitio de granjas y para el camino. Los dos atraviesan bosque.',
           'Orden de San Elías: autorización institucional para intervenir el bosque en el sitio de granjas.', 'Servicio de Rentas Internas: inscripción de la actividad con el régimen tributario confirmado.', 'Camal: acuerdo de faena porcina con tarifa cotizada.', 'Camal, solo con C: tasa de faena bovina para los animales del rodeo.']:
@@ -197,7 +202,7 @@ w('')
 w('# 8. Método y limitaciones\n')
 for s in ['El modelo simula la explotación mes a mes entre 2027 y 2051. Régimen es el promedio de 2042 a 2051.', 'Cierra balances físicos de cada producto, de tierra por clase, de agua mensual con almacenamiento y de jornales.',
           'La caja mensual mantiene una reserva de un mes de egresos y un fondo de reposición. La Orden aporta cuando la caja no alcanza y la explotación transfiere en diciembre lo que sobra.',
-          'Desde 2028, las obras se pagan en la estación seca anterior a su puesta en marcha; las de 2027 se pagan durante 2027. El flujo anual es la suma de los doce meses de cada año calendario; VAN monetario y TIR de la explotación usan ese flujo. La inversión por año de puesta en marcha se informa como presupuesto.',
+          'En A y B, desde 2028, las obras se pagan en la estación seca anterior a su puesta en marcha; las de 2027 se pagan durante 2027. En C el sitio de granjas se paga de enero a marzo del año en que se pone en marcha y las obras del lote anexado, la incubadora, el freezer y la cerda en los meses de su ejecución. El flujo anual es la suma de los doce meses de cada año calendario; VAN monetario y TIR de la explotación usan ese flujo. La inversión por año de puesta en marcha se informa como presupuesto.',
           'En A y B la regla de crecimiento decide en 2036, antes de julio y de los primeros pagos de la etapa. Si no la ejecuta, se eliminan las obras, rutas de reparto y costos futuros que solo servían a la etapa; lo ya pagado se conserva. En C la regla decide a fines de 2027.',
           'Los valores se descuentan al 10 % anual en dólares constantes. El VAN económico suma el autoconsumo y resta el trabajo de la Orden a USD 20 por jornal.', D['meta']['metodo']]:
     w(f'- {s}')
@@ -205,8 +210,8 @@ w('\nLimitaciones conocidas:\n')
 for s in ['El caso central no incluye impuesto a la renta.', 'La tarifa de faena porcina de USD 8 es un supuesto.', 'La unidad comercial de la guadua, su rendimiento y el precio de USD 7 no están probados.',
           'Si la etapa pecuaria no se ejecuta, la cisterna de techos de galpones ya está pagada y queda sin galpones que la alimenten. Sin la etapa, el balance de agua no la necesita.',
           'El relieve del bloque sur es estimado. La ubicación de reservorios y albarrada no está definida.', 'El lote anexado de 11 ha no tiene relevamiento ni geometría. El modelo supone 80 % aprovechable.',
-          'La regla de C usa las mismas marcas de escenarios observables que la regla de 2036. Como decide ejecutar en los 23 escenarios, el resultado de C no cambia.',
-          'Las obras del lote anexado y la incubadora de C no tienen ventana mensual de pago: se cuentan como inversión de su actividad en el año de puesta en marcha.', 'La antigüedad de los seminaristas actuales y el mes de ingreso y egreso son supuestos provisionales.']:
+          'C no tiene una decisión posterior a fines de 2027. Con la caña a USD 5 y maduración prudente o 80 % del rendimiento necesita más que su presupuesto de USD 200.000.',
+          'Los meses de pago de las obras del lote anexado reparten cada monto en partes iguales. No hay cotizaciones que fijen otro reparto.', 'La antigüedad de los seminaristas actuales y el mes de ingreso y egreso son supuestos provisionales.']:
     w(f'- {s}')
 w('')
 w('## Supuestos principales\n')

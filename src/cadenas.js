@@ -29,7 +29,7 @@ export const OBRA_CORTA = { BOD: 'Bodega y silos', MOL: 'Molino y mezcladora', M
   RIE: 'Cabezal de riego', SALA: 'Sala de despiece', TOS: 'Tostadora', PRES: 'Planta de preservado', SIT: 'Sitio de granjas', CAM: 'Camino a las granjas', SALm: 'Faena avícola',
   PIL: 'Pruebas piloto', SIT2: 'Segundo sitio de granjas', LOC_JIP: 'Local en Jipijapa', LOC_PAJ: 'Local en Paján', ALB: 'Albarrada', POZO2: 'Pozo somero', POZO3: 'Segundo pozo somero',
   TEC: 'Cosecha de lluvia de techos', RES1: 'Reservorio de 6.000 m³', RES2: 'Segundo reservorio',
-  SITc1: 'Sitio de granjas, primera etapa', SITc2: 'Sitio de granjas, segunda etapa', INCc: 'Incubadora', BOVcer: 'Cerco del lote anexado', BOVagu: 'Bebedero del lote anexado',
+  SITc1: 'Sitio de granjas, primera etapa', SITc2: 'Sitio de granjas, segunda etapa', INCc: 'Incubadora', BOVcer: 'Alambrado del lote anexado', BOVagu: 'Bebedero del lote anexado',
   BOVtra: 'Tranqueras del lote anexado', BOVcor: 'Corral y manga', BOVdiv: 'Potreros del lote anexado', BOVpas2032: 'Pastura mejorada de 2032', BOVpas2035: 'Pastura mejorada de 2035', BOVfrz: 'Freezer de carne vacuna' };
 // color de cada clase de tierra, el mismo del mapa del predio
 export const CLASE_COLOR = { PL: '#E2CC85', LAD: '#B59A52', BAJ: '#86B6D1', BJD: '#86B6D1', RIP: '#5E9C96', REC: '#A7A99E', SEC: '#86A36F', GRJ: '#7A7F78', GR2: '#7A7F78', LAN: '#B9C49B' };

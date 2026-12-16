@@ -186,10 +186,6 @@ def repara_completo(pl, max_it=6):
     hechos = []
     for it in range(max_it):
         h = regla.repara_todo(pl, S, A, FIX)
-        if biologico.vacas_ok(pl):
-            p2, mv = biologico.repara_vacas(pl)
-            pl['b'] = p2['b']
-            h.append('vacas')
         if biologico.pisos_ok(pl):
             p2, mv = biologico.repara_pisos(pl)
             pl['b'] = p2['b']

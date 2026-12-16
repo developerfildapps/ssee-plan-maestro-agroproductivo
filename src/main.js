@@ -40,7 +40,7 @@ function marcar() {
 }
 // rutas de la publicación anterior, para que los enlaces compartidos sigan funcionando
 const ALIAS = { mapa: 'predio', territorio: 'predio', comparador: 'estrategias', propuestas: 'estrategias', definitivo: 'estrategias', comercial: 'estrategias',
-  actividades: 'produccion', sistema: 'produccion', avicola: 'produccion', huerta: 'produccion', suero: 'produccion', agua: 'produccion?v=agua', destino: 'produccion?v=destino',
+  actividades: 'produccion', sistema: 'produccion', avicola: 'produccion', huerta: 'produccion', agua: 'produccion?v=agua', destino: 'produccion?v=destino',
   transferencias: 'economia', inversiones: 'economia?v=capital', trabajo: 'economia?v=empleo', cronograma: 'implementacion?v=calendario', ejecucion: 'implementacion',
   infraestructura: 'implementacion?v=calendario', documentacion: 'verificar?v=descargas', seminario: 'proyecto', inicio: '' };
 function actualRuta() {

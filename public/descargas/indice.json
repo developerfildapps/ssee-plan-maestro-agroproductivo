@@ -11,14 +11,14 @@
   "t": "Plan maestro, editable",
   "d": "El mismo documento para editar.",
   "formato": "Word",
-  "tamano": "44 KB"
+  "tamano": "45 KB"
  },
  {
   "archivo": "Plan Maestro Agroproductivo.md",
   "t": "Plan maestro, texto",
   "d": "El mismo documento en texto plano.",
   "formato": "Markdown",
-  "tamano": "81 KB"
+  "tamano": "83 KB"
  },
  {
   "archivo": "Plan Maestro Agroproductivo presentacion ejecutiva.pdf",
@@ -32,7 +32,7 @@
   "t": "Planilla del plan",
   "d": "Flujos anuales con fórmulas, caja mensual, obras y diagrama de Gantt, fichas de actividades, balance de productos, escenarios, guadua, alternativas, validaciones, riesgos y diccionario.",
   "formato": "Excel",
-  "tamano": "134 KB"
+  "tamano": "135 KB"
  },
  {
   "archivo": "Plan Maestro Agroproductivo mapa del predio.pdf",
@@ -67,6 +67,6 @@
   "t": "Motor de cálculo",
   "d": "Código Python que reproduce los indicadores y los escenarios adversos.",
   "formato": "ZIP",
-  "tamano": "199 KB"
+  "tamano": "188 KB"
  }
 ]

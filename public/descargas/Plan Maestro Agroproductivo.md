@@ -21,7 +21,7 @@ El plan presenta tres estrategias según el capital que autorice la Orden. Las t
 | Cobertura del gasto en régimen | 42,7 % | 50,3 % | 38,6 % |
 | Cobertura acumulada 2027-2041 | 10,7 % | 6,5 % | 12,6 % |
 | Primera transferencia | 2032 | 2039 | 2031 |
-| VAN económico | USD 113.046 | USD 65.688 | USD 50.811 |
+| VAN económico | USD 113.046 | USD 65.688 | USD 50.726 |
 | Empleo contratado (puestos) | 19,5 | 28,5 | 20,1 |
 
 A pide el menor aporte, transfiere desde 2032 y tiene el mayor beneficio institucional descontado. B pide USD 65.303 más de aporte y a cambio transfiere USD 28.547 más por año en régimen y emplea 9,0 personas más. Ese capital adicional rinde entre 0,7 % y 0,7 % por año.
@@ -64,13 +64,18 @@ El predio mide 106,98 ha según el levantamiento topográfico de 2025. El bloque
 | Bajo | 5,90 | 5,90 | 5,90 | 5,90 |
 | Laderas fuertes | 8,90 | 8,90 | 8,90 | 8,90 |
 | Riberas | 5,00 | 5,00 | 5,00 | 5,00 |
-| Sitio de granjas sur-sudeste | 0,37 | 0,12 | 0,17 | 0,13 |
-| Segundo sitio de granjas, junto a los galpones | 0,16 | 0,02 | 0,05 | 0,00 |
+| Sitio de granjas sur-sudeste | 0,37 | 0,12 | 0,17 | 0,12 |
+| Segundo sitio de granjas, junto a los galpones | 0,16 | 0,02 | 0,05 | 0,01 |
 | Total | 39,73 | 29,71 | 30,46 | 29,71 |
 
-La Orden suma un lote anexado de 11 ha. No forma parte de las 106,98 ha del lindero medido. Su forma y su ubicación no están dibujadas en el mapa. Solo C lo usa, entero, para la cría bovina. El modelo supone 80 % aprovechable, 8,8 ha. El lote no se suma a la tabla anterior.
+La Orden suma un lote anexado de 11 ha. No forma parte de las 106,98 ha del lindero medido. Su forma y su ubicación no están dibujadas en el mapa. El alambrado perimetral existe. C solo paga su inspección y reparación (USD 700) y dos tranqueras (USD 300). Las divisiones internas con cerca eléctrica (USD 2.000) son obra nueva. Solo C lo usa, entero, para la cría bovina. El modelo supone 80 % aprovechable, 8,8 ha. El lote no se suma a la tabla anterior.
 
-C tiene un segundo sitio de cerdos desde 2039, junto a los galpones. El modelo de C cuenta toda la superficie de sus granjas dentro del sitio sur-sudeste.
+| Sitio de cerdos de C | Desde | Madres | Corrales (m²) | Construida (m²) | Estado |
+| :--- | ---: | :--- | ---: | ---: | :--- |
+| Sitio de granjas sur-sudeste | 2028 | hasta 7 | 88 | 110 | Pendiente de decisión de la Orden |
+| Segundo sitio de cerdos, junto a los galpones | 2040 | unas 12 más | 112 | 140 | Propuesta condicionada: decisión de la Orden sobre el bosque, factibilidad de Agrocalidad y ubicación con GPS |
+
+Superficie de corrales: espacio de los animales. Superficie construida: corrales con pasillos internos, 25 % más. El balance de tierra cuenta esta superficie. Zona propuesta: área dibujada en el mapa para ubicar la obra, sin uso asignado fuera de lo construido.
 
 ## Agua
 
@@ -189,11 +194,11 @@ Cada caso cambia solo el precio de la caña preservada; los dos últimos combina
 | B | USD 5 | No se ejecuta | USD 146.133 | sí | −USD 58.388 | USD 58.074 | 20,5 % | 2039 |
 | B | USD 5 con maduración prudente | No se ejecuta | USD 148.340 | sí | −USD 86.460 | USD 58.074 | 20,5 % | 2039 |
 | B | USD 5 con 80 % del rendimiento | No se ejecuta | USD 147.012 | sí | −USD 116.203 | USD 45.646 | 17,2 % | 2039 |
-| C | USD 7, caso central | Se ejecuta | USD 149.792 | sí | USD 50.811 | USD 118.048 | 38,6 % | 2042 |
-| C | USD 6 | Se ejecuta | USD 150.236 | sí | −USD 6.004 | USD 106.048 | 35,4 % | 2042 |
-| C | USD 5 | Se ejecuta | USD 172.468 | sí | −USD 62.819 | USD 94.048 | 32,2 % | 2045 |
-| C | USD 5 con maduración prudente | Se posterga 1 año | USD 190.219 | sí | −USD 91.660 | USD 93.735 | 32,1 % | 2043 |
-| C | USD 5 con 80 % del rendimiento | Se posterga 1 año | USD 199.705 | sí | −USD 121.284 | USD 81.379 | 28,8 % | 2046 |
+| C | USD 7, caso central | Se ejecuta | USD 149.792 | sí | USD 50.726 | USD 118.048 | 38,6 % | 2042 |
+| C | USD 6 | Se ejecuta | USD 150.236 | sí | −USD 6.089 | USD 106.048 | 35,4 % | 2042 |
+| C | USD 5 | Se ejecuta | USD 171.954 | sí | −USD 62.904 | USD 94.048 | 32,2 % | 2045 |
+| C | USD 5 con maduración prudente | Se ejecuta | USD 230.314 | no | −USD 90.976 | USD 94.048 | 32,2 % | 2045 |
+| C | USD 5 con 80 % del rendimiento | Se ejecuta | USD 233.152 | no | −USD 120.601 | USD 81.652 | 28,9 % | 2046 |
 | A con USD 200.000 | USD 7, caso central | Se ejecuta | USD 93.203 | sí | USD 113.046 | USD 133.831 | 42,7 % | 2042 |
 | A con USD 200.000 | USD 6 | Se ejecuta | USD 95.703 | sí | USD 56.230 | USD 121.831 | 39,5 % | 2042 |
 | A con USD 200.000 | USD 5 | Se ejecuta | USD 139.291 | sí | −USD 585 | USD 109.831 | 36,3 % | 2042 |
@@ -217,7 +222,9 @@ En C la regla decide a fines de 2027. A fines de 2027, antes de acondicionar el 
 2. El valor económico de ejecutar supera el de no ejecutar.
 3. La espera no viola reglas productivas de la explotación.
 
-La mejora de pasturas del lote anexado tiene su propia decisión a fines de 2031. En los 23 escenarios adversos la regla de C decide ejecutar.
+A fines de 2027 C conoce: régimen tributario de la explotación; ubicación del sitio de granjas, factibilidad sanitaria, genética porcina y rodeo inicial. Todavía no conoce: rendimiento, maduración y precio de la guadua; precios, costos, inversiones y precio del maíz de los años siguientes; mercado de carnes, tarifa del camal y costos fijos nuevos; choques sanitarios o climáticos.
+
+Con lo que se conoce a fines de 2027 el cálculo da el mismo resultado en todos los escenarios: C se ejecuta en sus fechas. En cada escenario adverso C sigue su plan fijo. La mejora de pasturas del lote anexado tiene su propia decisión a fines de 2031.
 
 
 En A y B, si alguna condición falla, la etapa se posterga o no se ejecuta. Postergarla corre también sus obras, rutas de reparto y personal. No ejecutarla elimina las obras y costos futuros que solo servían a la etapa; lo ya pagado se conserva. Las rutas de reparto previstas se mantienen solo si las actividades que siguen las aprovechan. La guadua, los cultivos y la tilapia siguen igual.
@@ -243,9 +250,9 @@ Granja porcina con reproducción propia desde 2028, núcleo de aves de doble pro
 | Presupuesto autorizado | USD 100.000 | USD 200.000 | USD 200.000 |
 | Efectivo externo necesario | USD 93.203 | USD 158.507 | USD 149.792 |
 | Capital sin comprometer | USD 6.797 | USD 41.493 | USD 50.208 |
-| VAN monetario de la explotación | USD 240.454 | USD 193.935 | USD 195.909 |
-| VAN económico | USD 113.046 | USD 65.688 | USD 50.811 |
-| Beneficio institucional neto descontado | USD 354.285 | USD 284.913 | USD 314.991 |
+| VAN monetario de la explotación | USD 240.454 | USD 193.935 | USD 195.824 |
+| VAN económico | USD 113.046 | USD 65.688 | USD 50.726 |
+| Beneficio institucional neto descontado | USD 354.285 | USD 284.913 | USD 314.972 |
 | Transferencia anual en régimen | USD 133.831 | USD 162.378 | USD 118.048 |
 | Autoconsumo anual en régimen | USD 26.723 | USD 26.874 | USD 27.101 |
 | Cobertura del gasto en régimen | 42,7 % | 50,3 % | 38,6 % |
@@ -288,8 +295,8 @@ El capital adicional de B rinde menos que la tasa de descuento de 10 %. B se jus
 | Cobertura de régimen | −4,1 puntos |
 | Cobertura acumulada 2027-2041 | +1,9 puntos |
 | Primera transferencia | de 2032 a 2031 |
-| VAN económico | −USD 62.234 |
-| Beneficio institucional neto descontado | −USD 39.294 |
+| VAN económico | −USD 62.319 |
+| Beneficio institucional neto descontado | −USD 39.313 |
 | Carne vacuna propia, 2037 a 2051 | 50,8 % |
 
 El capital adicional de C no se recupera en valor: no tiene rentabilidad incremental positiva frente a A. C se justifica si la Orden prioriza producir sus propios animales y la carne de la casa.
@@ -388,7 +395,7 @@ Efectivo externo USD 140.337; transferencia de régimen USD 124.998; cobertura d
 
 A favor:
 
-- Su VAN económico es de USD 91.423, USD 40.611 más que C.
+- Su VAN económico es de USD 91.423, USD 40.696 más que C.
 - Necesita USD 9.455 menos de efectivo externo.
 - Cumple todos los criterios en 19 de los 23 escenarios adversos.
 
@@ -405,7 +412,7 @@ Efectivo externo USD 148.510; transferencia de régimen USD 122.635; cobertura d
 
 A favor:
 
-- Su VAN económico es de USD 71.119, USD 20.308 más que C.
+- Su VAN económico es de USD 71.119, USD 20.393 más que C.
 
 Cuidados:
 
@@ -416,7 +423,7 @@ Cuidados:
 
 C con la siembra de pastura mejorada adelantada dos años.
 
-Efectivo externo USD 155.613; transferencia de régimen USD 118.015; cobertura de régimen 38,6 %; cobertura 2027-2041 12,6 %; VAN económico USD 46.752; 20,1 puestos; primera transferencia 2031. Presupuesto con que se puede ejecutar: USD 200.000.
+Efectivo externo USD 155.613; transferencia de régimen USD 118.015; cobertura de régimen 38,6 %; cobertura 2027-2041 12,6 %; VAN económico USD 46.649; 20,1 puestos; primera transferencia 2031. Presupuesto con que se puede ejecutar: USD 200.000.
 
 A favor:
 
@@ -425,7 +432,7 @@ A favor:
 Cuidados:
 
 - Necesita USD 5.821 más de efectivo externo que C.
-- Su VAN económico es USD 4.060 menor que el de C.
+- Su VAN económico es USD 4.077 menor que el de C.
 - No se evaluó con los 23 escenarios adversos.
 
 # 5. Economía
@@ -548,14 +555,14 @@ Por año calendario. La inversión cuenta en el año en que se paga.
 | Año | Facturación | Excedente | Inversión pagada y reposición | Flujo | Aporte de la Orden | Transferencia | Autoconsumo | Cobertura |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 2027 | 5.256 | −547 | 20.693 | −21.239 | 22.314 | 0 | 3.303 | 2,7 % |
-| 2028 | 8.573 | −2.960 | 30.736 | −33.696 | 33.993 | 0 | 6.487 | 4,0 % |
-| 2029 | 11.408 | −16.008 | 26.401 | −42.409 | 43.322 | 0 | 8.619 | 4,2 % |
+| 2028 | 8.573 | −2.960 | 30.736 | −33.696 | 33.856 | 0 | 6.487 | 4,0 % |
+| 2029 | 11.408 | −16.008 | 26.401 | −42.409 | 43.459 | 0 | 8.619 | 4,2 % |
 | 2030 | 35.564 | −4.478 | 24.164 | −28.642 | 32.391 | 0 | 10.497 | 4,3 % |
-| 2031 | 61.028 | 15.942 | 33.581 | −17.639 | 17.772 | 1.298 | 12.592 | 4,9 % |
-| 2032 | 67.690 | 23.149 | 7.746 | 15.403 | 0 | 16.560 | 14.115 | 9,5 % |
+| 2031 | 61.028 | 15.942 | 33.581 | −17.639 | 17.772 | 785 | 12.592 | 4,7 % |
+| 2032 | 67.690 | 23.149 | 7.746 | 15.403 | 0 | 17.074 | 14.115 | 9,7 % |
 | 2033 | 107.550 | 59.386 | 22.028 | 37.358 | 0 | 37.056 | 15.352 | 14,5 % |
-| 2034 | 129.007 | 78.131 | 3.220 | 74.911 | 0 | 19.628 | 15.985 | 9,5 % |
-| 2035 | 124.488 | 56.329 | 95.208 | −38.879 | 0 | 0 | 18.524 | 4,9 % |
+| 2034 | 129.007 | 78.131 | 5.220 | 72.911 | 0 | 19.628 | 15.985 | 9,5 % |
+| 2035 | 124.488 | 56.329 | 93.208 | −36.879 | 0 | 0 | 18.524 | 4,9 % |
 | 2036 | 227.371 | 46.028 | 33.764 | 12.264 | 0 | 0 | 26.018 | 6,9 % |
 | 2037 | 294.726 | 60.798 | 40.571 | 20.226 | 0 | 0 | 26.717 | 7,1 % |
 | 2038 | 459.253 | 81.288 | 8.767 | 72.521 | 0 | 52.810 | 27.071 | 21,2 % |
@@ -601,38 +608,38 @@ Escenarios que cumplen cada criterio, de 23. Plan adaptativo y, entre paréntesi
 
 | Escenario | Grupo | A | B | C | A con USD 200.000 |
 | :--- | :--- | ---: | ---: | ---: | ---: |
-| Guadua de maduración lenta | Guadua | USD 100.613 / USD 60.928 | USD 147.340 / USD 13.420 | USD 155.311 / USD 8.989 | USD 103.653 / USD 71.223 |
-| Guadua con 80 % del rendimiento | Guadua | USD 97.133 / USD 16.606 | USD 145.422 / −USD 31.005 | USD 150.019 / −USD 35.319 | USD 109.071 / USD 26.915 |
-| Guadua con 73 % del rendimiento | Guadua | USD 96.683 / −USD 20.384 | USD 145.422 / −USD 59.651 | USD 172.729 / −USD 63.925 | USD 139.664 / −USD 1.691 |
-| Guadua con 80 % del rendimiento y maduración lenta | Guadua | USD 104.813 / −USD 18.781 | USD 147.340 / −USD 58.018 | USD 197.675 / −USD 62.331 | USD 164.589 / −USD 97 |
-| Participación de mercado al 70 % | Mercado | USD 94.803 / USD 12.498 | USD 188.401 / −USD 51.892 | USD 149.792 / −USD 25.791 | USD 94.803 / USD 12.498 |
-| Participación de mercado al 85 % | Mercado | USD 93.203 / USD 47.899 | USD 173.488 / −USD 12.362 | USD 149.792 / USD 20.917 | USD 93.203 / USD 47.899 |
-| Demanda de las tiendas al 80 % | Mercado | USD 96.423 / USD 22.679 | USD 188.029 / −USD 39.135 | USD 149.792 / −USD 27.825 | USD 96.423 / USD 22.679 |
-| Precios 5 % más bajos | Mercado | USD 93.764 / USD 66.764 | USD 145.426 / USD 47.824 | USD 153.541 / −USD 21.086 | USD 93.764 / USD 66.764 |
-| Costos 10 % más altos | Mercado | USD 93.765 / USD 64.426 | USD 144.917 / USD 47.777 | USD 151.673 / −USD 31.095 | USD 93.765 / USD 64.426 |
-| Precio del pollo 10 % más bajo | Mercado | USD 94.993 / USD 26.075 | USD 218.131 / −USD 47.310 | USD 149.792 / −USD 34.930 | USD 94.993 / USD 26.075 |
-| Precio del pollo 5 % más bajo | Mercado | USD 93.203 / USD 68.239 | USD 174.259 / USD 9.596 | USD 149.792 / USD 8.856 | USD 93.203 / USD 68.239 |
-| Inversiones 10 % más caras | Costos e inversión | USD 102.757 / USD 91.127 | USD 156.646 / USD 42.200 | USD 163.310 / USD 25.975 | USD 102.757 / USD 91.127 |
-| Inversiones 20 % más caras | Costos e inversión | USD 112.311 / USD 69.209 | USD 168.375 / USD 29.157 | USD 176.828 / USD 1.139 | USD 112.311 / USD 69.209 |
-| Maíz 20 % más caro | Costos e inversión | USD 93.203 / USD 73.558 | USD 144.917 / USD 55.242 | USD 152.645 / USD 5.444 | USD 93.203 / USD 73.558 |
-| Sin mayoristas de chorizo | Mercado | USD 93.203 / USD 37.924 | USD 158.507 / −USD 16.140 | USD 149.792 / −USD 29.721 | USD 93.203 / USD 37.924 |
-| Costo fijo nuevo de USD 2.000 por año | Costos e inversión | USD 102.870 / USD 96.710 | USD 178.673 / USD 49.352 | USD 157.625 / USD 34.475 | USD 102.870 / USD 96.710 |
-| Costo fijo nuevo de USD 5.000 por año | Costos e inversión | USD 117.370 / USD 72.206 | USD 165.883 / USD 14.403 | USD 169.375 / USD 9.972 | USD 117.370 / USD 72.206 |
-| Faena porcina a USD 13,35 por cerdo | Costos e inversión | USD 93.203 / USD 109.130 | USD 159.185 / USD 55.842 | USD 149.792 / USD 46.274 | USD 93.203 / USD 109.130 |
-| Doble de jornales de cosecha y preservado | Guadua | USD 139.371 / −USD 12.228 | USD 184.722 / −USD 66.580 | USD 198.345 / −USD 74.965 | USD 139.371 / −USD 12.228 |
-| Impuesto a la renta de 25 % (condicional) | Costos e inversión | USD 108.826 / −USD 40.837 | USD 150.182 / −USD 60.286 | USD 174.046 / −USD 97.104 | USD 137.493 / −USD 35.576 |
-| Pérdida de la producción de pollo de un mes en 2040 | Choques imprevistos | USD 93.203 / USD 105.332 | USD 158.507 / USD 55.313 | USD 149.792 / USD 43.096 | USD 93.203 / USD 105.332 |
-| Seis meses sin vender cerdo en 2040 | Choques imprevistos | USD 93.203 / USD 104.879 | USD 163.736 / USD 47.622 | USD 149.792 / USD 38.700 | USD 93.203 / USD 104.879 |
-| Un año sin cosecha de tilapia en 2040 | Choques imprevistos | USD 93.203 / USD 97.589 | USD 158.507 / USD 50.336 | USD 149.792 / USD 35.355 | USD 93.203 / USD 97.589 |
+| Guadua de maduración lenta | Guadua | USD 100.613 / USD 60.928 | USD 147.340 / USD 13.420 | USD 154.798 / USD 8.904 | USD 103.653 / USD 71.223 |
+| Guadua con 80 % del rendimiento | Guadua | USD 97.133 / USD 16.606 | USD 145.422 / −USD 31.005 | USD 150.019 / −USD 35.404 | USD 109.071 / USD 26.915 |
+| Guadua con 73 % del rendimiento | Guadua | USD 96.683 / −USD 20.384 | USD 145.422 / −USD 59.651 | USD 172.216 / −USD 64.010 | USD 139.664 / −USD 1.691 |
+| Guadua con 80 % del rendimiento y maduración lenta | Guadua | USD 104.813 / −USD 18.781 | USD 147.340 / −USD 58.018 | USD 197.162 / −USD 62.416 | USD 164.589 / −USD 97 |
+| Participación de mercado al 70 % | Mercado | USD 94.803 / USD 12.498 | USD 188.401 / −USD 51.892 | USD 149.792 / −USD 25.875 | USD 94.803 / USD 12.498 |
+| Participación de mercado al 85 % | Mercado | USD 93.203 / USD 47.899 | USD 173.488 / −USD 12.362 | USD 149.792 / USD 20.832 | USD 93.203 / USD 47.899 |
+| Demanda de las tiendas al 80 % | Mercado | USD 96.423 / USD 22.679 | USD 188.029 / −USD 39.135 | USD 149.792 / −USD 27.910 | USD 96.423 / USD 22.679 |
+| Precios 5 % más bajos | Mercado | USD 93.764 / USD 66.764 | USD 145.426 / USD 47.824 | USD 153.541 / −USD 21.171 | USD 93.764 / USD 66.764 |
+| Costos 10 % más altos | Mercado | USD 93.765 / USD 64.426 | USD 144.917 / USD 47.777 | USD 151.673 / −USD 31.180 | USD 93.765 / USD 64.426 |
+| Precio del pollo 10 % más bajo | Mercado | USD 94.993 / USD 26.075 | USD 218.131 / −USD 47.310 | USD 149.792 / −USD 35.015 | USD 94.993 / USD 26.075 |
+| Precio del pollo 5 % más bajo | Mercado | USD 93.203 / USD 68.239 | USD 174.259 / USD 9.596 | USD 149.792 / USD 8.771 | USD 93.203 / USD 68.239 |
+| Inversiones 10 % más caras | Costos e inversión | USD 102.757 / USD 91.127 | USD 156.646 / USD 42.200 | USD 163.310 / USD 25.891 | USD 102.757 / USD 91.127 |
+| Inversiones 20 % más caras | Costos e inversión | USD 112.311 / USD 69.209 | USD 168.375 / USD 29.157 | USD 176.828 / USD 1.055 | USD 112.311 / USD 69.209 |
+| Maíz 20 % más caro | Costos e inversión | USD 93.203 / USD 73.558 | USD 144.917 / USD 55.242 | USD 152.645 / USD 5.359 | USD 93.203 / USD 73.558 |
+| Sin mayoristas de chorizo | Mercado | USD 93.203 / USD 37.924 | USD 158.507 / −USD 16.140 | USD 149.792 / −USD 29.806 | USD 93.203 / USD 37.924 |
+| Costo fijo nuevo de USD 2.000 por año | Costos e inversión | USD 102.870 / USD 96.710 | USD 178.673 / USD 49.352 | USD 157.625 / USD 34.391 | USD 102.870 / USD 96.710 |
+| Costo fijo nuevo de USD 5.000 por año | Costos e inversión | USD 117.370 / USD 72.206 | USD 165.883 / USD 14.403 | USD 169.784 / USD 9.887 | USD 117.370 / USD 72.206 |
+| Faena porcina a USD 13,35 por cerdo | Costos e inversión | USD 93.203 / USD 109.130 | USD 159.185 / USD 55.842 | USD 149.792 / USD 46.189 | USD 93.203 / USD 109.130 |
+| Doble de jornales de cosecha y preservado | Guadua | USD 139.371 / −USD 12.228 | USD 184.722 / −USD 66.580 | USD 198.345 / −USD 75.049 | USD 139.371 / −USD 12.228 |
+| Impuesto a la renta de 25 % (condicional) | Costos e inversión | USD 108.826 / −USD 40.837 | USD 150.182 / −USD 60.286 | USD 174.046 / −USD 97.189 | USD 137.493 / −USD 35.576 |
+| Pérdida de la producción de pollo de un mes en 2040 | Choques imprevistos | USD 93.203 / USD 105.332 | USD 158.507 / USD 55.313 | USD 149.792 / USD 43.011 | USD 93.203 / USD 105.332 |
+| Seis meses sin vender cerdo en 2040 | Choques imprevistos | USD 93.203 / USD 104.879 | USD 163.736 / USD 47.622 | USD 149.792 / USD 38.615 | USD 93.203 / USD 104.879 |
+| Un año sin cosecha de tilapia en 2040 | Choques imprevistos | USD 93.203 / USD 97.589 | USD 158.507 / USD 50.336 | USD 149.792 / USD 35.270 | USD 93.203 / USD 97.589 |
 
-En C la regla decide a fines de 2027 y ejecuta las granjas en los 23 escenarios. Su plan adaptativo coincide con su plan fijo.
+En C la regla decide a fines de 2027 con la información de ese momento. Su resultado es el mismo en los 23 escenarios y su plan adaptativo coincide con su plan fijo.
 
 ## Riesgos principales
 
 - Guadua. Rendimiento, unidad comercial, precio y comprador sin probar. Con caña a USD 5, el VAN económico de A con la regla de crecimiento es de −USD 19.241.
 - Mercado de carnes. Participación en el mercado, precio del pollo y compradores de chorizo no se pueden observar antes de 2036. C decide en 2027, antes de observar el mercado.
 - Venta de cerdo en pie. C vende cerdos en pie de 2029 a 2034. No hay compradores confirmados ni precios cotizados para esa venta.
-- Cría bovina en el lote anexado. El lote no tiene relevamiento de suelos, pendientes ni pasturas. El rodeo pide unos 231 jornales por año en régimen. La mejora de pasturas tiene su propia decisión a fines de 2031.
+- Cría bovina en el lote anexado. El lote no tiene relevamiento de superficie aprovechable, agua, pastoreo ni capacidad de carga: está programado para el primer semestre de 2027. El rodeo pide unos 231 jornales por año en régimen. La mejora de pasturas tiene su propia decisión a fines de 2031.
 - Régimen tributario. El caso central no incluye impuesto a la renta. Con una renta de 25 %, el VAN económico de las tres estrategias es negativo.
 - Faena porcina. La tarifa de USD 8 por cerdo es un supuesto del modelo y no una cotización. Las tarifas públicas de camales de la región van de USD 3 a USD 13,35 por cerdo.
 - Sitio de granjas y bosque. El sitio sur-sudeste tiene bosque. No hay autorización de la Orden ni permiso ambiental. Con C la decisión se toma a fines de 2027.
@@ -831,14 +838,14 @@ El agua no figura entre las validaciones: está comprobada.
 | Aspecto | Detalle |
 | :--- | :--- |
 | Alcance | Solo C |
-| Etapa | Antes de mejorar las pasturas |
-| Qué | Superficie aprovechable, pendientes, suelos, árboles a conservar, estado del pasto actual y lugar del bebedero. |
-| Por qué | El modelo supone 80 % aprovechable, 8,8 ha. Con 60 % la carne propia de largo plazo baja al 23 %. Con todo el lote sube al 57 %. |
-| Cómo | Recorrido con GPS, muestreo de suelo, medición del pasto y trazado de la conducción hasta el bebedero. |
+| Etapa | Antes de las obras del lote anexado |
+| Qué | Superficie aprovechable, disponibilidad de agua para el rodeo, condiciones de pastoreo, capacidad de carga, estado del alambrado perimetral existente, pendientes, suelos, árboles a conservar y lugar del bebedero. |
+| Por qué | El modelo supone 80 % aprovechable, 8,8 ha, y una carga que hoy sostiene las dos vacas y sus crías. Con 60 % aprovechable la carne propia de largo plazo baja al 23 %. Con todo el lote sube al 57 %. |
+| Cómo | Recorrido con GPS del perímetro y de los sectores pastoreables, inspección del alambrado, muestreo de suelo, medición del pasto y de la fuente de agua y trazado de la conducción hasta el bebedero. |
 | Quién | Agrónomo con el administrador |
-| Cuándo | Entre 2027 y 2031, antes de la decisión de fines de 2031. |
-| Inversión condicionada | Siembra de pastura mejorada de 2032 y 2035, subdivisión en potreros. |
-| Si el resultado es desfavorable | El rodeo queda en el tamaño que el lote sostiene sin mejora: unas 2 vacas y menos del 12 % de la carne de la casa. |
+| Cuándo | Primer semestre de 2027, antes de las obras de 2028. Se actualiza antes de la decisión de fines de 2031 sobre las pasturas. |
+| Inversión condicionada | Reparación del alambrado, tranqueras y bebedero de 2028; siembra de pastura mejorada de 2032 y 2035; corral y manga; subdivisión en potreros. |
+| Si el resultado es desfavorable | Las obras se ajustan a lo relevado. Sin mejora de pasturas el rodeo queda en el tamaño que el lote sostiene: unas 2 vacas y menos del 12 % de la carne de la casa. |
 
 ### 15. Toro de servicio, faena bovina y freezer
 
@@ -931,29 +938,29 @@ El agua no figura entre las validaciones: está comprobada.
 | 2027 | Conducción y cabezal de riego | enero a marzo de 2027 | USD 1.200 | sin condición |
 | 2027 | Vivero bajo sombra | enero a marzo de 2027 | USD 800 | sin condición |
 | 2028 | Albarrada en la garganta del bajo (condicional) | junio a octubre de 2027 | USD 5.000 | Verificación física de la ubicación |
-| 2028 | Conducción de agua y bebedero en el lote anexado | sin ventana mensual | USD 1.500 | Relevamiento del lote anexado |
-| 2028 | Reparación del cerco del lote anexado | sin ventana mensual | USD 700 | Relevamiento del lote anexado |
-| 2028 | Freezer de 250 kg para la carne bovina | sin ventana mensual | USD 700 | sin condición |
-| 2028 | Tranqueras del lote anexado | sin ventana mensual | USD 300 | sin condición |
-| 2028 | Sitio de granjas, primera etapa: plataformas, agua, energía y cerco | julio a octubre de 2027 | USD 7.212 | Regla de decisión de C, ubicación aprobada por la Orden y permisos sanitarios |
+| 2028 | Conducción de agua y bebedero en el lote anexado | abril y mayo de 2028 | USD 1.500 | Relevamiento del lote anexado de 2027 |
+| 2028 | Reparación del alambrado perimetral existente del lote anexado | junio y julio de 2028 | USD 700 | Relevamiento del lote anexado de 2027 |
+| 2028 | Freezer de 250 kg para la carne bovina | octubre de 2028 | USD 700 | sin condición |
+| 2028 | Tranqueras del lote anexado | julio y agosto de 2028 | USD 300 | Relevamiento del lote anexado de 2027 |
+| 2028 | Sitio de granjas, primera etapa: plataformas, agua, energía y cerco | enero a marzo de 2028 | USD 7.212 | Regla de decisión de C, ubicación aprobada por la Orden y permisos sanitarios |
 | 2029 | Pozo somero adicional para riego, con bomba | julio a septiembre de 2028 | USD 10.000 | sin condición |
-| 2030 | Incubadora de 192 huevos para el núcleo de aves | sin ventana mensual | USD 500 | sin condición |
+| 2030 | Incubadora de 192 huevos para el núcleo de aves | julio de 2030 | USD 500 | sin condición |
 | 2030 | Segundo pozo somero adicional para riego | julio a septiembre de 2029 | USD 10.000 | sin condición |
-| 2030 | Sitio de granjas, segunda etapa | julio a octubre de 2029 | USD 11.894 | Regla de decisión de C, ubicación aprobada por la Orden y permisos sanitarios |
-| 2032 | Siembra de 4,4 ha de pastura mejorada | sin ventana mensual | USD 1.540 | Decisión de fines de 2031 sobre las pasturas |
+| 2030 | Sitio de granjas, segunda etapa | enero a marzo de 2030 | USD 11.894 | Regla de decisión de C, ubicación aprobada por la Orden y permisos sanitarios |
+| 2032 | Siembra de 4,4 ha de pastura mejorada | enero y febrero de 2032 | USD 1.540 | Relevamiento del lote anexado y decisión de fines de 2031 sobre las pasturas |
 | 2032 | Planta de preservado y secado de caña | septiembre a noviembre de 2031 | USD 17.250 | Validación de rendimiento, unidad y comprador de la guadua |
 | 2032 | Cosecha de lluvia de los techos de galpones con cisterna de 2.000 m3 | junio a octubre de 2031 | USD 13.400 | sin condición |
-| 2034 | Corral y manga de manejo bovino | sin ventana mensual | USD 2.500 | sin condición |
+| 2034 | Corral y manga de manejo bovino | junio, julio y agosto de 2034 | USD 2.500 | Relevamiento del lote anexado y decisión de fines de 2031 sobre las pasturas |
 | 2034 | Reservorio de riego de 6.000 m3 en el bajo, cargado en la época de lluvias | junio a octubre de 2033 | USD 20.000 | Verificación física de la ubicación |
-| 2035 | Subdivisión del lote en potreros | sin ventana mensual | USD 2.000 | Decisión de fines de 2031 sobre las pasturas |
-| 2035 | Siembra de 4,4 ha de pastura mejorada | sin ventana mensual | USD 1.540 | Decisión de fines de 2031 sobre las pasturas |
+| 2035 | Subdivisión del lote en potreros con cerca eléctrica | septiembre, octubre y noviembre de 2034 | USD 2.000 | Relevamiento del lote anexado y decisión de fines de 2031 sobre las pasturas |
+| 2035 | Siembra de 4,4 ha de pastura mejorada | enero y febrero de 2035 | USD 1.540 | Relevamiento del lote anexado y decisión de fines de 2031 sobre las pasturas |
 | 2036 | Local de venta propio en Jipijapa | en los costos comerciales | en costos comerciales | Regla de decisión de C y validación comercial |
 | 2036 | Planta de balanceado de 1 a 2 t por hora | julio a octubre de 2035 | USD 8.729 | Regla de decisión de C, ubicación aprobada por la Orden y permisos sanitarios |
 | 2036 | Pruebas comercial y productiva con producción propia | julio a octubre de 2035 | USD 2.000 | Regla de decisión de C, ubicación aprobada por la Orden y permisos sanitarios |
 | 2036 | Sala de despiece, chacinados y faena de aves con permisos | julio a octubre de 2035 | USD 23.000 | Regla de decisión de C, ubicación aprobada por la Orden y permisos sanitarios |
 | 2036 | Faena avícola básica con frío chico | septiembre a noviembre de 2035 | USD 6.000 | Regla de decisión de C, ubicación aprobada por la Orden y permisos sanitarios |
 | 2037 | Tostadora y molino para maní y café | septiembre a noviembre de 2036 | USD 2.500 | Regla de decisión de C, ubicación aprobada por la Orden y permisos sanitarios |
-| 2039 | Segundo sitio de cerdos, junto a los galpones | julio a octubre de 2038 | USD 30.000 | Regla de decisión de C, ubicación aprobada por la Orden y permisos sanitarios |
+| 2039 | Segundo sitio de cerdos, junto a los galpones | enero a marzo de 2039 | USD 30.000 | Regla de decisión de C, ubicación aprobada por la Orden y permisos sanitarios |
 
 ## Permisos y autorizaciones pendientes
 
@@ -972,14 +979,15 @@ Ninguno de estos permisos está otorgado.
 - Camino al sitio de granjas. Unas 0,3 ha a abrir entre el seminario y el sitio de granjas, cuyo trazado atraviesa bosque. Estado: pendiente de decisión de la orden y permiso ambiental.
 - Reservorios. 0,33 ha de espejo de agua cada uno sin superficie asignada: el bajo está ocupado por guadua (3,6 ha) y tilapia (2,3 ha). Estado: pendiente de verificación física.
 - Albarrada. Ubicación y superficie sin definir. Puede captar la misma cuenca que alimenta los estanques de tilapia. Estado: pendiente de verificación física.
-- Lote anexado de 11 ha. Cercado e independiente del predio. Sin relevamiento de superficie aprovechable, pendientes, suelos ni pasto. Estado: pendiente de relevamiento antes de mejorar pasturas.
+- Lote anexado de 11 ha. Cercado con alambrado perimetral existente e independiente del predio. Sin relevamiento de superficie aprovechable, agua, pastoreo ni capacidad de carga. Su ubicación no está dibujada. Estado: relevamiento programado para el primer semestre de 2027, antes de las obras de 2028.
+- Segundo sitio de cerdos de C. Zona propuesta de 0,81 ha junto a los galpones, a entre 38 y 71 m de ellos y con pendiente de hasta 20 %: 0,54 ha de bosque y 0,23 ha sin bosque. C construye unos 140 m² desde 2040. Entran en la parte sin bosque. La distancia a los galpones de aves y la convivencia con el lote anexado no están verificadas. Estado: propuesta condicionada: decisión de la orden, factibilidad de agrocalidad y gps.
 
 # 8. Método y limitaciones
 
 - El modelo simula la explotación mes a mes entre 2027 y 2051. Régimen es el promedio de 2042 a 2051.
 - Cierra balances físicos de cada producto, de tierra por clase, de agua mensual con almacenamiento y de jornales.
 - La caja mensual mantiene una reserva de un mes de egresos y un fondo de reposición. La Orden aporta cuando la caja no alcanza y la explotación transfiere en diciembre lo que sobra.
-- Desde 2028, las obras se pagan en la estación seca anterior a su puesta en marcha; las de 2027 se pagan durante 2027. El flujo anual es la suma de los doce meses de cada año calendario; VAN monetario y TIR de la explotación usan ese flujo. La inversión por año de puesta en marcha se informa como presupuesto.
+- En A y B, desde 2028, las obras se pagan en la estación seca anterior a su puesta en marcha; las de 2027 se pagan durante 2027. En C el sitio de granjas se paga de enero a marzo del año en que se pone en marcha y las obras del lote anexado, la incubadora, el freezer y la cerda en los meses de su ejecución. El flujo anual es la suma de los doce meses de cada año calendario; VAN monetario y TIR de la explotación usan ese flujo. La inversión por año de puesta en marcha se informa como presupuesto.
 - En A y B la regla de crecimiento decide en 2036, antes de julio y de los primeros pagos de la etapa. Si no la ejecuta, se eliminan las obras, rutas de reparto y costos futuros que solo servían a la etapa; lo ya pagado se conserva. En C la regla decide a fines de 2027.
 - Los valores se descuentan al 10 % anual en dólares constantes. El VAN económico suma el autoconsumo y resta el trabajo de la Orden a USD 20 por jornal.
 - Las tres estrategias provienen de una búsqueda heurística con un modelo de optimización y simulación. No existe un certificado matemático de óptimo global.
@@ -992,8 +1000,8 @@ Limitaciones conocidas:
 - Si la etapa pecuaria no se ejecuta, la cisterna de techos de galpones ya está pagada y queda sin galpones que la alimenten. Sin la etapa, el balance de agua no la necesita.
 - El relieve del bloque sur es estimado. La ubicación de reservorios y albarrada no está definida.
 - El lote anexado de 11 ha no tiene relevamiento ni geometría. El modelo supone 80 % aprovechable.
-- La regla de C usa las mismas marcas de escenarios observables que la regla de 2036. Como decide ejecutar en los 23 escenarios, el resultado de C no cambia.
-- Las obras del lote anexado y la incubadora de C no tienen ventana mensual de pago: se cuentan como inversión de su actividad en el año de puesta en marcha.
+- C no tiene una decisión posterior a fines de 2027. Con la caña a USD 5 y maduración prudente o 80 % del rendimiento necesita más que su presupuesto de USD 200.000.
+- Los meses de pago de las obras del lote anexado reparten cada monto en partes iguales. No hay cotizaciones que fijen otro reparto.
 - La antigüedad de los seminaristas actuales y el mes de ingreso y egreso son supuestos provisionales.
 
 ## Supuestos principales

@@ -201,7 +201,7 @@ def modelo12(K=None, piso=True, tlim=60, obj='van', piloto=True, cerdo_com=False
         m['obj'] = 'empleo'
     m.update(kw)
     return m
-CONS = dict(leche='QUE', cana='PRE', cerdo='CHA')
+CONS = dict(cana='PRE', cerdo='CHA')
 
 def medir12(pl):
     d = simular(pl, detalle=True)
@@ -326,4 +326,4 @@ if __name__ == '__main__':
     if r.get('noviable'):
         print(spec['nombre'], 'SIN PLAN', r['hist'], r['seg'], 's', flush=True)
     else:
-        print(spec['nombre'], 'aporte', round(r['aporte']), f"{r['aporte'] / 4950:.1f}%", 'caja', round(r['caja']), 'ext', round(r['ext']), 'mes', r['mes_ext'], 'neg', r['meses_neg'], 'emp', round(r['emp'], 1), 'ac5', round(r['ac5']), 'van', round(r['van']), 'a60', r['anio60'], 'mad', r['madura'], 'brecha', None if not r['milp'] or r['milp']['brecha'] is None else round(r['milp']['brecha'] * 100, 1), 'it', len(r['hist']), 'pr', r['pruebas'][:2], r['seg'], 's', '| L', {a: round(v, 2) for a, v in r['L'].items() if a in ('PV', 'PD', 'POC', 'POB', 'POX', 'CEC', 'CEX', 'CHA', 'LEC', 'TIL', 'PRE', 'QUE', 'FLE')}, flush=True)
+        print(spec['nombre'], 'aporte', round(r['aporte']), f"{r['aporte'] / 4950:.1f}%", 'caja', round(r['caja']), 'ext', round(r['ext']), 'mes', r['mes_ext'], 'neg', r['meses_neg'], 'emp', round(r['emp'], 1), 'ac5', round(r['ac5']), 'van', round(r['van']), 'a60', r['anio60'], 'mad', r['madura'], 'brecha', None if not r['milp'] or r['milp']['brecha'] is None else round(r['milp']['brecha'] * 100, 1), 'it', len(r['hist']), 'pr', r['pruebas'][:2], r['seg'], 's', '| L', {a: round(v, 2) for a, v in r['L'].items() if a in ('PV', 'PD', 'POC', 'POB', 'POX', 'CEC', 'CEX', 'CHA', 'LEC', 'TIL', 'PRE', 'FLE')}, flush=True)

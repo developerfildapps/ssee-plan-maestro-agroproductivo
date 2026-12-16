@@ -22,41 +22,12 @@ G['p_N'] = 0.95 / 0.46
 for a in ('MZP', 'MZL', 'MZB'):
     A[a]['cost'] = 700
 A['PV']['cost'] = 24200
-RET = {}
-for a in ('VAB', 'VAK', 'VAS', 'VAF'):
-    r = a + 'r'
-    A[r] = dict(A[a])
-    A[r]['n'] = A[a]['n'] + ', por retención de vaquillonas'
-    S.AK.append(r)
-    FAM[r] = r
-    S.FAMK.append(r)
-    G0[r] = 1
-    UB[r] = UB[a]
-    S.PASO6[r] = 0.1
-    S.PASO6[a] = 0.5
-    RET[a] = r
-VACAS = list(RET) + list(RET.values())
-FUND = 2.0
-G_RET = 0.165
 GUA = ['GUR', 'GUL', 'GUB', 'GUF']
 for a in GUA:
     A[a]['inv'] = 150
     A[a]['invj'] = 45
 
 def extra(lp, b, Lx, add):
-    for y in range(ND):
-        e = {}
-        for r in RET.values():
-            add(e, b[r, y], 1.0)
-        if y >= 3:
-            for a in VACAS:
-                Lx(a, y - 3, -G_RET, e)
-        lp.con(e, hi=0.2 if y == 0 else 0.0)
-    e = {}
-    for a in RET:
-        for y in range(ND):
-            add(e, b[a, y], 1.0)
-    lp.con(e, hi=FUND)
     for y, tope in ((0, 3.0), (1, 8.0)):
         e = {}
         for a in GUA:
@@ -74,15 +45,14 @@ def escenario8(nombre, bosque):
     fc = 1.1 if pr else 1.0
     tec = not pr
     cerdo = rng(2.0, 2.5) * 0.85 * LB
-    P = dict(cerdo=cerdo, pollo=1.7 * LB * fd, huevo=(4.0 - 0.1) * fd, queso=3.0 * fd, tilapia=6.0 * fd, chac=5.0 * LB * fd, mani=2.0 * fd, cafe=(13.0 - 1.2) * 0.84 * fd, miel=20.0 / 1.4 * fd)
+    P = dict(cerdo=cerdo, pollo=1.7 * LB * fd, huevo=(4.0 - 0.1) * fd, tilapia=6.0 * fd, chac=5.0 * LB * fd, mani=2.0 * fd, cafe=(13.0 - 1.2) * 0.84 * fd, miel=20.0 / 1.4 * fd)
     for p, v in P.items():
         PROD[p]['s1'] = (PROD[p]['s1'][0], v)
-    PA = dict(cerdo=rng(2.0, 2.5) * 0.85 * LB, pollo=1.7 * LB, huevo=4.0, queso=3.0, tilapia=6.0, chac=5.0 * LB, mani=2.0, cafe=(13.0 - 1.2) * 0.84, miel=20.0 / 1.4, leche=1.0, arroz=0.7 * LB, legum=0.78 * LB, plat=0.55)
+    PA = dict(cerdo=rng(2.0, 2.5) * 0.85 * LB, pollo=1.7 * LB, huevo=4.0, tilapia=6.0, chac=5.0 * LB, mani=2.0, cafe=(13.0 - 1.2) * 0.84, miel=20.0 / 1.4, arroz=0.7 * LB, legum=0.78 * LB, plat=0.55)
     for p, v in PA.items():
         PROD[p]['pa'] = v
     PROD['cerdo']['s2'] = may(1.0, 1.5) * LB / 0.75
     PROD['huevo']['s2'] = 2.8 if pr else 3.2
-    PROD['queso']['s2'] = 1.8 if pr else 2.0
     PROD['tilapia']['s2'] = 3.6 * fd
     PROD['cana']['s2'] = 2.0 * fd
     PROD['canap']['s2'] = 7.0 * fd
@@ -93,12 +63,6 @@ def escenario8(nombre, bosque):
     G['p_maiz_c'] = (19.5 if pr else 14.0 if fa else 16.0) / QQ
     pg = may(2.0, 2.5)
     gan = 3.5 * 180 * pg + 1.65 * 180 * pg + 1.5 * 400 * pg
-    vaca = com(1000, 1500)
-    for a, r in RET.items():
-        A[a]['inv'] = 10 * vaca + 4000
-        A[a]['out'] = dict(leche=18980, ganado=gan)
-        A[r]['inv'] = 4000 + 10 * (120 + 180 * pg)
-        A[r]['out'] = dict(leche=18980, ganado=gan)
     A['CEC'].update(land=('GRJ', M2['CEC'] / 10000.0), maiz=1980, agua=1.5, cost=10 * fc * (69 * P_SOYA + 14.4 * P_NUC + 10 * 29 / 20 + 8 + 5), inv=720 * (1.2 if tec else 1.0), jor=12.5 if tec else 19.5, n='Cerdos de ciclo completo con vientres propios')
     A['POC'].update(land=('GRJ', M2['POC'] / 10000.0), cost=fc * (103 * 0.65 + 136 * P_SOYA + 22.6 * P_NUC + 15 + 5), inv=160 * (1.25 if tec else 1.0), jor=3.0 if tec else 4.5)
     A['GAC'].update(land=('GRJ', M2['GAC'] / 10000.0), cost=fc * (1000 * P_SOYA + 360 * 0.12 + 240 * P_NUC + 67 * 6.75 + 30 + 88), inv=2100 * (1.25 if tec else 1.0), jor=5 if tec else 10)

@@ -6,7 +6,7 @@ from motor import *
 import biologico, regla
 DF = 1 / 1.1 ** np.arange(1, 26)
 BASE_E = dict(cal_real=True, cap=[0], margen_agua=1.1, res=1, nd=19)
-BQ = dict(cer=(('CEC', 'CEK', 'CER', 'CEB', 'CEE', 'LEC', 'CHP', 'CHL', 'CHC', 'CHA'), ('SIT', 'CAM', 'MOL2', 'PIL', 'SALA', 'SIT2')), cria=(('CEC', 'CEK', 'CER', 'CEB', 'CEE', 'LEC'), ()), chac=(('CHP', 'CHL', 'CHC', 'CHA'), ('SALA',)), poc=(('POC', 'POB'), ('SALm',)), mani=(('MAN', 'MNI'), ('TOS',)), lech=(('VAS', 'VAK', 'VAB', 'VASr', 'VAKr', 'VABr', 'VAF', 'VAFr', 'QUE'), ('LAC',)), queso=(('QUE',), ('LAC',)), til=(('TIL',), ()), pre=(('PRE',), ('PRES',)), gul=(('GUL',), ()), gub=(('GUB',), ()), gur=(('GUR',), ()), hue=(('HUE',), ()), fru=(('FRU',), ()), caf=(('CAF',), ('BEN',)), cac=(('CAC',), ()), mie=(('MIE',), ('EXT',)), leg=(('LEG',), ()), pla=(('PLA',), ()), maiz=(('MZB', 'MZP', 'MZL'), ()), gap=(('GAP',), ()), arr=(('ARR',), ()))
+BQ = dict(cer=(('CEC', 'CEK', 'CER', 'CEB', 'CEE', 'LEC', 'CHP', 'CHL', 'CHC', 'CHA'), ('SIT', 'CAM', 'MOL2', 'PIL', 'SALA', 'SIT2')), cria=(('CEC', 'CEK', 'CER', 'CEB', 'CEE', 'LEC'), ()), chac=(('CHP', 'CHL', 'CHC', 'CHA'), ('SALA',)), poc=(('POC', 'POB'), ('SALm',)), mani=(('MAN', 'MNI'), ('TOS',)), til=(('TIL',), ()), pre=(('PRE',), ('PRES',)), gul=(('GUL',), ()), gub=(('GUB',), ()), gur=(('GUR',), ()), hue=(('HUE',), ()), fru=(('FRU',), ()), caf=(('CAF',), ('BEN',)), cac=(('CAC',), ()), mie=(('MIE',), ('EXT',)), leg=(('LEG',), ()), pla=(('PLA',), ()), maiz=(('MZB', 'MZP', 'MZL'), ()), gap=(('GAP',), ()), arr=(('ARR',), ()))
 E = {}
 _AG0 = None
 
@@ -133,7 +133,7 @@ def ev(pl, full=False):
         h += hh
         if hh:
             m, d = medir_lab(pl)
-    fa = m['neg'] + m['reglas'] + m['falta_inst'] + list(m['tierra']) + (['vacas'] if biologico.vacas_ok(pl) else []) + (['cerdas'] if biologico.cerdas_ok(pl) else [])
+    fa = m['neg'] + m['reglas'] + m['falta_inst'] + list(m['tierra']) + (['cerdas'] if biologico.cerdas_ok(pl) else [])
     R = d['R']
     reg = slice(15, 25)
     hp = float(np.max(np.array(R['h_pico'][:25])))

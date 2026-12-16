@@ -4,12 +4,11 @@ import capa_c, capa_d, capa_e, capa_f, parametros
 from capa_f import *
 QQ100 = 45.359237
 MAIZ = dict(con=19.61, cen=18.53, opt=17.45)
-LECHE_CON = 4.2
 F_POLLO = 0.96
 F_CERDO = 310.0 / 281.4
 PRECIOS10 = ('loc', 'ref', 'est')
 
-def escenario10(tec, precio, bosque=False, maiz=None, enpie=None, leche=None):
+def escenario10(tec, precio, bosque=False, maiz=None, enpie=None):
     capa_f.escenario9(tec, precio, bosque)
     leg = capa_f.LEG[tec]
     fc = 1.1 if tec == 'con' else 1.0
@@ -20,11 +19,6 @@ def escenario10(tec, precio, bosque=False, maiz=None, enpie=None, leche=None):
     A['POC']['cost'] = 100 * pb + fc * (F_POLLO * (136 * capa_e.P_SOYA + 22.6 * capa_e.P_NUC) + 15 + 5)
     A['CEC']['maiz'] = 1980 * F_CERDO
     A['CEC']['cost'] = 10 * fc * (F_CERDO * (69 * capa_e.P_SOYA + 14.4 * capa_e.P_NUC) + 10 * 29 / 20 / 10 * 10 / 10 + 14.5 - 14.5 + 8 + 5) if False else 10 * fc * (F_CERDO * (69 * capa_e.P_SOYA + 14.4 * capa_e.P_NUC) + 14.5 + 8 + 5)
-    if tec == 'con' or leche:
-        lt = leche or LECHE_CON
-        for a, r_ in RET.items():
-            for z in (a, r_):
-                A[z]['out'] = dict(A[z]['out'], leche=18980 * lt / 8)
     if enpie:
         PROD['cerdo']['s2'] = enpie * capa_c.LB / 0.75
 
@@ -98,8 +92,8 @@ def medir(pl):
     cap = cap_hundido()
     contr = np.maximum(jm - cap, 0)
     y = 16
-    ciclo = dict(POC=45, CEC=180, GAC=30, TIL=210, PRE=60, QUE=7, CHA=7)
-    wc = sum((L[a][y] * A[a]['cost'] * ciclo[a] / 365 * 0.5 for a in ciclo)) + R['maiz_comp'][y] * G['p_maiz_c'] / 12 + sum((d['v2'][p][y] * (PROD[p]['s2'] or 0) for p in ('canap', 'cerdo', 'queso', 'tilapia', 'cacao'))) / 12
+    ciclo = dict(POC=45, CEC=180, GAC=30, TIL=210, PRE=60, CHA=7)
+    wc = sum((L[a][y] * A[a]['cost'] * ciclo[a] / 365 * 0.5 for a in ciclo)) + R['maiz_comp'][y] * G['p_maiz_c'] / 12 + sum((d['v2'][p][y] * (PROD[p]['s2'] or 0) for p in ('canap', 'cerdo', 'tilapia', 'cacao'))) / 12
     return dict(caja=m('caja_unidad'), evitado=m('evitado'), aporte=m('aporte'), econ=m('economico'), ventas=m('ventas'), costos=m('costos'), mo=m('mo_contratada'), jor=m('jornales'), jorc=m('jor_contratados'), fte=m('jor_contratados') / 250, fte_perm=float(contr.min() * 12 / 250), fte_temp=float((contr.sum() - contr.min() * 12) / 250), cap_mes=float(-min(0.0, acu.min())), mes_min=int(np.argmin(acu)) + 1, cap_anual=float(-min(0.0, np.cumsum(R['caja_unidad']).min())), cap_aporte=float(-min(0.0, np.cumsum(R['aporte']).min())), wc=float(wc), inv10=float((R['inversion'][:10] + R['reposicion'][:10]).sum()), inv1=float(R['inversion'][0]), van=float(d['K']['van_aporte']), van_econ=float(d['K']['van_econ']), van_caja=float(sum((R['caja_unidad'][t] / 1.1 ** t for t in range(NY)))), tir_caja=capa_f.tir(list(R['caja_unidad'])), tir=capa_f.tir(list(R['aporte'])), madura=int(2027 + next((i for i in range(NY) if R['aporte'][i] >= 0.9 * m('aporte')), NY - 1)), rec=int(2027 + next((i for i in range(NY) if np.cumsum(R['caja_unidad'])[i] > 0 and i >= int(np.argmin(np.cumsum(R['caja_unidad'])))), NY - 1)), agua_dem=m('agua_dem'), agua_disp=m('agua_disp'), maizc=m('maiz_comp'), L={a: float(L[a][-1]) for a in AK if L[a][-1] > 0}, pv=float(L['PV'][-1]), caja_ruta=[round(float(x)) for x in R['caja_unidad'][:12]], aporte_ruta=[round(float(x)) for x in R['aporte'][:12]], inv_ruta=[round(float(x)) for x in (R['inversion'] + R['reposicion'])[:10]], fix=pl['fix'], wat=pl['wat'], pruebas=pruebas(pl))
 if __name__ == '__main__':
     fn = os.environ.get('RES', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'salidas') + os.sep)

@@ -1,10 +1,22 @@
 import os, sys, copy, json, time
 import numpy as np
 import granjas as GR
+from param_granjas import v
 M = GR.M
 TOPE = 200000.0
 BASE = dict(prenada=False, m_compra=15, sit2=2040, pollos=2036, cada=2, gallinas=20, carne_casa=False, fundadores=0, tope=None, srv=2035, local=2036, pie=True, gp='rotacional', uv=2, pf='bb')
-OBRAS = dict(reparacion=(2028, 700.0), agua=(2028, 1500.0), tranqueras=(2028, 300.0), corral=(2034, 2500.0), division=(2035, 2000.0))
+OBRAS = dict(reparacion=(2028, v('n_reparacion')), agua=(2028, v('n_agua')), tranqueras=(2028, v('n_tranqueras')), corral=(2034, v('b_corral')), division=(2035, v('n_division')))
+# Meses de pago de cada obra del lote anexado, relativos al año en que el modelo cuenta la obra.
+# Cada fase es (año relativo, mes, fase). El monto se reparte en partes iguales entre los meses.
+# La división en potreros se paga el año anterior porque el pastoreo rotativo empieza en enero.
+CAL_OBRAS = dict(
+    agua=[(0, 4, 'Compra de manguera, tanque y bebederos'), (0, 5, 'Instalación de la conducción')],
+    reparacion=[(0, 6, 'Compra de alambre y postes'), (0, 7, 'Reparación del alambrado')],
+    tranqueras=[(0, 7, 'Compra de las tranqueras'), (0, 8, 'Colocación')],
+    corral=[(0, 6, 'Compra de materiales'), (0, 7, 'Construcción'), (0, 8, 'Construcción')],
+    division=[(-1, 9, 'Compra del energizador solar'), (-1, 10, 'Compra de hilo, varillas y aisladores'), (-1, 11, 'Instalación')])
+CAL_PASTURA = [(0, 1, 'Semilla y preparación del suelo'), (0, 2, 'Siembra')]
+CALENDARIO = True  # False reproduce el pago de enero a marzo de la versión anterior, solo para conciliar
 CRIA = dict(R=200, pol=dict(reserva='silo', silo_max=8000, hembras_obj=5, faena_min=24, sobrantes='carne', machos='carne', repro='monta', mejora=[[2032, 4.4], [2035, 8.8]],
                             rotativo_desde=2035, anticipo=0), obras={k: list(v) for k, v in OBRAS.items()})
 
@@ -22,6 +34,7 @@ def cfg(base_mod=None, minima=False, cria=CRIA):
     c['aves'] = dict(c['aves'], gallinas_obj=b['gallinas'])
     c['pollos'] = dict(c['pollos'], fuente=b.get('pf', 'bb'))
     c['escala'] = None
+    c['calendario_pagos'] = CALENDARIO
     c['cerdos_activo'] = True
     c['sit2_mes'] = None if b['sit2'] is None else (b['sit2'] - 2027) * 12
     c['cerdos'] = dict(c['cerdos'], genetica=b.get('gp', 'mixto'), umbral_verraco=b.get('uv', 3), ia_nuevo=False)
@@ -30,10 +43,11 @@ def cfg(base_mod=None, minima=False, cria=CRIA):
     if minima:
         c['cerdos_activo'] = False
         c['chorizo_desde'] = None
-    c.update(bovinos_activo=False, bov2=None, queseria=None, suero=False, leche_cerdos=False)
     if cria is not None:
         cc = copy.deepcopy(cria)
         cc.setdefault('obras', OBRAS)
+        cc.setdefault('cal_obras', CAL_OBRAS)
+        cc.setdefault('cal_pastura', CAL_PASTURA)
         c['cria'] = cc
     return c
 
@@ -73,6 +87,24 @@ def regla(tope=TOPE, E_obs=None, mods_obs=None, kmax=6):
     return dict(k=None, decision='no se ejecuta en el horizonte del plan', filas=filas, cancel=GR.corto(cancel))
 
 
+# La regla de C se aplica a fines de 2027. En ese momento la Orden conoce el régimen tributario
+# (validación 1, antes de la primera venta) y nada de lo que miden los demás escenarios:
+# rendimiento y precio de la guadua, precios, costos, inversiones, mercado, tarifa de camal o choques.
+OBSERVABLE_2027 = ('renta',)
+DEC_CACHE = {}
+
+
+def conocido_2027(mods):
+    return [m for m in mods or [] if m.startswith(OBSERVABLE_2027)]
+
+
+def decision_2027(mods=None, tope=TOPE):
+    clave = (tuple(conocido_2027(mods)), tope)
+    if clave not in DEC_CACHE:
+        DEC_CACHE[clave] = regla(tope, None, list(clave[0]))
+    return DEC_CACHE[clave]
+
+
 def corre(nombre, tope=TOPE):
     import escenarios as ES
     t0 = time.time()
@@ -84,9 +116,14 @@ def corre(nombre, tope=TOPE):
     if e.get('choque'):
         b = evalua()
         ch = ES.choque(e['choque'], b['_d']['ing'])
-    dec = regla(tope, E if e['obs'] else None, mods if e['obs'] else conocidos)
-    o = evalua(desplaza(dec['k']), E_extra=E, mods=mods, fc_mods=conocidos, choques=ch) if dec['k'] is not None else evalua(minima=True, E_extra=E, mods=mods, fc_mods=conocidos, choques=ch)
+    dec = decision_2027(mods, tope)
     f = evalua(E_extra=E, mods=mods, fc_mods=conocidos, choques=ch)
-    return dict(propuesta='C', escenario=nombre, grupo=e['grupo'], observable_antes_de_decidir=e['obs'], tope=tope, choque=round(sum(a for ms, a in ch.values())) if ch else None,
+    if dec['k'] == 0:
+        o = f
+    elif dec['k'] is not None:
+        o = evalua(desplaza(dec['k']), E_extra=E, mods=mods, fc_mods=conocidos, choques=ch)
+    else:
+        o = evalua(minima=True, E_extra=E, mods=mods, fc_mods=conocidos, choques=ch)
+    return dict(propuesta='C', escenario=nombre, grupo=e['grupo'], observable_antes_de_decidir=bool(conocido_2027(mods)), tope=tope, choque=round(sum(a for ms, a in ch.values())) if ch else None,
                 decision=dec['decision'], k=dec['k'], filas_regla=dec['filas'], sin_granjas=dec['cancel'], adaptativa=M.corto(o), criterios=ES.criterios(o, tope),
                 aportes=[(2027 + i, float(v_)) for i, v_ in enumerate(o['_inj']) if v_ > 0.5], fijo=M.corto(f), criterios_fijo=ES.criterios(f, tope), seg=round(time.time() - t0))

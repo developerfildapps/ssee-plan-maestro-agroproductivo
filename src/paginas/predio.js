@@ -159,8 +159,8 @@ export async function render(el, { D }) {
     tabla([{ t: 'Clase de tierra' }, { t: 'Disponible (ha)', n: 1 }, { t: 'Usada por A', n: 1 }, { t: 'Usada por B', n: 1 }, { t: 'Usada por C', n: 1 }],
       [...cls.map(([, v]) => [v.n, fmt(v.disponible, 2), fmt(v.usada.A, 2), fmt(v.usada.B, 2), fmt(v.usada.C, 2)]),
         ['Total de las clases productivas', tot(), tot('A'), tot('B'), tot('C')]], { total: true, caption: 'Tierra disponible y usada por clase dentro del lindero medido, régimen' }),
-    anx ? nota('', h('b', {}, `Lote anexado de ${fmt(anx.ha, 0)} ha. `), `${anx.nota} Solo C lo usa, entero, para la cría bovina. El modelo supone ${pct(anx.aprovechable_central, 0)} aprovechable, ${fmt(anx.ha * anx.aprovechable_central, 1)} ha. A y B no lo usan.`) : null,
-    h('p', { class: 'chico' }, 'C tiene un segundo sitio de cerdos desde 2039, junto a los galpones. El modelo de C cuenta toda la superficie de sus granjas dentro del sitio sur-sudeste: por eso su fila del segundo sitio da cero.'),
+    anx ? nota('', h('b', {}, `Lote anexado de ${fmt(anx.ha, 0)} ha. `), `${anx.nota} ${anx.alambrado ? anx.alambrado + ' ' : ''}Solo C lo usa, entero, para la cría bovina. El modelo supone ${pct(anx.aprovechable_central, 0)} aprovechable, ${fmt(anx.ha * anx.aprovechable_central, 1)} ha. A y B no lo usan.`) : null,
+    sitiosC(D),
     mas('Unidades de terreno del relevamiento', tabla([{ t: 'Unidad del mapa' }, { t: 'ha', n: 1 }, { t: 'Destino' }, { t: 'Confianza del relevamiento' }],
       G.unidades.features.map(f => f.properties).sort((a, b) => b.ha - a.ha).map(u => [u.nombre, fmt(u.ha, 2), GRUPOS[u.grupo][0], u.confianza]), { caption: 'Unidades de terreno del relevamiento' }))));
 
@@ -184,6 +184,18 @@ export async function render(el, { D }) {
 }
 
 // tierra disponible y usada por clase
+// los dos sitios de cerdos de C: corrales, superficie construida y zona
+function sitiosC(D) {
+  const S = D.territorio.sitios_cerdos_C; if (!S) return null;
+  const a = S.sitio1, b = S.sitio2;
+  return h('div', {},
+    tabla([{ t: 'Sitio de cerdos de C' }, { t: 'Desde', n: 1 }, { t: 'Madres' }, { t: 'Corrales (m²)', n: 1 }, { t: 'Construida (m²)', n: 1 }, { t: 'Zona' }, { t: 'Estado' }],
+      [[a.n, String(a.desde), a.madres, fmt(a.corrales_m2, 0), fmt(a.construida_m2, 0), 'Dentro del sitio sur-sudeste', 'Pendiente de decisión de la Orden'],
+        [b.n, String(b.desde), b.madres, fmt(b.corrales_m2, 0), fmt(b.construida_m2, 0), `Zona propuesta de ${fmt(b.zona_ha, 2)} ha, ${fmt(b.zona_sin_bosque_ha, 2)} ha sin bosque`, b.estado]],
+      { caption: 'Superficie de los dos sitios de cerdos de C, máximo del horizonte' }),
+    h('p', { class: 'chico' }, S.nota));
+}
+
 function figSup(cls) {
   const CL = { PL: '#E2CC85', LAD: '#B59A52', BAJ: '#86B6D1', BJD: '#86B6D1', RIP: '#5E9C96', REC: '#A7A99E', SEC: '#86A36F', GRJ: '#7A7F78', GR2: '#7A7F78' };
   const filas = cls.slice().sort((a, b) => b[1].disponible - a[1].disponible);

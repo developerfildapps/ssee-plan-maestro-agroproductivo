@@ -18,17 +18,17 @@ def escenario9(tec, precio, bosque=False):
     fc = 1.1 if tec == 'con' else 1.0
     G['jornal'] = float(val('jornal', tec))
     qch = val('q_chac', tec)
-    Q = dict(pollo=val('q_pollo', tec), chac=qch, cerdo=val('q_cerdo_total', tec) - val('cerdo_por_chac', tec) * qch, queso=val('q_queso', tec), tilapia=val('q_tilapia', tec))
+    Q = dict(pollo=val('q_pollo', tec), chac=qch, cerdo=val('q_cerdo_total', tec) - val('cerdo_por_chac', tec) * qch, tilapia=val('q_tilapia', tec))
     for p, q in Q.items():
         PROD[p]['q'] = float(q)
     L = PRE[precio]
-    S1 = dict(pollo=L['pollo'] * LBK, cerdo=L['cerdo'] * 0.85 * LBK, chac=L['chac'] * LBK, queso=L['queso'], tilapia=L['tilapia'] * LBK)
+    S1 = dict(pollo=L['pollo'] * LBK, cerdo=L['cerdo'] * 0.85 * LBK, chac=L['chac'] * LBK, tilapia=L['tilapia'] * LBK)
     for p, v in S1.items():
         PROD[p]['s1'] = (PROD[p]['s1'][0], v)
     PROD['canap']['s2'] = 3.0 if precio == 'est' else val('p_canap', tec)
     A['PV']['cost'] = val('pv_costo', tec)
     c = 1 + val('contingencia', tec)
-    for k, key in (('MOL2', 'planta_balanceado'), ('SALA', 'sala_despiece'), ('LAC', 'planta_lactea'), ('PRES', 'planta_preservado')):
+    for k, key in (('MOL2', 'planta_balanceado'), ('SALA', 'sala_despiece'), ('PRES', 'planta_preservado')):
         FIX[k]['c'] = round(c * val(key, tec))
     A['POC']['out'] = dict(pollo=103 * (1 - val('pollo_mort', tec)) * val('pollo_kg', tec))
     A['POC']['jor'] = val('jor_pollos', tec)
@@ -36,11 +36,6 @@ def escenario9(tec, precio, bosque=False):
     y = val('til_rinde', tec)
     A['TIL']['out'] = dict(tilapia=y * val('til_comercial', tec))
     A['TIL']['cost'] = fc * (y * val('til_fcr', tec) * 1.02 + 17650 * 0.07 + 500)
-    lt = val('leche', tec)
-    for a, r_ in RET.items():
-        for z in (a, r_):
-            A[z]['out'] = dict(A[z]['out'], leche=18980 * lt / 8)
-    A['QUE']['out'] = dict(leche=-10000, queso=10000 / val('leche_por_kg_queso', tec) * LBK)
     f = val('gua_canas', tec) * val('gua_aprov', tec)
     for a in GUA:
         A[a]['out'] = dict(cana=GUA0[a] * f)
