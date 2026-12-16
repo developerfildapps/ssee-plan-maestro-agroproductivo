@@ -363,7 +363,7 @@ svg text{font-family:var(--sans)}
 .atlas-lado h3{margin:0 0 var(--e3)}
 .atlas-lado .seg{margin:0 0 var(--e5)}
 .capa{display:flex;gap:var(--e3);align-items:flex-start;padding:6px 0;cursor:pointer;min-height:32px}
-.capa input{margin:3px 0 0;accent-color:var(--tinta);width:16px;height:16px}
+.capa input{margin:3px 0 0;accent-color:var(--tinta);width:16px;height:16px;flex:0 0 16px}
 .capa small{display:block;color:var(--tinta-2);font-size:var(--t1);line-height:1.35}
 .sw{display:inline-block;width:18px;height:12px;flex:0 0 auto;margin-top:4px;border-radius:1px}
 .atlas-g h4{font-size:var(--t1);font-weight:600;font-stretch:100%;margin:var(--e5) 0 var(--e2);color:var(--tinta)}

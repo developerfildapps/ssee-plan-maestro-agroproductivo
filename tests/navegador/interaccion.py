@@ -39,7 +39,16 @@ async def main():
         # atlas
         await pg.goto(B+'#/predio?p=B'); await pg.wait_for_timeout(2500)
         await pg.locator('.atlas-lado .seg button', has_text='Falta decidir').click(); await pg.wait_for_timeout(500)
-        chk=await pg.evaluate("[...document.querySelectorAll('.capa input')].filter(i=>i.checked).length"); ok.append(('modo falta decidir', chk==3, chk))
+        # el modo muestra el sitio de granjas, el segundo sitio de cerdos junto a los galpones, las distancias por olor y las referencias
+        chk=await pg.evaluate("[...document.querySelectorAll('.capa input')].filter(i=>i.checked).map(i=>i.closest('.capa').querySelector(':scope > span:not(.mm)').firstChild.textContent)")
+        ok.append(('modo falta decidir', sorted(chk)==sorted(['Sitio de granjas sur-sudeste, con bosque', 'Segundo sitio de cerdos, junto a los galpones', 'Distancias mínimas por olor', 'Seminario, obra de Lepanto, bomba y entrada']), chk))
+        # el modo existe suma los cultivos marcados por la Orden y el camino en terraplén
+        await pg.locator('.atlas-lado .seg button', has_text='Existe').click(); await pg.wait_for_timeout(500)
+        chk=await pg.evaluate("[...document.querySelectorAll('.capa input')].filter(i=>i.checked).map(i=>i.closest('.capa').querySelector(':scope > span:not(.mm)').firstChild.textContent)")
+        ok.append(('modo existe con marcas de la Orden', 'Cultivos y desmonte marcados por la Orden' in chk and 'Camino en terraplén y sus cruces con escurrimientos' in chk, chk))
+        # la pendiente se dibuja debajo de los cauces
+        z=await pg.evaluate("(() => { const p=document.querySelector('.leaflet-fondo-pane'), o=document.querySelector('.leaflet-overlay-pane'); return p && o ? [+getComputedStyle(p).zIndex, +getComputedStyle(o).zIndex] : null; })()")
+        ok.append(('pendiente debajo de las capas de líneas', bool(z) and z[0] < z[1], z))
         # cambio de estrategia mantiene cadena
         await pg.goto(B+'#/produccion?p=A&c=cerdos'); await pg.wait_for_timeout(2500)
         await pg.locator('#selprop button[data-p="B"]').click(); await pg.wait_for_timeout(2500)
