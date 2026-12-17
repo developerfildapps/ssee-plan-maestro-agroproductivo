@@ -1,7 +1,9 @@
 import { h, s, fmt, usd, usdS, pct, pp, state, ruta, ANIOS, PROPS, COLP, NOMBRE_CORTO, apertura, bloque, tabla, mas, prosa, margen, lista, ep, acumular } from '../util.js';
 import { figura, serieTiempo, filasPuntos, scaleLinear, T, ancho as anchoTxt } from '../graf.js';
 import { FILAS_CONTROL, valor, glosK, figSerie, siguiente, FUENTE, enVista } from './comun.js';
-import { comparador } from './ampliadas.js';
+import { resumenAmpliadas } from './ampliadas.js';
+import { selectorCmp, siguiendo, barrasCfg, panelesTiempo, tablaCmp, indK, cfgP, cfgE, cfgR, famDe, leyendaVar, nombreSel } from '../comparar.js';
+import { CONFIGS, COLA, esAmp, nomCfg, epc } from '../util.js';
 
 export function render(el, { D }) {
   const pr = D.props, BA = D.comparacion.BA, CA = D.comparacion.CA, R = D.escenarios.resumen;
@@ -13,54 +15,40 @@ export function render(el, { D }) {
     h('dl', { class: 'dl-filas' }, PROPS.flatMap(p => [h('dt', {}, h('span', { style: 'display:flex;gap:10px;align-items:flex-start' }, ep(p), pr[p].nombre)),
       h('dd', {}, h('p', {}, texto[p].que), h('p', { class: 'chico' }, `Conviene si ${texto[p].si}`))]))));
 
-  el.append(comparador(D));
+  el.append(resumenAmpliadas(D));
   if (D.variante === 'a') el.append(enVista(D, 'Desde aquí la página compara las tres ampliadas.'));
 
-  // capital
-  const filasCap = PROPS.map(p => ({ p, tope: pr[p].tope, ext: pr[p].ind.ext, sin: pr[p].ind.sin_comprometer }));
-  const figCap = figura({ titulo: `A aporta ${usd(pr.A.ind.ext)}. C aporta ${usd(pr.C.ind.ext)} y B ${usd(pr.B.ind.ext)}, las dos dentro de USD 200.000`,
-    bajada: 'Presupuesto autorizado (contorno) y efectivo que la Orden aporta en el caso central (relleno), en dólares.', fuente: FUENTE,
-    datos: { cols: ['Estrategia', 'Presupuesto', 'Aporte', 'Sin comprometer'], filas: filasCap.map(f => [f.p, f.tope, f.ext, f.sin]) }, alto: 210 },
+  // capital, lo que devuelve y los hitos: las configuraciones elegidas en el comparador
+  const figCap = sel => figura({ titulo: `Aportes en el caso central: ${sel.map(k => `${nomCfg(k)} ${usd(cfgP(D, k).ind.ext)}`).join('; ')}`,
+    bajada: 'Presupuesto autorizado (contorno) y efectivo que la Orden aporta en el caso central (relleno), en dólares. Original: relleno lleno; ampliada: relleno claro con borde punteado.', fuente: FUENTE,
+    datos: { cols: ['Configuración', 'Presupuesto', 'Aporte', 'Sin comprometer'], filas: sel.map(k => [nomCfg(k), cfgP(D, k).tope, cfgP(D, k).ind.ext, cfgP(D, k).ind.sin_comprometer]) }, alto: sel.length * 44 + 40 },
   ({ svg, w, tip }) => {
-    const lab = w < 560 ? 34 : 190, x = scaleLinear().domain([0, 200000]).range([lab, w - 8]);
-    [0, 50000, 100000, 150000, 200000].forEach(v => { svg.append(s('line', { x1: x(v), x2: x(v), y1: 6, y2: 178, stroke: v ? T.piedra2 : T.tinta })); svg.append(s('text', { class: 'g-et', x: x(v), y: 198, 'text-anchor': v === 200000 ? 'end' : v ? 'middle' : 'start' }, v ? `${fmt(v / 1000)} mil` : '0')); });
-    filasCap.forEach((f, i) => { const y = 18 + i * 56, c = COLP[f.p];
-      svg.append(s('text', { x: 0, y: y + 14, 'font-size': 15, 'font-weight': 600, fill: T.tinta }, w < 560 ? f.p : `${f.p}, ${NOMBRE_CORTO[f.p].toLowerCase()}`));
-      svg.append(s('rect', { x: x(0), y, width: x(f.tope) - x(0), height: 20, fill: 'none', stroke: c, 'stroke-width': 1.5 }));
-      svg.append(s('rect', { x: x(0), y, width: x(f.ext) - x(0), height: 20, fill: c }));
-      const t1 = `aporta ${usd(f.ext)}`, cabe = anchoTxt(t1, 13, 500) + 16 < x(f.ext) - x(0);
-      svg.append(s('text', { x: cabe ? x(f.ext) - 8 : x(f.ext) + 8, y: y + 14, 'text-anchor': cabe ? 'end' : 'start', 'font-size': 13, 'font-weight': 500, fill: cabe ? '#fff' : T.tinta }, t1));
-      if (x(f.tope) - x(f.ext) > 130) svg.append(s('text', { x: x(f.tope) - 8, y: y + 14, 'text-anchor': 'end', 'font-size': 13, fill: T.tinta2 }, `${usd(f.sin)} libres`));
+    const lab = w < 560 ? 0 : 150, x = scaleLinear().domain([0, 200000]).range([lab, w - 8]), H = sel.length * 44 + 8;
+    [0, 50000, 100000, 150000, 200000].forEach(v => { svg.append(s('line', { x1: x(v), x2: x(v), y1: 6, y2: H - 4, stroke: v ? T.piedra2 : T.tinta })); svg.append(s('text', { class: 'g-et', x: x(v), y: H + 16, 'text-anchor': v === 200000 ? 'end' : v ? 'middle' : 'start' }, v ? `${fmt(v / 1000)} mil` : '0')); });
+    sel.forEach((k, i) => { const P = cfgP(D, k), y = 14 + i * 44 + (w < 560 ? 8 : 0), c = COLP[k[0]], amp = esAmp(k);
+      svg.append(s('text', { x: 0, y: w < 560 ? y - 6 : y + 14, 'font-size': 14, 'font-weight': amp ? 500 : 600, fill: T.tinta }, nomCfg(k)));
+      svg.append(s('rect', { x: x(0), y, width: x(P.tope) - x(0), height: 20, fill: 'none', stroke: c, 'stroke-width': 1.5 }));
+      svg.append(s('rect', { x: x(0), y, width: x(P.ind.ext) - x(0), height: 20, fill: amp ? COLA[k[0]] : c, stroke: amp ? c : 'none', 'stroke-dasharray': amp ? '4 2' : null }));
+      const t1 = `aporta ${usd(P.ind.ext)}`, cabe = anchoTxt(t1, 13, 500) + 16 < x(P.ind.ext) - x(0);
+      svg.append(s('text', { x: cabe ? x(P.ind.ext) - 8 : x(P.ind.ext) + 8, y: y + 14, 'text-anchor': cabe ? 'end' : 'start', 'font-size': 13, 'font-weight': 500, fill: cabe && !amp ? '#fff' : T.tinta }, t1));
       const hit = s('rect', { class: 'g-hit', x: 0, y: y - 4, width: w, height: 28 });
-      hit.addEventListener('mousemove', ev => tip.mostrar(`<b>Estrategia ${f.p}</b><div class="f"><span>Presupuesto</span><span>${usd(f.tope)}</span></div><div class="f"><span>Aporte</span><span>${usd(f.ext)}</span></div><div class="f"><span>Sin comprometer</span><span>${usd(f.sin)}</span></div>`, ev.clientX - svg.getBoundingClientRect().left, y));
+      hit.addEventListener('mousemove', ev => tip.mostrar(`<b>${nomCfg(k)}</b><div class="f"><span>Presupuesto</span><span>${usd(P.tope)}</span></div><div class="f"><span>Aporte</span><span>${usd(P.ind.ext)}</span></div><div class="f"><span>Sin comprometer</span><span>${usd(P.ind.sin_comprometer)}</span></div>`, ev.clientX - svg.getBoundingClientRect().left, y));
       hit.addEventListener('mouseleave', () => tip.ocultar()); svg.append(hit); });
   });
-  const acumExt = p => acumular(pr[p].anual.aporte_externo);
   el.append(bloque('capital', 'Capital autorizado y capital aportado',
-    prosa('El presupuesto autorizado es un techo. El efectivo externo es lo que la Orden aporta de verdad, a medida que la explotación lo necesita. La diferencia queda sin comprometer.'),
+    prosa('El presupuesto autorizado es un techo. El efectivo externo es lo que la Orden aporta de verdad, a medida que la explotación lo necesita. La diferencia queda sin comprometer. Los gráficos de esta sección muestran las configuraciones elegidas en el comparador.'),
     margen(h('p', {}, h('b', {}, 'Capital autorizado no es capital aportado. '), 'La Orden aporta mes a mes lo que hace falta para mantener la reserva operativa. Lo que no se usa no sale de la Orden.')),
-    figCap,
-    serieTiempo({ titulo: `C termina de aportar en ${pr.C.ind.ultimo_aporte}, A en ${pr.A.ind.ultimo_aporte} y B en ${pr.B.ind.ultimo_aporte}`, bajada: 'Aporte acumulado de la Orden y presupuesto autorizado de cada estrategia, en dólares.',
-      series: PROPS.map(p => ({ nombre: `Aporte acumulado de ${p}`, etiqueta: `${p}, ${usd(pr[p].ind.ext)}`, corto: p, valores: acumExt(p), color: COLP[p], paso: true, ancho: 3 })),
-      refs: [{ valor: 100000, texto: 'presupuesto de A' }, { valor: 200000, texto: 'presupuesto de B y de C' }], ymax: 210000, regimen: false, decision: 'AB', fuente: FUENTE })));
+    selectorCmp({ pegado: true }),
+    siguiendo(sel => [figCap(sel),
+      panelesTiempo(D, sel, { titulo: `El último aporte de la Orden llega entre ${Math.min(...sel.map(k => cfgP(D, k).ind.ultimo_aporte))} y ${Math.max(...sel.map(k => cfgP(D, k).ind.ultimo_aporte))}`,
+        bajada: 'Aporte acumulado de la Orden y presupuesto autorizado de cada estrategia, en dólares. Cada panel es una estrategia, con la misma escala.', valores: k => acumular(cfgP(D, k).anual.aporte_externo), paso: true, refs: p => D.base.props[p].tope, fuente: FUENTE })])));
 
   // lo que devuelve
-  const ETQ = { A: 'A', B: 'B', C: 'C' }, cols = { A: COLP.A, B: COLP.B, C: COLP.C };
-  const ind = k => ({ A: pr.A.ind[k], B: pr.B.ind[k], C: pr.C.ind[k] });
-  el.append(bloque('devuelve', 'Lo que devuelve cada estrategia',
-    prosa('Cada fila tiene su propia escala y su unidad.'),
-    filasPuntos({ titulo: 'A rinde más por dólar. B cubre más gasto en régimen y C cubre más hasta 2041', bajada: 'Valores del caso central. Régimen: promedio de 2042 a 2051.', colores: cols, etiquetas: ETQ, fuente: FUENTE,
-      filas: [
-        { nombre: 'Transferencia anual en régimen', valores: ind('treg') },
-        { nombre: 'Alimentos propios por año', valores: ind('evit'), nota: 'C suma la carne vacuna del rodeo.' },
-        { nombre: 'Cobertura del gasto en régimen', valores: ind('cobT'), fmtV: v => pct(v), dominio: [0, .6] },
-        { nombre: 'Cobertura acumulada hasta 2041', valores: ind('cob41'), fmtV: v => pct(v), dominio: [0, .6], nota: 'C y A transfieren antes y cubren más en los primeros quince años.' },
-        { nombre: 'Empleo contratado, en puestos', valores: ind('emp'), fmtV: v => fmt(v, 1), dominio: [0, 32] },
-        { nombre: 'VAN económico', valores: ind('e20') },
-        { nombre: 'Beneficio institucional descontado', valores: ind('bind') },
-        { nombre: 'TIR institucional con autoconsumo', valores: ind('tir_inst'), fmtV: v => pct(v), dominio: [0, .4] }],
-      datos: { cols: ['Indicador', 'A', 'B', 'C'], filas: [['Transferencia anual en régimen', 'treg', 1], ['Alimentos propios por año', 'evit', 1], ['Cobertura en régimen (%)', 'cobT', 100], ['Cobertura hasta 2041 (%)', 'cob41', 100], ['Empleo (puestos)', 'emp', 1], ['VAN económico', 'e20', 1], ['Beneficio institucional', 'bind', 1], ['TIR institucional (%)', 'tir_inst', 100]].map(([n, k, f]) => [n, ...PROPS.map(p => pr[p].ind[k] * f)]) } }),
-    hitos(D)));
+  const DEV = ['treg', 'evit', 'cobT', 'cob41', 'emp', 'e20', 'bind', 'tir_inst'].map(indK);
+  el.append(bloque('devuelve', 'Lo que devuelve cada configuración',
+    prosa('Cada panel tiene su propia escala y su unidad.'),
+    siguiendo(sel => [barrasCfg(D, sel, DEV, { titulo: 'A rinde más por dólar. B cubre más gasto en régimen y C cubre más hasta 2041', bajada: 'Valores del caso central. Régimen: promedio de 2042 a 2051. Cobertura y TIR en porcentaje.', fuente: FUENTE }),
+      hitos(D, sel)])));
 
   // más capital
   const tramos = [
@@ -88,15 +76,14 @@ export function render(el, { D }) {
   // riesgos asumidos
   el.append(bloque('respaldo', 'Qué riesgo asume cada una',
     prosa(`Cada cuadro es uno de los ${D.escenarios.lista.length} escenarios adversos. Relleno: la estrategia cumple todos los criterios en ese escenario. Es un conteo de escenarios, no una probabilidad.`),
-    unidades(D),
+    siguiendo(sel => unidades(D, sel)),
     h('p', {}, h('a', { href: ruta('riesgos') }, 'Ver cada escenario y qué decide la regla de crecimiento'))));
 
   // tabla de control
   el.append(bloque('cifras', 'Las cifras de cada estrategia',
     prosa('Caso central del modelo. Régimen es el promedio de 2042 a 2051. El nombre de cada indicador lleva a su definición.'),
-    tabla([{ t: 'Indicador' }, ...PROPS.map(p => ({ t: `${p}, ${pr[p].nombre.toLowerCase()}`, n: 1 }))],
-      FILAS_CONTROL.map(([k, n, t]) => [glosK[k] ? h('a', { href: ruta('verificar', { v: 'g-' + glosK[k] }) }, n) : n, ...PROPS.map(p => valor(k === 'tope' ? pr[p].tope : pr[p].ind[k], t))]),
-      { caption: 'Indicadores de las tres estrategias, caso central' }),
+    siguiendo(sel => tablaCmp(D, sel, FILAS_CONTROL.map(([k, n, t]) => ({ n, gl: glosK[k], t, v: (D, c) => k === 'tope' ? cfgP(D, c).tope : cfgP(D, c).ind[k] })),
+      { caption: `Indicadores de ${nombreSel(sel).toLowerCase()}, caso central` })),
     h('p', { class: 'chico' }, 'El empleo cuenta puestos contratados equivalentes de 250 jornales por año, además de las siete personas de la Orden. La TIR monetaria institucional mide lo que la Orden recibe en dinero frente a lo que aporta; la TIR institucional con autoconsumo suma los alimentos que el seminario deja de comprar.')));
 
   // alternativas
@@ -118,27 +105,28 @@ export function render(el, { D }) {
     siguiente(['Economía', 'De la facturación a la transferencia', 'economia'], ['Riesgos', 'Cómo responde cada estrategia a 23 escenarios', 'riesgos'], ['Implementación', 'Qué validar antes de invertir', 'implementacion'])));
 }
 
-// hitos de cada estrategia en el tiempo: círculo vacío, último aporte; lleno, primera transferencia; rombo, maduración
-function hitos(D) {
-  const pr = D.props, filas = PROPS.map(p => [p, pr[p].ind]);
-  return figura({ titulo: `C empieza a transferir en ${pr.C.ind.prim}, A en ${pr.A.ind.prim} y B en ${pr.B.ind.prim}`, bajada: 'Último aporte de la Orden, primera transferencia y maduración de las transferencias.', fuente: FUENTE, alto: 196,
+// hitos de cada configuración en el tiempo: círculo vacío, último aporte; lleno, primera transferencia; rombo, maduración
+function hitos(D, sel) {
+  const filas = sel.map(k => [k, cfgP(D, k).ind]), FH = 40;
+  const prim = Math.min(...filas.map(f => f[1].prim)), primeras = filas.filter(f => f[1].prim === prim);
+  return figura({ titulo: `${primeras.map(f => nomCfg(f[0])).join(' y ')} empieza${primeras.length > 1 ? 'n' : ''} a transferir en ${prim}`, bajada: 'Último aporte de la Orden, primera transferencia y maduración de las transferencias.', fuente: FUENTE, alto: sel.length * FH + 70,
     leyenda: [{ t: 'Último aporte', color: T.tinta, tipo: 'hueco' }, { t: 'Primera transferencia', color: T.tinta, tipo: 'punto' }, { t: 'Maduración', color: T.tinta, tipo: 'rombo' }],
-    datos: { cols: ['Hito', 'A', 'B', 'C'], filas: [['Último aporte', 'ultimo_aporte'], ['Primera transferencia', 'prim'], ['Transferencias todos los años', 'prims'], ['Maduración', 'madur']].map(([n, k]) => [n, ...PROPS.map(p => String(pr[p].ind[k]))]) } },
+    datos: { cols: ['Hito', ...sel.map(nomCfg)], filas: [['Último aporte', 'ultimo_aporte'], ['Primera transferencia', 'prim'], ['Transferencias todos los años', 'prims'], ['Maduración', 'madur']].map(([n, k]) => [n, ...filas.map(f => String(f[1][k]))]) } },
   ({ svg, w }) => {
-    const lab = w < 560 ? 44 : 70, x = scaleLinear().domain([2027, 2051]).range([lab, w - 14]);
-    svg.append(s('rect', { x: x(2042), y: 0, width: x(2051) - x(2042), height: 162, fill: T.piedra }));
+    const lab = w < 560 ? 70 : 120, x = scaleLinear().domain([2027, 2051]).range([lab, w - 14]), H = sel.length * FH + 30;
+    svg.append(s('rect', { x: x(2042), y: 0, width: x(2051) - x(2042), height: H, fill: T.piedra }));
     svg.append(s('text', { class: 'g-et', x: x(2051) - 4, y: 14, 'text-anchor': 'end' }, 'régimen'));
-    [2027, 2036, 2051].forEach(a => svg.append(s('text', { class: 'g-et', x: x(a), y: 180, 'text-anchor': a === 2027 ? 'start' : a === 2051 ? 'end' : 'middle' }, String(a))));
-    svg.append(s('line', { x1: x(2036), x2: x(2036), y1: 0, y2: 162, stroke: T.tinta, 'stroke-dasharray': '2 3' }));
-    filas.forEach(([p, I], i) => { const y = 46 + i * 46, c = COLP[p];
-      svg.append(s('text', { x: 0, y: y + 5, 'font-size': 15, 'font-weight': 600, fill: T.tinta }, p));
+    [2027, 2036, 2051].forEach(a => svg.append(s('text', { class: 'g-et', x: x(a), y: H + 18, 'text-anchor': a === 2027 ? 'start' : a === 2051 ? 'end' : 'middle' }, String(a))));
+    svg.append(s('line', { x1: x(2036), x2: x(2036), y1: 0, y2: H, stroke: T.tinta, 'stroke-dasharray': '2 3' }));
+    filas.forEach(([k, I], i) => { const y = 40 + i * FH, c = COLP[k[0]], amp = esAmp(k);
+      svg.append(s('text', { x: 0, y: y + 5, 'font-size': 14, 'font-weight': amp ? 500 : 600, fill: T.tinta }, w < 560 ? `${k[0]} ${amp ? 'ampl.' : 'orig.'}` : nomCfg(k)));
       svg.append(s('line', { x1: x(2027), x2: x(2051), y1: y, y2: y, stroke: T.linea }));
-      svg.append(s('line', { x1: x(I.prim), x2: x(2051), y1: y, y2: y, stroke: c, 'stroke-width': 3 }));
+      svg.append(s('line', { x1: x(I.prim), x2: x(2051), y1: y, y2: y, stroke: amp ? COLA[k[0]] : c, 'stroke-width': 3, 'stroke-dasharray': amp ? '6 3' : null }));
       svg.append(s('circle', { cx: x(I.ultimo_aporte), cy: y, r: 6, fill: T.papel, stroke: c, 'stroke-width': 2 }));
       svg.append(s('circle', { cx: x(I.prim), cy: y, r: I.prim === I.ultimo_aporte ? 3.5 : 5.5, fill: c }));
       const xm = x(I.madur); svg.append(s('path', { d: `M${xm},${y - 7} L${xm + 7},${y} L${xm},${y + 7} L${xm - 7},${y} Z`, fill: c, stroke: T.papel, 'stroke-width': 1.5 }));
       const anios = [...new Set([I.ultimo_aporte, I.prim, I.madur])], usados = [];
-      anios.forEach(a => { let xx = x(a); if (usados.some(u => Math.abs(u - xx) < 34)) xx = usados[usados.length - 1] + 34; usados.push(xx); svg.append(s('text', { class: 'g-anot', x: xx, y: y - 12, 'text-anchor': 'middle' }, String(a))); });
+      anios.forEach(a => { let xx = x(a); if (usados.some(u => Math.abs(u - xx) < 34)) xx = usados[usados.length - 1] + 34; usados.push(xx); svg.append(s('text', { class: 'g-anot', x: xx, y: y - 11, 'text-anchor': 'middle' }, String(a))); });
     });
   });
 }
@@ -159,21 +147,25 @@ function bala(BA) {
   });
 }
 
-// 23 cuadros por estrategia: cumple todos los criterios o no
-function unidades(D) {
-  const R = D.escenarios.resumen, L = D.escenarios.lista, V = [['A', 'A'], ['B', 'B'], ['C', 'C'], ['A200', 'A con USD 200.000']];
-  return figura({ titulo: `A con USD 200.000 cumple todos los criterios en ${R.A200.cumplen_todos} de ${L.length} escenarios; A, B y C en ${R.A.cumplen_todos}, ${R.B.cumplen_todos} y ${R.C.cumplen_todos}`,
-    bajada: 'Política adaptativa. Cada cuadro es un escenario adverso; relleno si la estrategia cumple los seis criterios.', alto: w => w < 560 ? 4 * 64 : 4 * 40, fuente: 'Fuente: modelo del proyecto, 23 escenarios adversos.',
-    datos: { cols: ['Escenario', ...V.map(v => v[1])], filas: L.map(e => [e.nombre, ...V.map(([k]) => Object.values(D.escenarios.resultados[k][e.k].criterios).every(Boolean) ? 'cumple todo' : 'no cumple todo')]) } },
+// 23 cuadros por configuración: cumple todos los criterios o no. A con USD 200.000 acompaña a A cuando A está elegida.
+function unidades(D, sel) {
+  const L = D.escenarios.lista;
+  const V = sel.flatMap(k => { const r = [{ k, n: nomCfg(k), res: cfgE(D, k), resu: cfgR(D, k), c: COLP[k[0]], amp: esAmp(k) }];
+    if (k[0] === 'A') r.push({ k: k + '200', n: `${nomCfg(k)} con USD 200.000`, res: esAmp(k) ? D.am.escenarios.resultados.A200 : D.base.escenarios.resultados.A200, resu: esAmp(k) ? D.am.escenarios.resumen.A200 : D.base.escenarios.resumen.A200, c: COLP.A, amp: esAmp(k) });
+    return r; });
+  const FH = 40, FHa = 64, mejor = Math.max(...V.map(v => v.resu.cumplen_todos));
+  return figura({ titulo: `${V.filter(v => v.resu.cumplen_todos === mejor).map(v => v.n).join(' y ')} cumple${V.filter(v => v.resu.cumplen_todos === mejor).length > 1 ? 'n' : ''} todos los criterios en ${mejor} de ${L.length} escenarios`,
+    bajada: 'Política adaptativa. Cada cuadro es un escenario adverso; relleno si la configuración cumple los seis criterios. Ampliada: relleno claro.', alto: w => V.length * (w < 560 ? FHa : FH) + 8, fuente: 'Fuente: modelo del proyecto, 23 escenarios adversos.',
+    datos: { cols: ['Escenario', ...V.map(v => v.n)], filas: L.map(e => [e.nombre, ...V.map(v => Object.values(v.res[e.k].criterios).every(Boolean) ? 'cumple todo' : 'no cumple todo')]) } },
   ({ svg, w, tip }) => {
-    const angosto = w < 560, lab = angosto ? 0 : 170, lado = Math.min(22, ((angosto ? w - 70 : w - lab - 80) - (L.length - 1) * 3) / L.length);
-    V.forEach(([k, n], i) => { const y = i * (angosto ? 64 : 40) + (angosto ? 20 : 6), c = k === 'A200' ? COLP.A : COLP[k];
-      svg.append(s('text', { x: 0, y: angosto ? y - 6 : y + lado - 6, 'font-size': 15, fill: T.tinta, 'font-weight': 500 }, n));
-      L.forEach((e, j) => { const ok = Object.values(D.escenarios.resultados[k][e.k].criterios).every(Boolean), xx = lab + j * (lado + 3);
-        const r = s('rect', { x: xx, y, width: lado, height: lado, fill: ok ? c : T.papel, stroke: c, 'stroke-width': 1.5 });
-        r.addEventListener('mousemove', ev => tip.mostrar(`<b>${e.nombre}</b>${n}: ${ok ? 'cumple todos los criterios' : 'no cumple todos los criterios'}`, xx, y));
+    const angosto = w < 560, lab = angosto ? 0 : 230, lado = Math.min(22, ((angosto ? w - 70 : w - lab - 80) - (L.length - 1) * 3) / L.length);
+    V.forEach((v, i) => { const y = i * (angosto ? FHa : FH) + (angosto ? 20 : 6), fill = v.amp ? COLA[v.k[0]] : v.c;
+      svg.append(s('text', { x: 0, y: angosto ? y - 6 : y + lado - 6, 'font-size': 14, fill: T.tinta, 'font-weight': v.amp ? 400 : 500 }, v.n));
+      L.forEach((e, j) => { const ok = Object.values(v.res[e.k].criterios).every(Boolean), xx = lab + j * (lado + 3);
+        const r = s('rect', { x: xx, y, width: lado, height: lado, fill: ok ? fill : T.papel, stroke: v.c, 'stroke-width': 1.5, 'stroke-dasharray': v.amp ? '3 2' : null });
+        r.addEventListener('mousemove', () => tip.mostrar(`<b>${e.nombre}</b>${v.n}: ${ok ? 'cumple todos los criterios' : 'no cumple todos los criterios'}`, xx, y));
         r.addEventListener('mouseleave', () => tip.ocultar()); svg.append(r); });
-      svg.append(s('text', { x: lab + L.length * (lado + 3) + 6, y: y + lado - 6, 'font-size': 15, 'font-weight': 600, fill: T.tinta }, `${R[k].cumplen_todos} de ${L.length}`));
+      svg.append(s('text', { x: lab + L.length * (lado + 3) + 6, y: y + lado - 6, 'font-size': 15, 'font-weight': 600, fill: T.tinta }, `${v.resu.cumplen_todos} de ${L.length}`));
     });
   });
 }

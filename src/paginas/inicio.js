@@ -1,4 +1,5 @@
-import { dato, h, s, fmt, usd, pct, state, ruta, PROPS, COLP, elegir, acumular, ANIOS, cifra, cifras, prosa, ep } from '../util.js';
+import { dato, h, s, fmt, usd, pct, state, ruta, PROPS, COLP, COLA, elegir, elegirVariante, acumular, ANIOS, cifra, cifras, prosa, ep, epc, esAmp, nomCfg, CONFIGS } from '../util.js';
+import { cfgP, cfgU, cfgR, siguiendo, panelesTiempo, nombreSel } from '../comparar.js';
 import { serieTiempo, T } from '../graf.js';
 import { nombreP, FUENTE } from './comun.js';
 import { avisoAmpliadas } from './ampliadas.js';
@@ -24,12 +25,12 @@ export async function mapaCurvas(cont, { rotulos = true } = {}) {
   cont.prepend(svg);
 }
 
-// barra de capital: lo aportado, relleno; lo autorizado sin comprometer, contorno
+// barra de capital: lo aportado, relleno; lo autorizado sin comprometer, contorno. Sirve para las seis configuraciones.
 export function barraCapital(D, p, max = 200000, { ancho = 260, alto = 26 } = {}) {
-  const I = D.props[p].ind, x = v => v / max * (ancho - 2), c = COLP[p];
-  return s('svg', { width: ancho, height: alto, viewBox: `0 0 ${ancho} ${alto}`, role: 'img', 'aria-label': `Estrategia ${p}: aporta ${usd(I.ext)} de un presupuesto de ${usd(D.props[p].tope)}` },
-    s('rect', { x: 1, y: 6, width: x(D.props[p].tope), height: 14, fill: 'none', stroke: c, 'stroke-width': 1.5 }),
-    s('rect', { x: 1, y: 6, width: x(I.ext), height: 14, fill: c }));
+  const P = p.length > 1 ? cfgP(D, p) : D.props[p], I = P.ind, x = v => v / max * (ancho - 2), c = COLP[p[0]], amp = p.length > 1;
+  return s('svg', { width: ancho, height: alto, viewBox: `0 0 ${ancho} ${alto}`, role: 'img', 'aria-label': `${amp ? nomCfg(p) : 'Estrategia ' + p}: aporta ${usd(I.ext)} de un presupuesto de ${usd(P.tope)}` },
+    s('rect', { x: 1, y: 6, width: x(P.tope), height: 14, fill: 'none', stroke: c, 'stroke-width': 1.5 }),
+    s('rect', { x: 1, y: 6, width: x(I.ext), height: 14, fill: amp ? COLA[p[0]] : c, stroke: amp ? c : 'none', 'stroke-width': amp ? 1.5 : 0, 'stroke-dasharray': amp ? '4 2' : null }));
 }
 
 export function render(el, { D }) {
@@ -39,48 +40,52 @@ export function render(el, { D }) {
     h('div', { class: 'texto' }, h('p', { class: 'rotulo' }, 'Orden de San Elías. Jipijapa, Manabí, Ecuador'),
       h('h1', {}, 'Un plan para que el seminario produzca, dé trabajo y se sostenga'),
       h('p', { class: 'lede' }, `El Seminario de Pedro Pablo Gómez tiene ${fmt(D.territorio.total_ha, 2)} ha. Este plan ordena qué producir, con qué capital, en qué orden y con qué condiciones, para cubrir con producción propia una parte creciente del gasto de la comunidad.`),
-      h('div', { style: 'display:flex;gap:12px;flex-wrap:wrap' }, h('a', { class: 'btn', href: ruta('estrategias') }, 'Ver las tres estrategias'), h('a', { class: 'btn sec', href: ruta('presentacion') }, 'Presentación ejecutiva'))),
+      h('div', { style: 'display:flex;gap:12px;flex-wrap:wrap' }, h('a', { class: 'btn', href: ruta('comparador') }, 'Comparar las seis configuraciones'), h('a', { class: 'btn sec', href: ruta('estrategias') }, 'Las tres estrategias'), h('a', { class: 'btn sec', href: ruta('presentacion') }, 'Presentación ejecutiva'))),
     lado));
   el.before(portada); mapaCurvas(lado).catch(() => {});
 
-  // la decisión: tres filas con el capital y lo que devuelve cada estrategia
-  const fila = q => { const x = pr[q].ind;
-    return h('div', { class: 'dec-f' + (q === p ? ' on' : ''), role: 'row' },
-      h('div', { class: 'dec-n', role: 'rowheader' }, ep(q), h('div', {}, h('b', {}, pr[q].nombre), h('span', {}, `Presupuesto de ${usd(pr[q].tope)}`))),
-      h('div', { class: 'dec-barra', role: 'cell' }, barraCapital(D, q), h('div', { class: 'chico' }, `Aporta ${usd(x.ext)}. Quedan ${usd(x.sin_comprometer)} sin comprometer.`)),
+  // la decisión: las seis configuraciones, agrupadas por estrategia, con el capital y lo que devuelve cada una
+  const U = k => cfgU(D, k);
+  const fila = k => { const P = cfgP(D, k), x = P.ind, amp = esAmp(k), q = k[0], enVista = q === p && (amp ? D.variante === 'a' : D.variante !== 'a');
+    return h('div', { class: 'dec-f' + (amp ? ' amp' : ' orig') + (enVista ? ' on' : ''), role: 'row', style: `--fam:${COLP[q]}` },
+      h('div', { class: 'dec-n', role: 'rowheader' }, epc(k), h('div', {}, h('b', {}, amp ? `${q} ampliada` : `${q}, ${P.nombre.toLowerCase()}`),
+        h('span', {}, amp ? `+${fmt(U(k).usada - U(q).usada, 2)} ha en uso sobre la original` : `Presupuesto de ${usd(P.tope)}`))),
+      h('div', { class: 'dec-barra', role: 'cell' }, barraCapital(D, k), h('div', { class: 'chico' }, `Aporta ${usd(x.ext)}. Quedan ${usd(x.sin_comprometer)} sin comprometer.`)),
       h('div', { class: 'dec-v', role: 'cell' }, usd(x.treg), h('small', {}, 'por año en régimen')),
       h('div', { class: 'dec-v', role: 'cell' }, pct(x.cobT), h('small', {}, 'del gasto en régimen')),
       h('div', { class: 'dec-v', role: 'cell' }, String(x.prim), h('small', {}, 'primera transferencia')),
-      h('div', { class: 'dec-v', role: 'cell' }, fmt(x.emp, 1), h('small', {}, 'puestos contratados'))); };
+      h('div', { class: 'dec-v', role: 'cell' }, fmt(x.emp, 1), h('small', {}, 'puestos contratados')),
+      h('div', { class: 'dec-v', role: 'cell' }, fmt(U(k).usada, 2) + ' ha', h('small', {}, 'en uso'))); };
+  const masHa = PROPS.map(q => U(q + 'a').usada - U(q).usada);
   el.append(h('section', { class: 'sec', 'aria-labelledby': 'dec-t', style: 'margin-top:var(--e8)' },
-    h('h2', { id: 'dec-t' }, 'Tres estrategias según el capital que la Orden autorice'),
-    prosa('Las tres usan el mismo predio y el mismo método. Cambian las granjas, el capital que piden y lo que devuelven. C cría además ganado vacuno en un lote anexado de 11 ha, fuera del predio relevado.'),
-    h('p', { class: 'prosa', style: 'margin-top:calc(-1 * var(--e3))' }, `Cada estrategia tiene una variante ampliada que pone en uso entre ${fmt(Math.min(...PROPS.map(q => D.am.territorio.uso[q + 'a'].usada - D.am.territorio.uso[q].usada)), 0)} y ${fmt(Math.max(...PROPS.map(q => D.am.territorio.uso[q + 'a'].usada - D.am.territorio.uso[q].usada)), 0)} ha más del predio, con el mismo método y los mismos escenarios. `, h('a', { href: ruta('estrategias', { v: 'originales-ampliadas' }) }, 'Comparar originales y ampliadas'), '.'),
-    avisoAmpliadas(D, ''),
-    h('div', { class: 'decision', role: 'table', 'aria-label': 'Capital y resultados de las tres estrategias' },
-      h('div', { class: 'dec-f cab', role: 'row' }, h('div', { role: 'columnheader' }, 'Estrategia'), h('div', { role: 'columnheader' }, 'Capital: aportado sobre autorizado'), h('div', { role: 'columnheader' }, 'Transferencia'), h('div', { role: 'columnheader' }, 'Cobertura'), h('div', { role: 'columnheader' }, 'Desde'), h('div', { role: 'columnheader' }, 'Empleo')),
-      PROPS.map(fila)),
-    h('p', { class: 'chico', style: 'margin-top:var(--e3)' }, `Régimen: promedio de 2042 a 2051. Con un presupuesto de USD 200.000, la explotación de A cumple todos los criterios evaluados en ${D.escenarios.resumen.A200.cumplen_todos} de los ${D.escenarios.lista.length} escenarios adversos. `, h('a', { href: ruta('riesgos') }, 'Ver los escenarios')),
-    h('div', { style: 'display:flex;gap:12px;flex-wrap:wrap;margin-top:var(--e4)' }, PROPS.map(q => h('button', { class: 'btn' + (q === p ? '' : ' sec'), type: 'button', onclick: () => elegir(q) }, q === p ? `Estrategia ${q} en vista` : `Ver la plataforma con ${q}`)))));
+    h('h2', { id: 'dec-t' }, 'Seis configuraciones según el capital que la Orden autorice'),
+    prosa(`Tres estrategias usan el mismo predio y el mismo método. Cambian las granjas, el capital que piden y lo que devuelven. Cada una tiene una versión original y una ampliada que pone en uso entre ${fmt(Math.min(...masHa), 2)} y ${fmt(Math.max(...masHa), 2)} ha más del predio, con el mismo método y los mismos escenarios. C cría además ganado vacuno en un lote anexado de 11 ha, fuera del predio relevado.`),
+    h('div', { class: 'decision seis', role: 'table', 'aria-label': 'Capital y resultados de las seis configuraciones' },
+      h('div', { class: 'dec-f cab', role: 'row' }, h('div', { role: 'columnheader' }, 'Configuración'), h('div', { role: 'columnheader' }, 'Capital: aportado sobre autorizado'), h('div', { role: 'columnheader' }, 'Transferencia'), h('div', { role: 'columnheader' }, 'Cobertura'), h('div', { role: 'columnheader' }, 'Desde'), h('div', { role: 'columnheader' }, 'Empleo'), h('div', { role: 'columnheader' }, 'Tierra')),
+      CONFIGS.map(fila)),
+    h('p', { class: 'chico', style: 'margin-top:var(--e3)' }, `Régimen: promedio de 2042 a 2051. Original: barra llena; ampliada: barra clara con borde punteado. Con un presupuesto de USD 200.000, la explotación de A cumple todos los criterios evaluados en ${D.base.escenarios.resumen.A200.cumplen_todos} de los ${D.escenarios.lista.length} escenarios adversos. `, h('a', { href: ruta('riesgos') }, 'Ver los escenarios')),
+    h('div', { style: 'display:flex;gap:12px;flex-wrap:wrap;margin-top:var(--e4)' }, h('a', { class: 'btn', href: ruta('comparador') }, 'Abrir el comparador'),
+      ...PROPS.map(q => h('button', { class: 'btn sec', type: 'button', onclick: () => elegir(q) }, q === p ? `Explorando ${q}` : `Explorar ${q}`)))));
 
   el.append(h('figure', { class: 'franja-foto', style: 'background-image:url(fotos/f3-10.jpg);margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)' },
     h('figcaption', {}, h('div', {}, 'El bajo junto a Lepanto en la recorrida del 9 de diciembre de 2026, en la estación de lluvias. Ahí se proyectan guadua y estanques de tilapia.'))));
 
   // qué obtiene la Orden
-  const pos = q => { const t = acumular(pr[q].anual.transferencia), a = acumular(pr[q].anual.aporte_externo); return t.map((v, k) => v - a[k]); };
-  const cruce = q => { const v = pos(q); const k = v.findIndex((x, i) => x > 0 && v.slice(i).every(y => y > 0)); return k >= 0 ? ANIOS[k] : null; };
-  const sel = p, cr = cruce(sel);
-  el.append(h('section', { class: 'sec', 'aria-labelledby': 'res-t' }, h('h2', { id: 'res-t' }, `Qué obtiene la Orden con la estrategia ${p}`),
+  const pos = k => { const P = cfgP(D, k), t = acumular(P.anual.transferencia), a = acumular(P.anual.aporte_externo); return t.map((v, j) => v - a[j]); };
+  const cruce = k => { const v = pos(k); const j = v.findIndex((x, i) => x > 0 && v.slice(i).every(y => y > 0)); return j >= 0 ? ANIOS[j] : null; };
+  const kv = D.variante === 'a' ? p + 'a' : p;
+  el.append(h('section', { class: 'sec', 'aria-labelledby': 'res-t' }, h('h2', { id: 'res-t' }, `Qué obtiene la Orden con ${nomCfg(kv)}`),
     h('div', { class: 'cifras tres' }, cifra(usd(I.treg), 'transferencia anual en régimen', 'Dinero que la explotación entrega cada año, promedio de 2042 a 2051.'),
       cifra(usd(I.evit), 'alimentos propios por año', 'Lo que el seminario deja de comprar.'),
       cifra(pct(I.cobT), 'del gasto cubierto en régimen', 'Transferencia más alimentos propios.'),
       cifra(pct(I.cob41), 'del gasto cubierto hasta 2041', 'Los primeros quince años cubren poco: la producción madura.'),
       cifra(usd(I.ext), 'aporte de la Orden', `Último aporte en ${I.ultimo_aporte}.`),
       cifra(fmt(I.emp, 1), 'puestos contratados', 'Además de las siete personas de la Orden.')),
-    serieTiempo({ titulo: cr ? `Con ${sel}, el dinero recibido por la Orden supera a sus aportes desde ${cr}` : 'Lo que recibe la Orden frente a lo que aporta',
-      bajada: 'Transferencias acumuladas menos aportes acumulados, en dólares sin descontar. Debajo de cero, la Orden puso más de lo que recibió. No incluye los alimentos propios.',
-      series: PROPS.map(q => ({ nombre: q, etiqueta: q, valores: pos(q), color: COLP[q], ancho: q === sel ? 3 : 2 })),
-      decision: 'AB', marcas: [{ anio: pr[sel].ind.prim, texto: `Primera transferencia de ${sel}`, dy: 30 }], fuente: FUENTE }),
+    siguiendo(sel => { const cs = sel.map(k => [k, cruce(k)]).filter(([, a]) => a), lo = Math.min(...cs.map(x => x[1])), hi = Math.max(...cs.map(x => x[1]));
+      return [panelesTiempo(D, sel, { titulo: cs.length ? `Lo recibido por la Orden supera a lo aportado desde ${lo} con ${cs.filter(x => x[1] === lo).map(x => nomCfg(x[0])).join(' y ')}${hi > lo ? `; la última en llegar es ${cs.filter(x => x[1] === hi).map(x => nomCfg(x[0])).join(' y ')}, en ${hi}` : ''}` : 'Lo que recibe la Orden frente a lo que aporta',
+        bajada: 'Transferencias acumuladas menos aportes acumulados, en dólares sin descontar. Debajo de cero, la Orden puso más de lo que recibió. No incluye los alimentos propios. Cada panel es una familia, con la misma escala.',
+        valores: k => pos(k) }),
+        h('p', { class: 'chico' }, `Configuraciones en el gráfico: ${nombreSel(sel).toLowerCase()}. `, h('a', { href: ruta('comparador') }, 'Cambiarlas en el comparador'), '.')]; }),
     h('p', {}, h('a', { href: ruta('economia') }, 'Cómo se llega a estas cifras'), '. ', h('a', { href: ruta('riesgos') }, 'Qué pasa si algo sale peor'), '.')));
 
   // qué tiene que decidir la Orden
@@ -103,7 +108,8 @@ export function render(el, { D }) {
         h('figcaption', { class: 'chico', style: 'margin-top:8px' }, 'Imagen satelital en color real del 7 de noviembre de 2026, Sentinel-2.')))));
 
   el.append(h('section', { class: 'sec', 'aria-labelledby': 'ruta-t' }, h('h2', { id: 'ruta-t' }, 'Por dónde empezar'),
-    h('div', { class: 'rutas' },
+    h('div', { class: 'rutas cinco' },
+      ruta4('Comparar', 'Las seis configuraciones lado a lado: capital, transferencias, cobertura, tierra y riesgos.', 'comparador'),
       ruta4('Autoridades de la Orden', 'Las tres estrategias, el efecto de más capital y las decisiones pendientes.', 'estrategias'),
       ruta4('Lectura económica', 'Facturación, excedente, inversión, aportes, transferencias, VAN y TIR.', 'economia'),
       ruta4('Lectura técnica', 'El predio, el sistema productivo, el agua y la guadua.', 'produccion'),

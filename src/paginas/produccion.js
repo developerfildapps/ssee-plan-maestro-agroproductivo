@@ -2,6 +2,7 @@ import { h, s, fmt, usd, pct, state, ruta, elegir, COLP, ANIOS, apertura, bloque
 import { figura, scaleLinear, scaleBand, line, T, ancho, serieTiempo, columnas } from '../graf.js';
 import { enVista, siguiente, FUENTE } from './comun.js';
 import { cambios } from './ampliadas.js';
+import { selectorCmp, siguiendo, tablaCmp, cfgP, cfgADEF, sumaReg } from '../comparar.js';
 import { CADENAS, TRANSVERSALES, DESTINOS, DOM_COLOR, CORTO, OBRA_CORTA, LOCALES, OBRAS_AGUA, CONDICIONADAS, GRUPOS_PROD, estadoAct, resumenCadena, grafoCadena, balance, reglaTxt } from '../cadenas.js';
 export { CONDICIONADAS, estadoAct };
 
@@ -103,6 +104,8 @@ export function render(el, { D, q }) {
         return h('li', { class: e.k === 'no' ? 'fuera' : null }, h('a', { href: ruta('actividad/' + a) }, AD[a].n), h('div', { class: 'chico' }, estado(e.k, e.t),
           x && x.nivel_reg > 1e-6 ? h('span', { style: 'margin-left:10px' }, `Escala en régimen: ${escala(D, a, x.nivel_reg)}`) : null)); }))))),
     h('p', {}, h('a', { class: 'btn sec', href: ruta('guadua') }, 'Guadua: unidades, rendimiento y crecimiento condicionado'))));
+
+  el.append(comparaProduccion(D));
 
   // ---------------- animales propios de C
   el.append(animalesC(D, p));
@@ -282,3 +285,49 @@ function animalesC(D, p) {
       { caption: 'Existencias y producción animal de C, años seleccionados' }),
     h('p', { class: 'chico' }, `Entre 2037 y 2051 el rodeo da ${pct(RO.auto_37_51)} de la carne vacuna de la casa. Las cabezas son promedios del modelo y se cuentan al cierre de cada año. El rodeo pide unos ${fmt(RO.jornales[24])} jornales por año en régimen.`));
 }
+
+// ---------------- actividades y productos de las configuraciones elegidas
+// promedio anual de 2042 a 2051; una celda con raya indica que la actividad no forma parte de esa configuración
+const CAD_EXTRA = { MNS: 'granos', DES: 'granos', MZS: 'granos', CFT: 'cafe' };
+function comparaProduccion(D) {
+  const ADEF = cfgADEF(D), PDEF = D.productos_def;
+  const cadDe = a => (CADENAS.find(c => c.acts.includes(a)) || CADENAS.find(c => c.id === CAD_EXTRA[a]) || {}).n || ADEF[a].grupo;
+  const MET_A = [
+    { k: 'sup', t: 'Superficie', n: 'hectáreas en régimen', v: x => sumaReg(x.superficie), f: v => `${fmt(v, 2)} ha` },
+    { k: 'esc', t: 'Escala', n: 'escala en régimen, en la unidad de cada actividad', v: x => x.nivel_reg, f: (v, a) => escalaU(ADEF, a, v) },
+    { k: 'ini', t: 'Inicio', n: 'año en que empieza', v: x => x.inicio, f: v => String(v) },
+    { k: 'ing', t: 'Ingreso', n: 'ingreso por año en régimen', v: x => sumaReg(x.ingreso), f: v => usd(v) },
+    { k: 'jor', t: 'Jornales', n: 'jornales por año en régimen', v: x => sumaReg(x.jornales), f: v => fmt(v) }];
+  const MET_P = [
+    { k: 'produccion', t: 'Producción', n: 'producción neta por año en régimen' }, { k: 'autoconsumo', t: 'Autoconsumo', n: 'consumo de la casa por año en régimen' },
+    { k: 'venta', t: 'Venta', n: 'venta por año en régimen' }, { k: 'ingreso', t: 'Ingreso', n: 'ingreso por venta por año en régimen', usd: true }];
+  let ma = 'sup', mp = 'produccion', solo = true;
+  const difiere = vals => { const n = vals.filter(v => v !== null); if (n.length !== vals.length) return true; const lo = Math.min(...n), hi = Math.max(...n); return hi - lo > 1e-6 * Math.max(1, Math.abs(hi)); };
+  const tActs = h('div'), tProds = h('div');
+  const pintarA = () => tActs.replaceChildren(siguiendo(sel => { const M = MET_A.find(x => x.k === ma);
+    const acts = [...new Set(sel.flatMap(k => Object.entries(cfgP(D, k).actividades).filter(([, x]) => x.nivel_reg > 1e-6).map(([a]) => a)))].filter(a => ADEF[a]);
+    const val = (a, k) => { const x = cfgP(D, k).actividades[a]; return x && x.nivel_reg > 1e-6 ? M.v(x) : null; };
+    const vis = acts.filter(a => !solo || difiere(sel.map(k => val(a, k))));
+    const grupos = [...new Set(vis.map(cadDe))];
+    const filas = grupos.flatMap(g => [{ g }, ...vis.filter(a => cadDe(a) === g).map(a => ({ n: h('a', { href: ruta('actividad/' + a) }, ADEF[a].n), t: 'num', v: (D, k) => val(a, k), fmt: v => M.f(v, a) }))]);
+    return [tablaCmp(D, sel, filas, { caption: `Actividades: ${M.n}${solo ? ', solo las que cambian entre las configuraciones elegidas' : ''}`, primera: 'Actividad' }),
+      h('p', { class: 'chico' }, `${vis.length} de ${acts.length} actividades. Una raya indica que la actividad no forma parte de esa configuración.`)]; }));
+  const pintarP = () => tProds.replaceChildren(siguiendo(sel => { const M = MET_P.find(x => x.k === mp);
+    const qs = [...new Set(sel.flatMap(k => Object.entries(cfgP(D, k).productos).filter(([, v]) => sumaReg(v.produccion) > .5).map(([q]) => q)))];
+    const val = (q, k) => { const v = cfgP(D, k).productos[q]; return v && sumaReg(v.produccion) > .5 ? sumaReg(v[M.k]) : null; };
+    const vis = qs.filter(q => !solo || difiere(sel.map(k => val(q, k))));
+    const nom = q => { const d = PDEF[q] || { n: q }; const u = M.usd ? '' : d.u_txt || d.u || ''; return `${d.n}${u ? ` (${u})` : ''}`; };
+    const filas = vis.map(q => ({ n: nom(q), t: 'num', v: (D, k) => val(q, k), fmt: v => M.usd ? usd(v) : fmt(v) }));
+    return [tablaCmp(D, sel, filas, { caption: `Productos: ${M.n}${solo ? ', solo los que cambian' : ''}`, primera: 'Producto' }),
+      h('p', { class: 'chico' }, `${vis.length} de ${qs.length} productos. La producción es neta: lo que pasa a chorizo, maní tostado y caña preservada se cuenta en esos productos.`)]; }));
+  pintarA(); pintarP();
+  return bloque('comparar-produccion', 'Las actividades y los productos en las configuraciones elegidas',
+    prosa('Qué cambia entre configuraciones en superficie, escala, año de inicio, ingreso, producción, autoconsumo y venta. Los rendimientos por hectárea y por animal son parámetros del modelo y son los mismos en las seis: la producción cambia con la superficie, la escala y el año de inicio.'),
+    selectorCmp({ pegado: true }),
+    h('div', { class: 'controles' }, h('label', {}, 'Mostrar'), seg([{ k: 'cambia', t: 'Solo lo que cambia' }, { k: 'todo', t: 'Todas las filas' }], 'cambia', k => { solo = k === 'cambia'; pintarA(); pintarP(); }, 'Filas de las tablas')),
+    h('div', { class: 'controles' }, h('label', {}, 'Actividades'), seg(MET_A.map(x => ({ k: x.k, t: x.t })), ma, k => { ma = k; pintarA(); }, 'Medida de la tabla de actividades')),
+    tActs,
+    h('div', { class: 'controles' }, h('label', {}, 'Productos'), seg(MET_P.map(x => ({ k: x.k, t: x.t })), mp, k => { mp = k; pintarP(); }, 'Medida de la tabla de productos')),
+    tProds);
+}
+const escalaU = (ADEF, a, v) => { const u = ADEF[a].u || ''; return u.startsWith('ha') ? `${fmt(v, 2)} ${u}` : `${fmt(v, v < 10 ? 1 : 0)} × ${u}`; };

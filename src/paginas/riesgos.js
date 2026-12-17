@@ -3,6 +3,8 @@ import { figura, scaleLinear, T, ancho } from '../graf.js';
 import { siguiente } from './comun.js';
 import { avisoAmpliadas } from './ampliadas.js';
 import { sensibilidades } from './ampliadas.js';
+import { selectorCmp, siguiendo, cabecera, cfgE, cfgR, cfgP, famDe, esMarginal, difTxt, fmtInd } from '../comparar.js';
+import { esAmp, nomCfg, COLA, seg } from '../util.js';
 
 const VAR = [['A', 'A', 100000], ['B', 'B', 200000], ['C', 'C', 200000], ['A200', 'A con USD 200.000', 200000]];
 const COLV = { A: COLP.A, B: COLP.B, C: COLP.C, A200: COLP.A };
@@ -65,6 +67,8 @@ export function render(el, { D }) {
         { total: true, caption: 'Escenarios que cumplen cada criterio, de 23. Plan adaptativo y, entre paréntesis, plan fijo' }),
       tabla([{ t: 'Rango en los 23 escenarios' }, ...VAR.map(([, n]) => ({ t: n, n: 1 }))], [
         ['Efectivo externo máximo', ...VAR.map(([k]) => usd(R[k].ext_max))], ['Cobertura de régimen mínima', ...VAR.map(([k]) => pct(R[k].cob_min))], ['Cobertura de régimen máxima', ...VAR.map(([k]) => pct(R[k].cob_max))]], { caption: 'Plan adaptativo' }))));
+
+  el.append(matrizSeis(D));
 
   // ---------------- matriz de escenarios
   const det = h('div', { class: 'mz-det-env', 'aria-live': 'polite' });
@@ -240,3 +244,53 @@ function dispersion(D) {
 
 const noEjec = (D, k) => Object.entries(D.escenarios.resumen[k].decisiones).filter(([x]) => x.startsWith('no se ejecuta')).reduce((s2, [, n]) => s2 + n, 0);
 const precio = (D, v, e) => D.guadua.precios.filas.find(x => x.variante === v && x.escenario === e).adaptativa;
+
+// ---------------- las configuraciones elegidas frente a los mismos 23 escenarios, con la regla de crecimiento
+function matrizSeis(D) {
+  const L = D.escenarios.lista, CR = D.escenarios.criterios;
+  const MET = [
+    { k: 'todos', t: 'Criterios', n: 'criterios cumplidos, de 6' },
+    { k: 'ext', t: 'Efectivo externo', n: 'efectivo externo', usd: true },
+    { k: 'e20', t: 'VAN económico', n: 'VAN económico', usd: true },
+    { k: 'bind', t: 'Beneficio institucional', n: 'beneficio institucional descontado', usd: true }];
+  let met = 'todos', modo = 'valores';
+  const ordenG = [...new Set(L.map(e => e.grupo_n))];
+  const filasEsc = [{ k: 'central', nombre: 'Caso central', grupo_n: '' }, ...ordenG.flatMap(g => L.filter(e => e.grupo_n === g))];
+  const celda = (D, k, eK) => { const x = cfgE(D, k)[eK], cr = x.criterios, ok = CR.filter(c => cr[c.k]).length, falla = CR.filter(c => !cr[c.k]).map(c => c.n.toLowerCase());
+    if (met === 'todos') return h('td', { class: 'n mz6' + (ok === CR.length ? ' ok' : ''), style: `--fam:${esAmp(k) ? COLA[k[0]] : COLP[k[0]]}`, title: falla.length ? 'No cumple: ' + falla.join(', ') : 'Cumple los seis criterios' },
+      ok === CR.length ? 'cumple' : `${ok} de 6`);
+    const v = x.adaptativa[met], tope = cfgP(D, k).tope, pasa = met === 'ext' && v > tope + .5;
+    return h('td', { class: 'n' + (pasa ? ' excede' : '') + (met !== 'ext' && v < 0 ? ' negativo' : ''), title: pasa ? `Pasa el presupuesto de ${usd(tope)}` : null }, usd(v)); };
+  const cont = h('div');
+  const pintar = () => cont.replaceChildren(siguiendo(sel => {
+    const M = MET.find(x => x.k === met);
+    if (modo === 'dif' && met !== 'todos') {
+      const fams = famDe(sel);
+      const tb = h('tbody', {}, filasEsc.flatMap((e, i) => { const fila = h('tr', {}, h('th', { scope: 'row' }, e.nombre), fams.map(p => { const o = cfgE(D, p)[e.k].adaptativa[met], a = cfgE(D, p + 'a')[e.k].adaptativa[met], d = a - o, m = esMarginal(d, o, 'usd');
+        return h('td', { class: 'n dif' + (m ? ' igual' : '') }, m ? 'prácticamente igual' : difTxt(d, 'usd')); }));
+        return i > 0 && e.grupo_n !== filasEsc[i - 1].grupo_n ? [h('tr', { class: 'grupo' }, h('td', { colspan: fams.length + 1 }, e.grupo_n)), fila] : [fila]; }));
+      return [h('div', { class: 'tabla-env cmp-env', tabindex: 0, role: 'region', 'aria-label': 'Ampliada menos original por escenario' }, h('table', { class: 'tabla cmp-tabla' }, h('caption', {}, `${M.n.replace(/^./, c => c.toUpperCase())}: ampliada menos original en cada escenario, con la regla de crecimiento`),
+        h('thead', {}, h('tr', { class: 'cmp-vh' }, h('th', { scope: 'col' }, 'Escenario'), fams.map(p => h('th', { scope: 'col', class: 'n', style: `border-top:3px solid ${COLP[p]}` }, `${p}: ampliada menos original`)))), tb)),
+        h('p', { class: 'chico' }, 'Prácticamente igual: la diferencia queda dentro del umbral de materialidad, el mayor entre USD 1.000 y el 1 % del valor de la original.')];
+    }
+    const tb = h('tbody', {}, filasEsc.flatMap((e, i) => { const fila = h('tr', {}, h('th', { scope: 'row' }, e.nombre), sel.map(k => celda(D, k, e.k)));
+      return i > 0 && e.grupo_n !== filasEsc[i - 1].grupo_n ? [h('tr', { class: 'grupo' }, h('td', { colspan: sel.length + 1 }, e.grupo_n)), fila] : [fila]; }));
+    const res = [
+      ['Escenarios en que cumple los seis criterios', k => `${cfgR(D, k).cumplen_todos} de 23`],
+      ['Escenarios dentro del presupuesto', k => `${cfgR(D, k).cumplen.presupuesto} de 23`],
+      ['Escenarios con VAN económico positivo', k => `${cfgR(D, k).cumplen.van_economico} de 23`],
+      ['Efectivo externo máximo', k => usd(cfgR(D, k).ext_max)]];
+    const tf = h('tbody', { class: 'mz6-res' }, h('tr', { class: 'grupo' }, h('td', { colspan: sel.length + 1 }, 'Resumen de los 23 escenarios')), res.map(([n, f]) => h('tr', {}, h('th', { scope: 'row' }, n), sel.map(k => h('td', { class: 'n' }, f(k))))));
+    return [h('div', { class: 'tabla-env cmp-env', tabindex: 0, role: 'region', 'aria-label': 'Configuraciones frente a los escenarios' },
+      h('table', { class: 'tabla cmp-tabla mz6-t' }, h('caption', {}, `${M.n.replace(/^./, c => c.toUpperCase())} en cada escenario, con la regla de crecimiento`), cabecera(sel, 'Escenario'), tb, tf)),
+      h('p', { class: 'chico' }, met === 'todos' ? 'Cumple: los seis criterios a la vez. Si no, cuántos de los seis cumple; al pasar el puntero se ven los que fallan. Criterios: presupuesto, VAN monetario, VAN económico, reglas productivas, balance de tierra y transferencias sostenidas.'
+        : met === 'ext' ? 'En rojo, los escenarios en que la configuración pasa su presupuesto.' : 'En rojo, los valores negativos.')];
+  }));
+  pintar();
+  const segModo = seg([{ k: 'valores', t: 'Valores' }, { k: 'dif', t: 'Ampliada menos original' }], modo, k => { modo = k; pintar(); }, 'Modo de la tabla');
+  return bloque('matriz-seis', 'Las configuraciones frente a los mismos 23 escenarios',
+    prosa('Cada fila es un escenario adverso y cada columna una configuración. Las seis enfrentan los mismos escenarios, con la misma regla de crecimiento. La tabla compara el cumplimiento de los criterios, el efectivo externo y la rentabilidad.'),
+    selectorCmp({ pegado: true }),
+    h('div', { class: 'controles' }, h('label', {}, 'Medida'), seg(MET.map(x => ({ k: x.k, t: x.t })), met, k => { met = k; pintar(); }, 'Medida de la matriz'), h('label', {}, 'Ver'), segModo),
+    cont);
+}

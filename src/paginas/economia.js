@@ -2,6 +2,8 @@ import { h, s, fmt, usd, pct, state, ruta, ANIOS, PROPS, COLP, apertura, bloque,
 import { figura, columnas, serieTiempo, scaleLinear, T, ancho } from '../graf.js';
 import { enVista, figSerie, siguiente, FUENTE, nombreP } from './comun.js';
 import { caja, trabajo } from './ampliadas.js';
+import { selectorCmp, siguiendo, barrasCfg, tablaCmp, indK, cfgP, empata } from '../comparar.js';
+import { evolucion } from './comparador.js';
 
 // cascada horizontal: los totales parten de cero; los pasos flotan desde el acumulado
 function cascada(titulo, bajada, pasos) {
@@ -31,6 +33,16 @@ export function render(el, { D }) {
   const p = state.p, PR = D.props[p], I = PR.ind, a = PR.anual, r = k => regimen(a[k]);
   el.append(apertura('Economía', 'Cómo se genera y adónde va el dinero',
     'Cómo la venta de la producción paga los costos y las inversiones, cuánto aporta la Orden y cuándo, cuánto recibe el seminario y qué significan VAN, TIR y cobertura.'));
+
+  // ---------------- las configuraciones elegidas, lado a lado
+  el.append(bloque('evolucion', 'Las configuraciones lado a lado',
+    prosa('Flujo de caja, aportes de la Orden, transferencias, cobertura, facturación, excedente y empleo de las configuraciones elegidas, de 2027 a 2051. Cada familia va en su panel, con la misma escala. Más abajo, cada sección estudia en detalle una sola configuración: la que se elige arriba, en Explorar una configuración.'),
+    selectorCmp({ pegado: true }),
+    ...evolucion(D)));
+  const REN = ['vancj', 'e20', 'bind', 'tir_mon', 'tir_inst', 'ext'].map(indK);
+  el.append(bloque('rentabilidad', 'Rentabilidad de las configuraciones',
+    siguiendo(sel => { const mx = k => { const f = indK(k), b = Math.max(...sel.map(x => f.v(D, x))); return sel.filter(x => empata(f.v(D, x), b, f.t)).map(x => x.length > 1 ? x[0] + ' ampliada' : x + ' original').join(' y '); };
+      return [barrasCfg(D, sel, REN, { titulo: `Mayor VAN económico: ${mx('e20')}. Mayor TIR institucional en dinero: ${mx('tir_mon')}`, bajada: 'VAN y beneficio institucional de 2027 a 2051 con tasa de 10 %, en dólares; TIR en porcentaje por año; efectivo externo en dólares. Cada panel tiene su propia escala.' })]; })));
   el.append(enVista(D));
 
   // ---------------- cascada de régimen
@@ -73,9 +85,10 @@ export function render(el, { D }) {
     prosa('La cobertura compara lo que recibe el seminario, en dinero y en alimentos, con su gasto. Cambia mucho según el período que se mire.',
       `Las cifras de ${pct(D.props.A.ind.cobT)}, ${pct(D.props.B.ind.cobT)} y ${pct(D.props.C.ind.cobT)} describen el régimen de A, B y C. En los primeros quince años la cobertura es mucho menor: ${pct(D.props.A.ind.cob41)} en A, ${pct(D.props.B.ind.cob41)} en B y ${pct(D.props.C.ind.cob41)} en C.`),
     figSerie(D, { campo: 'cobertura', titulo: 'C cubre más hasta 2041 porque sus granjas empiezan en 2028. Desde 2042 B cubre más que A y que C', bajada: 'Cobertura anual del gasto del seminario, en porcentaje del gasto de cada año. Transferencias más alimentos propios.', fmtV: v => pct(v), fmtEje: pctEje }),
-    tabla([{ t: 'Período' }, ...PROPS.map(q => ({ t: q, n: 1 }))], [
-      ['Acumulada 2027-2041', ...PROPS.map(q => pct(D.props[q].ind.cob41))], ['Acumulada 2027-2051', ...PROPS.map(q => pct(D.props[q].ind.cob51))], ['Régimen, promedio 2042-2051', ...PROPS.map(q => pct(D.props[q].ind.cobT))],
-      ['Primera transferencia', ...PROPS.map(q => String(D.props[q].ind.prim))], ['Transferencias todos los años desde', ...PROPS.map(q => String(D.props[q].ind.prims))], ['Maduración', ...PROPS.map(q => String(D.props[q].ind.madur))]], { caption: 'Cobertura del gasto e hitos por estrategia' }),
+    siguiendo(sel => tablaCmp(D, sel, [
+      { n: 'Acumulada 2027-2041', t: 'pct', v: (D, k) => cfgP(D, k).ind.cob41, dir: 'max' }, { n: 'Acumulada 2027-2051', t: 'pct', v: (D, k) => cfgP(D, k).ind.cob51, dir: 'max' }, { n: 'Régimen, promedio 2042-2051', t: 'pct', v: (D, k) => cfgP(D, k).ind.cobT, dir: 'max' },
+      { n: 'Primera transferencia', t: 'anio', v: (D, k) => cfgP(D, k).ind.prim, dir: 'min' }, { n: 'Transferencias todos los años desde', t: 'anio', v: (D, k) => cfgP(D, k).ind.prims, dir: 'min' }, { n: 'Maduración', t: 'anio', v: (D, k) => cfgP(D, k).ind.madur, dir: 'min' }],
+      { caption: 'Cobertura del gasto e hitos de las configuraciones elegidas', primera: 'Período o hito' })),
     mas('Primera transferencia, transferencias sostenidas y maduración', lista([
       'Primera transferencia: el primer año con una transferencia mayor que cero.', 'Transferencias sostenidas: el año desde el cual hay transferencia todos los años.',
       'Maduración: el año desde el cual cada transferencia llega al menos al 90 % de su promedio de régimen.']))));

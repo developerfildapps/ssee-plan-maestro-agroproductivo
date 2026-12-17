@@ -11,7 +11,7 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 AXE = open(os.path.join(RAIZ, 'node_modules', 'axe-core', 'axe.min.js')).read()
 D = json.load(open(os.path.join(RAIZ, 'public', 'data', 'proyecto.json')))
 AM = json.load(open(os.path.join(RAIZ, 'public', 'data', 'ampliadas.json')))
-RUTAS = ['', 'proyecto', 'predio', 'produccion', 'actividad/GUR', 'actividad/POC', 'actividad/CRP', 'actividad/BOV', 'actividad/MNS', 'actividad/CFT', 'actividad/RCO', 'actividad/RMZ', 'guadua', 'estrategias', 'economia', 'riesgos', 'implementacion', 'verificar', 'presentacion']
+RUTAS = ['', 'comparador', 'proyecto', 'predio', 'produccion', 'actividad/GUR', 'actividad/POC', 'actividad/CRP', 'actividad/BOV', 'actividad/MNS', 'actividad/CFT', 'actividad/RCO', 'actividad/RMZ', 'guadua', 'estrategias', 'economia', 'riesgos', 'implementacion', 'verificar', 'presentacion']
 VISTAS = {'escritorio': (1440, 900), 'notebook': (1280, 760), 'tableta': (820, 1180), 'celular': (390, 844)}
 IGNORAR = ('ERR_TUNNEL', 'arcgisonline', 'tile.openstreetmap', 'Failed to load resource')
 # tareas: (pregunta, estrategia, pasos de navegación por texto de enlace o botón, texto que debe verse)
@@ -34,6 +34,20 @@ TAREAS = [
     ('¿Qué hay que validar antes de abrir el bloque norte?', 'A', ['Implementación'], 'Estado y límites del bloque norte', 'ampliada'),
     ('¿Con qué precio del maní la ampliada de B queda por debajo de la original?', 'B', ['Riesgos'], 'Maní a USD 0,50 por libra'),
     ('¿Cuántos jornales contratados pide la ampliada de C?', 'C', ['Economía'], 'Jornales contratados por día de trabajo')]
+# preguntas de quien llega por primera vez, respondidas desde el Comparador sin tocar los selectores superiores
+fmt = lambda v: 'USD ' + format(round(v), ',').replace(',', '.')
+EXT = {k: (AM if k.endswith('a') else D)['props'][k[0]]['ind']['ext'] for k in ('A', 'Aa', 'B', 'Ba', 'C', 'Ca')}
+TAREAS_CMP = [
+    ('¿Cuál de las seis necesita menos efectivo?', ['Comparador'], fmt(min(EXT.values()))),
+    ('¿Cuál utiliza más hectáreas?', ['Comparador'], 'Usa más hectáreas'),
+    ('¿Cuál genera mayores transferencias al seminario?', ['Comparador'], 'Transfiere más al seminario por año'),
+    ('¿Cuál cubre más gastos?', ['Comparador'], 'Cubre más gasto en régimen'),
+    ('¿Cuál comienza a transferir antes?', ['Comparador'], 'Empieza a transferir antes'),
+    ('¿Qué gano al elegir una ampliada?', ['Comparador'], 'Qué gana y qué arriesga cada ampliada'),
+    ('¿Qué riesgos adicionales asumo?', ['Comparador'], 'Validaciones propias'),
+    ('¿Qué actividades productivas cambian?', ['Comparador'], 'Qué actividades productivas cambian'),
+    ('¿Cómo evoluciona cada configuración en 25 años?', ['Comparador'], 'Cómo evoluciona cada configuración de 2027 a 2051'),
+    ('¿En cuántos escenarios adversos cumple cada una?', ['Riesgos'], 'Las configuraciones frente a los mismos 23 escenarios')]
 
 async def main():
     res = dict(rutas={}, axe={}, enlaces=[], descargas=[], tareas=[])
@@ -89,6 +103,12 @@ async def main():
                 await loc.first.click(); await pg.wait_for_timeout(900); clics += 1
             visto = meta in (await pg.inner_text('main')).replace('\xa0', ' ')
             res['tareas'].append(dict(pregunta=preg, clics=clics, resuelta=visto))
+        for preg, pasos, meta in TAREAS_CMP:
+            await pg.goto(f'{BASE}#/'); await pg.wait_for_timeout(800); clics = 0
+            for t in pasos:
+                await pg.locator('nav a', has_text=t).first.click(); await pg.wait_for_timeout(1200); clics += 1
+            visto = meta in (await pg.inner_text('main')).replace('\xa0', ' ')
+            res['tareas'].append(dict(pregunta=preg, clics=clics, resuelta=visto, selectores_superiores=False))
         await b.close()
     json.dump(res, open(f'{CAP}/resultado.json', 'w'), ensure_ascii=False, indent=1)
     rr = res['rutas']; mal = {k: v for k, v in rr.items() if v['errores'] or v['desborde'] or not v['estrategia_visible'] or v['h1'] != 1}

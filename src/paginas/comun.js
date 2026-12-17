@@ -2,6 +2,7 @@
 import { h, s, fmt, usd, pct, state, ruta, ANIOS, COLP, COLA, PROPS, regimen, sum, ep, epc } from '../util.js';
 import { serieTiempo, T } from '../graf.js';
 import { bandaVariante } from './ampliadas.js';
+import { siguiendo, panelesTiempo, cfgP, nombreSel } from '../comparar.js';
 
 export const FUENTE = 'Fuente: modelo del proyecto, caso central, dólares constantes.';
 export const nombreP = (D, p) => `${p}, ${D.props[p].nombre.toLowerCase()}`;
@@ -38,11 +39,11 @@ export function horizonte(D, p, { ancho = 520, oscuro = false, alto = 46 } = {})
   return svg;
 }
 
-// Series anuales: una línea por estrategia; la elegida va más gruesa.
-export function figSerie(D, { campo, titulo, bajada, fmtV = usd, fmtEje, escala = 1, regimen: reg = true, decision = true, marcas, area = false, ymin, fuente, datosExtra }) {
-  const sel = state.p;
-  const amp = D.variante === 'a', series = PROPS.map(p => ({ nombre: amp ? `${p} ampliada` : p, corto: p, etiqueta: amp ? `${p} ampliada` : p, valores: D.props[p].anual[campo].map(v => v * escala), color: COLP[p], ancho: p === sel ? 3 : 2, area }));
-  return serieTiempo({ titulo, bajada, series, fmtV, fmtEje, regimen: reg, decision: decision ? 'AB' : false, marcas, ymin, fuente: fuente || FUENTE });
+// Series anuales comparativas: un panel por estrategia con la misma escala; en cada panel, la original continua y la ampliada punteada.
+// Muestra las configuraciones elegidas en el comparador y se vuelve a dibujar si la selección cambia.
+export function figSerie(D, { campo, titulo, bajada, fmtV = usd, fmtEje, escala = 1, decision = true, ymin }) {
+  return siguiendo(sel => [panelesTiempo(D, sel, { titulo, bajada: `${bajada} Cada panel es una estrategia, con la misma escala.`, valores: k => cfgP(D, k).anual[campo].map(v => v * escala), fmtV, fmtEje, ymin, decision }),
+    h('p', { class: 'chico', style: 'margin-top:calc(-1 * var(--e5))' }, `Configuraciones en el gráfico: ${nombreSel(sel).toLowerCase()}. `, h('a', { href: ruta('comparador') }, 'Cambiarlas en el comparador'), '.')]);
 }
 
 // Tabla de control de las tres estrategias, con todas las cifras del modelo

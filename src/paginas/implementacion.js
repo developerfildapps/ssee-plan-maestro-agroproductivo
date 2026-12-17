@@ -2,6 +2,8 @@ import { h, s, fmt, usd, state, ruta, COLP, apertura, bloque, tabla, mas, prosa,
 import { figura, scaleLinear, T, ancho } from '../graf.js';
 import { enVista, siguiente, nombreP } from './comun.js';
 import { estadoAct, CORTO, OBRA_CORTA, CONDICIONADAS, reglaTxt } from '../cadenas.js';
+import { selectorCmp, siguiendo, tablaCmp, cfgP, cfgADEF, famDe, leyendaVar } from '../comparar.js';
+import { ANIOS, CONFIGS, COLA, esAmp, nomCfg, acumular, miles } from '../util.js';
 
 const ETAPAS = [
   { a: 2027, b: 2028, t: 'Antes de comenzar', tc: 'Inicio' },
@@ -46,6 +48,7 @@ export function render(el, { D }) {
   const p = state.p, PR = D.props[p], I = PR.ind;
   el.append(apertura('Implementación', 'Qué hacer, en qué orden y con qué condiciones',
     'Las etapas del plan, las validaciones que condicionan cada inversión, el calendario de obras y los hitos que permiten saber si el plan avanza como se previó.'));
+  el.append(cronogramas(D));
   el.append(enVista(D));
 
   // ---------------- etapas: vista resumida
@@ -191,4 +194,71 @@ function gantt(D, p) {
       svg.append(s('line', { x1: xx, x2: xx, y1: 24, y2: H, stroke: COLP[p], 'stroke-width': 1.5, 'stroke-dasharray': '2 3' }));
       svg.append(s('text', { class: 'g-anot', x: xx + 5, y: 50 + j * 14, 'text-anchor': 'start' }, `${t}, ${a}`)); });
   });
+}
+
+// ---------------- cronogramas de las configuraciones elegidas: hitos, inversiones por año y entrada en producción
+function cronogramas(D) {
+  const ADEF = cfgADEF(D);
+  const I = k => cfgP(D, k).ind;
+  const HITOS = [
+    { n: 'Presupuesto autorizado', t: 'usd', v: (D, k) => cfgP(D, k).tope },
+    { n: 'Efectivo externo necesario', t: 'usd', v: (D, k) => I(k).ext, dir: 'min' },
+    { n: 'Último aporte de la Orden', t: 'num', v: (D, k) => I(k).mes_ultimo_aporte, fmt: v => mesTxt(v), dir: 'min', tipo: 'anio' },
+    { n: 'Decisión de crecimiento', t: 'num', v: (D, k) => k[0] === 'C' ? 2027 : 2036, fmt: v => v === 2027 ? 'fines de 2027' : 'antes de julio de 2036' },
+    { n: 'Primera transferencia', t: 'anio', v: (D, k) => I(k).prim, dir: 'min' },
+    { n: 'Transferencias todos los años desde', t: 'anio', v: (D, k) => I(k).prims, dir: 'min' },
+    { n: 'Maduración de las transferencias', t: 'anio', v: (D, k) => I(k).madur, dir: 'min' },
+    { n: 'Obras e instalaciones', t: 'num', v: (D, k) => cfgP(D, k).obras.length, fmt: v => String(v) },
+    { n: 'Inversión acumulada 2027-2051', t: 'usd', v: (D, k) => I(k).inversion_total }];
+  const MET = [
+    { k: 'inv', t: 'Inversión anual', n: 'Inversión por año: obras, plantaciones, animales y equipos', v: k => cfgP(D, k).anual.inversion },
+    { k: 'aporte', t: 'Aporte de la Orden', n: 'Aporte de la Orden por año', v: k => cfgP(D, k).anual.aporte_externo },
+    { k: 'acum', t: 'Inversión acumulada', n: 'Inversión acumulada desde 2027', v: k => acumular(cfgP(D, k).anual.inversion) }];
+  let met = 'inv';
+  const figEl = h('div');
+  const pintarF = () => figEl.replaceChildren(siguiendo(sel => { const M = MET.find(x => x.k === met), vals = sel.map(k => M.v(k)), max = Math.max(1, ...vals.flat());
+    const pico = sel.map((k, i) => { const j = vals[i].indexOf(Math.max(...vals[i])); return [k, ANIOS[j], vals[i][j]]; });
+    const tit = met === 'aporte' ? `Los aportes de la Orden terminan entre ${Math.min(...sel.map(k => I(k).ultimo_aporte))} y ${Math.max(...sel.map(k => I(k).ultimo_aporte))}`
+      : met === 'acum' ? `A 2051 la inversión acumulada va de ${usd(Math.min(...vals.map(v => v[24])))} a ${usd(Math.max(...vals.map(v => v[24])))}`
+      : (() => { const o = pico.slice().sort((a, b) => b[2] - a[2]), top = o.filter(z => z[1] === o[0][1] && Math.abs(z[2] - o[0][2]) < Math.max(1000, .01 * o[0][2]));
+        return `Las inversiones se concentran en los primeros años y en las etapas de granjas; el año de mayor inversión es ${o[0][1]}, con ${top.map(z => nomCfg(z[0])).join(' y ')}`; })();
+    const RH = 54;
+    return figura({ titulo: tit, bajada: `${M.n}, en dólares. Una fila por configuración, con la misma escala. Original: barras llenas; ampliada: barras claras con borde.`, fuente: 'Fuente: modelo del proyecto, caso central.',
+      leyenda: leyendaVar(sel), alto: w => sel.length * RH + 34,
+      datos: { cols: ['Año', ...sel.map(nomCfg)], filas: ANIOS.map((a, j) => [String(a), ...vals.map(v => v[j])]) } },
+    ({ svg, w, tip }) => {
+      const angosto = w < 640, lab = angosto ? 0 : 130, x = scaleLinear().domain([2027, 2052]).range([lab, w - 4]), bw = Math.max(2, (x(2028) - x(2027)) * .72);
+      [2027, 2032, 2036, 2042, 2047, 2051].forEach(a => { svg.append(s('line', { x1: x(a), x2: x(a), y1: 0, y2: sel.length * RH, stroke: T.piedra2 })); if (!(angosto && (a === 2032 || a === 2047))) svg.append(s('text', { class: 'g-et', x: x(a) + 1, y: sel.length * RH + 18 }, String(a))); });
+      sel.forEach((k, i) => { const y0 = i * RH, base = y0 + RH - 8, hmax = angosto ? RH - 26 : RH - 14, c = COLP[k[0]];
+        svg.append(s('text', { x: 0, y: angosto ? y0 + 12 : base - 4, 'font-size': 13, 'font-weight': esAmp(k) ? 500 : 600, fill: T.tinta }, nomCfg(k)));
+        svg.append(s('line', { x1: lab, x2: w - 4, y1: base, y2: base, stroke: T.tinta3 }));
+        vals[i].forEach((v, j) => { if (v <= 0) return; const hh = Math.max(1, v / max * hmax);
+          svg.append(s('rect', { x: x(ANIOS[j]) + 1, y: base - hh, width: bw, height: hh, fill: esAmp(k) ? COLA[k[0]] : c, stroke: esAmp(k) ? c : 'none', 'stroke-width': esAmp(k) ? 1 : 0 })); });
+        const hit = s('rect', { class: 'g-hit', x: lab, y: y0, width: w - lab, height: RH });
+        hit.addEventListener('mousemove', ev => { const r = svg.getBoundingClientRect(), j = Math.max(0, Math.min(24, Math.floor(x.invert(ev.clientX - r.left) - 2027)));
+          tip.mostrar(`<b>${nomCfg(k)}, ${ANIOS[j]}</b>${M.t}: ${usd(vals[i][j])}`, x(ANIOS[j]), base - 20); });
+        hit.addEventListener('mouseleave', () => tip.ocultar()); svg.append(hit); });
+    }); }));
+  pintarF();
+  // entrada en producción de cada actividad
+  let solo = true;
+  const tEl = h('div');
+  const plena = (a, ini) => { const cv = (ADEF[a] || {}).curva || []; const j = cv.findIndex(c => c >= 1); return cv.length && j > 0 ? ini + j : null; };
+  const pintarT = () => tEl.replaceChildren(siguiendo(sel => {
+    const acts = [...new Set(sel.flatMap(k => Object.entries(cfgP(D, k).actividades).filter(([, x]) => x.nivel_reg > 1e-6).map(([a]) => a)))].filter(a => ADEF[a]);
+    const val = (a, k) => { const x = cfgP(D, k).actividades[a]; return x && x.nivel_reg > 1e-6 ? x.inicio : null; };
+    const vis = acts.filter(a => !solo || new Set(sel.map(k => val(a, k))).size > 1).sort((a, b) => Math.min(...sel.map(k => val(a, k) ?? 9999)) - Math.min(...sel.map(k => val(b, k) ?? 9999)) || ADEF[a].n.localeCompare(ADEF[b].n));
+    return [tablaCmp(D, sel, vis.map(a => ({ n: h('a', { href: ruta('actividad/' + a) }, ADEF[a].n), t: 'anio', v: (D, k) => val(a, k), fmt: v => { const pl = plena(a, v); return pl && pl !== v ? `${v}; plena en ${pl}` : String(v); } })),
+      { caption: `Año en que empieza cada actividad${solo ? ', solo las que cambian entre las configuraciones elegidas' : ''}`, primera: 'Actividad' }),
+      h('p', { class: 'chico' }, `${vis.length} de ${acts.length} actividades. «Plena» es el primer año en que la actividad alcanza su producción de régimen, según su curva biológica. Una raya indica que la actividad no forma parte de esa configuración.`)]; }));
+  pintarT();
+  return bloque('cronogramas', 'Cronogramas de las configuraciones elegidas',
+    prosa('Hitos, inversiones por año, aportes de la Orden y entrada en producción de cada actividad, para comparar el ritmo de las configuraciones. Más abajo, las etapas, las validaciones y el calendario detallado corresponden a la configuración en exploración.'),
+    selectorCmp({ pegado: true }),
+    siguiendo(sel => tablaCmp(D, sel, HITOS, { caption: 'Hitos y necesidades de capital, caso central', primera: 'Hito' })),
+    h('div', { class: 'controles' }, h('label', {}, 'Serie'), seg(MET.map(x => ({ k: x.k, t: x.t })), met, k => { met = k; pintarF(); }, 'Serie del cronograma')),
+    figEl,
+    h('h3', { style: 'margin:var(--e5) 0 var(--e3)' }, 'Entrada en producción'),
+    h('div', { class: 'controles' }, h('label', {}, 'Mostrar'), seg([{ k: 'cambia', t: 'Solo lo que cambia' }, { k: 'todo', t: 'Todas las actividades' }], 'cambia', k => { solo = k === 'cambia'; pintarT(); }, 'Filas de la tabla')),
+    tEl);
 }

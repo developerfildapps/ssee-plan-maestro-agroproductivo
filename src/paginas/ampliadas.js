@@ -1,113 +1,44 @@
-// Originales y ampliadas: componentes que comparan las seis configuraciones con los mismos datos que usa el resto de la plataforma.
-// Las originales se leen de D.base (proyecto.json sin cambios) y las ampliadas de D.am (ampliadas.json).
-import { h, s, fmt, usd, usdS, pct, pp, state, ruta, ANIOS, PROPS, COLP, COLA, CONFIGS, nomCfg, colCfg, esAmp, epc, bloque, tabla, mas, prosa, lista, nota, seg, sum, acumular, estado, MES3, marginal, umbral, TXT_UMBRAL } from '../util.js';
+// Originales y ampliadas: componentes que comparan las configuraciones con los mismos datos que usa el resto de la plataforma.
+// Las originales se leen de D.base (proyecto.json) y las ampliadas de D.am (ampliadas.json). Los accesos comunes están en comparar.js.
+import { h, s, fmt, usd, usdS, pct, pp, state, ruta, ANIOS, PROPS, COLP, COLA, CONFIGS, nomCfg, colCfg, esAmp, epc, bloque, tabla, mas, prosa, lista, nota, seg, sum, acumular, estado, MES3, marginal, umbral, TXT_UMBRAL, cifra, cifras } from '../util.js';
 import { figura, serieTiempo, scaleLinear, T, ancho } from '../graf.js';
+import { cfgP, cfgU, cfgClase, famDe, siguiendo, selectorCmp, FUENTE6, tablaCmp, cortoCfg } from '../comparar.js';
+export { cfgP, FUENTE6 };
 
-export const FUENTE6 = 'Fuente: modelo del proyecto, caso central, dólares constantes. Mismo motor, mismo método de mano de obra y mismos escenarios para las seis configuraciones.';
-export const cfgP = (D, k) => esAmp(k) ? D.am.props[k[0]] : D.base.props[k];
-const resu = (D, k) => esAmp(k) ? D.am.escenarios.resumen[k[0]] : D.base.escenarios.resumen[k];
-const usoT = (D, k) => D.am.territorio.uso[k];
-const corto = k => `${k[0]} ${esAmp(k) ? 'ampl.' : 'orig.'}`;
 const signo = (v, f) => (v > 0 ? '+' : v < 0 ? '−' : '') + f(Math.abs(v));
 const DIAS_MES = 250 / 12;
 const minus = t => t.charAt(0).toLowerCase() + t.slice(1);
-
-// ---------------- indicadores de cada configuración, una sola definición para toda la página
-export const IND = [
-  { k: 'ext', n: 'Efectivo externo', t: 'usd', v: (D, k) => cfgP(D, k).ind.ext },
-  { k: 'inv', n: 'Inversión acumulada 2027-2051', t: 'usd', v: (D, k) => cfgP(D, k).ind.inversion_total },
-  { k: 'ct', n: 'Capital de trabajo acumulado', t: 'usd', v: (D, k) => sum(cfgP(D, k).anual.capital_trabajo) },
-  { k: 'ventas', n: 'Facturación anual en régimen', t: 'usd', v: (D, k) => cfgP(D, k).ind.ventas_reg },
-  { k: 'exc', n: 'Excedente operativo anual en régimen', t: 'usd', v: (D, k) => cfgP(D, k).ind.excedente_reg },
-  { k: 'vancj', n: 'VAN monetario', t: 'usd', v: (D, k) => cfgP(D, k).ind.vancj },
-  { k: 'e20', n: 'VAN económico', t: 'usd', v: (D, k) => cfgP(D, k).ind.e20 },
-  { k: 'bind', n: 'Beneficio institucional descontado', t: 'usd', v: (D, k) => cfgP(D, k).ind.bind },
-  { k: 'treg', n: 'Transferencia anual en régimen', t: 'usd', v: (D, k) => cfgP(D, k).ind.treg },
-  { k: 'T51', n: 'Transferencias acumuladas 2027-2051', t: 'usd', v: (D, k) => cfgP(D, k).ind.T51 },
-  { k: 'evit', n: 'Autoconsumo anual en régimen', t: 'usd', v: (D, k) => cfgP(D, k).ind.evit },
-  { k: 'cobT', n: 'Cobertura del gasto en régimen', t: 'pct', v: (D, k) => cfgP(D, k).ind.cobT },
-  { k: 'cob41', n: 'Cobertura acumulada 2027-2041', t: 'pct', v: (D, k) => cfgP(D, k).ind.cob41 },
-  { k: 'prim', n: 'Primera transferencia', t: 'anio', v: (D, k) => cfgP(D, k).ind.prim },
-  { k: 'emp', n: 'Empleo contratado, puestos equivalentes', t: 'emp', v: (D, k) => cfgP(D, k).ind.emp },
-  { k: 'ha', n: 'Superficie en uso en régimen', t: 'ha', v: (D, k) => usoT(D, k).usada },
-  { k: 'pha', n: 'Parte del predio en uso', t: 'pct', v: (D, k) => usoT(D, k).pct_predio },
-  { k: 'rob', n: 'Escenarios adversos en que cumple todos los criterios', t: 'esc', v: (D, k) => resu(D, k).cumplen_todos },
-];
-export const valorI = (x, t) => t === 'usd' ? usd(x) : t === 'pct' ? pct(x) : t === 'anio' ? String(x) : t === 'emp' ? fmt(x, 1) : t === 'ha' ? `${fmt(x, 2)} ha` : t === 'esc' ? `${x} de 23` : fmt(x);
-const difI = (d, t, base) => {
-  if (t === 'usd') return usdS(d);
-  if (t === 'pct') return pp(d);
-  if (t === 'anio') return d === 0 ? 'igual' : `${d > 0 ? '+' : '−'}${Math.abs(d)} ${Math.abs(d) === 1 ? 'año' : 'años'}`;
-  if (t === 'ha') return signo(d, x => fmt(x, 2) + ' ha');
-  if (t === 'emp') return signo(d, x => fmt(x, 1));
-  if (t === 'esc') return d === 0 ? 'igual' : signo(d, x => String(x));
-  return signo(d, x => fmt(x));
-};
-// diferencia con criterio de materialidad: el valor exacto se conserva y se aclara cuando no cambia una elección
-const TIPO_M = { usd: 'usd', pct: 'pct', emp: 'emp', ha: 'ha' };
-const difM = (d, t, base) => TIPO_M[t] && marginal(d, base, TIPO_M[t]) && Math.abs(d) > 1e-9 ? `${difI(d, t, base)}, prácticamente igual` : Math.abs(d) <= 1e-9 && TIPO_M[t] ? 'igual' : difI(d, t, base);
 const usdM = (d, base) => marginal(d, base) ? (Math.abs(d) < 0.5 ? 'igual' : `${usdS(d)}, prácticamente igual`) : usdS(d);
-const difP = (d, base, t) => (t === 'usd' || t === 'ha' || t === 'emp') && Math.abs(base) > 1e-9 ? signo(d / Math.abs(base) * 100, x => fmt(x, 1) + ' %') : '';
 
 // ---------------- banda que avisa la variante en vista, para las páginas de una sola configuración
 export function bandaVariante(D) {
   if (D.variante !== 'a') return null;
   return h('div', { class: 'banda-var', role: 'note' }, epc(state.p + 'a'),
-    h('p', { style: 'margin:0' }, `Variante ampliada de ${state.p}, con ${D.am.meta.familias[state.p].resumen} `, h('a', { href: ruta('estrategias', { v: 'originales-ampliadas' }) }, 'Qué cambia y con qué criterio se eligió'), '.'));
+    h('p', { style: 'margin:0' }, `Variante ampliada de ${state.p}, con ${D.am.meta.familias[state.p].resumen} `, h('a', { href: ruta('comparador', { v: 'ampliadas' }) }, 'Qué cambia y con qué criterio se eligió'), '.'));
 }
 
 // aviso para las páginas que muestran las tres estrategias a la vez
 export function avisoAmpliadas(D, pagina) {
   if (D.variante !== 'a') return null;
   return h('div', { class: 'banda-var', role: 'note' }, epc(state.p + 'a'),
-    h('p', { style: 'margin:0' }, 'Esta página muestra las tres ampliadas. ', h('a', { href: `#/${pagina}?p=${state.p}&var=original` }, 'Ver las originales'), '.'));
+    h('p', { style: 'margin:0' }, 'Esta página muestra las tres ampliadas. ', h('a', { href: `#/${pagina}?p=${state.p}&var=original` }, 'Ver las originales'), '. ', h('a', { href: ruta('comparador') }, 'Comparar las seis'), '.'));
 }
 
-// ---------------- comparador de las seis configuraciones
-export function comparador(D) {
-  const AM = D.am, M = AM.meta;
-  let sel = [state.p, state.p + 'a'];
-  const chips = h('div', { class: 'chips6', role: 'group', 'aria-label': 'Configuraciones que se comparan' });
-  const marcar = () => chips.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(sel.includes(b.dataset.k))));
-  const cambiar = nuevo => { sel = CONFIGS.filter(k => nuevo.includes(k)); marcar(); pintar(); };
-  chips.append(h('span'), h('span', { class: 'fh' }, 'Original'), h('span', { class: 'fh' }, 'Ampliada'));
-  PROPS.forEach(p => { chips.append(h('span', { class: 'fh' }, p));
-    [p, p + 'a'].forEach(k => chips.append(h('button', { type: 'button', 'data-k': k, 'aria-pressed': 'false', 'aria-label': `Comparar ${nomCfg(k)}`,
-      onclick: () => cambiar(sel.includes(k) ? (sel.length > 1 ? sel.filter(x => x !== k) : sel) : [...sel, k]) }, epc(k), nomCfg(k)))); });
-  const presets = h('div', { class: 'presets', role: 'group', 'aria-label': 'Comparaciones frecuentes' },
-    ...PROPS.map(p => h('button', { type: 'button', onclick: () => cambiar([p, p + 'a']) }, `${p}: original y ampliada`)),
-    h('button', { type: 'button', onclick: () => cambiar(['A', 'B', 'C']) }, 'Las tres originales'),
-    h('button', { type: 'button', onclick: () => cambiar(['Aa', 'Ba', 'Ca']) }, 'Las tres ampliadas'),
-    h('button', { type: 'button', onclick: () => cambiar(CONFIGS) }, 'Las seis'));
-  const tablaEl = h('div'), figEl = h('div');
-  let serie = 'transferencia';
-  const SERIES = [
-    { k: 'transferencia', t: 'Transferencia', bajada: 'Transferencia anual al seminario, en dólares por año.', v: (D, k) => cfgP(D, k).anual.transferencia, f: usd },
-    { k: 'aporte', t: 'Aporte acumulado', bajada: 'Aporte acumulado de la Orden, en dólares.', v: (D, k) => acumular(cfgP(D, k).anual.aporte_externo), f: usd, paso: true },
-    { k: 'autoconsumo', t: 'Autoconsumo', bajada: 'Alimentos propios que consume el seminario, a precio de compra, en dólares por año.', v: (D, k) => cfgP(D, k).anual.autoconsumo, f: usd },
-    { k: 'cobertura', t: 'Cobertura', bajada: 'Cobertura anual del gasto del seminario.', v: (D, k) => cfgP(D, k).anual.cobertura, f: x => pct(x), eje: x => fmt(x * 100, 0) + ' %' },
-    { k: 'uso', t: 'Hectáreas en uso', bajada: 'Superficie en uso dentro del lindero medido, en hectáreas. No incluye el lote anexado de C.', v: (D, k) => usoT(D, k).total_anual, f: x => fmt(x, 1) + ' ha', eje: x => fmt(x, 0) },
-    { k: 'empleo', t: 'Empleo', bajada: 'Puestos contratados equivalentes de 250 jornales por año.', v: (D, k) => cfgP(D, k).anual.empleo, f: x => fmt(x, 1), eje: x => fmt(x, 0) }];
-  const segS = seg(SERIES.map(x => ({ k: x.k, t: x.t })), serie, k => { serie = k; pintarFig(); }, 'Serie del gráfico');
-  function pintarFig() {
-    const S = SERIES.find(x => x.k === serie);
-    figEl.replaceChildren(serieTiempo({ titulo: tituloSerie(D, S, sel), bajada: S.bajada, fmtV: S.f, fmtEje: S.eje, decision: 'AB', fuente: FUENTE6,
-      series: sel.map(k => ({ nombre: nomCfg(k), etiqueta: nomCfg(k), corto: corto(k), valores: S.v(D, k), color: colCfg(k), ancho: esAmp(k) ? 2.5 : 2.5, guion: esAmp(k), paso: S.paso })) }));
-  }
-  function pintar() {
-    const dos = sel.length === 2;
-    const cols = [{ t: 'Indicador' }, ...sel.map(k => ({ t: nomCfg(k), n: 1 })), ...(dos ? [{ t: `${corto(sel[1])} menos ${corto(sel[0])}`, n: 1 }, { t: '%', n: 1 }] : [])];
-    const filas = IND.map(I => { const vals = sel.map(k => I.v(D, k)); const d = dos ? vals[1] - vals[0] : null;
-      return [I.n, ...vals.map(x => valorI(x, I.t)), ...(dos ? [difM(d, I.t, vals[0]), TIPO_M[I.t] && marginal(d, vals[0], TIPO_M[I.t]) ? '' : difP(d, vals[0], I.t)] : [])]; });
-    tablaEl.replaceChildren(tabla(cols, filas, { caption: `Indicadores de ${sel.map(nomCfg).join(', ')}, caso central` }),
-      h('p', { class: 'chico' }, 'El modelo no lleva un balance patrimonial. La inversión acumulada y el capital de trabajo muestran cuánto capital queda invertido en la explotación. Robustez: política adaptativa, 23 escenarios adversos comunes. ' + TXT_UMBRAL));
-    pintarFig();
-  }
-  marcar(); pintar();
+// ---------------- originales y ampliadas, para la página de estrategias: qué son, con qué criterio se eligieron y dónde se comparan
+export function resumenAmpliadas(D) {
+  const M = D.am.meta, U = D.am.territorio.uso;
+  return bloque('originales-ampliadas', 'Originales y ampliadas',
+    prosa('Cada estrategia tiene dos configuraciones. La original es la aprobada, con la rotación del maní en A y C. La ampliada usa más tierra del predio con el mismo motor, el mismo método de mano de obra, la misma política de transferencias y los mismos 23 escenarios adversos.',
+      M.criterio.regla),
+    h('dl', { class: 'dl-filas' }, PROPS.flatMap(p => [h('dt', {}, h('span', { style: 'display:flex;gap:10px;align-items:flex-start' }, epc(p + 'a'), `${p} ampliada`)),
+      h('dd', {}, h('p', { style: 'margin:0 0 6px' }, `+${fmt(U[p + 'a'].usada - U[p].usada, 2)} ha en uso sobre ${p} original.`), lista(M.familias[p].cambios), h('p', { class: 'chico' }, M.familias[p].porque))])),
+    h('p', { style: 'display:flex;gap:12px;flex-wrap:wrap' }, h('a', { class: 'btn', href: ruta('comparador') }, 'Comparar las seis configuraciones'), h('a', { class: 'btn sec', href: ruta('comparador', { v: 'ampliadas' }) }, 'Qué gana y qué arriesga cada ampliada')));
+}
 
-  // respuestas por familia: qué se gana y qué se arriesga al pasar a la ampliada
-  const OA = AM.orig_amp, SV = AM.sensibilidades;
-  const peores = p => AM.sensibilidades.lista.filter(x => x.aplica.includes(p)).filter(x => {
+// ---------------- qué se gana y qué se arriesga al pasar a la ampliada, para las familias elegidas
+export function gananciasRiesgos(D, fams) {
+  const AM = D.am, M = AM.meta, OA = AM.orig_amp, SV = AM.sensibilidades;
+  const peores = p => SV.lista.filter(x => x.aplica.includes(p)).filter(x => {
     const o = SV.valores[p][x.k].bind, a = SV.valores[p + 'a'][x.k].bind; return a - o < -umbral(o); }).map(x => minus(x.n));
   const I0 = p => D.base.props[p].ind;
   const resp = [
@@ -122,80 +53,82 @@ export function comparador(D) {
     ['Primer año con beneficio adicional', p => OA[p].beneficio_desde ? String(OA[p].beneficio_desde) : 'sin beneficio adicional'],
     ['Beneficio adicional por dólar de efectivo adicional', p => marginal(OA[p].capital, I0(p).ext) ? 'mismo efectivo que la original' : OA[p].por_dolar ? usd(OA[p].por_dolar, 2) : 'pide menos efectivo que la original'],
     ['Escenarios en que cumple todos los criterios', p => `${D.base.escenarios.resumen[p].cumplen_todos} → ${AM.escenarios.resumen[p].cumplen_todos} de 23`],
-    ['Escenarios comunes en que supera a la original, plan fijo', p => { const g = AM.sensibilidades.gana[p]; return `${g.supera} de 23${g.igual ? `; prácticamente igual en ${g.igual}` : ''}${g.debajo ? `; por debajo en ${g.debajo}` : ''}`; }],
-    ['Escenarios comunes en que pide más efectivo externo, plan fijo', p => { const F = AM.sensibilidades.fijo_comunes, d = Object.keys(F[p]).map(k => [F[p + 'a'][k].ext - F[p][k].ext, F[p][k].ext]).filter(([x, b]) => x > umbral(b)).map(([x]) => x);
+    ['Escenarios comunes en que supera a la original, plan fijo', p => { const g = SV.gana[p]; return `${g.supera} de 23${g.igual ? `; prácticamente igual en ${g.igual}` : ''}${g.debajo ? `; por debajo en ${g.debajo}` : ''}`; }],
+    ['Escenarios comunes en que pide más efectivo externo, plan fijo', p => { const F = SV.fijo_comunes, d = Object.keys(F[p]).map(k => [F[p + 'a'][k].ext - F[p][k].ext, F[p][k].ext]).filter(([x, b]) => x > umbral(b)).map(([x]) => x);
       return d.length ? `${d.length} de 23, hasta ${usd(Math.max(...d))} más` : 'ninguno por encima del umbral'; }]];
-  const tablaResp = tabla([{ t: 'De la original a la ampliada', w: '44%' }, ...PROPS.map(p => ({ t: p, n: 1 }))], resp.map(([n, fn]) => [n, ...PROPS.map(p => fn(p))]),
+  // escenarios comunes en que la ampliada pasa el presupuesto y la original no
+  const presu = p => { const L = D.escenarios.lista, o = D.base.escenarios.resultados[p], a = AM.escenarios.resultados[p];
+    return L.filter(e => o[e.k].criterios.presupuesto && !a[e.k].criterios.presupuesto).map(e => `${minus(e.nombre)}, con ${usd(a[e.k].adaptativa.ext)}`); };
+  const tablaResp = tabla([{ t: 'De la original a la ampliada', w: '40%' }, ...fams.map(p => ({ t: `${p}`, n: 1 }))], resp.map(([n, fn]) => [n, ...fams.map(p => fn(p))]),
     { caption: 'Diferencias de cada ampliada respecto de su original, caso central' });
-  const riesgos = h('dl', { class: 'dl-filas compacta' }, PROPS.flatMap(p => { const l = peores(p);
-    return [h('dt', {}, `${p} ampliada queda por debajo de su original si`), h('dd', {}, l.length ? l.join('; ') + '.' : 'Ninguno de los casos propios la deja por debajo.')]; }));
-
+  const riesgos = h('dl', { class: 'dl-filas compacta' }, fams.flatMap(p => { const l = peores(p), pr = presu(p);
+    return [h('dt', {}, `${p} ampliada`), h('dd', {}, h('p', { style: 'margin:0 0 4px' }, l.length ? `Queda por debajo de su original si se confirma: ${l.join('; ')}.` : 'Ninguno de sus casos propios la deja por debajo de la original.'),
+      pr.length ? h('p', { style: 'margin:0 0 4px' }, `Pasa el presupuesto en escenarios en que la original no lo pasa: ${pr.join('; ')}.`) : null,
+      h('p', { class: 'chico', style: 'margin:0' }, `Validaciones propias: ${AM.validaciones.filter(v => !v.familias || v.familias.includes(p)).map(v => minus(v.tema)).join('; ')}.`))]; }));
   const supu = tabla([{ t: 'Supuesto' }, { t: 'Valor' }, { t: 'Estado' }, { t: 'Respaldo' }],
     M.supuestos.map(x => [x.n, x.v, x.estado === 'confirmado' ? estado('', 'Confirmado') : estado('pend', 'Pendiente de validación'), x.fuente]), { caption: 'Supuestos de las ampliadas' });
-
-  return bloque('originales-ampliadas', 'Originales y ampliadas',
-    prosa('Cada estrategia tiene dos configuraciones. La original es la aprobada, con la rotación del maní en A y C. La ampliada usa más tierra del predio con el mismo motor, el mismo método de mano de obra, la misma política de transferencias y los mismos 23 escenarios adversos.',
-      M.criterio.regla, M.criterio.no_superior),
-    h('dl', { class: 'dl-filas' }, PROPS.flatMap(p => [h('dt', {}, h('span', { style: 'display:flex;gap:10px;align-items:flex-start' }, epc(p + 'a'), `${p} ampliada`)),
-      h('dd', {}, lista(M.familias[p].cambios), h('p', { class: 'chico' }, M.familias[p].porque))])),
-    h('h3', { style: 'margin:var(--e6) 0 var(--e3)' }, 'Comparar configuraciones'),
-    h('p', { class: 'chico', style: 'margin:0 0 var(--e3)' }, 'Elegí dos configuraciones para ver la diferencia, o más para verlas lado a lado.'),
-    chips, presets, tablaEl, h('div', { style: 'margin:0 0 var(--e3)' }, segS), figEl,
-    h('h3', { style: 'margin:var(--e6) 0 var(--e3)' }, 'Qué se gana y qué se arriesga con cada ampliada'),
-    tablaResp,
-    h('h4', { style: 'margin:var(--e5) 0 var(--e3)' }, 'Riesgos adicionales: casos propios en que la ampliada queda por debajo'),
+  return h('div', {}, tablaResp,
+    h('h3', { style: 'margin:var(--e6) 0 var(--e3)' }, 'Riesgos adicionales que asume cada ampliada'),
     riesgos,
-    h('p', { class: 'chico' }, 'Casos calculados con el plan fijo. Se listan solo las diferencias por encima del umbral de materialidad. El detalle está en Riesgos, en las sensibilidades propias de las ampliadas.'),
+    h('p', { class: 'chico' }, 'Casos propios calculados con el plan fijo. Se listan solo las diferencias por encima del umbral de materialidad. El detalle está en Riesgos, en las sensibilidades propias de las ampliadas.'),
     nota('', h('b', {}, 'Otra ampliación evaluada. '), M.criterio.descartada),
     mas('Supuestos confirmados y pendientes de validación', supu,
       h('p', { class: 'chico' }, 'Las validaciones de las ampliadas están en Implementación, con la variante ampliada elegida.')));
-}
-function tituloSerie(D, S, sel) {
-  if (sel.length !== 2 || sel[0][0] !== sel[1][0]) return `${S.t}: ${sel.map(nomCfg).join(', ')}`;
-  const [o, a] = sel, vo = S.v(D, o), va = S.v(D, a), dr = sum(va.slice(15)) / 10 - sum(vo.slice(15)) / 10;
-  if (S.k === 'uso') return `La ampliada de ${o[0]} usa ${fmt(va[24] - vo[24], 2)} ha más desde ${2027 + va.findIndex((x, i) => x - vo[i] > 0.5)}`;
-  if (S.k === 'aporte') return marginal(va[24] - vo[24], vo[24]) ? `La ampliada de ${o[0]} pide prácticamente el mismo aporte de la Orden que la original` : `La ampliada de ${o[0]} pide ${usd(Math.abs(va[24] - vo[24]))} ${va[24] >= vo[24] ? 'más' : 'menos'} de aporte de la Orden`;
-  const base = sum(vo.slice(15)) / 10;
-  if (S.k === 'cobertura' ? marginal(dr, base, 'pct') : S.k === 'empleo' ? marginal(dr, base, 'emp') : marginal(dr, base)) return `${S.t}: en régimen la ampliada de ${o[0]} es prácticamente igual a la original`;
-  return `${S.t} en régimen: la ampliada de ${o[0]} ${dr > 0 ? 'suma' : 'resta'} ${S.f(Math.abs(dr))} por año frente a la original`;
 }
 
 // ---------------- uso del territorio de las seis configuraciones
 const CATC = { agricola: '#E2CC85', agroforestal: '#86A36F', forestal: '#B59A52', pecuaria: '#86B6D1', infraestructura: '#7A7F78' };
 export function usoTerritorio(D) {
   const U = D.am.territorio.uso, R = D.am.territorio.resto, CN = D.am.territorio.categorias, cats = Object.keys(CN);
-  const filas = [
-    ...cats.map(c => [CN[c], ...CONFIGS.map(k => fmt(U[k].categorias[c], 2))]),
-    { cls: 'total', c: ['En uso dentro del lindero medido', ...CONFIGS.map(k => fmt(U[k].usada, 2))] },
-    ['Parte del predio de 106,98 ha', ...CONFIGS.map(k => pct(U[k].pct_predio))],
-    ['Parte de las clases productivas del modelo', ...CONFIGS.map(k => pct(U[k].pct_clases))],
-    ['Libre en las clases productivas, reserva para expansión', ...CONFIGS.map(k => fmt(U[k].libre_total, 2))],
-    ['En descanso de la rotación, incluido arriba', ...CONFIGS.map(k => fmt(U[k].descanso_anual[24], 2))],
-    ['Lote anexado, fuera del lindero', ...CONFIGS.map(k => U[k].anexo ? fmt(U[k].anexo, 0) : '0')]];
-  const fig = figura({ titulo: `Las ampliadas usan entre ${fmt(Math.min(...PROPS.map(p => U[p + 'a'].usada - U[p].usada)), 0)} y ${fmt(Math.max(...PROPS.map(p => U[p + 'a'].usada - U[p].usada)), 0)} ha más que sus originales, todas en tierra agrícola y agroforestal`,
-    bajada: 'Hectáreas en uso en régimen por categoría, dentro del lindero medido de 106,98 ha.', fuente: FUENTE6, alto: w => CONFIGS.length * (w < 560 ? 46 : 38) + 36,
+  const CL = D.base.territorio.clases, clases = Object.keys(CL).filter(c => !CL[c].anexo && CL[c].disponible > 0);
+  const ADEF = { ...D.base.actividades_def, ...D.am.actividades_def };
+  const masHa = p => U[p + 'a'].usada - U[p].usada;
+  const sube = cats.filter(c => PROPS.some(p => U[p + 'a'].categorias[c] - U[p].categorias[c] > 1e-6)).map(c => CN[c].split(':')[0].toLowerCase());
+  const extra = h('div', { class: 'cifras tres' }, PROPS.map(p => cifra(`+${fmt(masHa(p), 2)} ha`, `${p} ampliada frente a ${p} original`,
+    `${fmt(U[p].usada, 2)} ha en uso en la original y ${fmt(U[p + 'a'].usada, 2)} ha en la ampliada. ${D.am.meta.familias[p].resumen.split(': ').slice(1).join(': ').replace(/^./, c => c.toUpperCase())}`)));
+  const fig = sel => figura({ titulo: `Las ampliadas usan entre ${fmt(Math.min(...PROPS.map(masHa)), 2)} y ${fmt(Math.max(...PROPS.map(masHa)), 2)} ha más que sus originales, en tierra ${sube.join(' y ')}`,
+    bajada: 'Hectáreas en uso en régimen por categoría, dentro del lindero medido de 106,98 ha. Borde continuo: original; borde punteado: ampliada.', fuente: FUENTE6, alto: w => sel.length * (w < 560 ? 46 : 38) + 36,
     leyenda: cats.map(c => ({ t: CN[c], color: CATC[c] })),
-    datos: { cols: ['Configuración', ...cats.map(c => CN[c]), 'Total'], filas: CONFIGS.map(k => [nomCfg(k), ...cats.map(c => U[k].categorias[c]), U[k].usada]) } },
+    datos: { cols: ['Configuración', ...cats.map(c => CN[c]), 'Total'], filas: sel.map(k => [nomCfg(k), ...cats.map(c => U[k].categorias[c]), U[k].usada]) } },
   ({ svg, w, tip }) => {
     const angosto = w < 560, lab = angosto ? 0 : 120, fh = angosto ? 46 : 38, max = Math.ceil(Math.max(...CONFIGS.map(k => U[k].usada)) / 5) * 5;
     const x = scaleLinear().domain([0, max]).range([lab, w - 70]);
-    [0, 10, 20, 30, 40].filter(v => v <= max).forEach(v => { svg.append(s('line', { x1: x(v), x2: x(v), y1: 4, y2: CONFIGS.length * fh + 4, stroke: v ? T.piedra2 : T.tinta }));
-      svg.append(s('text', { class: 'g-et', x: x(v), y: CONFIGS.length * fh + 22, 'text-anchor': 'middle' }, `${v} ha`)); });
-    CONFIGS.forEach((k, i) => { const y = i * fh + (angosto ? 20 : 8); let acc = 0;
+    [0, 10, 20, 30, 40].filter(v => v <= max).forEach(v => { svg.append(s('line', { x1: x(v), x2: x(v), y1: 4, y2: sel.length * fh + 4, stroke: v ? T.piedra2 : T.tinta }));
+      svg.append(s('text', { class: 'g-et', x: x(v), y: sel.length * fh + 22, 'text-anchor': 'middle' }, `${v} ha`)); });
+    sel.forEach((k, i) => { const y = i * fh + (angosto ? 20 : 8); let acc = 0;
       svg.append(s('text', { x: 0, y: angosto ? y - 5 : y + 14, 'font-size': 13, 'font-weight': esAmp(k) ? 600 : 400, fill: T.tinta }, nomCfg(k)));
       cats.forEach(c => { const v = U[k].categorias[c]; if (v <= 0) return;
         svg.append(s('rect', { x: x(acc), y, width: Math.max(0, x(acc + v) - x(acc) - 1), height: 20, fill: CATC[c] })); acc += v; });
-      svg.append(s('rect', { x: x(0), y, width: x(acc) - x(0), height: 20, fill: 'none', stroke: colCfg(k), 'stroke-width': 2, 'stroke-dasharray': esAmp(k) ? '4 3' : null }));
+      svg.append(s('rect', { x: x(0), y, width: x(acc) - x(0), height: 20, fill: 'none', stroke: COLP[k[0]], 'stroke-width': 2, 'stroke-dasharray': esAmp(k) ? '4 3' : null }));
       svg.append(s('text', { x: x(acc) + 8, y: y + 15, 'font-size': 13, fill: T.tinta, 'font-weight': 500 }, `${fmt(U[k].usada, 1)} ha`));
       const hit = s('rect', { class: 'g-hit', x: 0, y: y - 4, width: w, height: fh - 6 });
       hit.addEventListener('mousemove', () => tip.mostrar(`<b>${nomCfg(k)}</b>${cats.map(c => `<div class="f"><span>${CN[c]}</span><span>${fmt(U[k].categorias[c], 2)} ha</span></div>`).join('')}<div class="f"><span>Total</span><span>${fmt(U[k].usada, 2)} ha</span></div>`, x(acc), y));
       hit.addEventListener('mouseleave', () => tip.ocultar()); svg.append(hit); });
   });
+  // tablas por categoría, por unidad territorial y por actividad, con las configuraciones elegidas
+  const filasCat = [...cats.map(c => ({ k: c, n: CN[c], t: 'ha', v: (D, k) => U[k].categorias[c] })),
+    { k: 'tot', n: 'En uso dentro del lindero medido', t: 'ha', v: (D, k) => U[k].usada },
+    { k: 'pp', n: 'Parte del predio de 106,98 ha', t: 'pct', v: (D, k) => U[k].pct_predio },
+    { k: 'pc', n: 'Parte de las clases productivas del modelo', t: 'pct', v: (D, k) => U[k].pct_clases },
+    { k: 'li', n: 'Libre en las clases productivas, reserva para expansión', t: 'ha', v: (D, k) => U[k].libre_total },
+    { k: 'de', n: 'En descanso o cobertura de la rotación, incluido arriba', t: 'ha', v: (D, k) => U[k].descanso_anual[24] },
+    { k: 'an', n: 'Lote anexado, fuera del lindero', t: 'ha', v: (D, k) => U[k].anexo || 0 }];
+  const filasClase = [...clases.map(c => ({ k: c, n: `${CL[c].n}, ${fmt(CL[c].disponible, 2)} ha disponibles`, t: 'ha', v: (D, k) => cfgClase(D, k, c) })),
+    { k: 'tot', n: 'En uso en las clases productivas', t: 'ha', v: (D, k) => clases.reduce((a, c) => a + cfgClase(D, k, c), 0) }];
+  const filasAct = sel => { const acts = [...new Set(sel.flatMap(k => Object.keys(U[k].actividades)))].filter(a => ADEF[a]);
+    const grupos = [...new Set(acts.map(a => ADEF[a].grupo))];
+    return grupos.flatMap(g => [{ g }, ...acts.filter(a => ADEF[a].grupo === g).sort((a, b) => ADEF[a].n.localeCompare(ADEF[b].n)).map(a => ({ k: a, n: ADEF[a].n, t: 'ha', v: (D, k) => a in U[k].actividades ? U[k].actividades[a] : null }))]); };
+  let vista = 'cat';
+  const tablas = h('div');
+  const pintarT = () => tablas.replaceChildren(siguiendo(sel => vista === 'cat' ? tablaCmp(D, sel, filasCat, { caption: 'Hectáreas en régimen por categoría', primera: 'Categoría' })
+    : vista === 'clase' ? [tablaCmp(D, sel, filasClase, { caption: 'Hectáreas en régimen por unidad territorial del modelo', primera: 'Unidad territorial' }), h('p', { class: 'chico' }, 'Las unidades territoriales son las clases de tierra del modelo. El bajo, las laderas fuertes y las riberas llevan guadua; el plano, la ladera abierta, el borde del bajo y la vegetación secundaria llevan cultivos, frutales, café y cacao.')]
+    : [tablaCmp(D, sel, filasAct(sel), { caption: 'Hectáreas en régimen por actividad', primera: 'Actividad' }), h('p', { class: 'chico' }, 'Galpones y corrales se cuentan con la superficie construida. El fréjol intercalado en el maíz no suma superficie.')]));
+  pintarT();
   let p = state.p;
   const evo = h('div');
   const pintarEvo = () => { const o = U[p], a = U[p + 'a'];
     evo.replaceChildren(serieTiempo({ titulo: `${p}: la ampliada llega a ${fmt(a.total_anual[24], 1)} ha en uso; ${fmt(a.plena_anual[24], 1)} ha en plena producción y ${fmt(a.descanso_anual[24], 1)} ha en descanso`,
-      bajada: 'Hectáreas en uso cada año: implantadas en total y en plena producción. Las plantaciones jóvenes de guadua, café y cacao están implantadas antes de producir a pleno. El descanso de la rotación está implantado y no produce.',
+      bajada: 'Hectáreas en uso cada año: implantadas en total y en plena producción. Las plantaciones jóvenes de guadua, café y cacao están implantadas antes de producir a pleno. El descanso y la cobertura de la rotación están implantados y no producen.',
       fmtV: x => fmt(x, 1) + ' ha', fmtEje: x => fmt(x, 0), decision: false, fuente: FUENTE6, ymin: 0,
       series: [{ nombre: `${p} original, implantada`, etiqueta: 'original, implantada', corto: 'orig. impl.', valores: o.total_anual, color: COLP[p], ancho: 2.5 },
         { nombre: `${p} original, plena producción`, etiqueta: 'original, plena', corto: 'orig. plena', valores: o.plena_anual, color: COLP[p], ancho: 1.5 },
@@ -204,9 +137,12 @@ export function usoTerritorio(D) {
   pintarEvo();
   return bloque('uso-territorio', 'Uso del territorio en las seis configuraciones',
     prosa(`El lindero medido tiene ${fmt(D.territorio.total_ha, 2)} ha. Las clases productivas del modelo suman ${fmt(U.A.clases_productivas, 2)} ha. El resto es bosque del bloque sur que se conserva (${fmt(R.bosque, 2)} ha), laderas muy fuertes sin intervención (${fmt(R.proteccion, 2)} ha), el núcleo con sus servicios (${fmt(R.existente, 2)} ha) y franjas de riberas y de vegetación secundaria que el modelo no asigna (${fmt(R.fuera_clases, 2)} ha).`,
-      'Cada hectárea se cuenta una vez. El descanso de la rotación del norte está dentro de la superficie agrícola. El fréjol intercalado en el maíz no suma superficie. El café y el cacao bajo sombra cuentan la superficie de la plantación.'),
-    fig,
-    tabla([{ t: 'Hectáreas en régimen' }, ...CONFIGS.map(k => ({ t: nomCfg(k), n: 1 }))], filas, { caption: 'Uso del territorio por categoría y configuración, régimen' }),
+      'Cada hectárea se cuenta una vez. El descanso y la cobertura de la rotación están dentro de la superficie agrícola. El fréjol intercalado en el maíz no suma superficie. El café y el cacao bajo sombra cuentan la superficie de la plantación.'),
+    extra,
+    selectorCmp({ pegado: true }),
+    siguiendo(sel => fig(sel)),
+    h('div', { class: 'controles' }, h('label', {}, 'Tabla'), seg([{ k: 'cat', t: 'Por categoría' }, { k: 'clase', t: 'Por unidad territorial' }, { k: 'act', t: 'Por actividad' }], vista, k => { vista = k; pintarT(); }, 'Tabla del uso del territorio')),
+    tablas,
     h('div', { style: 'margin:var(--e5) 0 var(--e3)' }, seg(PROPS.map(q => ({ k: q, t: `Estrategia ${q}` })), p, q => { p = q; pintarEvo(); }, 'Estrategia del gráfico')),
     evo);
 }
@@ -251,13 +187,13 @@ export function trabajo(D) {
     ['Puestos equivalentes en el mes de mayor contratación', k => fmt(Math.max(...TR[k].pico_contratado.slice(15)) / DIAS_MES, 1)],
     ['Costo monetario de la mano de obra por año', k => usd(REGI(TR[k].costo_monetario))],
     ['Costo económico, con el trabajo de la Orden a USD 20', k => usd(REGI(TR[k].costo_economico))]];
-  const t1 = tabla([{ t: 'Promedio de 2042 a 2051' }, ...CONFIGS.map(k => ({ t: nomCfg(k), n: 1 }))], filas.map(([n, fn]) => [n, ...CONFIGS.map(fn)]), { caption: 'Mano de obra de las seis configuraciones, definiciones homogéneas' });
+  const t1 = siguiendo(sel => tabla([{ t: 'Promedio de 2042 a 2051' }, ...sel.map(k => ({ t: nomCfg(k), n: 1 }))], filas.map(([n, fn]) => [n, ...sel.map(fn)]), { caption: 'Mano de obra de las configuraciones elegidas, definiciones homogéneas' }));
   let ind = 'bind';
   const IND_M = [{ k: 'bind', t: 'Beneficio institucional' }, { k: 'ext', t: 'Efectivo externo' }, { k: 'vancj', t: 'VAN monetario' }, { k: 'e20', t: 'VAN económico' }];
   const t2 = h('div');
-  const pintarT2 = () => t2.replaceChildren(tabla([{ t: 'Forma de contratar' }, ...CONFIGS.map(k => ({ t: nomCfg(k), n: 1 }))],
-    MET.map(m => [h('span', {}, m.n, h('small', { class: 'chico', style: 'display:block' }, m.que)), ...CONFIGS.map(k => usd(MR[k][m.k][ind]))]),
-    { caption: `${IND_M.find(x => x.k === ind).t} según la forma de contratar` }));
+  const pintarT2 = () => t2.replaceChildren(siguiendo(sel => tabla([{ t: 'Forma de contratar' }, ...sel.map(k => ({ t: nomCfg(k), n: 1 }))],
+    MET.map(m => [h('span', {}, m.n, h('small', { class: 'chico', style: 'display:block' }, m.que)), ...sel.map(k => usd(MR[k][m.k][ind]))]),
+    { caption: `${IND_M.find(x => x.k === ind).t} según la forma de contratar` })));
   pintarT2();
   let p = state.p; const mes = h('div');
   const pintarMes = () => { const o = TR[p].mensual_reg, a = TR[p + 'a'].mensual_reg, cap = TR[p].capacidad_orden_mes[Y];
@@ -282,6 +218,7 @@ export function trabajo(D) {
   return bloque('trabajo', 'Trabajo con definiciones homogéneas',
     prosa('Las seis configuraciones usan el mismo método: las siete personas de la Orden cubren hasta 1.650 jornales de campo y granjas por año, el resto se paga por día trabajado a USD 20 y el personal comercial tiene sueldo anual. Un puesto equivalente son 250 jornales por año. No es una cantidad de personas: el mismo trabajo puede repartirse entre más personas con menos días cada una.',
       'El mes de mayor contratación es el que más pesa en la caja y en la búsqueda de personal. Se informa en jornales y en puestos equivalentes de un mes, con 20,8 días por puesto.'),
+    selectorCmp({ pegado: true }),
     t1,
     h('div', { style: 'margin:var(--e5) 0 var(--e3)' }, seg(PROPS.map(q => ({ k: q, t: `Estrategia ${q}` })), p, q => { p = q; pintarMes(); }, 'Estrategia del gráfico mensual')),
     mes,
