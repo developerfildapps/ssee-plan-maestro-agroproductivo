@@ -1,12 +1,12 @@
 // Relieve del predio en 3D con three.js. Solo dibuja celdas con dato de altura.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { h, fmt } from '../util.js';
+import { dato, h, fmt } from '../util.js';
 import { GRUPOS } from './predio.js';
 const GR = { NUC: 'existente', HUE: 'existente', GRB: 'abierta', GRP: 'abierta', LAD: 'abierta', REC: 'ladera', SAF: 'secundaria', BAJ: 'anegable', BOS: 'bosque', VAL: 'ribera', RIB: 'ribera', PRO: 'proteccion' };
 const b64 = (s, T) => { const bin = atob(s); const u8 = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) u8[k] = bin.charCodeAt(k); return new T(u8.buffer); };
 export async function montar(el, D) {
-  const T = await fetch('./data/terreno.json').then(r => r.json());
+  const T = await fetch(dato('./data/terreno.json')).then(r => r.json());
   const ex = h('input', { type: 'range', min: 1, max: 5, step: .5, value: 2.5, id: 'exag' }), out = h('output', { for: 'exag' }, '2,5×');
   const modo = h('select', { 'aria-label': 'Color del relieve' }, h('option', { value: 'uso' }, 'Color por uso de la tierra'), h('option', { value: 'alt' }, 'Color por altura'), h('option', { value: 'src' }, 'Color por fuente del dato'));
   const barra = h('div', { class: 'v3-barra' },

@@ -481,6 +481,9 @@ nav.seguir>.rotulo{margin-bottom:var(--e3)}
   .nav a{padding:19px 8px 17px;font-size:var(--t1)}
   .marca-t span{display:none}
 }
+@media (max-width:1400px){
+  .ctx-hor{display:none}
+}
 @media (max-width:1240px){
   .nav a{padding:19px 6px 17px}
   .ctx-hor{display:none}

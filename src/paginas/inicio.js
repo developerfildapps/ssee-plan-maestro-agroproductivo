@@ -1,11 +1,11 @@
-import { h, s, fmt, usd, pct, state, ruta, PROPS, COLP, elegir, acumular, ANIOS, cifra, cifras, prosa, ep } from '../util.js';
+import { dato, h, s, fmt, usd, pct, state, ruta, PROPS, COLP, elegir, acumular, ANIOS, cifra, cifras, prosa, ep } from '../util.js';
 import { serieTiempo, T } from '../graf.js';
 import { nombreP, FUENTE } from './comun.js';
 import { avisoAmpliadas } from './ampliadas.js';
 
 // mapa de la portada: lindero, curvas de nivel del levantamiento de 2025 y bosque del bloque sur, dibujados con los datos del predio
 export async function mapaCurvas(cont, { rotulos = true } = {}) {
-  const [lim, cur, uni, pts] = await Promise.all(['limite', 'curvas', 'unidades', 'puntos'].map(n => fetch(`./data/geo/${n}.geojson`).then(r => r.json())));
+  const [lim, cur, uni, pts] = await Promise.all(['limite', 'curvas', 'unidades', 'puntos'].map(n => fetch(dato(`./data/geo/${n}.geojson`)).then(r => r.json())));
   const W = 640, H = 760, lon0 = -80.5521, lon1 = -80.5422, lat0 = -1.6645, lat1 = -1.6460, k = Math.cos(1.655 * Math.PI / 180);
   const sx = W / ((lon1 - lon0) * k), sy = H / (lat1 - lat0), esc = Math.min(sx, sy);
   const ox = (W - (lon1 - lon0) * k * esc) / 2, oy = (H - (lat1 - lat0) * esc) / 2;

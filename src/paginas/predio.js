@@ -1,5 +1,5 @@
 import L from 'leaflet';
-import { h, s, fmt, pct, state, ruta, PROPS, COLP, COLA, apertura, bloque, tabla, mas, prosa, margen, nota, estado, seg } from '../util.js';
+import { dato, h, s, fmt, pct, state, ruta, PROPS, COLP, COLA, apertura, bloque, tabla, mas, prosa, margen, nota, estado, seg } from '../util.js';
 import { figura, scaleLinear, T } from '../graf.js';
 import { enVista, siguiente } from './comun.js';
 import { usoTerritorio } from './ampliadas.js';
@@ -22,8 +22,8 @@ let G = null;
 export async function cargarGeo() {
   if (G) return G;
   const n = ['limite', 'unidades', 'curvas', 'galpones', 'sitio_sse', 'puntos', 'zonas', 'teca', 'uso_hoy', 'caminos', 'santuario', 'sitio_cerdos', 'cauces', 'ampliadas'];
-  const r = await Promise.all(n.map(x => fetch(`./data/geo/${x}.geojson`).then(y => y.json())));
-  G = { ...Object.fromEntries(n.map((x, k) => [x, r[k]])), fotos: await fetch('./data/fotos.json').then(x => x.json()), lim: await fetch('./data/img/limites.json').then(x => x.json()) };
+  const r = await Promise.all(n.map(x => fetch(dato(`./data/geo/${x}.geojson`)).then(y => y.json())));
+  G = { ...Object.fromEntries(n.map((x, k) => [x, r[k]])), fotos: await fetch(dato('./data/fotos.json')).then(x => x.json()), lim: await fetch('./data/img/limites.json').then(x => x.json()) };
   return G;
 }
 export function lightbox(f, lista) {

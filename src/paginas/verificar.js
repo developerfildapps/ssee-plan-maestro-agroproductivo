@@ -1,4 +1,4 @@
-import { h, fmt, usd, pct, state, ruta, ANIOS, PROPS, COLP, apertura, bloque, tabla, mas, p as P, listaReglada, regimen, descargarCSV, mesTxt, MES3, ep, prosa, estado } from '../util.js';
+import { dato, h, fmt, usd, pct, state, ruta, ANIOS, PROPS, COLP, apertura, bloque, tabla, mas, p as P, listaReglada, regimen, descargarCSV, mesTxt, MES3, ep, prosa, estado } from '../util.js';
 import { avisoAmpliadas } from './ampliadas.js';
 import { enVista } from './comun.js';
 
@@ -103,7 +103,7 @@ export async function render(el, { D, q }) {
   const des = h('div', {}, P('Cargando…'));
   ap(bloque('descargas', 'Descargas', des));
   try {
-    const idx = await fetch('./descargas/indice.json').then(r => r.json()); des.innerHTML = '';
+    const idx = await fetch(dato('./descargas/indice.json')).then(r => r.json()); des.innerHTML = '';
     des.append(tabla([{ t: 'Archivo' }, { t: 'Contenido' }, { t: 'Formato' }, { t: 'Tamaño', n: 1 }], idx.map(x => [h('a', { href: 'descargas/' + encodeURIComponent(x.archivo), download: '' }, x.t), x.d, x.formato, x.tamano]), { caption: 'Entregables del plan' }));
   } catch (e) { des.innerHTML = ''; des.append(P('No se pudo cargar la lista de descargas.')); }
   const marcas = SECC.map(([id]) => document.getElementById(id)).filter(Boolean);

@@ -3,7 +3,7 @@ import '@fontsource-variable/ibm-plex-sans/standard.css';
 import '@fontsource-variable/source-serif-4/opsz.css';
 import 'leaflet/dist/leaflet.css';
 import './style.css';
-import { $, h, state, leerEstado, escribirURL, elegir, elegirVariante, alCambiar, PROPS, COLP, NOMBRE_CORTO, sinAcento, ruta } from './util.js';
+import { dato, $, h, state, leerEstado, escribirURL, elegir, elegirVariante, alCambiar, PROPS, COLP, NOMBRE_CORTO, sinAcento, ruta } from './util.js';
 import { liberar } from './graf.js';
 import { horizonte } from './paginas/comun.js';
 
@@ -143,7 +143,7 @@ function buscador() {
   document.addEventListener('click', e => { if (!e.target.closest('.buscar')) cerrar(); });
 }
 async function iniciar() {
-  [D, AM] = await Promise.all([fetch('./data/proyecto.json').then(r => r.json()), fetch('./data/ampliadas.json').then(r => r.json())]);
+  [D, AM] = await Promise.all([fetch(dato('./data/proyecto.json')).then(r => r.json()), fetch(dato('./data/ampliadas.json')).then(r => r.json())]);
   leerEstado(); nav(); selector(); marcar(); INDICE = indice(); buscador();
   window.addEventListener('hashchange', mostrar);
   alCambiar(() => mostrar());
