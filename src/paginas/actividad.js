@@ -4,7 +4,7 @@ import { estadoAct, CADENAS } from '../cadenas.js';
 import { siguiente } from './comun.js';
 
 const VALID = { Guadua: [2, 3, 4, 5], Avicultura: [7, 8, 9, 10], Porcicultura: [7, 8, 9, 10], Acuicultura: [6], Agroindustria: [], 'Ganadería bovina': [13, 14, 15, 16] };
-const VALID_ACT = { CRP: [7, 8, 9, 10, 11, 12], NDP: [], MNI: [17], RCO: [17], RMZ: [17] };
+const VALID_ACT = { CRP: [7, 8, 9, 10, 11, 12], NDP: [], MNI: [18, 20], MNS: [17, 18, 20], MZS: [17, 20], DES: [17], ARR: [20], CFT: [19] };
 // actividades propias de C: sus valores por unidad son promedios de régimen y su costo anual sale de la serie del modelo
 const SINT = ['CRP', 'NDP', 'BOV'];
 const FUNCION = {
@@ -20,10 +20,11 @@ const FUNCION = {
 // texto propio cuando el del grupo no describe bien a la actividad
 const FUNCION_ACT = {
   MZP: 'Produce maíz para el alimento balanceado de las gallinas, los pollos y los cerdos. El maíz propio no se vende ni va al comedor.',
-  MZB: 'Produce maíz para el alimento balanceado de las gallinas, los pollos y los cerdos. El maíz propio no se vende ni va al comedor.',
-  MNI: 'Produce maní en cáscara para el procesado de maní del núcleo. Lo que no se procesa se vende en cáscara. Desde 2028 alterna cada año con un bloque del norte para no repetir maní en la misma tierra.',
-  RCO: 'Cobertura de leguminosa que alterna cada año con el maní entre la ladera abierta y el bloque norte. Evita repetir maní en la misma tierra. No produce para la venta.',
-  RMZ: 'Maíz que alterna cada año con el maní entre la ladera abierta y el bloque norte. Va al alimento balanceado de las granjas. El maíz propio no se vende ni va al comedor.',
+  MNI: 'Produce maní en cáscara para el procesado de maní del núcleo. Lo que no se procesa se vende en cáscara. Desde 2028 alterna con el bloque norte de 6,0 ha para no repetir maní en la misma tierra.',
+  MNS: 'Produce maní en cáscara en la vegetación secundaria del bloque norte, en rotación anual con el descanso en A y B y con el maíz en C. Va al procesado del núcleo, donde lo hay, y a la venta en cáscara.',
+  MZS: 'Produce maíz en la rotación del bloque norte, solo en C. Va al alimento balanceado de las granjas. El maíz propio no se vende ni va al comedor.',
+  DES: 'Descanso con abono verde en la rotación del bloque norte, en A y B. Evita repetir maní en la misma tierra. No produce para la venta.',
+  CFT: 'Café de variedad resistente con manejo técnico bajo sombra, en A y B. Supone un rendimiento mayor que el del café del núcleo y requiere una parcela de prueba antes de plantar.',
   GAP: 'Produce huevos para el comedor del seminario y vende el excedente.',
   POC: 'Produce carne de pollo para la venta y una parte para el comedor.',
   POL: 'Produce carne de pollo para la venta y una parte para el comedor.',

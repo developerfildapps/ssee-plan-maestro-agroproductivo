@@ -26,7 +26,7 @@ export function render(el, { D }) {
   el.append(bloque('recursos', 'Los recursos con que cuenta',
     h('dl', { class: 'dl-filas' },
       h('dt', {}, 'Tierra'), h('dd', {}, h('span', { class: 'dato' }, `${fmt(D.territorio.total_ha, 2)} ha, 7,3 de tierra abierta`),
-        h('p', {}, `${fmt(D.territorio.total_ha, 2)} ha medidas en el levantamiento topográfico de 2025. La mayor parte es bosque, vegetación secundaria, laderas fuertes y riberas. La tierra abierta apta para cultivos anuales suma 7,3 ha: 1,9 ha de plano junto al núcleo, 4,4 ha de ladera abierta y 1,0 ha en el borde del bajo.`),
+        h('p', {}, `${fmt(D.territorio.total_ha, 2)} ha medidas en el levantamiento topográfico de 2025. La mayor parte es bosque, vegetación secundaria, laderas fuertes y riberas. La tierra abierta apta para cultivos anuales suma 7,3 ha: 1,9 ha de plano junto al núcleo, 4,4 ha de ladera abierta y 1,0 ha en el borde del bajo. A eso se suman 6,1 ha de vegetación secundaria del bloque norte con menos de 15°. El plan pone 6,0 ha en rotación anual.`),
         h('p', {}, 'La Orden suma un lote anexado de 11 ha, cercado e independiente, sin relevamiento. Solo la estrategia C lo usa, para la cría bovina. No forma parte de las superficies medidas.'),
         h('a', { href: ruta('predio'), class: 'chico' }, 'Ver el predio')),
       h('dt', {}, 'Agua'), h('dd', {}, h('span', { class: 'dato' }, 'Comprobada'),
@@ -52,7 +52,7 @@ export function render(el, { D }) {
   el.append(bloque('posibilidades', 'Qué permite el predio',
     h('dl', { class: 'dl-filas' }, [
       ['Guadua', 'Ocupa laderas fuertes, riberas y el bajo, donde no hay cultivos anuales. Da caña para vender preservada y para las obras propias.'],
-      ['Cultivos y frutales', 'Maíz, arroz, maní, fréjol, plátano, yuca y frutales en la tierra abierta. Café bajo sombra y cacao con riego en la vegetación secundaria. En A y C el maní alterna cada año con un bloque de 2,75 ha de vegetación secundaria del norte.'],
+      ['Cultivos y frutales', 'Maíz, arroz, maní, fréjol, plátano, yuca y frutales en la tierra abierta. Café bajo sombra y cacao con riego en la vegetación secundaria; en A y B, además, café con manejo técnico. Las tres usan 6,0 ha de vegetación secundaria del bloque norte en rotación anual: maní y descanso con abono verde en A y B, maní y maíz para las granjas en C.'],
       ['Huerta, apicultura y tilapia', 'Huerta con riego para el seminario, colmenas en el borde del bosque y estanques de tilapia en el bajo.'],
       ['Granjas condicionadas', 'Pollos parrilleros, cerdos y chacinados, en un sitio alejado del seminario y de Lepanto, solo si se cumplen las condiciones de la regla de crecimiento.'],
       ['Cría bovina, solo en C', 'Dos vacas Cebú con sus crías en el lote anexado de 11 ha. El rodeo crece con sus propias crías y produce carne para la casa. No hay lechería ni quesería.'],

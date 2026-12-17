@@ -15,11 +15,11 @@ export function slides(D) {
     { c: [r('La necesidad'), h('h2', {}, `El gasto de la comunidad crece de ${usd(M.gasto_actual)} a ${usd(M.gasto_regimen)} por año`),
       p('Ingresan ocho seminaristas por año y la formación dura nueve años. El gasto se estabiliza cuando se completan las cohortes.'), h('div', { class: 'sl-g', 'data-g': 'gasto' })] },
     { cls: 'dos', c: [h('div', {}, r('El predio'), h('h2', {}, `${fmt(D.territorio.total_ha, 2)} ha, poca tierra abierta`),
-      h('ul', {}, h('li', {}, '48,8 ha de bosque que se conserva.'), h('li', {}, '7,3 ha de tierra abierta para cultivos anuales.'), h('li', {}, 'Laderas fuertes, riberas y un bajo anegable aptos para guadua.'),
-        h('li', {}, 'Agua comprobada: bomba de 2 HP, nuevos pozos posibles y un arroyo casi permanente.'), h('li', {}, 'Un lote anexado de 11 ha, cercado y sin relevamiento, que solo usa C.'), h('li', {}, 'Siete personas de la Orden trabajan en la explotación.'))),
+      h('ul', {}, h('li', {}, '48,8 ha de bosque que se conserva.'), h('li', {}, '7,3 ha de tierra abierta para cultivos anuales y 6,0 ha del bloque norte en rotación anual.'), h('li', {}, 'Laderas fuertes, riberas y un bajo anegable aptos para guadua.'),
+        h('li', {}, 'Agua comprobada: bomba de 2 HP, nuevos pozos posibles y un arroyo casi permanente.'), h('li', {}, 'Un lote anexado de 11 ha, cercado y sin relevamiento. Solo lo usa C.'), h('li', {}, 'Siete personas de la Orden trabajan en la explotación.'))),
       h('img', { src: 'data/img/color_real_20261107.png', alt: 'Imagen satelital en color real del predio, 7 de noviembre de 2026' })] },
     { c: [r('El sistema productivo'), h('h2', {}, 'Guadua y cultivos desde 2027; las granjas, solo si se cumplen condiciones'),
-      h('div', { class: 'sl-etapas' }, [['2027 a 2031', 'Cultivos, huerta, café, cacao, apicultura y 17,5 ha de guadua. Con C, además, granja porcina desde 2028 y cría bovina en el lote anexado.'], ['2032 a 2034', 'Cosecha de caña y planta de preservado.'],
+      h('div', { class: 'sl-etapas' }, [['2027 a 2031', 'Cultivos, arroz en todo el borde del bajo, huerta, café, cacao, apicultura y 17,5 ha de guadua. Desde 2028, 6,0 ha del bloque norte en rotación de maní. Con C, además, granja porcina desde 2028 y cría bovina en el lote anexado.'], ['2032 a 2035', 'Cosecha de caña y planta de preservado. Café con manejo técnico en A y B.'],
         ['2036', 'Con A o B, antes de julio, la Orden decide si ejecuta la etapa pecuaria: pollos, cerdos, faena y chacinados. Con C esa decisión se toma a fines de 2027.', 'dec'], ['2042 a 2051', 'Régimen: todas las actividades en marcha.']].map(([a, t, c]) => h('div', { class: c || '' }, h('b', {}, a), h('span', {}, t)))),
       p('Todo lo que se vende es producción propia. El maíz comprado es insumo de las granjas, no se revende.')] },
     { c: [r('Tres estrategias'), h('h2', {}, 'El mismo predio, tres formas de producir'), h('div', { class: 'sl-g', 'data-g': 'capitalBarras' }),
@@ -55,7 +55,7 @@ export function slides(D) {
       h('ol', {}, h('li', {}, 'El presupuesto: USD 100.000 para A o USD 200.000 para B o para C.'), h('li', {}, 'La prioridad: eficiencia económica, cobertura y empleo, o animales propios y carne para la casa.'),
         h('li', {}, 'El sitio de las granjas: hoy tiene bosque. Con C se decide a fines de 2027.'), h('li', {}, 'El inicio de las validaciones de 2027: régimen tributario e inventario del guadual.'))] },
     { c: [r('Próximos pasos'), h('h2', {}, 'Qué hacer en 2027'),
-      h('ul', {}, h('li', {}, 'Dictamen tributario antes de la primera venta.'), h('li', {}, 'Inventario del guadual existente y venta de prueba.'), h('li', {}, 'Siembras en la tierra abierta, huerta, apicultura y primeras obras del núcleo.'),
+      h('ul', {}, h('li', {}, 'Dictamen tributario antes de la primera venta.'), h('li', {}, 'Inventario del guadual existente y venta de prueba.'), h('li', {}, 'Recorrido con GPS del bloque norte y venta de prueba del maní.'), h('li', {}, 'Siembras en la tierra abierta, huerta, apicultura y primeras obras del núcleo.'),
         h('li', {}, 'Ubicación física de reservorios y albarrada.'), h('li', {}, 'Si la Orden elige C: registro del rodeo inicial, cotización de la genética porcina y compradores de cerdo en pie.'), h('li', {}, 'Seguimiento anual de lo observado frente a lo previsto.')),
       p('Plataforma completa: developerfildapps.github.io/ssee-plan-maestro-agroproductivo')] }];
 }
@@ -119,7 +119,6 @@ export function graficos(D, el) {
 export function render(el, { D, q }) {
   const S = slides(D), imprimir = q.get('imprimir') === '1';
   el.append(apertura('Presentación', 'Presentación ejecutiva', 'Una idea por diapositiva. Usá las flechas del teclado o los botones. La versión en PDF está en el botón Descargar PDF.'));
-  if (state.v === 'a' && !imprimir) el.append(h('div', { class: 'banda-var no-print', role: 'note' }, h('p', { style: 'margin:0' }, 'La presentación ejecutiva es la aprobada y muestra las configuraciones originales. Las ampliadas están en ', h('a', { href: ruta('estrategias', { v: 'originales-ampliadas' }) }, 'Originales y ampliadas'), ' y en el documento complementario de Descargas.')));
   const deck = h('div', { class: 'deck', role: 'region', 'aria-roledescription': 'presentación', 'aria-label': 'Presentación ejecutiva', tabindex: 0 });
   const nodos = S.map((sl, i) => { const n = h('section', { class: 'slide ' + (sl.cls || ''), style: sl.acento ? `--acento:${sl.acento}` : null, 'aria-roledescription': 'diapositiva', 'aria-label': `${i + 1} de ${S.length}` },
     ...sl.c, h('div', { class: 'sl-pie' }, h('span', {}, 'Plan Maestro Agroproductivo, Seminario de Pedro Pablo Gómez'), h('span', {}, `${i + 1} de ${S.length}`)));

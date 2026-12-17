@@ -2,8 +2,8 @@ import { h, s, fmt, usd, state, ruta, COLP, apertura, bloque, tabla, mas, prosa,
 import { figura, scaleLinear, T, ancho } from '../graf.js';
 import { enVista, siguiente, nombreP } from './comun.js';
 import { estadoAct, CORTO, OBRA_CORTA, CONDICIONADAS, reglaTxt } from '../cadenas.js';
-import { selectorCmp, siguiendo, tablaCmp, cfgP, cfgADEF, famDe, leyendaVar } from '../comparar.js';
-import { ANIOS, CONFIGS, COLA, esAmp, nomCfg, acumular, miles } from '../util.js';
+import { selectorCmp, siguiendo, tablaCmp, cfgP, cfgADEF, leyendaCfg, unir } from '../comparar.js';
+import { ANIOS, nomCfg, nomLargo, acumular, miles } from '../util.js';
 
 const ETAPAS = [
   { a: 2027, b: 2028, t: 'Antes de comenzar', tc: 'Inicio' },
@@ -57,33 +57,32 @@ export function render(el, { D }) {
       : 'Seis etapas de 2027 a 2051. La etapa pecuaria depende de la decisión de 2036: si la regla no la aprueba, el plan sigue con las actividades de las etapas anteriores.'),
     resumenEtapas(D, p),
     p === 'C' ? h('ol', { class: 'pasos' },
-      h('li', {}, h('b', {}, '2027. Comienzo y decisión.'), h('span', {}, 'Régimen tributario, inventario del guadual y registro del rodeo inicial: dos vacas Cebú con sus crías en el lote anexado. En el primer semestre, relevamiento del lote: superficie aprovechable, agua, pastoreo, capacidad de carga y estado del alambrado perimetral. Cultivos, huerta, café, apicultura y núcleo de aves para la casa. Primeras obras del núcleo. A fines de 2027 la Orden aplica la regla de C con lo que se sabe en ese momento: sitio de granjas autorizado, permisos sanitarios, régimen tributario, presupuesto y valor.')),
-      h('li', {}, h('b', {}, '2028 a 2031. Plantación, agua y granjas.'), h('span', {}, (D.variante === 'a' ? '' : 'Rotación del maní con 2,75 ha de vegetación secundaria del bloque norte desde 2028. ') + 'Plantación de 17,5 ha de guadua, cacao con riego, albarrada y nuevos pozos. Sitio de granjas en dos etapas, 2028 y 2030. Primera cerda en abril de 2028 y venta de cerdos en pie desde 2029. Bebedero, reparación del alambrado perimetral existente y tranqueras del lote anexado en 2028, después del relevamiento. C transfiere desde 2031.')),
+      h('li', {}, h('b', {}, '2027. Comienzo y decisión.'), h('span', {}, 'Régimen tributario, inventario del guadual y registro del rodeo inicial: dos vacas Cebú con sus crías en el lote anexado. En el primer semestre, relevamiento del lote: superficie aprovechable, agua, pastoreo, capacidad de carga y estado del alambrado perimetral. Cultivos, huerta, café, apicultura y núcleo de aves para la casa. Recorrido con GPS del bloque norte y arroz en toda la hectárea del borde del bajo. Primeras obras del núcleo. A fines de 2027 la Orden aplica la regla de C con lo que se sabe en ese momento: sitio de granjas autorizado, permisos sanitarios, régimen tributario, presupuesto y valor.')),
+      h('li', {}, h('b', {}, '2028 a 2031. Plantación, agua y granjas.'), h('span', {}, 'Apertura de 6,0 ha del bloque norte en rotación de maní y maíz para las granjas desde 2028. Plantación de 17,5 ha de guadua, cacao con riego, albarrada y nuevos pozos. Sitio de granjas en dos etapas, 2028 y 2030. Primera cerda en abril de 2028 y venta de cerdos en pie desde 2029. Bebedero, reparación del alambrado perimetral existente y tranqueras del lote anexado en 2028, después del relevamiento. C transfiere desde 2031.')),
       h('li', {}, h('b', {}, '2032 a 2034. Cosecha y preservado.'), h('span', {}, 'Cosecha de prueba y acuerdo de compra antes de construir la planta de preservado. Cisterna de techos y reservorio. Primera siembra de pastura mejorada en enero y febrero de 2032, si la decisión de fines de 2031 la aprueba. Corral bovino en 2034 y potreros con cerca eléctrica a fines de 2034.')),
       h('li', {}, h('b', {}, '2035 a 2038. Camal, chorizo y pollos.'), h('span', {}, 'Faena porcina en camal desde 2035. Chorizo, pollos parrilleros, sala de despiece, planta de balanceado y local en Jipijapa desde 2036. Tilapia en el bajo. Segunda siembra de pastura y pastoreo rotativo en potreros desde 2035.')),
       h('li', {}, h('b', {}, '2039 a 2041. Segundo sitio de cerdos.'), h('span', {}, 'Obra del sitio en 2039 y corrales en 2040, junto a los galpones. Las madres pasan de unas 6 a unas 18 desde 2040.')),
       h('li', {}, h('b', {}, '2042 a 2051. Régimen.'), h('span', {}, 'Todas las actividades en marcha. Transferencias estables y reposición de equipos con el fondo propio.')))
     : h('ol', { class: 'pasos' },
-      h('li', {}, h('b', {}, '2027. Antes de comenzar.'), h('span', {}, 'Régimen tributario e inventario del guadual existente. Maíz, arroz, maní, plátano, huerta, café, apicultura y gallinero. Primeras obras del núcleo: bodega, molino, riego y vivero.')),
-      h('li', {}, h('b', {}, '2028 a 2031. Plantación y agua.'), h('span', {}, 'Validación comercial de la caña antes de ampliar la plantación. Plantación de 17,5 ha de guadua, cacao con riego, albarrada y nuevos pozos.' + (p === 'A' && D.variante !== 'a' ? ' Rotación del maní con 2,75 ha de vegetación secundaria del bloque norte desde 2028.' : ''))),
-      h('li', {}, h('b', {}, '2032 a 2035. Primera cosecha y preservado.'), h('span', {}, `Cosecha de prueba y acuerdo de compra antes de construir la planta. Planta de preservado por módulos entre 2032 y 2034. Reservorios y cisterna según la estrategia. ${p === 'A' ? 'A transfiere desde 2032.' : `${p} acumula caja para la etapa pecuaria.`}`)),
+      h('li', {}, h('b', {}, '2027. Antes de comenzar.'), h('span', {}, 'Régimen tributario e inventario del guadual existente. Recorrido con GPS del bloque norte. Maíz, arroz en toda la hectárea del borde del bajo, maní, plátano, huerta, café, apicultura y gallinero. Primeras obras del núcleo: bodega, molino, riego y vivero.')),
+      h('li', {}, h('b', {}, '2028 a 2031. Plantación y agua.'), h('span', {}, 'Validación comercial de la caña antes de ampliar la plantación. Plantación de 17,5 ha de guadua, cacao con riego, albarrada y nuevos pozos. Apertura de 6,0 ha del bloque norte en rotación de maní y descanso desde 2028. Parcela de prueba de café con manejo técnico en 2030.')),
+      h('li', {}, h('b', {}, '2032 a 2035. Primera cosecha y preservado.'), h('span', {}, `Cosecha de prueba y acuerdo de compra antes de construir la planta. Planta de preservado por módulos entre 2032 y 2034. Reservorios y cisterna según la estrategia. ${p === 'A' ? '2 ha de café con manejo técnico entre 2033 y 2035. A transfiere desde 2032.' : `1 ha de café con manejo técnico en 2032 y 2033. ${p} acumula caja para la etapa pecuaria.`}`)),
       h('li', {}, h('b', {}, '2036. Decisión de crecimiento.'), h('span', {}, 'Antes de julio, la Orden aplica la regla: sitio de granjas autorizado, permisos sanitarios, mercado, presupuesto y valor. Tilapia en el bajo.')),
       h('li', {}, h('b', {}, '2037 a 2041. Etapa pecuaria, si se aprueba.'), h('span', {}, 'Galpones de pollos, granja porcina, sala de faena y chacinados, molino de balanceado y locales de venta. Segundo sitio porcino en 2041.')),
       h('li', {}, h('b', {}, '2042 a 2051. Régimen.'), h('span', {}, 'Todas las actividades en marcha. Transferencias estables y reposición de equipos con el fondo propio.'))),
-    D.variante === 'a' ? nota('', h('b', {}, `Lo que agrega ${p} ampliada. `), `2027: recorrido con GPS del bloque norte y arroz en toda la hectárea del borde del bajo. 2028: apertura de 6,0 ha del bloque norte en rotación${p === 'C' ? ' de maní y maíz para las granjas' : ' de maní y descanso'}.${p === 'A' ? ' 2030: parcela de prueba de café con manejo técnico. 2033 a 2035: 2 ha de café con manejo técnico.' : p === 'B' ? ' 2030: parcela de prueba de café con manejo técnico. 2032 y 2033: 1 ha de café con manejo técnico.' : ''}`) : null));
+    null));
 
   // ---------------- validaciones: las propias de C se muestran solo con C en vista
   const VAL = D.validaciones.filter(v => (v.alcance !== 'C' || p === 'C') && (!v.familias || v.familias.includes(p))), nC = D.validaciones.length - D.validaciones.filter(v => v.alcance !== 'C').length;
   const etapas = [...new Set(VAL.map(v => v.etapa))];
   const listaV = h('div', { class: 'val-lista' });
   const pintarV = et => listaV.replaceChildren(...VAL.filter(v => et === 'todas' || v.etapa === et).map(v => h('details', { class: 'val', id: 'val-' + v.n },
-    h('summary', {}, h('span', { class: 'nro' }, String(v.n)), h('h4', {}, v.tema), h('span', { class: 'meta' }, `${v.alcance === 'general' ? 'General' : v.alcance === 'C' ? 'Solo C' : v.alcance === 'ampliadas' ? 'Solo ampliadas' : v.alcance === 'AC' ? 'A y C' : 'De etapa'}, ${v.anio}. ${v.etapa}`)),
+    h('summary', {}, h('span', { class: 'nro' }, String(v.n)), h('h4', {}, v.tema), h('span', { class: 'meta' }, `${v.alcance === 'general' ? 'General' : v.alcance === 'C' ? 'Solo C' : v.alcance === 'AB' ? 'A y B' : 'De etapa'}, ${v.anio}. ${v.etapa}`)),
     h('dl', {}, ...[['Qué', v.que], ['Por qué', v.porque], ['Cómo', v.como], ['Quién', v.quien], ['Cuándo', v.cuando], ['Inversión condicionada', v.inversion], ['Si el resultado es desfavorable', v.desfavorable]].flatMap(([t, d]) => [h('dt', {}, t), h('dd', {}, d)])))));
   pintarV('todas');
   el.append(bloque('validaciones', 'Validaciones antes de invertir',
     prosa('Cada validación dice qué hay que confirmar, por qué, cómo, quién, cuándo, qué inversión condiciona y qué pasa si el resultado es desfavorable. Las generales afectan a todo el plan. Las de etapa condicionan una inversión puntual.',
-      p === 'C' ? `Con C se suman ${nC} validaciones propias: cerdo en pie, genética porcina y cría bovina.` : `La estrategia C suma ${nC} validaciones propias. Se ven con C en vista.`,
-      D.variante === 'a' ? `La ampliada suma ${VAL.filter(v => v.alcance === 'ampliadas').length} validaciones propias: estado del bloque norte, comprador del maní, secado y pilado${p === 'C' ? '' : ' y parcela de prueba del café'}.` : null),
+      p === 'C' ? `Con C se suman ${nC} validaciones propias: cerdo en pie, genética porcina y cría bovina.` : `La estrategia C suma ${nC} validaciones propias. Se ven con C en vista. A y B suman la parcela de prueba del café con manejo técnico.`),
     margen(h('p', {}, h('b', {}, 'El agua no figura entre las validaciones: está comprobada. '), 'Lo pendiente es la ubicación de reservorios y albarrada.')),
     h('div', { class: 'filtro' }, h('span', { class: 'chico' }, 'Etapa'), seg([{ k: 'todas', t: 'Todas' }, ...etapas.map(e => ({ k: e, t: ETQ_ETAPA[e] || e }))], 'todas', pintarV, 'Filtrar las validaciones por etapa')),
     listaV));
@@ -118,7 +117,7 @@ export function render(el, { D }) {
       'Autoridad ambiental: permiso para el sitio de granjas y para el camino. Los dos atraviesan bosque.', 'Orden de San Elías: autorización institucional para intervenir el bosque en el sitio de granjas. Un permiso ambiental no la reemplaza.',
       'Servicio de Rentas Internas: inscripción de la actividad comercial con el régimen tributario confirmado.', 'Camal: acuerdo de faena porcina con tarifa cotizada.',
       ...(p === 'C' ? ['Camal: tasa de faena bovina para los animales del rodeo de C.'] : []),
-      ...(D.variante === 'a' || p !== 'B' ? ['Autoridad ambiental: consulta sobre la necesidad de autorización para rozar la vegetación secundaria del bloque norte, antes de abrirlo en 2028.'] : [])]),
+      'Autoridad ambiental: consulta sobre la necesidad de autorización para rozar la vegetación secundaria del bloque norte, antes de abrirlo en 2028.']),
     mas('Categorías y distancias de Agrocalidad', tabla([{ t: 'Categoría de granja porcina' }, { t: 'Tamaño' }], N.categorias_cerdos, { caption: 'Resolución 0287 de Agrocalidad' }),
       tabla([{ t: 'Caso' }, { t: 'Distancia' }, { t: 'Norma' }, { t: 'Estado' }], N.aplicacion, { caption: 'Aplicación de las distancias al predio' }),
       prosa('Con la escala de A, la granja porcina es traspatio comercial entre 2037 y 2040 y comercial desde 2041. Con B es comercial desde 2039. Con C tiene hasta 7 madres entre 2028 y 2039 y unas 18 desde 2040, con el segundo sitio. La categoría de C la confirma la consulta de factibilidad.')),
@@ -196,7 +195,7 @@ function gantt(D, p) {
   });
 }
 
-// ---------------- cronogramas de las configuraciones elegidas: hitos, inversiones por año y entrada en producción
+// ---------------- cronogramas de las estrategias elegidas: hitos, inversiones por año y entrada en producción
 function cronogramas(D) {
   const ADEF = cfgADEF(D);
   const I = k => cfgP(D, k).ind;
@@ -204,7 +203,7 @@ function cronogramas(D) {
     { n: 'Presupuesto autorizado', t: 'usd', v: (D, k) => cfgP(D, k).tope },
     { n: 'Efectivo externo necesario', t: 'usd', v: (D, k) => I(k).ext, dir: 'min' },
     { n: 'Último aporte de la Orden', t: 'num', v: (D, k) => I(k).mes_ultimo_aporte, fmt: v => mesTxt(v), dir: 'min', tipo: 'anio' },
-    { n: 'Decisión de crecimiento', t: 'num', v: (D, k) => k[0] === 'C' ? 2027 : 2036, fmt: v => v === 2027 ? 'fines de 2027' : 'antes de julio de 2036' },
+    { n: 'Decisión de crecimiento', t: 'num', v: (D, k) => k === 'C' ? 2027 : 2036, fmt: v => v === 2027 ? 'fines de 2027' : 'antes de julio de 2036' },
     { n: 'Primera transferencia', t: 'anio', v: (D, k) => I(k).prim, dir: 'min' },
     { n: 'Transferencias todos los años desde', t: 'anio', v: (D, k) => I(k).prims, dir: 'min' },
     { n: 'Maduración de las transferencias', t: 'anio', v: (D, k) => I(k).madur, dir: 'min' },
@@ -218,25 +217,25 @@ function cronogramas(D) {
   const figEl = h('div');
   const pintarF = () => figEl.replaceChildren(siguiendo(sel => { const M = MET.find(x => x.k === met), vals = sel.map(k => M.v(k)), max = Math.max(1, ...vals.flat());
     const pico = sel.map((k, i) => { const j = vals[i].indexOf(Math.max(...vals[i])); return [k, ANIOS[j], vals[i][j]]; });
-    const tit = met === 'aporte' ? ((lo, hi) => lo === hi ? `Los aportes de la Orden terminan en ${lo} en las configuraciones elegidas` : `Los aportes de la Orden terminan entre ${lo} y ${hi}`)(Math.min(...sel.map(k => I(k).ultimo_aporte)), Math.max(...sel.map(k => I(k).ultimo_aporte)))
+    const tit = met === 'aporte' ? ((lo, hi) => lo === hi ? `Los aportes de la Orden terminan en ${lo} en las estrategias elegidas` : `Los aportes de la Orden terminan entre ${lo} y ${hi}`)(Math.min(...sel.map(k => I(k).ultimo_aporte)), Math.max(...sel.map(k => I(k).ultimo_aporte)))
       : met === 'acum' ? `A 2051 la inversión acumulada va de ${usd(Math.min(...vals.map(v => v[24])))} a ${usd(Math.max(...vals.map(v => v[24])))}`
       : (() => { const o = pico.slice().sort((a, b) => b[2] - a[2]), top = o.filter(z => z[1] === o[0][1] && Math.abs(z[2] - o[0][2]) < Math.max(1000, .01 * o[0][2]));
-        return `Las inversiones se concentran en los primeros años y en las etapas de granjas; el año de mayor inversión es ${o[0][1]}, con ${top.map(z => nomCfg(z[0])).join(' y ')}`; })();
+        return `Las inversiones se concentran en los primeros años y en las etapas de granjas; el año de mayor inversión es ${o[0][1]}, con ${unir(top.map(z => z[0]))}`; })();
     const RH = 54;
-    return figura({ titulo: tit, bajada: `${M.n}, en dólares. Una fila por configuración, con la misma escala. Original: barras llenas; ampliada: barras claras con borde.`, fuente: 'Fuente: modelo del proyecto, caso central.',
-      leyenda: leyendaVar(sel), alto: w => sel.length * RH + 34,
-      datos: { cols: ['Año', ...sel.map(nomCfg)], filas: ANIOS.map((a, j) => [String(a), ...vals.map(v => v[j])]) } },
+    return figura({ titulo: tit, bajada: `${M.n}, en dólares. Una fila por estrategia, con la misma escala.`, fuente: 'Fuente: modelo del proyecto, caso central.',
+      leyenda: leyendaCfg(sel), alto: w => sel.length * RH + 34,
+      datos: { cols: ['Año', ...sel], filas: ANIOS.map((a, j) => [String(a), ...vals.map(v => v[j])]) } },
     ({ svg, w, tip }) => {
       const angosto = w < 640, lab = angosto ? 0 : 130, x = scaleLinear().domain([2027, 2052]).range([lab, w - 4]), bw = Math.max(2, (x(2028) - x(2027)) * .72);
       [2027, 2032, 2036, 2042, 2047, 2051].forEach(a => { svg.append(s('line', { x1: x(a), x2: x(a), y1: 0, y2: sel.length * RH, stroke: T.piedra2 })); if (!(angosto && (a === 2032 || a === 2047))) svg.append(s('text', { class: 'g-et', x: x(a) + 1, y: sel.length * RH + 18 }, String(a))); });
-      sel.forEach((k, i) => { const y0 = i * RH, base = y0 + RH - 8, hmax = angosto ? RH - 26 : RH - 14, c = COLP[k[0]];
-        svg.append(s('text', { x: 0, y: angosto ? y0 + 12 : base - 4, 'font-size': 13, 'font-weight': esAmp(k) ? 500 : 600, fill: T.tinta }, nomCfg(k)));
+      sel.forEach((k, i) => { const y0 = i * RH, base = y0 + RH - 8, hmax = angosto ? RH - 26 : RH - 14, c = COLP[k];
+        svg.append(s('text', { x: 0, y: angosto ? y0 + 12 : base - 4, 'font-size': 13, 'font-weight': 600, fill: T.tinta }, nomLargo(k)));
         svg.append(s('line', { x1: lab, x2: w - 4, y1: base, y2: base, stroke: T.tinta3 }));
         vals[i].forEach((v, j) => { if (v <= 0) return; const hh = Math.max(1, v / max * hmax);
-          svg.append(s('rect', { x: x(ANIOS[j]) + 1, y: base - hh, width: bw, height: hh, fill: esAmp(k) ? COLA[k[0]] : c, stroke: esAmp(k) ? c : 'none', 'stroke-width': esAmp(k) ? 1 : 0 })); });
+          svg.append(s('rect', { x: x(ANIOS[j]) + 1, y: base - hh, width: bw, height: hh, fill: c })); });
         const hit = s('rect', { class: 'g-hit', x: lab, y: y0, width: w - lab, height: RH });
         hit.addEventListener('mousemove', ev => { const r = svg.getBoundingClientRect(), j = Math.max(0, Math.min(24, Math.floor(x.invert(ev.clientX - r.left) - 2027)));
-          tip.mostrar(`<b>${nomCfg(k)}, ${ANIOS[j]}</b>${M.t}: ${usd(vals[i][j])}`, x(ANIOS[j]), base - 20); });
+          tip.mostrar(`<b>${k}, ${ANIOS[j]}</b>${M.t}: ${usd(vals[i][j])}`, x(ANIOS[j]), base - 20); });
         hit.addEventListener('mouseleave', () => tip.ocultar()); svg.append(hit); });
     }); }));
   pintarF();
@@ -249,11 +248,11 @@ function cronogramas(D) {
     const val = (a, k) => { const x = cfgP(D, k).actividades[a]; return x && x.nivel_reg > 1e-6 ? x.inicio : null; };
     const vis = acts.filter(a => !solo || new Set(sel.map(k => val(a, k))).size > 1).sort((a, b) => Math.min(...sel.map(k => val(a, k) ?? 9999)) - Math.min(...sel.map(k => val(b, k) ?? 9999)) || ADEF[a].n.localeCompare(ADEF[b].n));
     return [tablaCmp(D, sel, vis.map(a => ({ n: h('a', { href: ruta('actividad/' + a) }, ADEF[a].n), t: 'anio', v: (D, k) => val(a, k), fmt: v => { const pl = plena(a, v); return pl && pl !== v ? `${v}; plena en ${pl}` : String(v); } })),
-      { caption: `Año en que empieza cada actividad${solo ? ', solo las que cambian entre las configuraciones elegidas' : ''}`, primera: 'Actividad' }),
-      h('p', { class: 'chico' }, `${vis.length} de ${acts.length} actividades. «Plena» es el primer año en que la actividad alcanza su producción de régimen, según su curva biológica. Una raya indica que la actividad no forma parte de esa configuración.`)]; }));
+      { caption: `Año en que empieza cada actividad${solo ? ', solo las que cambian entre las estrategias elegidas' : ''}`, primera: 'Actividad' }),
+      h('p', { class: 'chico' }, `${vis.length} de ${acts.length} actividades. «Plena» es el primer año en que la actividad alcanza su producción de régimen, según su curva biológica. Una raya indica que la actividad no forma parte de esa estrategia.`)]; }));
   pintarT();
-  return bloque('cronogramas', 'Cronogramas de las configuraciones elegidas',
-    prosa('Hitos, inversiones por año, aportes de la Orden y entrada en producción de cada actividad, para comparar el ritmo de las configuraciones. Más abajo, las etapas, las validaciones y el calendario detallado corresponden a la configuración en exploración.'),
+  return bloque('cronogramas', 'Cronogramas de las tres estrategias',
+    prosa('Hitos, inversiones por año, aportes de la Orden y entrada en producción de cada actividad, para comparar el ritmo de las estrategias. Más abajo, las etapas, las validaciones y el calendario detallado corresponden a la estrategia en exploración.'),
     selectorCmp({ pegado: true }),
     siguiendo(sel => tablaCmp(D, sel, HITOS, { caption: 'Hitos y necesidades de capital, caso central', primera: 'Hito' })),
     h('div', { class: 'controles' }, h('label', {}, 'Serie'), seg(MET.map(x => ({ k: x.k, t: x.t })), met, k => { met = k; pintarF(); }, 'Serie del cronograma')),

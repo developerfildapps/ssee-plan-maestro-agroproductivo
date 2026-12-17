@@ -1,8 +1,7 @@
-import { dato, h, s, fmt, usd, pct, state, ruta, PROPS, COLP, COLA, elegir, elegirVariante, acumular, ANIOS, cifra, cifras, prosa, ep, epc, esAmp, nomCfg, CONFIGS } from '../util.js';
+import { dato, h, s, fmt, usd, pct, state, ruta, PROPS, COLP, elegir, acumular, ANIOS, cifra, cifras, prosa, ep, nomCfg } from '../util.js';
 import { cfgP, cfgU, cfgR, siguiendo, panelesTiempo, nombreSel, unir } from '../comparar.js';
 import { serieTiempo, T } from '../graf.js';
 import { nombreP, FUENTE } from './comun.js';
-import { avisoAmpliadas } from './ampliadas.js';
 
 // mapa de la portada: lindero, curvas de nivel del levantamiento de 2025 y bosque del bloque sur, dibujados con los datos del predio
 export async function mapaCurvas(cont, { rotulos = true } = {}) {
@@ -25,12 +24,12 @@ export async function mapaCurvas(cont, { rotulos = true } = {}) {
   cont.prepend(svg);
 }
 
-// barra de capital: lo aportado, relleno; lo autorizado sin comprometer, contorno. Sirve para las seis configuraciones.
+// barra de capital: lo aportado, relleno; lo autorizado sin comprometer, contorno
 export function barraCapital(D, p, max = 200000, { ancho = 260, alto = 26 } = {}) {
-  const P = p.length > 1 ? cfgP(D, p) : D.props[p], I = P.ind, x = v => v / max * (ancho - 2), c = COLP[p[0]], amp = p.length > 1;
-  return s('svg', { width: ancho, height: alto, viewBox: `0 0 ${ancho} ${alto}`, role: 'img', 'aria-label': `${amp ? nomCfg(p) : 'Estrategia ' + p}: aporta ${usd(I.ext)} de un presupuesto de ${usd(P.tope)}` },
+  const P = D.props[p], I = P.ind, x = v => v / max * (ancho - 2), c = COLP[p];
+  return s('svg', { width: ancho, height: alto, viewBox: `0 0 ${ancho} ${alto}`, role: 'img', 'aria-label': `Estrategia ${p}: aporta ${usd(I.ext)} de un presupuesto de ${usd(P.tope)}` },
     s('rect', { x: 1, y: 6, width: x(P.tope), height: 14, fill: 'none', stroke: c, 'stroke-width': 1.5 }),
-    s('rect', { x: 1, y: 6, width: x(I.ext), height: 14, fill: amp ? COLA[p[0]] : c, stroke: amp ? c : 'none', 'stroke-width': amp ? 1.5 : 0, 'stroke-dasharray': amp ? '4 2' : null }));
+    s('rect', { x: 1, y: 6, width: x(I.ext), height: 14, fill: c }));
 }
 
 export function render(el, { D }) {
@@ -40,30 +39,28 @@ export function render(el, { D }) {
     h('div', { class: 'texto' }, h('p', { class: 'rotulo' }, 'Orden de San Elías. Jipijapa, Manabí, Ecuador'),
       h('h1', {}, 'Un plan para que el seminario produzca, dé trabajo y se sostenga'),
       h('p', { class: 'lede' }, `El Seminario de Pedro Pablo Gómez tiene ${fmt(D.territorio.total_ha, 2)} ha. Este plan ordena qué producir, con qué capital, en qué orden y con qué condiciones, para cubrir con producción propia una parte creciente del gasto de la comunidad.`),
-      h('div', { style: 'display:flex;gap:12px;flex-wrap:wrap' }, h('a', { class: 'btn', href: ruta('comparador') }, 'Comparar las seis configuraciones'), h('a', { class: 'btn sec', href: ruta('estrategias') }, 'Las tres estrategias'), h('a', { class: 'btn sec', href: ruta('presentacion') }, 'Presentación ejecutiva'))),
+      h('div', { style: 'display:flex;gap:12px;flex-wrap:wrap' }, h('a', { class: 'btn', href: ruta('comparador') }, 'Comparar las tres estrategias'), h('a', { class: 'btn sec', href: ruta('estrategias') }, 'Las tres estrategias'), h('a', { class: 'btn sec', href: ruta('presentacion') }, 'Presentación ejecutiva'))),
     lado));
   el.before(portada); mapaCurvas(lado).catch(() => {});
 
-  // la decisión: las seis configuraciones, agrupadas por estrategia, con el capital y lo que devuelve cada una
+  // la decisión: las tres estrategias con el capital y lo que devuelve cada una
   const U = k => cfgU(D, k);
-  const fila = k => { const P = cfgP(D, k), x = P.ind, amp = esAmp(k), q = k[0], enVista = q === p && (amp ? D.variante === 'a' : D.variante !== 'a');
-    return h('div', { class: 'dec-f' + (amp ? ' amp' : ' orig') + (enVista ? ' on' : ''), role: 'row', style: `--fam:${COLP[q]}` },
-      h('div', { class: 'dec-n', role: 'rowheader' }, epc(k), h('div', {}, h('b', {}, amp ? `${q} ampliada` : `${q}, ${P.nombre.toLowerCase()}`),
-        h('span', {}, amp ? `+${fmt(U(k).usada - U(q).usada, 2)} ha en uso sobre la original` : `Presupuesto de ${usd(P.tope)}`))),
-      h('div', { class: 'dec-barra', role: 'cell' }, barraCapital(D, k), h('div', { class: 'chico' }, `Aporta ${usd(x.ext)}. Quedan ${usd(x.sin_comprometer)} sin comprometer.`)),
+  const fila = q => { const P = pr[q], x = P.ind;
+    return h('div', { class: 'dec-f' + (q === p ? ' on' : ''), role: 'row', style: `--fam:${COLP[q]}` },
+      h('div', { class: 'dec-n', role: 'rowheader' }, ep(q), h('div', {}, h('b', {}, `${q}, ${P.nombre.toLowerCase()}`), h('span', {}, `Presupuesto de ${usd(P.tope)}`))),
+      h('div', { class: 'dec-barra', role: 'cell' }, barraCapital(D, q), h('div', { class: 'chico' }, `Aporta ${usd(x.ext)}. Quedan ${usd(x.sin_comprometer)} sin comprometer.`)),
       h('div', { class: 'dec-v', role: 'cell' }, usd(x.treg), h('small', {}, 'por año en régimen')),
       h('div', { class: 'dec-v', role: 'cell' }, pct(x.cobT), h('small', {}, 'del gasto en régimen')),
       h('div', { class: 'dec-v', role: 'cell' }, String(x.prim), h('small', {}, 'primera transferencia')),
       h('div', { class: 'dec-v', role: 'cell' }, fmt(x.emp, 1), h('small', {}, 'puestos contratados')),
-      h('div', { class: 'dec-v', role: 'cell' }, fmt(U(k).usada, 2) + ' ha', h('small', {}, 'en uso'))); };
-  const masHa = PROPS.map(q => U(q + 'a').usada - U(q).usada);
+      h('div', { class: 'dec-v', role: 'cell' }, fmt(U(q).usada, 2) + ' ha', h('small', {}, 'en uso'))); };
   el.append(h('section', { class: 'sec', 'aria-labelledby': 'dec-t', style: 'margin-top:var(--e8)' },
-    h('h2', { id: 'dec-t' }, 'Seis configuraciones según el capital que la Orden autorice'),
-    prosa(`Tres estrategias usan el mismo predio y el mismo método. Cambian las granjas, el capital que piden y lo que devuelven. Cada una tiene una versión original y una ampliada que pone en uso entre ${fmt(Math.min(...masHa), 2)} y ${fmt(Math.max(...masHa), 2)} ha más del predio, con el mismo método y los mismos escenarios. C cría además ganado vacuno en un lote anexado de 11 ha, fuera del predio relevado.`),
-    h('div', { class: 'decision seis', role: 'table', 'aria-label': 'Capital y resultados de las seis configuraciones' },
-      h('div', { class: 'dec-f cab', role: 'row' }, h('div', { role: 'columnheader' }, 'Configuración'), h('div', { role: 'columnheader' }, 'Capital: aportado sobre autorizado'), h('div', { role: 'columnheader' }, 'Transferencia'), h('div', { role: 'columnheader' }, 'Cobertura'), h('div', { role: 'columnheader' }, 'Desde'), h('div', { role: 'columnheader' }, 'Empleo'), h('div', { role: 'columnheader' }, 'Tierra')),
-      CONFIGS.map(fila)),
-    h('p', { class: 'chico', style: 'margin-top:var(--e3)' }, `Régimen: promedio de 2042 a 2051. Original: barra llena; ampliada: barra clara con borde punteado. Con un presupuesto de USD 200.000, la explotación de A cumple todos los criterios evaluados en ${D.base.escenarios.resumen.A200.cumplen_todos} de los ${D.escenarios.lista.length} escenarios adversos. `, h('a', { href: ruta('riesgos') }, 'Ver los escenarios')),
+    h('h2', { id: 'dec-t' }, 'Tres estrategias según el capital que la Orden autorice'),
+    prosa('Las tres usan el mismo predio y el mismo método. Cambian las granjas, el capital que piden y lo que devuelven. Las tres ponen en uso 6,0 ha del bloque norte en rotación anual, todo el borde del bajo con arroz y la guadua del bajo, las laderas fuertes y las riberas. C cría además ganado vacuno en un lote anexado de 11 ha, fuera del predio relevado.'),
+    h('div', { class: 'decision tres', role: 'table', 'aria-label': 'Capital y resultados de las tres estrategias' },
+      h('div', { class: 'dec-f cab', role: 'row' }, h('div', { role: 'columnheader' }, 'Estrategia'), h('div', { role: 'columnheader' }, 'Capital: aportado sobre autorizado'), h('div', { role: 'columnheader' }, 'Transferencia'), h('div', { role: 'columnheader' }, 'Cobertura'), h('div', { role: 'columnheader' }, 'Desde'), h('div', { role: 'columnheader' }, 'Empleo'), h('div', { role: 'columnheader' }, 'Tierra')),
+      PROPS.map(fila)),
+    h('p', { class: 'chico', style: 'margin-top:var(--e3)' }, `Régimen: promedio de 2042 a 2051. Con un presupuesto de USD 200.000, la explotación de A cumple todos los criterios evaluados en ${D.escenarios.resumen.A200.cumplen_todos} de los ${D.escenarios.lista.length} escenarios adversos. `, h('a', { href: ruta('riesgos') }, 'Ver los escenarios')),
     h('div', { style: 'display:flex;gap:12px;flex-wrap:wrap;margin-top:var(--e4)' }, h('a', { class: 'btn', href: ruta('comparador') }, 'Abrir el comparador'),
       ...PROPS.map(q => h('button', { class: 'btn sec', type: 'button', onclick: () => elegir(q) }, q === p ? `Explorando ${q}` : `Explorar ${q}`)))));
 
@@ -73,8 +70,7 @@ export function render(el, { D }) {
   // qué obtiene la Orden
   const pos = k => { const P = cfgP(D, k), t = acumular(P.anual.transferencia), a = acumular(P.anual.aporte_externo); return t.map((v, j) => v - a[j]); };
   const cruce = k => { const v = pos(k); const j = v.findIndex((x, i) => x > 0 && v.slice(i).every(y => y > 0)); return j >= 0 ? ANIOS[j] : null; };
-  const kv = D.variante === 'a' ? p + 'a' : p;
-  el.append(h('section', { class: 'sec', 'aria-labelledby': 'res-t' }, h('h2', { id: 'res-t' }, `Qué obtiene la Orden con ${nomCfg(kv)}`),
+  el.append(h('section', { class: 'sec', 'aria-labelledby': 'res-t' }, h('h2', { id: 'res-t' }, `Qué obtiene la Orden con ${p}, ${pr[p].nombre.toLowerCase()}`),
     h('div', { class: 'cifras tres' }, cifra(usd(I.treg), 'transferencia anual en régimen', 'Dinero que la explotación entrega cada año, promedio de 2042 a 2051.'),
       cifra(usd(I.evit), 'alimentos propios por año', 'Lo que el seminario deja de comprar.'),
       cifra(pct(I.cobT), 'del gasto cubierto en régimen', 'Transferencia más alimentos propios.'),
@@ -83,9 +79,9 @@ export function render(el, { D }) {
       cifra(fmt(I.emp, 1), 'puestos contratados', 'Además de las siete personas de la Orden.')),
     siguiendo(sel => { const cs = sel.map(k => [k, cruce(k)]).filter(([, a]) => a), lo = Math.min(...cs.map(x => x[1])), hi = Math.max(...cs.map(x => x[1]));
       return [panelesTiempo(D, sel, { titulo: cs.length ? `Lo recibido por la Orden supera a lo aportado desde ${lo} con ${unir(cs.filter(x => x[1] === lo).map(x => nomCfg(x[0])))}${hi > lo ? (u => `; ${u.length > 1 ? 'las últimas en llegar son' : 'la última en llegar es'} ${unir(u)}, en ${hi}`)(cs.filter(x => x[1] === hi).map(x => nomCfg(x[0]))) : ''}` : 'Lo que recibe la Orden frente a lo que aporta',
-        bajada: 'Transferencias acumuladas menos aportes acumulados, en dólares sin descontar. Debajo de cero, la Orden puso más de lo que recibió. No incluye los alimentos propios. Cada panel es una familia, con la misma escala.',
+        bajada: 'Transferencias acumuladas menos aportes acumulados, en dólares sin descontar. Debajo de cero, la Orden puso más de lo que recibió. No incluye los alimentos propios.',
         valores: k => pos(k) }),
-        h('p', { class: 'chico' }, `Configuraciones en el gráfico: ${nombreSel(sel).toLowerCase()}. `, h('a', { href: ruta('comparador') }, 'Cambiarlas en el comparador'), '.')]; }),
+        h('p', { class: 'chico' }, `En el gráfico: ${nombreSel(sel)}. `, h('a', { href: ruta('comparador') }, 'Cambiar la selección en el comparador'), '.')]; }),
     h('p', {}, h('a', { href: ruta('economia') }, 'Cómo se llega a estas cifras'), '. ', h('a', { href: ruta('riesgos') }, 'Qué pasa si algo sale peor'), '.')));
 
   // qué tiene que decidir la Orden
@@ -102,14 +98,14 @@ export function render(el, { D }) {
     h('div', { class: 'cols2' },
       h('div', {}, prosa(`La comunidad gasta hoy ${usd(M.gasto_actual)} por año. Con ocho seminaristas que ingresan cada año y nueve años de formación, el gasto llega a un promedio de ${usd(M.gasto_regimen)} por año entre 2042 y 2051.`,
         `El bloque norte reúne el seminario, la obra de Lepanto, el núcleo con la bomba y los tanques, la tierra abierta y un bajo que se anega con lluvias fuertes. El bloque sur está cubierto de bosque en ${fmt(48.83, 2)} ha y se conserva.`,
-        'La tierra abierta es poca. Por eso la guadua ocupa laderas, riberas y el bajo, y los cultivos anuales quedan en el plano y la ladera abierta. En A y C el maní alterna cada año con 2,75 ha de vegetación secundaria del bloque norte. Todo lo que se vende es producción propia.'),
+        'La tierra abierta es poca. Por eso la guadua ocupa laderas, riberas y el bajo, y los cultivos anuales quedan en el plano, la ladera abierta y 6,0 ha de vegetación secundaria del bloque norte, en rotación anual. Todo lo que se vende es producción propia.'),
         h('p', {}, h('a', { class: 'btn sec', href: ruta('predio') }, 'Abrir el mapa del predio'))),
       h('figure', { style: 'margin:0' }, h('img', { src: 'data/img/color_real_20261107.png', alt: 'Imagen satelital en color real del predio, 7 de noviembre de 2026', style: 'width:100%;max-height:520px;object-fit:contain;background:#E4E7E2' }),
         h('figcaption', { class: 'chico', style: 'margin-top:8px' }, 'Imagen satelital en color real del 7 de noviembre de 2026, Sentinel-2.')))));
 
   el.append(h('section', { class: 'sec', 'aria-labelledby': 'ruta-t' }, h('h2', { id: 'ruta-t' }, 'Por dónde empezar'),
     h('div', { class: 'rutas cinco' },
-      ruta4('Comparar', 'Las seis configuraciones lado a lado: capital, transferencias, cobertura, tierra y riesgos.', 'comparador'),
+      ruta4('Comparar', 'Las tres estrategias lado a lado: capital, transferencias, cobertura, tierra y riesgos.', 'comparador'),
       ruta4('Autoridades de la Orden', 'Las tres estrategias, el efecto de más capital y las decisiones pendientes.', 'estrategias'),
       ruta4('Lectura económica', 'Facturación, excedente, inversión, aportes, transferencias, VAN y TIR.', 'economia'),
       ruta4('Lectura técnica', 'El predio, el sistema productivo, el agua y la guadua.', 'produccion'),

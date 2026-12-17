@@ -14,14 +14,14 @@ export function estadoAct(D, a, p) {
 }
 
 // actividades que necesita cada obra, tal como las usa el motor de cálculo del modelo
-export const REQUIERE = { BOD: ['ARR', 'CEC', 'POC', 'CEK', 'GAP'], MOL: ['POL', 'CER', 'GAP'], BEN: ['CAF'], EXT: ['MIE'], VIV: ['CAF', 'FRU', 'CAC'], RIE: ['HUE', 'CAC'],
+export const REQUIERE = { BOD: ['ARR', 'CEC', 'POC', 'CEK', 'GAP'], MOL: ['POL', 'CER', 'GAP'], BEN: ['CAF', 'CFT'], EXT: ['MIE'], VIV: ['CAF', 'CFT', 'FRU', 'CAC'], RIE: ['HUE', 'CAC'],
   MOL2: ['CEC', 'POC', 'CEK', 'CRP'], SALA: ['CHP'], TOS: ['MAN'], PRES: ['PRE'], SIT: ['CEC', 'POC'], CAM: ['CEC', 'POC'], SALm: ['POC'], PIL: ['POC', 'CEC', 'CEK', 'CHP', 'CRP'], SIT2: ['CEK', 'CRP'],
   SITc1: ['CRP', 'POC'], SITc2: ['CRP', 'POC'], INCc: ['NDP'], BOVcer: ['BOV'], BOVagu: ['BOV'], BOVtra: ['BOV'], BOVcor: ['BOV'], BOVdiv: ['BOV'], BOVpas2032: ['BOV'], BOVpas2035: ['BOV'], BOVfrz: ['BOV'] };
 export const OBRAS_AGUA = ['ALB', 'POZO2', 'POZO3', 'TEC', 'RES1', 'RES2'];
 export const LOCALES = ['LOC_JIP', 'LOC_PAJ'];
 
-export const CORTO = { GUR: 'Guadua en riberas', GUL: 'Guadua en laderas fuertes', GUB: 'Guadua en el bajo', PRE: 'Preservado y secado de caña', MZP: 'Maíz en plano', MZB: 'Maíz en el borde del bajo',
-  ARR: 'Arroz de invierno', MNI: 'Maní de invierno', RCO: 'Cobertura en rotación con el maní', RMZ: 'Maíz en rotación con el maní', LEG: 'Fréjol o maní intercalado', MAN: 'Procesado de maní', FRU: 'Frutales', HUE: 'Huerta con riego', PLA: 'Plátano y yuca',
+export const CORTO = { GUR: 'Guadua en riberas', GUL: 'Guadua en laderas fuertes', GUB: 'Guadua en el bajo', PRE: 'Preservado y secado de caña', MZP: 'Maíz en plano', MZS: 'Maíz del bloque norte', MNS: 'Maní del bloque norte', DES: 'Descanso con abono verde', CFT: 'Café con manejo técnico',
+  ARR: 'Arroz de invierno', MNI: 'Maní de invierno', LEG: 'Fréjol o maní intercalado', MAN: 'Procesado de maní', FRU: 'Frutales', HUE: 'Huerta con riego', PLA: 'Plátano y yuca',
   CAF: 'Café bajo sombra', CAC: 'Cacao con riego', MIE: 'Apicultura', TIL: 'Tilapia en estanques', GAP: 'Gallinas ponedoras', POC: 'Pollos parrilleros', POL: 'Pollos en el núcleo',
   CEC: 'Cerdos de ciclo completo', CEK: 'Cerdos en el segundo sitio', CER: 'Cerdos de engorde', CHP: 'Chorizo parrillero',
   CRP: 'Cerdos con reproducción propia', NDP: 'Aves de doble propósito', BOV: 'Cría bovina' };
@@ -46,9 +46,9 @@ export const GRUPOS_PROD = { hortalizas: { n: 'Hortalizas', keys: HUERTA, u: 'kg
 
 export const CADENAS = [
   { id: 'guadua', n: 'Guadua y construcción', acts: ['GUR', 'GUL', 'GUB', 'PRE'], barras: [{ t: 'Cañas', u: 'cañas', keys: ['cana_total'] }] },
-  { id: 'granos', n: 'Granos y maní', acts: ['MZP', 'MZB', 'ARR', 'MNI', 'RCO', 'RMZ', 'LEG', 'MAN'], barras: [{ t: 'Arroz y legumbres', u: 'kg', keys: ['arroz', 'legum'] }, { t: 'Maní', u: 'lb', keys: ['mani', 'manic'] }, { t: 'Maíz propio', u: 'kg', keys: ['maiz'] }] },
+  { id: 'granos', n: 'Granos y maní', acts: ['MZP', 'ARR', 'MNI', 'MNS', 'MZS', 'DES', 'LEG', 'MAN'], barras: [{ t: 'Arroz y legumbres', u: 'kg', keys: ['arroz', 'legum'] }, { t: 'Maní', u: 'lb', keys: ['mani', 'manic'] }, { t: 'Maíz propio', u: 'kg', keys: ['maiz'] }] },
   { id: 'huerta', n: 'Frutales, huerta y plátano', acts: ['FRU', 'HUE', 'PLA'], barras: [{ t: 'Frutas, hortalizas, plátano y yuca', u: 'kg', keys: [...FRUTAS, ...HUERTA, 'plat'] }] },
-  { id: 'cafe', n: 'Café y cacao', acts: ['CAF', 'CAC'], barras: [{ t: 'Café oro', u: 'kg', keys: ['cafe'] }, { t: 'Cacao seco', u: 'quintales', keys: ['cacao'] }] },
+  { id: 'cafe', n: 'Café y cacao', acts: ['CAF', 'CFT', 'CAC'], barras: [{ t: 'Café oro', u: 'kg', keys: ['cafe'] }, { t: 'Cacao seco', u: 'quintales', keys: ['cacao'] }] },
   { id: 'miel', n: 'Apicultura', acts: ['MIE'], barras: [{ t: 'Miel', u: 'kg', keys: ['miel'] }] },
   { id: 'tilapia', n: 'Acuicultura', acts: ['TIL'], barras: [{ t: 'Tilapia', u: 'kg', keys: ['tilapia'] }] },
   { id: 'aves', n: 'Avícola', acts: ['GAP', 'NDP', 'POC', 'POL'], barras: [{ t: 'Pollo en canal', u: 'kg', keys: ['pollo'] }, { t: 'Huevos', u: 'cubetas', keys: ['huevo'] }] },

@@ -1,4 +1,4 @@
-"""Recorre la plataforma compilada en un navegador: todas las rutas, cuatro tamaños de pantalla, las tres estrategias y sus dos variantes.
+"""Recorre la plataforma compilada en un navegador: todas las rutas, cuatro tamaños de pantalla y las tres estrategias.
 Controla errores de consola, desbordes horizontales, enlaces internos, descargas, accesibilidad con axe-core y tareas de lectura.
 Uso: python3 tests/navegador/recorrer.py [url base] [carpeta de capturas]. Por defecto http://localhost:4173/ y /tmp/capturas.
 Las tareas de lectura son pruebas automatizadas de navegación: no reemplazan un estudio con usuarios."""
@@ -10,8 +10,7 @@ os.makedirs(CAP, exist_ok=True)
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 AXE = open(os.path.join(RAIZ, 'node_modules', 'axe-core', 'axe.min.js')).read()
 D = json.load(open(os.path.join(RAIZ, 'public', 'data', 'proyecto.json')))
-AM = json.load(open(os.path.join(RAIZ, 'public', 'data', 'ampliadas.json')))
-RUTAS = ['', 'comparador', 'proyecto', 'predio', 'produccion', 'actividad/GUR', 'actividad/POC', 'actividad/CRP', 'actividad/BOV', 'actividad/MNS', 'actividad/CFT', 'actividad/RCO', 'actividad/RMZ', 'guadua', 'estrategias', 'economia', 'riesgos', 'implementacion', 'verificar', 'presentacion']
+RUTAS = ['', 'comparador', 'proyecto', 'predio', 'produccion', 'actividad/GUR', 'actividad/POC', 'actividad/CRP', 'actividad/BOV', 'actividad/MNS', 'actividad/CFT', 'actividad/MNS', 'actividad/MZS', 'guadua', 'estrategias', 'economia', 'riesgos', 'implementacion', 'verificar', 'presentacion']
 VISTAS = {'escritorio': (1440, 900), 'notebook': (1280, 760), 'tableta': (820, 1180), 'celular': (390, 844)}
 IGNORAR = ('ERR_TUNNEL', 'arcgisonline', 'tile.openstreetmap', 'Failed to load resource')
 # tareas: (pregunta, estrategia, pasos de navegación por texto de enlace o botón, texto que debe verse)
@@ -29,25 +28,25 @@ TAREAS = [
     ('¿Desde qué año transfiere dinero la estrategia C?', 'C', [], '2031'),
     ('¿Qué parte de la carne vacuna de la casa produce C?', 'C', ['Estrategias'], '50,8 %'),
     ('¿Qué superficie tiene el lote anexado?', 'C', ['El predio'], 'Lote anexado de 11 ha'),
-    ('¿Cuántas hectáreas más usa la ampliada de A?', 'A', ['Estrategias'], '+5,25 ha'),
-    ('¿Cuánto efectivo externo pide la ampliada de B?', 'B', ['Estrategias'], 'USD ' + format(round(AM['props']['B']['ind']['ext']), ',').replace(',', '.')),
-    ('¿Qué hay que validar antes de abrir el bloque norte?', 'A', ['Implementación'], 'Estado y límites del bloque norte', 'ampliada'),
-    ('¿Con qué precio del maní la ampliada de B queda por debajo de la original?', 'B', ['Riesgos'], 'Maní a USD 0,50 por libra'),
-    ('¿Cuántos jornales contratados pide la ampliada de C?', 'C', ['Economía'], 'Jornales contratados por día de trabajo')]
+    ('¿Cuántas hectáreas usa A?', 'A', ['El predio'], '37,71 ha'),
+    ('¿Qué se valida antes de plantar el café técnico?', 'B', ['Implementación'], 'Parcela de prueba de café con manejo técnico'),
+    ('¿Qué hay que validar antes de abrir el bloque norte?', 'A', ['Implementación'], 'Estado y límites del bloque norte'),
+    ('¿Qué pasa con el maní a USD 0,50 por libra?', 'B', ['Riesgos'], 'Maní a USD 0,50 por libra'),
+    ('¿Cuántos jornales contratados pide C?', 'C', ['Economía'], 'Jornales contratados por día de trabajo')]
 # preguntas de quien llega por primera vez, respondidas desde el Comparador sin tocar los selectores superiores
 fmt = lambda v: 'USD ' + format(round(v), ',').replace(',', '.')
-EXT = {k: (AM if k.endswith('a') else D)['props'][k[0]]['ind']['ext'] for k in ('A', 'Aa', 'B', 'Ba', 'C', 'Ca')}
+EXT = {k: D['props'][k]['ind']['ext'] for k in 'ABC'}
 TAREAS_CMP = [
-    ('¿Cuál de las seis necesita menos efectivo?', ['Comparador'], fmt(min(EXT.values()))),
+    ('¿Cuál de las tres necesita menos efectivo?', ['Comparador'], fmt(min(EXT.values()))),
     ('¿Cuál utiliza más hectáreas?', ['Comparador'], 'Usa más hectáreas'),
     ('¿Cuál genera mayores transferencias al seminario?', ['Comparador'], 'Transfiere más al seminario por año'),
     ('¿Cuál cubre más gastos?', ['Comparador'], 'Cubre más gasto en régimen'),
     ('¿Cuál comienza a transferir antes?', ['Comparador'], 'Empieza a transferir antes'),
-    ('¿Qué gano al elegir una ampliada?', ['Comparador'], 'Qué gana y qué arriesga cada ampliada'),
-    ('¿Qué riesgos adicionales asumo?', ['Comparador'], 'Validaciones propias'),
-    ('¿Qué actividades productivas cambian?', ['Comparador'], 'Qué actividades productivas cambian'),
-    ('¿Cómo evoluciona cada configuración en 25 años?', ['Comparador'], 'Cómo evoluciona cada configuración de 2027 a 2051'),
-    ('¿En cuántos escenarios adversos cumple cada una?', ['Riesgos'], 'Las configuraciones frente a los mismos 23 escenarios')]
+    ('¿Qué distingue a cada estrategia?', ['Comparador'], 'Qué distingue a cada estrategia'),
+    ('¿Qué produce cada una?', ['Comparador'], 'Qué produce cada estrategia'),
+    ('¿Qué obtiene la Orden con más capital?', ['Estrategias'], 'Rentabilidad incremental, en dinero'),
+    ('¿Cómo evoluciona cada estrategia en 25 años?', ['Comparador'], 'Cómo evoluciona cada estrategia de 2027 a 2051'),
+    ('¿En cuántos escenarios adversos cumple cada una?', ['Riesgos'], 'Las tres estrategias frente a los mismos 23 escenarios')]
 
 async def main():
     res = dict(rutas={}, axe={}, enlaces=[], descargas=[], tareas=[])
@@ -57,23 +56,21 @@ async def main():
             ctx = await b.new_context(viewport={'width': w, 'height': hh}); pg = await ctx.new_page(); errs = []
             pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and not any(i in m.text for i in IGNORAR) else None)
             pg.on('pageerror', lambda e: errs.append(str(e)))
-            for var in ('', 'ampliada'):
+            for var in ('',):
               for p in 'ABC':
                 for r in RUTAS:
                     if p != 'A' and r in ('verificar', 'presentacion', 'proyecto'): continue
-                    if var and vn in ('notebook', 'tableta') and p != 'A': continue
-                    errs.clear(); await pg.goto(f'{BASE}#/{r}?p={p}' + (f'&var={var}' if var else '')); await pg.wait_for_timeout(1200)
+                    errs.clear(); await pg.goto(f'{BASE}#/{r}?p={p}'); await pg.wait_for_timeout(1200)
                     ancho = await pg.evaluate('document.documentElement.scrollWidth')
                     sel = await pg.evaluate("document.querySelector('#selprop [aria-checked=true]')?.dataset.p")
-                    sv = await pg.evaluate("document.querySelector('#selvar [aria-checked=true]')?.dataset.v")
                     h1 = await pg.evaluate("document.querySelectorAll('h1').length")
-                    nom = f"{vn}_{p}{'_ampliada' if var else ''}_{r.replace('/', '-') or 'inicio'}"
+                    nom = f"{vn}_{p}_{r.replace('/', '-') or 'inicio'}"
                     if p == 'A' or r == 'estrategias': await pg.screenshot(path=f'{CAP}/{nom}.png', full_page=vn != 'escritorio')
-                    res['rutas'][nom] = dict(errores=list(errs), desborde=ancho > w + 1, estrategia_visible=sel == p and sv == ('a' if var else 'o'), h1=h1)
+                    res['rutas'][nom] = dict(errores=list(errs), desborde=ancho > w + 1, estrategia_visible=sel == p or r == 'comparador', h1=h1)
                     if vn == 'escritorio' and p == 'A':
                         await pg.add_script_tag(content=AXE)
                         ax = await pg.evaluate("axe.run(document, {runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']}}).then(r => r.violations.map(v => ({id: v.id, impacto: v.impact, nodos: v.nodes.length, ejemplo: v.nodes[0].target.join(' ')})))")
-                        res['axe'][(r or 'inicio') + (' ampliada' if var else '')] = ax
+                        res['axe'][r or 'inicio'] = ax
                         if r in ('', 'estrategias', 'economia', 'verificar', 'produccion'):
                             hrefs = await pg.evaluate("[...document.querySelectorAll('main a[href^=\"#/\"]')].map(a => a.getAttribute('href'))")
                             res['enlaces'] += [x for x in hrefs if x not in res['enlaces']]
@@ -96,7 +93,7 @@ async def main():
             res['descargas'].append((d['archivo'], c))
         # tareas de lectura
         for preg, p, pasos, meta, *var in TAREAS:
-            await pg.goto(f'{BASE}#/?p={p}' + (f'&var={var[0]}' if var else '&var=original')); await pg.wait_for_timeout(800); clics = 0
+            await pg.goto(f'{BASE}#/?p={p}'); await pg.wait_for_timeout(800); clics = 0
             for t in pasos:
                 loc = pg.get_by_role('link', name=t, exact=True)
                 if await loc.count() == 0: loc = pg.get_by_role('link', name=t)

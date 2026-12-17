@@ -49,21 +49,19 @@ export function s(tag, attrs = {}, ...kids) {
   return e;
 }
 
-// las seis configuraciones: familia más variante. Clave de datos: 'A' original, 'Aa' ampliada.
-export const CONFIGS = ['A', 'Aa', 'B', 'Ba', 'C', 'Ca'];
-// ---------------- estado: estrategia elegida y variante (original o ampliada) para explorar una configuración,
-// y configuraciones elegidas para comparar. Las tres se sincronizan con la URL y con el navegador.
-export const state = { p: 'A', v: 'o', cmp: CONFIGS.slice() };
+// las tres estrategias del plan; el comparador puede mostrar las tres o una parte
+export const CONFIGS = PROPS;
+// ---------------- estado: estrategia elegida para explorar y estrategias elegidas para comparar.
+// Las dos se sincronizan con la URL y con el navegador.
+export const state = { p: 'A', cmp: CONFIGS.slice() };
 const cmpTexto = sel => sel.join('-');
 export const cmpPorDefecto = () => cmpTexto(state.cmp) === cmpTexto(CONFIGS);
 const leerCmp = txt => { const v = String(txt || '').split('-'); const sel = CONFIGS.filter(k => v.includes(k)); return sel.length ? sel : null; };
-export const VARIANTES = ['o', 'a'];
-export const NOMBRE_VAR = { o: 'original', a: 'ampliada' };
 const subs = new Set();
 export const alCambiar = f => { subs.add(f); return () => subs.delete(f); };
 export function escribirURL() {
   const [r, q] = location.hash.slice(1).split('?'); const qs = new URLSearchParams(q || ''); qs.set('p', state.p);
-  if (state.v === 'a') qs.set('var', 'ampliada'); else qs.delete('var');
+  qs.delete('var');
   if (!cmpPorDefecto()) qs.set('cmp', cmpTexto(state.cmp)); else qs.delete('cmp');
   history.replaceState(null, '', `#${r || '/'}?${qs}`);
 }
@@ -74,7 +72,7 @@ export const limpiarCmp = () => cmpSubs.clear();
 export function elegirCmp(sel) {
   const nuevo = CONFIGS.filter(k => sel.includes(k));
   if (!nuevo.length || cmpTexto(nuevo) === cmpTexto(state.cmp)) return;
-  state.cmp = nuevo; try { localStorage.setItem('ssee-cmp', cmpTexto(nuevo)); } catch (e) { }
+  state.cmp = nuevo; try { localStorage.setItem('ssee-cmp3', cmpTexto(nuevo)); } catch (e) { }
   escribirURL(); cmpSubs.forEach(f => f(state.cmp));
 }
 export function elegir(p) {
@@ -82,44 +80,30 @@ export function elegir(p) {
   state.p = p; try { localStorage.setItem('ssee-prop', p); } catch (e) { }
   escribirURL(); subs.forEach(f => f(p));
 }
-export function elegirVariante(v) {
-  if (!VARIANTES.includes(v) || v === state.v) return;
-  state.v = v; try { localStorage.setItem('ssee-var', v); } catch (e) { }
-  escribirURL(); subs.forEach(f => f(state.p));
-}
 export function leerEstado() {
   const q = new URLSearchParams(location.hash.split('?')[1] || '');
   let p = q.get('p'); if (!PROPS.includes(p)) { try { p = localStorage.getItem('ssee-prop'); } catch (e) { p = null; } }
   if (PROPS.includes(p)) state.p = p;
-  // la variante de la dirección manda y queda guardada; sin ella se conserva la que está en vista
   // la selección del comparador: la de la dirección manda y queda guardada; sin ella se conserva la que está en uso
   const cq = leerCmp(q.get('cmp'));
-  if (cq) { state.cmp = cq; try { localStorage.setItem('ssee-cmp', cmpTexto(cq)); } catch (e) { } }
-  else if (!leerEstado.listo) { let c = null; try { c = leerCmp(localStorage.getItem('ssee-cmp')); } catch (e) { } if (c) state.cmp = c; }
-  const vq = q.get('var'), vu = vq === 'ampliada' ? 'a' : vq === 'original' ? 'o' : null;
-  if (vu) { state.v = vu; try { localStorage.setItem('ssee-var', vu); } catch (e) { } leerEstado.listo = true; return; }
-  if (!leerEstado.listo) { let v = null; try { v = localStorage.getItem('ssee-var'); } catch (e) { } if (VARIANTES.includes(v)) state.v = v; }
+  if (cq) { state.cmp = cq; try { localStorage.setItem('ssee-cmp3', cmpTexto(cq)); } catch (e) { } }
+  else if (!leerEstado.listo) { let c = null; try { c = leerCmp(localStorage.getItem('ssee-cmp3')); } catch (e) { } if (c) state.cmp = c; }
   leerEstado.listo = true;
 }
-export const ruta = (r, extra = {}) => { const qs = new URLSearchParams({ p: state.p, ...(state.v === 'a' ? { var: 'ampliada' } : {}), ...(cmpPorDefecto() ? {} : { cmp: cmpTexto(state.cmp) }), ...extra }); return `#/${r}?${qs}`; };
+export const ruta = (r, extra = {}) => { const qs = new URLSearchParams({ p: state.p, ...(cmpPorDefecto() ? {} : { cmp: cmpTexto(state.cmp) }), ...extra }); return `#/${r}?${qs}`; };
 // materialidad: una diferencia menor que el umbral queda dentro de la incertidumbre de los parámetros y se informa como prácticamente igual.
 // En dólares, el mayor entre USD 1.000 y el 1 % del valor de referencia; en coberturas, medio punto; en empleo, medio puesto; en superficie, 0,1 ha.
 export const UMBRAL = { usd: 1000, rel: 0.01, pct: 0.005, emp: 0.5, ha: 0.1 };
 export const umbral = (base, t = 'usd') => t === 'pct' ? UMBRAL.pct : t === 'emp' ? UMBRAL.emp : t === 'ha' ? UMBRAL.ha : Math.max(UMBRAL.usd, UMBRAL.rel * Math.abs(base || 0));
 export const marginal = (d, base, t = 'usd') => Math.abs(d) < umbral(base, t);
 export const TXT_UMBRAL = 'Una diferencia menor que USD 1.000 o que el 1 % del valor de referencia, medio punto de cobertura o medio puesto queda dentro de la incertidumbre de los parámetros: se informa como prácticamente igual.';
-export const fam = k => k[0];
-export const esAmp = k => k.length > 1;
-export const nomCfg = k => `${k[0]} ${esAmp(k) ? 'ampliada' : 'original'}`;
-// la ampliada lleva el mismo tono de su familia, más claro y con trazo punteado; los seis tonos pasan el validador de paleta
-// (la claridad pide rótulos directos y tabla de datos, que los gráficos tienen)
-export const COLA = { A: '#7399E3', B: '#E89752', C: '#47C29F' };
-export const colCfg = k => esAmp(k) ? COLA[k[0]] : COLP[k[0]];
+// nombre de una estrategia en tablas y gráficos: la letra y su nombre corto
+export const nomCfg = k => k;
+export const nomLargo = k => `${k}, ${NOMBRE_CORTO[k].toLowerCase()}`;
+export const colCfg = k => COLP[k];
 
 // ---------------- componentes de lectura
 export const ep = p => h('span', { class: 'ep ' + p, style: `background:${COLP[p]}`, 'aria-hidden': 'true' }, p);
-// distintivo de una configuración: relleno para la original, contorno para la ampliada
-export const epc = k => esAmp(k) ? h('span', { class: 'ep amp', style: `border-color:${COLP[k[0]]}`, 'aria-hidden': 'true' }, k[0]) : ep(k[0]);
 export function apertura(rotulo, titulo, lede, lado) {
   return h('header', { class: 'apertura' }, rotulo ? h('p', { class: 'rotulo' }, rotulo) : null, h('h1', {}, titulo), lede ? h('p', { class: 'lede' }, lede) : null, lado ? h('div', { class: 'ap-lado' }, lado) : null);
 }

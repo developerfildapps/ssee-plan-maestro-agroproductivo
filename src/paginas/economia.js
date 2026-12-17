@@ -1,7 +1,7 @@
 import { h, s, fmt, usd, pct, state, ruta, ANIOS, PROPS, COLP, apertura, bloque, tabla, mas, prosa, margen, lista, cifra, cifras, mesTxt, regimen, miles } from '../util.js';
 import { figura, columnas, serieTiempo, scaleLinear, T, ancho } from '../graf.js';
 import { enVista, figSerie, siguiente, FUENTE, nombreP } from './comun.js';
-import { caja, trabajo } from './ampliadas.js';
+import { trabajo } from './analisis.js';
 import { selectorCmp, siguiendo, barrasCfg, tablaCmp, indK, cfgP, empata, lider } from '../comparar.js';
 import { evolucion } from './comparador.js';
 
@@ -34,13 +34,13 @@ export function render(el, { D }) {
   el.append(apertura('Economía', 'Cómo se genera y adónde va el dinero',
     'Cómo la venta de la producción paga los costos y las inversiones, cuánto aporta la Orden y cuándo, cuánto recibe el seminario y qué significan VAN, TIR y cobertura.'));
 
-  // ---------------- las configuraciones elegidas, lado a lado
-  el.append(bloque('evolucion', 'Las configuraciones lado a lado',
-    prosa('Flujo de caja, aportes de la Orden, transferencias, cobertura, facturación, excedente y empleo de las configuraciones elegidas, de 2027 a 2051. Cada familia va en su panel, con la misma escala. Más abajo, cada sección estudia en detalle una sola configuración: la que se elige arriba, en Explorar una configuración.'),
+  // ---------------- las estrategias elegidas, lado a lado
+  el.append(bloque('evolucion', 'Las tres estrategias lado a lado',
+    prosa('Flujo de caja, aportes de la Orden, transferencias, cobertura, facturación, excedente y empleo de las estrategias elegidas, de 2027 a 2051, con una línea por estrategia. Más abajo, cada sección estudia en detalle una sola estrategia: la que se elige arriba, en Explorar una estrategia.'),
     selectorCmp({ pegado: true }),
     ...evolucion(D)));
   const REN = ['vancj', 'e20', 'bind', 'tir_mon', 'tir_inst', 'ext'].map(indK);
-  el.append(bloque('rentabilidad', 'Rentabilidad de las configuraciones',
+  el.append(bloque('rentabilidad', 'Rentabilidad de las tres estrategias',
     siguiendo(sel => { const mx = (k, n) => { const l = lider(D, sel, k); return l.todas ? `${n} prácticamente igual en las elegidas` : `Mayor ${n}: ${l.nombres}`; };
       return [barrasCfg(D, sel, REN, { titulo: `${mx('e20', 'VAN económico')}. ${mx('tir_mon', 'TIR institucional en dinero')}`, bajada: 'VAN y beneficio institucional de 2027 a 2051 con tasa de 10 %, en dólares; TIR en porcentaje por año; efectivo externo en dólares. Cada panel tiene su propia escala.' })]; })));
   el.append(enVista(D));
@@ -77,7 +77,6 @@ export function render(el, { D }) {
     cifras(cifra(usd(PR.tope), 'presupuesto autorizado'), cifra(usd(I.ext), 'efectivo externo aportado'), cifra(usd(I.sin_comprometer), 'sin comprometer'),
       cifra(usd(I.inversion_total), 'inversión total 2027-2051', 'Incluye las obras pagadas con el excedente. Desde 2028, cada obra se paga en la estación seca anterior a su puesta en marcha.'), cifra(usd(I.reposicion_total), 'reposición total 2027-2051'))));
 
-  el.append(caja(D));
 
   // ---------------- cobertura
   const pctEje = v => fmt(v * 100, 0) + ' %';
@@ -88,7 +87,7 @@ export function render(el, { D }) {
     siguiendo(sel => tablaCmp(D, sel, [
       { n: 'Acumulada 2027-2041', t: 'pct', v: (D, k) => cfgP(D, k).ind.cob41, dir: 'max' }, { n: 'Acumulada 2027-2051', t: 'pct', v: (D, k) => cfgP(D, k).ind.cob51, dir: 'max' }, { n: 'Régimen, promedio 2042-2051', t: 'pct', v: (D, k) => cfgP(D, k).ind.cobT, dir: 'max' },
       { n: 'Primera transferencia', t: 'anio', v: (D, k) => cfgP(D, k).ind.prim, dir: 'min' }, { n: 'Transferencias todos los años desde', t: 'anio', v: (D, k) => cfgP(D, k).ind.prims, dir: 'min' }, { n: 'Maduración', t: 'anio', v: (D, k) => cfgP(D, k).ind.madur, dir: 'min' }],
-      { caption: 'Cobertura del gasto e hitos de las configuraciones elegidas', primera: 'Período o hito' })),
+      { caption: 'Cobertura del gasto e hitos de las estrategias elegidas', primera: 'Período o hito' })),
     mas('Primera transferencia, transferencias sostenidas y maduración', lista([
       'Primera transferencia: el primer año con una transferencia mayor que cero.', 'Transferencias sostenidas: el año desde el cual hay transferencia todos los años.',
       'Maduración: el año desde el cual cada transferencia llega al menos al 90 % de su promedio de régimen.']))));

@@ -12,7 +12,8 @@ La apertura del bloque cuesta 16 jornales por ha, una sola vez, el año en que e
 En el modelo el maní queda en la clase de la ladera y la hoja de rotación en la vegetación secundaria: los dos
 bloques rinden igual, así que la suma anual es la misma que la de la alternancia física.
 
-Se aplica dentro de modelo.carga, después de cargar el plan, como el módulo de las ampliadas.
+Se aplica dentro de modelo.carga, después de cargar el plan base. El plan definitivo (plan_definitivo.py) fija en cero
+la hoja de rotación de este módulo y lleva la rotación del maní al bloque norte de 6,0 ha.
 """
 import copy
 import modelo as M

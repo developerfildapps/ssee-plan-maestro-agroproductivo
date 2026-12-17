@@ -1,15 +1,15 @@
-"""Variantes ampliadas de A, B y C: más aprovechamiento territorial sobre los planes aprobados.
+"""Plan definitivo de A, B y C: bloque norte, café con manejo técnico y arroz del borde del bajo.
 
-Las configuraciones originales no usan este módulo y sus resultados no cambian.
-La variante ampliada de cada familia toma el plan aprobado y le suma, sin cambiar sus granjas ni su guadua:
-- arroz de invierno en 1 ha completa del borde del bajo, en lugar de 0,95 ha de arroz y 0,05 ha de maíz;
+Sobre el plan base de cada estrategia (granjas, guadua, agroindustria y, en C, el rodeo del lote anexado) el plan suma:
+- arroz de invierno en 1 ha completa del borde del bajo;
 - 6,0 ha de la vegetación secundaria del bloque norte con menos de 15° de pendiente, en rotación anual:
   maní y descanso con abono verde (A y B) o maní y maíz para las granjas (C);
 - café con manejo técnico bajo sombra en la vegetación secundaria del sur: 2 ha desde 2033 en A y 1 ha desde 2032 en B.
 
-Las actividades nuevas son copias de actividades del motor con su clase de tierra y con los supuestos de SUPUESTOS,
-marcados como confirmados o pendientes de validación. Cada evaluación pasa por el motor completo.
-Uso: import ampliacion as AM; AM.evalua('A') devuelve la variante ampliada de A con la misma salida que modelo.evalua.
+Las actividades del bloque norte y del café técnico son copias de actividades del motor con su clase de tierra y con los
+supuestos de SUPUESTOS, marcados como confirmados o pendientes de validación. Los niveles por año de cada estrategia
+están en datos/plan_definitivo.json. Cada evaluación pasa por el motor completo.
+Uso: import plan_definitivo as PD; PD.evalua('A') devuelve los resultados de A con la misma salida que modelo.evalua.
 """
 import copy, json, os
 import modelo as M
@@ -19,7 +19,7 @@ S = M.S
 A, G, LAND, FIX = S.A, S.G, S.LAND, S.FIX
 UB, FAM, G0 = capa_a.UB, capa_a.FAM, capa_a.G0
 AQUI = os.path.dirname(os.path.abspath(__file__))
-PLANES = json.load(open(os.path.join(AQUI, 'datos', 'ampliadas.json')))
+PLANES = json.load(open(os.path.join(AQUI, 'datos', 'plan_definitivo.json')))
 
 SUPUESTOS = dict(
     cft_y=dict(v=490.0, rango=(240.0, 690.0), u='kg de café oro por ha en régimen', estado='pendiente',
@@ -100,7 +100,7 @@ define_actividades()
 
 
 class activa:
-    """Contexto que activa la variante ampliada de una familia durante una o varias corridas del motor."""
+    """Contexto que aplica el plan definitivo de una estrategia durante una o varias corridas del motor."""
     def __init__(self, pid):
         self.pid = pid
 

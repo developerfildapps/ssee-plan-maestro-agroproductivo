@@ -2,7 +2,7 @@ import L from 'leaflet';
 import { dato, h, s, fmt, pct, state, ruta, PROPS, COLP, COLA, apertura, bloque, tabla, mas, prosa, margen, nota, estado, seg } from '../util.js';
 import { figura, scaleLinear, T } from '../graf.js';
 import { enVista, siguiente } from './comun.js';
-import { usoTerritorio } from './ampliadas.js';
+import { usoTerritorio } from './analisis.js';
 export const ancha = true;
 
 // paleta cartográfica: la misma del sistema productivo y del relieve en 3D
@@ -21,7 +21,7 @@ const IMG = [['relieve.png', 'Relieve sombreado', 'B'], ['color_real_20261107.pn
 let G = null;
 export async function cargarGeo() {
   if (G) return G;
-  const n = ['limite', 'unidades', 'curvas', 'galpones', 'sitio_sse', 'puntos', 'zonas', 'teca', 'uso_hoy', 'caminos', 'santuario', 'sitio_cerdos', 'cauces', 'ampliadas'];
+  const n = ['limite', 'unidades', 'curvas', 'galpones', 'sitio_sse', 'puntos', 'zonas', 'teca', 'uso_hoy', 'caminos', 'santuario', 'sitio_cerdos', 'cauces', 'zonas_plan'];
   const r = await Promise.all(n.map(x => fetch(dato(`./data/geo/${x}.geojson`)).then(y => y.json())));
   G = { ...Object.fromEntries(n.map((x, k) => [x, r[k]])), fotos: await fetch(dato('./data/fotos.json')).then(x => x.json()), lim: await fetch('./data/img/limites.json').then(x => x.json()) };
   return G;
@@ -33,7 +33,7 @@ export function lightbox(f, lista) {
   const cerrar = () => { lb.remove(); document.removeEventListener('keydown', tecla); };
   const mover = d => { if (k < 0) return; k = (k + d + lista.length) % lista.length; pinta(lista[k]); };
   const tecla = e => { if (e.key === 'Escape') cerrar(); if (e.key === 'ArrowRight') mover(1); if (e.key === 'ArrowLeft') mover(-1); };
-  const lb = h('div', { class: 'lightbox', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Fotografía ampliada', onclick: e => { if (e.target === lb) cerrar(); } },
+  const lb = h('div', { class: 'lightbox', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Fotografía en tamaño grande', onclick: e => { if (e.target === lb) cerrar(); } },
     h('button', { class: 'cerrar', 'aria-label': 'Cerrar', onclick: cerrar }, 'Cerrar'), img, txt,
     lista ? h('div', { class: 'nav-lb' }, h('button', { onclick: () => mover(-1) }, 'Anterior'), h('button', { onclick: () => mover(1) }, 'Siguiente')) : null);
   pinta(f); document.body.append(lb); lb.querySelector('button').focus(); document.addEventListener('keydown', tecla);
@@ -93,18 +93,15 @@ export async function render(el, { D }) {
       .bindTooltip('Santuario a San José', { permanent: true, direction: 'right', offset: [8, 0], className: 'et-mapa' }) }).bindPopup(pop);
   C.cauces = L.geoJSON(G.cauces, { style: f => ({ color: AGUA, weight: { arroyo: 3.5, quebrada: 2.5, escurrimiento: 1.5 }[f.properties.clase], opacity: .95, dashArray: f.properties.relieve === 'estimado' ? '4 4' : null }) })
     .bindTooltip(l => `${l.feature.properties.nombre}, cuenca de ${fmt(l.feature.properties.cuenca_ha, 1)} ha. Relieve ${l.feature.properties.relieve}.`, { sticky: true });
-  // sectores que cambian en las ampliadas: zonas medidas con la grilla de terreno; la parcela exacta se marca en el terreno
-  const AMF = D.am.meta.familias, cafeHa = { A: 2, B: 1, C: 0 }[pid], rotOrig = pid !== 'B';
-  const zona = (id, txt) => L.geoJSON({ type: 'FeatureCollection', features: G.ampliadas.features.filter(f => f.properties.id === id) },
+  // bloque norte, zona del café con manejo técnico y borde del bajo: zonas medidas con la grilla de terreno; la parcela exacta se marca en el terreno
+  const cafeHa = { A: 2, B: 1, C: 0 }[pid];
+  const zona = (id, txt) => L.geoJSON({ type: 'FeatureCollection', features: G.zonas_plan.features.filter(f => f.properties.id === id) },
     { style: () => ({ color: PROY, weight: 2, dashArray: '5 4', fillColor: COLP[pid], fillOpacity: .78 }) }).bindPopup(l => `<h4>${l.feature.properties.nombre}</h4><b>${fmt(l.feature.properties.ha, 2)} ha</b> medidas en la grilla de terreno de 2025. ${txt()}`);
-  C.amp_norte = zona('norte_rotacion', () => `${pid} ampliada: ${AMF[pid].cambios[0]} El recorrido con GPS de 2027 confirma el estado y los límites. ${rotOrig ? `${pid} original usa 2,75 ha de esta zona para rotar el maní de la ladera abierta.` : 'B original no usa esta zona.'}`);
-  // rotación del maní de A y C originales: 2,75 ha dentro de la zona del norte, a marcar en el terreno
-  C.rot_norte = L.geoJSON({ type: 'FeatureCollection', features: G.ampliadas.features.filter(f => f.properties.id === 'norte_rotacion') },
-    { style: () => ({ color: PROY, weight: 2, dashArray: '5 4', fillColor: COLP[pid], fillOpacity: .35 }) }).bindPopup(l => `<h4>Bloque de rotación del maní</h4><b>2,75 ha</b> dentro de las ${fmt(l.feature.properties.ha, 2)} ha de vegetación secundaria con menos de 15° medidas en la grilla de terreno de 2025. ${rotOrig ? `En ${pid} alterna cada año con el maní de la ladera abierta desde 2028, con ${pid === 'C' ? 'maíz para las granjas' : 'una cobertura de leguminosa'}.` : 'B no rota maní: no tiene maní en la ladera abierta.'} El recorrido con GPS de 2027 marca la parcela.`);
-  C.amp_sur = zona('sur_cafe', () => cafeHa ? `${pid} ampliada: ${fmt(cafeHa, 0)} ha de café con manejo técnico bajo sombra dentro de esta zona, con la ubicación exacta a marcar en el terreno. El café y el cacao del plan aprobado también están en la vegetación secundaria.` : 'La ampliada de C no agrega café con manejo técnico.');
-  C.amp_bajo = L.geoJSON({ type: 'FeatureCollection', features: G.unidades.features.filter(f => f.properties.nombre === 'Borde del bajo') },
-    { style: () => ({ color: PROY, weight: 2, dashArray: '5 4', fillColor: COLP[pid], fillOpacity: .78 }) }).bindPopup(() => `<h4>Borde del bajo</h4><b>1,00 ha</b>. ${pid} original: 0,95 ha de arroz y una franja de 0,05 ha de maíz. ${pid} ampliada: arroz en toda la hectárea.`);
-  const ampCapas = () => ['amp_norte', 'amp_bajo', ...(cafeHa ? ['amp_sur'] : [])];
+  C.norte = zona('norte_rotacion', () => `${pid}: 6,0 ha en rotación anual de ${pid === 'C' ? 'maní y maíz para las granjas' : 'maní y descanso con abono verde'}, desde 2028. El maní de la ladera abierta alterna con este bloque. El recorrido con GPS de 2027 confirma el estado y los límites.`);
+  C.cafe = zona('sur_cafe', () => cafeHa ? `${pid}: ${fmt(cafeHa, 0)} ha de café con manejo técnico bajo sombra dentro de esta zona, con la ubicación exacta a marcar en el terreno. El café y el cacao del núcleo también están en la vegetación secundaria.` : 'C no tiene café con manejo técnico.');
+  C.bajo = L.geoJSON({ type: 'FeatureCollection', features: G.unidades.features.filter(f => f.properties.nombre === 'Borde del bajo') },
+    { style: () => ({ color: PROY, weight: 2, dashArray: '5 4', fillColor: COLP[pid], fillOpacity: .78 }) }).bindPopup(() => `<h4>Borde del bajo</h4><b>1,00 ha</b> de arroz de invierno en las tres estrategias.`);
+  const planCapas = () => ['norte', 'bajo', ...(cafeHa ? ['cafe'] : [])];
   map.createPane('fondo').style.zIndex = 350;
   C.pendiente = L.imageOverlay('data/img/pendiente.png', G.lim.BG, { opacity: .85, pane: 'fondo' });
   C.zonas = L.geoJSON(G.zonas, { style: f => ({ color: PEND, weight: 1.5, dashArray: '2 6', fill: false }) }).bindTooltip(l => `${l.feature.properties.nombre}. ${l.feature.properties.nota}`, { sticky: true });
@@ -128,22 +125,21 @@ export async function render(el, { D }) {
   Object.entries(imgs).forEach(([f, l]) => { C['img:' + f] = l; });
   const mm = (estilo) => h('span', { class: 'mm', style: estilo, 'aria-hidden': 'true' });
   const MODOS = {
-    existe: ['unidades', 'uso', 'camino', 'ref'], proyecta: ['unidades', 'camino', 'galpones', 'teca', 'santuario', 'ref', ...(D.variante === 'a' ? ampCapas() : rotOrig ? ['rot_norte'] : [])], decidir: ['sitio', 'sitio2', 'zonas', 'ref'],
-    relevamiento: ['cauces', 'fotos', 'obs', 'curvas', 'ref'], compara: ['unidades', 'ref', ...ampCapas()] };
-  const aplicar = m => { C.unidades.setStyle(f => ({ fillOpacity: m === 'compara' ? .22 : .62 }));
+    existe: ['unidades', 'uso', 'camino', 'ref'], proyecta: ['unidades', 'camino', 'galpones', 'teca', 'santuario', 'ref', ...planCapas()], decidir: ['sitio', 'sitio2', 'zonas', 'ref'],
+    relevamiento: ['cauces', 'fotos', 'obs', 'curvas', 'ref'] };
+  const aplicar = m => { C.unidades.setStyle(f => ({ fillOpacity: .62 }));
     Object.keys(casillas).forEach(k => { const on = MODOS[m].includes(k); casillas[k].checked = on; if (on) C[k].addTo(map); else map.removeLayer(C[k]); });
     [C.camino, C.santuario, C.ref].forEach(c => { if (c._map) c.bringToFront(); }); explic.replaceChildren(...EXPL[m]()); };
   const EXPL = {
     existe: () => [h('p', {}, 'Uso actual de la tierra según el levantamiento de 2025 y las imágenes satelitales. Los puntos blancos son construcciones existentes.'), h('p', {}, 'El maíz, el plátano, el desmonte y el camino los marcó la Orden el 16 de diciembre de 2026, con formas aproximadas. El camino va sobre un terraplén de piedra y tierra y no se inunda.')],
     proyecta: () => [h('p', {}, `Lo que el plan construye con la estrategia ${pid}. Las secciones de galpón en color son las que usa ${pid}; las claras completan el diseño del sitio y no se construyen. Todo lo proyectado se dibuja con borde blanco punteado.`), h('p', {}, 'El santuario a San José es un proyecto de la Orden con ubicación aproximada.')],
     decidir: () => [h('p', {}, 'El amarillo punteado marca lo que espera una decisión de la Orden o un permiso. El segundo sitio de cerdos queda junto a los galpones, dentro del bosque. El relleno amarillo es la parte que la cobertura de noviembre de 2026 no clasifica como bosque.'), h('p', {}, h('b', {}, 'Sin ubicación definida, no se dibujan: '), 'reservorios, albarrada y camino al sitio de granjas. El lote anexado de 11 ha que usa C tampoco se dibuja: no tiene relevamiento.')],
-    compara: () => [h('p', {}, `Sectores que cambian entre ${pid} original y ${pid} ampliada, con borde blanco punteado. ${AMF[pid].cambios.join(' ')}`), h('p', {}, 'Las zonas salen de la grilla de terreno de 2025: vegetación secundaria con menos de 15° al norte y al sur de Lepanto. La parcela exacta dentro de cada zona se marca en el terreno. El lote anexado de C no está dibujado y no cambia.')],
     relevamiento: () => [h('p', {}, 'Fotos de las recorridas del 7 y del 9 de diciembre de 2026, observaciones de campo y curvas de nivel cada 2 m del bloque norte.'), h('p', {}, 'Los cauces salen del relieve con una cuenca de 1 ha o más. Los del bloque sur van punteados porque su relieve es estimado.')] };
   const explic = h('div', { class: 'atlas-ex' }); let capasDet;
   const base = h('select', { 'aria-label': 'Imagen de base' }, h('option', { value: 's' }, 'Imagen satelital atenuada'), h('option', { value: 'o' }, 'OpenStreetMap'), h('option', { value: 'n' }, 'Sin imagen de base'));
   base.addEventListener('change', () => { [sat, osm].forEach(l => map.removeLayer(l)); if (base.value === 's') sat.addTo(map); if (base.value === 'o') osm.addTo(map); });
   lado.append(h('h3', {}, 'Qué mostrar'),
-    seg([{ k: 'existe', t: 'Existe' }, { k: 'proyecta', t: 'Se proyecta' }, { k: 'decidir', t: 'Falta decidir' }, { k: 'relevamiento', t: 'Relevamiento' }, { k: 'compara', t: 'Original y ampliada' }], 'existe', aplicar, 'Modo del mapa'),
+    seg([{ k: 'existe', t: 'Existe' }, { k: 'proyecta', t: 'Se proyecta' }, { k: 'decidir', t: 'Falta decidir' }, { k: 'relevamiento', t: 'Relevamiento' }], 'existe', aplicar, 'Modo del mapa'),
     explic,
     capasDet = h('details', { class: 'capas-det', open: window.innerWidth > 860 || null }, h('summary', {}, 'Capas del mapa'),
     h('div', { class: 'atlas-g' }, h('h4', {}, 'Existe'), capa('unidades', 'Unidades de terreno', mm('background:linear-gradient(90deg,#E2CC85 0 33%,#86A36F 33% 66%,#3C5A44 66%)')),
@@ -155,10 +151,9 @@ export async function render(el, { D }) {
     h('div', { class: 'atlas-g' }, h('h4', {}, 'Se proyecta'), capa('galpones', `Galpones: secciones que usa ${pid}`, mm(`background:${COLP[pid]};outline:1.5px dashed #fff;outline-offset:-3px`), 'Condicionados a la decisión de 2036.'),
       capa('teca', 'Teca en el lindero', mm('background:transparent;border-top:3px dashed #1A1F24;height:0;margin-top:8px')),
       capa('santuario', 'Santuario a San José', mm('background:#fff;border:2px dashed #1A1F24;border-radius:50%'), 'Proyecto de la Orden, ubicación aproximada.'),
-      capa('rot_norte', 'Bloque de rotación del maní', mm(`background:${COLP[pid]};opacity:.5;outline:1.5px dashed #fff;outline-offset:-3px`), 'A y C originales: 2,75 ha dentro de la zona.'),
-      capa('amp_norte', 'Rotación del bloque norte', mm(`background:${COLP[pid]};outline:1.5px dashed #fff;outline-offset:-3px`), 'Solo en las ampliadas.'),
-      capa('amp_sur', 'Zona del café con manejo técnico', mm(`background:${COLP[pid]};outline:1.5px dashed #fff;outline-offset:-3px`), 'Solo en las ampliadas de A y B.'),
-      capa('amp_bajo', 'Arroz en todo el borde del bajo', mm(`background:${COLP[pid]};outline:1.5px dashed #fff;outline-offset:-3px`), 'Solo en las ampliadas.')),
+      capa('norte', 'Rotación del bloque norte', mm(`background:${COLP[pid]};outline:1.5px dashed #fff;outline-offset:-3px`), '6,0 ha en las tres estrategias.'),
+      capa('cafe', 'Zona del café con manejo técnico', mm(`background:${COLP[pid]};outline:1.5px dashed #fff;outline-offset:-3px`), 'A y B.'),
+      capa('bajo', 'Arroz en todo el borde del bajo', mm(`background:${COLP[pid]};outline:1.5px dashed #fff;outline-offset:-3px`), 'Las tres estrategias.')),
     h('div', { class: 'atlas-g' }, h('h4', {}, 'Falta decidir'), capa('sitio', 'Sitio de granjas sur-sudeste, con bosque', mm(`background:transparent;border:2px dashed ${PEND}`)),
       capa('sitio2', 'Segundo sitio de cerdos, junto a los galpones', mm(`background:${PEND};opacity:.6;border:2px dashed ${PEND}`), 'Dentro del bosque. A confirmar con GPS.'),
       capa('zonas', 'Distancias mínimas por olor', mm(`background:transparent;border:2px dotted ${PEND};border-radius:50%`))),

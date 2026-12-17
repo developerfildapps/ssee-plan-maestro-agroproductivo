@@ -4,49 +4,49 @@
   "t": "Plan maestro",
   "d": "Documento completo: institución, recursos, sistema productivo, estrategias, economía, riesgos, validaciones, calendario, método y diccionario.",
   "formato": "PDF",
-  "tamano": "1,3 MB"
+  "tamano": "1,4 MB"
  },
  {
   "archivo": "Plan Maestro Agroproductivo.docx",
   "t": "Plan maestro, editable",
   "d": "El mismo documento para editar.",
   "formato": "Word",
-  "tamano": "46 KB"
+  "tamano": "47 KB"
  },
  {
   "archivo": "Plan Maestro Agroproductivo.md",
   "t": "Plan maestro, texto",
   "d": "El mismo documento en texto plano.",
   "formato": "Markdown",
-  "tamano": "85 KB"
+  "tamano": "87 KB"
  },
  {
   "archivo": "Plan Maestro Agroproductivo presentacion ejecutiva.pdf",
   "t": "Presentación ejecutiva",
-  "d": "Catorce diapositivas, una idea por diapositiva.",
+  "d": "Dieciséis diapositivas, una idea por diapositiva.",
   "formato": "PDF",
-  "tamano": "479 KB"
+  "tamano": "484 KB"
  },
  {
   "archivo": "Plan Maestro Agroproductivo modelo financiero.xlsx",
   "t": "Planilla del plan",
-  "d": "Flujos anuales con fórmulas, caja mensual, obras y diagrama de Gantt, fichas de actividades, balance de productos, escenarios, guadua, alternativas, validaciones, riesgos y diccionario.",
+  "d": "Flujos anuales con fórmulas, caja mensual, obras y diagrama de Gantt, fichas de actividades, balance de productos, escenarios, guadua, territorio y sensibilidades, validaciones, riesgos y diccionario.",
   "formato": "Excel",
-  "tamano": "136 KB"
+  "tamano": "138 KB"
  },
  {
   "archivo": "Plan Maestro Agroproductivo mapa del predio.pdf",
   "t": "Mapa del predio",
   "d": "Uso de la tierra, instalaciones existentes y proyectadas y sitio de granjas pendiente de decisión.",
   "formato": "PDF",
-  "tamano": "169 KB"
+  "tamano": "174 KB"
  },
  {
   "archivo": "Plan Maestro Agroproductivo mapa del predio.png",
   "t": "Mapa del predio, imagen",
   "d": "El mismo mapa como imagen.",
   "formato": "PNG",
-  "tamano": "452 KB"
+  "tamano": "478 KB"
  },
  {
   "archivo": "Consulta a Agrocalidad.docx",
@@ -68,19 +68,5 @@
   "d": "Código Python que reproduce los indicadores y los escenarios adversos.",
   "formato": "ZIP",
   "tamano": "193 KB"
- },
- {
-  "archivo": "Plan Maestro Agroproductivo variantes ampliadas.pdf",
-  "t": "Variantes ampliadas, documento complementario",
-  "d": "Las ampliadas de A, B y C: criterio de selección, comparación de las seis configuraciones, territorio, trabajo, sensibilidades, supuestos y validaciones. No reemplaza al plan aprobado.",
-  "formato": "PDF",
-  "tamano": "238 KB"
- },
- {
-  "archivo": "Plan Maestro Agroproductivo variantes ampliadas.md",
-  "t": "Variantes ampliadas, texto",
-  "d": "El mismo documento complementario en texto plano.",
-  "formato": "Markdown",
-  "tamano": "18 KB"
  }
 ]

@@ -1,5 +1,4 @@
 import { h, s, fmt, usd, pct, state, ruta, ANIOS, PROPS, COLP, apertura, bloque, tabla, mas, prosa, margen, nota, listaReglada, tabs, miles } from '../util.js';
-import { avisoAmpliadas } from './ampliadas.js';
 import { figura, columnas, scaleLinear, scaleBand, line, T, ancho } from '../graf.js';
 import { siguiente } from './comun.js';
 
@@ -12,7 +11,6 @@ export function render(el, { D }) {
   el.append(h('p', { class: 'migas' }, h('a', { href: ruta('produccion') }, 'Producción'), ' / Guadua'));
   el.append(apertura('Producción', 'Guadua y crecimiento condicionado',
     'La guadua es la actividad que más tierra ocupa y la base de las transferencias tempranas. Esta página separa lo que el modelo supone de lo que todavía hay que probar.'));
-  { const av = avisoAmpliadas(D, 'guadua'); if (av) el.append(av); }
 
   el.append(bloque('plantacion', 'La plantación',
     prosa(`Las estrategias A, B y C plantan 17,5 ha en 2028 y 2029: ${fmt(A.actividades.GUR.nivel_reg, 1)} ha en riberas y fondos de valle, ${fmt(A.actividades.GUL.nivel_reg, 1)} ha en laderas fuertes y ${fmt(A.actividades.GUB.nivel_reg, 1)} ha en el bajo. Es tierra donde no entran cultivos anuales.`,

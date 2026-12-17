@@ -72,7 +72,10 @@ for g in ['Guadua', 'Cultivos', 'Café y cacao', 'Apicultura', 'Acuicultura', 'A
         esc = lambda x: f'{f(x["nivel_reg"], 2)} desde {x["inicio"]}' if x and x['nivel_reg'] > 1e-6 else 'no'
         filas.append([a['n'], g, a['u']] + [esc(P[p]['actividades'].get(a['a'])) for p in 'ABC'] + ['Condicionada' if cond else 'Incluida'])
 w(tabla(['Actividad', 'Grupo', 'Unidad', 'Escala en A', 'Escala en B', 'Escala en C', 'Condición'], filas))
-w('En A y C el maní de la ladera abierta alterna cada año con un bloque de 2,75 ha de vegetación secundaria del norte con menos de 15°. A rota el maní con una cobertura de leguminosa y C con maíz para las granjas. El maní no se repite en la misma tierra y su producción anual no cambia.\n')
+w('Las tres estrategias usan 6,0 ha de vegetación secundaria del bloque norte con menos de 15° en rotación anual: maní y descanso con abono verde en A y B, maní y maíz para las granjas en C. En A y C el maní de la ladera abierta alterna con ese bloque. Las tres siembran arroz de invierno en toda la hectárea del borde del bajo. A suma 2 ha de café con manejo técnico bajo sombra desde 2033 y B 1 ha desde 2032, después de una parcela de prueba plantada en 2030.\n')
+U = D['territorio']['uso']; CN = D['territorio']['categorias']
+w(tabla(['Hectáreas en uso en régimen', 'A', 'B', 'C'], [[CN[c]] + [f(U[p]['categorias'][c], 2) for p in 'ABC'] for c in CN] + [['En uso dentro del lindero'] + [f(U[p]['usada'], 2) for p in 'ABC'], ['Parte del predio'] + [pct(U[p]['pct_predio']) for p in 'ABC'], ['Libre en las clases productivas'] + [f(U[p]['libre_total'], 2) for p in 'ABC']], der=(1, 2, 3)))
+w('Cada hectárea se cuenta una vez. El descanso de la rotación está dentro de la superficie agrícola. El lote anexado de C queda fuera del lindero.\n')
 w('## Cría bovina y animales propios de C\n')
 w(f'C empieza en 2027 con dos vacas Cebú y sus dos crías en el lote anexado. El rodeo crece con sus propias crías: retiene hembras como vientres y faena los machos para la casa. Vende solo los animales que el lote no sostiene. No hay lechería ni quesería. Entre 2037 y 2051 el rodeo da {pct(RO["auto_37_51"])} de la carne vacuna de la casa y pide unos {f(RO["jornales"][24])} jornales por año en régimen.\n')
 CG = P['C']['granjas']; TR = RO['tabla']
@@ -126,21 +129,17 @@ w('## Indicadores de las tres estrategias\n')
 w(tabla(['Indicador', 'A', 'B', 'C'], [[n] + [fmtv(P[p]['tope'] if k == 'tope' else I[p][k], t) for p in 'ABC'] for n, k, t in filas], der=(1, 2, 3)))
 w('Régimen es el promedio de 2042 a 2051. Tasa de descuento de 10 % anual, en dólares constantes.\n')
 w('## Qué obtiene la Orden con más capital\n')
-w(tabla(['De A a B', 'Diferencia'], [['Efectivo externo', '+' + usd(BA['capital'])], ['Transferencia anual en régimen', '+' + usd(BA['transferencia'])], ['Empleo contratado', '+' + f(BA['empleo'], 1) + ' puestos'],
-    ['Cobertura de régimen', ('+' if BA['cobertura'] > 0 else '') + f(BA['cobertura'] * 100, 1) + ' puntos'], ['Cobertura acumulada 2027-2041', f(BA['cob41'] * 100, 1) + ' puntos'], ['VAN económico', usd(BA['e20'])],
-    ['Beneficio institucional neto descontado', usd(BA['bind'])], ['Rentabilidad incremental institucional, en dinero', pct(BA['tir_mon'])], ['Rentabilidad incremental institucional, con autoconsumo', pct(BA['tir_inst'])]], der=(1,)))
+U = D['territorio']['uso']; sg = lambda v: ('+' if v > 0 else '') + f(v * 100, 1) + ' puntos'; sgu = lambda v: ('+' if round(v) > 0 else '') + usd(v)
+tir = lambda v: 'no se puede calcular' if v is None else pct(v)
+def difs(q, X):
+    return [['Efectivo externo', sgu(X['capital'])], ['Transferencia anual en régimen', sgu(X['transferencia'])], ['Cobertura de régimen', sg(X['cobertura'])], ['Cobertura acumulada 2027-2041', sg(X['cob41'])],
+            ['Primera transferencia', f'de {int(I["A"]["prim"])} a {int(I[q]["prim"])}'], ['VAN monetario', sgu(X['vancj'])], ['VAN económico', sgu(X['e20'])], ['Beneficio institucional neto descontado', sgu(X['bind'])],
+            ['Rentabilidad incremental, en dinero', tir(X['tir_mon'])], ['Rentabilidad incremental, con autoconsumo', tir(X['tir_inst'])], ['Empleo contratado', ('+' if X['empleo'] > 0 else '') + f(X['empleo'], 1) + ' puestos'],
+            ['Hectáreas en uso dentro del lindero', ('+' if U[q]['usada'] >= U['A']['usada'] else '') + f(U[q]['usada'] - U['A']['usada'], 2) + ' ha'], ['Escenarios adversos superados', f'{R["A"]["cumplen_todos"]} → {R[q]["cumplen_todos"]} de 23']]
+w(tabla(['De A a B', 'Diferencia'], difs('B', BA), der=(1,)))
 w(f'El capital adicional de B rinde menos que la tasa de descuento de 10 %. B se justifica si la Orden prioriza la cobertura del gasto en régimen y el empleo por encima del rendimiento del capital.\n')
-sg = lambda v: ('+' if v > 0 else '') + f(v * 100, 1) + ' puntos'
-w(tabla(['De A a C', 'Diferencia'], [['Efectivo externo', '+' + usd(CA['capital'])], ['Transferencia anual en régimen', usd(CA['transferencia'])], ['Empleo contratado', ('+' if CA['empleo'] > 0 else '') + f(CA['empleo'], 1) + ' puestos'],
-    ['Cobertura de régimen', sg(CA['cobertura'])], ['Cobertura acumulada 2027-2041', sg(CA['cob41'])], ['Primera transferencia', f'de {int(I["A"]["prim"])} a {int(I["C"]["prim"])}'], ['VAN económico', usd(CA['e20'])],
-    ['Beneficio institucional neto descontado', usd(CA['bind'])], ['Carne vacuna propia, 2037 a 2051', pct(RO['auto_37_51'])]], der=(1,)))
-w('El capital adicional de C no se recupera en valor: no tiene rentabilidad incremental positiva frente a A. C se justifica si la Orden prioriza producir sus propios animales y la carne de la casa.\n')
-w('## Alternativas complementarias\n')
-for a in D['alternativas']:
-    x = a['ind']
-    w(f'### {a["nombre"]}\n\n{a["que"]}\n')
-    w(f'Efectivo externo {usd(x["ext"])}; transferencia de régimen {usd(x["treg"])}; cobertura de régimen {pct(x["cobT"])}; cobertura 2027-2041 {pct(x["cob41"])}; VAN económico {usd(x["e20"])}; {f(x["emp"], 1)} puestos; primera transferencia {int(x["prim"])}. Presupuesto con que se puede ejecutar: {a["cabe_en"]}.\n')
-    w('A favor:\n'); [w(f'- {s}') for s in a['ventajas']]; w('\nCuidados:\n'); [w(f'- {s}') for s in a['cuidados']]; w('')
+w(tabla(['De A a C', 'Diferencia'], difs('C', CA) + [['Carne vacuna propia, 2037 a 2051', pct(RO['auto_37_51'])]], der=(1,)))
+w('El capital adicional de C no se recupera en valor. Sumado todo el horizonte, el ingreso adicional de la Orden no devuelve su aporte adicional. Su rentabilidad incremental no se puede calcular. C se justifica si la Orden prioriza producir sus propios animales y la carne de la casa.\n')
 
 w('# 5. Economía\n')
 for p in 'ABC':
@@ -177,6 +176,7 @@ w('## Riesgos principales\n')
 for t, q in [('Guadua', 'Rendimiento, unidad comercial, precio y comprador sin probar. Con caña a USD 5, el VAN económico de A con la regla de crecimiento es de ' + usd(next(r for r in PC['filas'] if r['variante'] == 'A' and r['escenario'] == 'precio_cana_5')['adaptativa']['e20']) + '.'), ('Mercado de carnes', 'Participación en el mercado, precio del pollo y compradores de chorizo no se pueden observar antes de 2036. C decide en 2027, antes de observar el mercado.'),
              ('Venta de cerdo en pie', 'C vende cerdos en pie de 2029 a 2034. No hay compradores confirmados ni precios cotizados para esa venta.'),
              ('Cría bovina en el lote anexado', f'El lote no tiene relevamiento de superficie aprovechable, agua, pastoreo ni capacidad de carga: está programado para el primer semestre de 2027. El rodeo pide unos {f(RO["jornales"][24])} jornales por año en régimen. La mejora de pasturas tiene su propia decisión a fines de 2031.'),
+             ('Bloque norte, maní y café técnico', 'El estado del bloque norte, el comprador del maní adicional y el rendimiento del café con manejo técnico no están validados. Con maní a USD 0,50 por libra el beneficio institucional baja ' + ', '.join(f"{usd(D['sensibilidades']['valores'][p]['central']['bind'] - D['sensibilidades']['valores'][p]['mani_0,50']['bind'])} en {p}" for p in 'ABC') + '. El tendal, la bodega y el pilado del grano no están presupuestados.'),
              ('Régimen tributario', 'El caso central no incluye impuesto a la renta. Con una renta de 25 %, el VAN económico de las tres estrategias es negativo.'), ('Faena porcina', 'La tarifa de USD 8 por cerdo es un supuesto del modelo y no una cotización. Las tarifas públicas de camales de la región van de USD 3 a USD 13,35 por cerdo.'),
              ('Sitio de granjas y bosque', 'El sitio sur-sudeste tiene bosque. No hay autorización de la Orden ni permiso ambiental. Con C la decisión se toma a fines de 2027.'), ('Permisos sanitarios', 'Las exenciones de distancia de Agrocalidad para granjas del mismo propietario deben confirmarse por escrito.')]:
     w(f'- {t}. {q}')
@@ -187,7 +187,7 @@ w('## Validaciones antes de invertir\n')
 w('El agua no figura entre las validaciones: está comprobada.\n')
 for v in D['validaciones']:
     w(f'### {v["n"]}. {v["tema"]}\n')
-    w(tabla(['Aspecto', 'Detalle'], [['Alcance', 'General' if v['alcance'] == 'general' else 'Solo C' if v['alcance'] == 'C' else 'A y C' if v['alcance'] == 'AC' else 'De etapa'], ['Etapa', v['etapa']], ['Qué', v['que']], ['Por qué', v['porque']], ['Cómo', v['como']], ['Quién', v['quien']], ['Cuándo', v['cuando']], ['Inversión condicionada', v['inversion']], ['Si el resultado es desfavorable', v['desfavorable']]]))
+    w(tabla(['Aspecto', 'Detalle'], [['Alcance', 'General' if v['alcance'] == 'general' else 'Solo C' if v['alcance'] == 'C' else 'A y B' if v['alcance'] == 'AB' else 'De etapa'], ['Etapa', v['etapa']], ['Qué', v['que']], ['Por qué', v['porque']], ['Cómo', v['como']], ['Quién', v['quien']], ['Cuándo', v['cuando']], ['Inversión condicionada', v['inversion']], ['Si el resultado es desfavorable', v['desfavorable']]]))
 for p in 'ABC':
     w(f'## Obras e instalaciones, estrategia {p}\n')
     w(tabla(['Puesta en marcha', 'Obra', 'Pago', 'Costo', 'Condición'], [[str(o['anio']), o['n'], o.get('pago') or 'sin dato', usd(o['costo']) if o['costo'] else 'en costos comerciales', o['condicion'] or 'sin condición'] for o in sorted(P[p]['obras'], key=lambda o: o['anio'])], der=(0, 3)))
@@ -215,8 +215,13 @@ for s in ['El caso central no incluye impuesto a la renta.', 'La tarifa de faena
           'Los meses de pago de las obras del lote anexado reparten cada monto en partes iguales. No hay cotizaciones que fijen otro reparto.', 'La antigüedad de los seminaristas actuales y el mes de ingreso y egreso son supuestos provisionales.']:
     w(f'- {s}')
 w('')
+w('## Sensibilidades del maní, el café, el cacao y el jornal\n')
+SVs = D['sensibilidades']
+w(tabla(['Caso, beneficio institucional, plan fijo', 'A', 'B', 'C'], [['Caso central'] + [usd(SVs['valores'][p]['central']['bind']) for p in 'ABC']] + [[x['n']] + [usd(SVs['valores'][p][x['k']]['bind']) if p in x['aplica'] else 'no aplica' for p in 'ABC'] for x in SVs['lista']], der=(1, 2, 3)))
 w('## Supuestos principales\n')
 w(tabla(['Supuesto', 'Valor', 'Certidumbre', 'Fuente'], [[x['n'], x['v'], D['certidumbre'].get(x['cert'], x['cert']), x['fuente']] for x in D['parametros']]))
+w('## Supuestos del bloque norte, el café con manejo técnico y el grano\n')
+w(tabla(['Supuesto', 'Valor', 'Estado', 'Respaldo'], [[x['n'], x['v'], 'Confirmado' if x['estado'] == 'confirmado' else 'Pendiente de validación', x['fuente']] for x in D['supuestos']]))
 w('## Diccionario de indicadores\n')
 w(tabla(['Indicador', 'Definición', 'Cálculo', 'Unidad'], [[g['n'], g['d'], g['f'], g['u']] for g in D['glosario']]))
 w('## Fuentes\n')

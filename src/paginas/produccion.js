@@ -1,7 +1,6 @@
 import { h, s, fmt, usd, pct, state, ruta, elegir, COLP, ANIOS, apertura, bloque, tabla, mas, prosa, margen, nota, estado, seg, MES3, sum } from '../util.js';
 import { figura, scaleLinear, scaleBand, line, T, ancho, serieTiempo, columnas } from '../graf.js';
 import { enVista, siguiente, FUENTE } from './comun.js';
-import { cambios } from './ampliadas.js';
 import { selectorCmp, siguiendo, tablaCmp, cfgP, cfgADEF, sumaReg } from '../comparar.js';
 import { CADENAS, TRANSVERSALES, DESTINOS, DOM_COLOR, CORTO, OBRA_CORTA, LOCALES, OBRAS_AGUA, CONDICIONADAS, GRUPOS_PROD, estadoAct, resumenCadena, grafoCadena, balance, reglaTxt } from '../cadenas.js';
 export { CONDICIONADAS, estadoAct };
@@ -122,7 +121,6 @@ export function render(el, { D, q }) {
     h('div', {}, tabla([{ t: 'Producto' }, { t: 'Unidad' }, { t: 'Producción neta', n: 1 }, { t: 'Comedor', n: 1 }, { t: 'Venta', n: 1 }, { t: 'Uso interno o sin destino', n: 1 }, { t: 'Merma', n: 1 }, { t: 'Facturación', n: 1 }], filasD, { total: true, caption: `Destino de la producción, estrategia ${p}, 2051` })),
     mas('Maíz para balanceado', prosa(`El molino usa ${fmt(PR.anual.maiz_prod[24])} kg de maíz propio y compra ${fmt(PR.anual.maiz_comp[24])} kg por año en régimen. El maíz comprado es un insumo de las granjas: no se revende.`))));
 
-  el.append(cambios(D));
 
   // ---------------- agua
   const ag = PR.agua;
@@ -286,12 +284,11 @@ function animalesC(D, p) {
     h('p', { class: 'chico' }, `Entre 2037 y 2051 el rodeo da ${pct(RO.auto_37_51)} de la carne vacuna de la casa. Las cabezas son promedios del modelo y se cuentan al cierre de cada año. El rodeo pide unos ${fmt(RO.jornales[24])} jornales por año en régimen.`));
 }
 
-// ---------------- actividades y productos de las configuraciones elegidas
-// promedio anual de 2042 a 2051; una celda con raya indica que la actividad no forma parte de esa configuración
-const CAD_EXTRA = { MNS: 'granos', DES: 'granos', MZS: 'granos', CFT: 'cafe' };
+// ---------------- actividades y productos de las estrategias elegidas
+// promedio anual de 2042 a 2051; una celda con raya indica que la actividad no forma parte de esa estrategia
 function comparaProduccion(D) {
   const ADEF = cfgADEF(D), PDEF = D.productos_def;
-  const cadDe = a => (CADENAS.find(c => c.acts.includes(a)) || CADENAS.find(c => c.id === CAD_EXTRA[a]) || {}).n || ADEF[a].grupo;
+  const cadDe = a => (CADENAS.find(c => c.acts.includes(a)) || {}).n || ADEF[a].grupo;
   const MET_A = [
     { k: 'sup', t: 'Superficie', n: 'hectáreas en régimen', v: x => sumaReg(x.superficie), f: v => `${fmt(v, 2)} ha` },
     { k: 'esc', t: 'Escala', n: 'escala en régimen, en la unidad de cada actividad', v: x => x.nivel_reg, f: (v, a) => escalaU(ADEF, a, v) },
@@ -310,8 +307,8 @@ function comparaProduccion(D) {
     const vis = acts.filter(a => !solo || difiere(sel.map(k => val(a, k))));
     const grupos = [...new Set(vis.map(cadDe))];
     const filas = grupos.flatMap(g => [{ g }, ...vis.filter(a => cadDe(a) === g).map(a => ({ n: h('a', { href: ruta('actividad/' + a) }, ADEF[a].n), t: 'num', v: (D, k) => val(a, k), fmt: v => M.f(v, a) }))]);
-    return [tablaCmp(D, sel, filas, { caption: `Actividades: ${M.n}${solo ? ', solo las que cambian entre las configuraciones elegidas' : ''}`, primera: 'Actividad' }),
-      h('p', { class: 'chico' }, `${vis.length} de ${acts.length} actividades. Una raya indica que la actividad no forma parte de esa configuración.`)]; }));
+    return [tablaCmp(D, sel, filas, { caption: `Actividades: ${M.n}${solo ? ', solo las que cambian entre las estrategias elegidas' : ''}`, primera: 'Actividad' }),
+      h('p', { class: 'chico' }, `${vis.length} de ${acts.length} actividades. Una raya indica que la actividad no forma parte de esa estrategia.`)]; }));
   const pintarP = () => tProds.replaceChildren(siguiendo(sel => { const M = MET_P.find(x => x.k === mp);
     const qs = [...new Set(sel.flatMap(k => Object.entries(cfgP(D, k).productos).filter(([, v]) => sumaReg(v.produccion) > .5).map(([q]) => q)))];
     const val = (q, k) => { const v = cfgP(D, k).productos[q]; return v && sumaReg(v.produccion) > .5 ? sumaReg(v[M.k]) : null; };
@@ -321,8 +318,8 @@ function comparaProduccion(D) {
     return [tablaCmp(D, sel, filas, { caption: `Productos: ${M.n}${solo ? ', solo los que cambian' : ''}`, primera: 'Producto' }),
       h('p', { class: 'chico' }, `${vis.length} de ${qs.length} productos. La producción es neta: lo que pasa a chorizo, maní tostado y caña preservada se cuenta en esos productos.`)]; }));
   pintarA(); pintarP();
-  return bloque('comparar-produccion', 'Las actividades y los productos en las configuraciones elegidas',
-    prosa('Qué cambia entre configuraciones en superficie, escala, año de inicio, ingreso, producción, autoconsumo y venta. Los rendimientos por hectárea y por animal son parámetros del modelo y son los mismos en las seis: la producción cambia con la superficie, la escala y el año de inicio.'),
+  return bloque('comparar-produccion', 'Las actividades y los productos de las tres estrategias',
+    prosa('Qué cambia entre estrategias en superficie, escala, año de inicio, ingreso, producción, autoconsumo y venta. Los rendimientos por hectárea y por animal son parámetros del modelo y son los mismos en las tres: la producción cambia con la superficie, la escala y el año de inicio.'),
     selectorCmp({ pegado: true }),
     h('div', { class: 'controles' }, h('label', {}, 'Mostrar'), seg([{ k: 'cambia', t: 'Solo lo que cambia' }, { k: 'todo', t: 'Todas las filas' }], 'cambia', k => { solo = k === 'cambia'; pintarA(); pintarP(); }, 'Filas de las tablas')),
     h('div', { class: 'controles' }, h('label', {}, 'Actividades'), seg(MET_A.map(x => ({ k: x.k, t: x.t })), ma, k => { ma = k; pintarA(); }, 'Medida de la tabla de actividades')),

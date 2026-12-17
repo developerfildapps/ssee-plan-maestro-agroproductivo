@@ -1,7 +1,6 @@
 // Piezas compartidas entre páginas: estrategia en vista, regla del horizonte, enlaces para seguir y la tabla de control.
-import { h, s, fmt, usd, pct, state, ruta, ANIOS, COLP, COLA, PROPS, regimen, sum, ep, epc } from '../util.js';
+import { h, s, fmt, usd, pct, state, ruta, ANIOS, COLP, PROPS, regimen, sum, ep } from '../util.js';
 import { serieTiempo, T } from '../graf.js';
-import { bandaVariante } from './ampliadas.js';
 import { siguiendo, panelesTiempo, cfgP, nombreSel } from '../comparar.js';
 
 export const FUENTE = 'Fuente: modelo del proyecto, caso central, dólares constantes.';
@@ -14,9 +13,7 @@ export const siguiente = (...items) => h('nav', { class: 'seguir', 'aria-label':
 export function enVista(D, extra) {
   const p = state.p, msg = [`Estrategia en vista: ${p}, ${D.props[p].nombre.toLowerCase()}.`];
   if (extra) msg.push(' ' + extra);
-  const linea = h('p', { class: 'chico', style: 'display:flex;gap:10px;align-items:center;margin:0 0 var(--e5)' }, D.variante === 'a' ? epc(p + 'a') : ep(p), h('span', {}, ...msg));
-  const banda = bandaVariante(D);
-  return banda ? h('div', {}, linea, banda) : linea;
+  return h('p', { class: 'chico', style: 'display:flex;gap:10px;align-items:center;margin:0 0 var(--e5)' }, ep(p), h('span', {}, ...msg));
 }
 
 // Regla del horizonte: 2027 a 2051, decisión de 2036, régimen y los hitos de la estrategia elegida
@@ -39,11 +36,11 @@ export function horizonte(D, p, { ancho = 520, oscuro = false, alto = 46 } = {})
   return svg;
 }
 
-// Series anuales comparativas: un panel por estrategia con la misma escala; en cada panel, la original continua y la ampliada punteada.
-// Muestra las configuraciones elegidas en el comparador y se vuelve a dibujar si la selección cambia.
+// Series anuales comparativas: una línea por estrategia en un mismo panel.
+// Muestra las estrategias elegidas en el comparador y se vuelve a dibujar si la selección cambia.
 export function figSerie(D, { campo, titulo, bajada, fmtV = usd, fmtEje, escala = 1, decision = true, ymin }) {
-  return siguiendo(sel => [panelesTiempo(D, sel, { titulo, bajada: `${bajada} Cada panel es una estrategia, con la misma escala.`, valores: k => cfgP(D, k).anual[campo].map(v => v * escala), fmtV, fmtEje, ymin, decision }),
-    h('p', { class: 'chico', style: 'margin-top:calc(-1 * var(--e5))' }, `Configuraciones en el gráfico: ${nombreSel(sel).toLowerCase()}. `, h('a', { href: ruta('comparador') }, 'Cambiarlas en el comparador'), '.')]);
+  return siguiendo(sel => [panelesTiempo(D, sel, { titulo, bajada, valores: k => cfgP(D, k).anual[campo].map(v => v * escala), fmtV, fmtEje, ymin, decision }),
+    h('p', { class: 'chico', style: 'margin-top:calc(-1 * var(--e5))' }, `En el gráfico: ${nombreSel(sel)}. `, h('a', { href: ruta('comparador') }, 'Cambiar la selección en el comparador'), '.')]);
 }
 
 // Tabla de control de las tres estrategias, con todas las cifras del modelo

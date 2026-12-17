@@ -38,7 +38,7 @@ txt = ['Planilla de cálculo del plan. Diciembre de 2026. USD constantes. Tasa d
        'Hojas:', 'Supuestos: tasa de descuento, jornal, presupuestos y gasto.', 'Resumen: indicadores de las tres estrategias y diferencias de A a B y de A a C.',
        'Flujo A, Flujo B, Flujo C: series anuales 2027-2051 con fórmulas.', 'Caja mensual: los 300 meses de cada estrategia.', 'Obras y calendario: obras, costos, condiciones y diagrama de Gantt.',
        'Actividades: fichas con parámetros y escala por estrategia.', 'Animales C: rodeo bovino, granja porcina y núcleo de aves de la estrategia C.', 'Productos 2051: balance físico de un año de régimen.', 'Escenarios: los 23 escenarios adversos.',
-       'Guadua: sensibilidad de rendimiento y maduración.', 'Alternativas: variantes complementarias.', 'Validaciones: matriz por etapa.', 'Riesgos: matriz de riesgos y manejo.', 'Diccionario: definición y cálculo de cada indicador.',
+       'Guadua: sensibilidad de rendimiento y maduración.', 'Territorio y sensibilidades: hectáreas en uso, sensibilidades del maní, el café, el cacao y el jornal, y supuestos del bloque norte.', 'Validaciones: matriz por etapa.', 'Riesgos: matriz de riesgos y manejo.', 'Diccionario: definición y cálculo de cada indicador.',
        '', 'Plataforma: https://developerfildapps.github.io/ssee-plan-maestro-agroproductivo/']
 for i, t in enumerate(txt, 3): ws.cell(i, 1, t).font = fB
 ws.column_dimensions['A'].width = 130
@@ -128,12 +128,16 @@ i += 2; celda(ws, i, 1, 'De A a B', font=fBold); cab(ws, i + 1, ['Diferencia', '
 BA = D['comparacion']['BA']
 for r, (n, fo, fm) in enumerate([('Efectivo externo adicional', '=C6-B6', USD), ('Transferencia anual adicional en régimen', '=C11-B11', USD), ('Puestos adicionales', '=C25-B25', NUM1),
                                  ('Cobertura de régimen, puntos', '=(C13-B13)*100', NUM1), ('Beneficio institucional neto descontado', '=C10-B10', USD), ('VAN económico', '=C9-B9', USD),
-                                 ('Rentabilidad incremental, en dinero (modelo)', float(BA['tir_mon']), PCT), ('Rentabilidad incremental, con autoconsumo (modelo)', float(BA['tir_inst']), PCT)], i + 2):
+                                 ('VAN monetario', '=C8-B8', USD), ('Rentabilidad incremental, en dinero (modelo)', float(BA['tir_mon']), PCT), ('Rentabilidad incremental, con autoconsumo (modelo)', float(BA['tir_inst']), PCT),
+                                 ('Hectáreas en uso, diferencia', float(D['territorio']['uso']['B']['usada'] - D['territorio']['uso']['A']['usada']), '0.00'),
+                                 ('Escenarios adversos superados, de 23', f"{D['escenarios']['resumen']['A']['cumplen_todos']} → {D['escenarios']['resumen']['B']['cumplen_todos']}", None)], i + 2):
     celda(ws, r, 1, n); celda(ws, r, 2, fo, fm, fIn if isinstance(fo, float) else fB)
 i = r + 2; celda(ws, i, 1, 'De A a C', font=fBold); cab(ws, i + 1, ['Diferencia', 'Valor'])
 for r, (n, fo, fm) in enumerate([('Efectivo externo adicional', '=D6-B6', USD), ('Transferencia anual en régimen', '=D11-B11', USD), ('Puestos adicionales', '=D25-B25', NUM1),
                                  ('Cobertura de régimen, puntos', '=(D13-B13)*100', NUM1), ('Cobertura acumulada 2027-2041, puntos', '=(D14-B14)*100', NUM1), ('Beneficio institucional neto descontado', '=D10-B10', USD), ('VAN económico', '=D9-B9', USD),
-                                 ('Rentabilidad incremental', 'sin tasa: el capital adicional no se recupera', None)], i + 2):
+                                 ('VAN monetario', '=D8-B8', USD), ('Rentabilidad incremental', 'no se puede calcular: en el horizonte, el ingreso adicional de la Orden no devuelve su aporte adicional', None),
+                                 ('Hectáreas en uso, diferencia', float(D['territorio']['uso']['C']['usada'] - D['territorio']['uso']['A']['usada']), '0.00'),
+                                 ('Escenarios adversos superados, de 23', f"{D['escenarios']['resumen']['A']['cumplen_todos']} → {D['escenarios']['resumen']['C']['cumplen_todos']}", None)], i + 2):
     celda(ws, r, 1, n); celda(ws, r, 2, fo, fm, fB)
 anchos(ws, {'A': 46, 'B': 26, 'C': 26, 'D': 26})
 wb.move_sheet('Resumen', offset=-(len(wb.sheetnames) - 2))
@@ -253,22 +257,32 @@ for v in ('A', 'B', 'C', 'A200'):
         f += 1
 anchos(ws, {'A': 18, 'B': 30, 'C': 34, 'D': 16, 'E': 14, 'F': 16, 'G': 16, 'H': 16, 'I': 16, 'J': 12, 'K': 10, 'L': 12, 'M': 16, 'N': 16})
 
-# ---------------- Alternativas
-ws = hoja('Alternativas', 'Alternativas complementarias', 'Variantes evaluadas con el mismo modelo. No reemplazan a A, B ni C.')
-cab(ws, 4, ['Alternativa', 'Qué es', 'Efectivo externo', 'Transferencia de régimen', 'Cobertura de régimen', 'Cobertura 2027-2041', 'VAN económico', 'Beneficio institucional', 'Puestos', 'Primera transferencia', 'Presupuesto necesario', 'A favor', 'Cuidados'])
-for i, a in enumerate(D['alternativas'], 5):
-    x = a['ind']
-    for j, (v, fm) in enumerate([(a['nombre'], None), (a['que'], None), (x['ext'], USD), (x['treg'], USD), (x['cobT'], PCT), (x['cob41'], PCT), (x['e20'], USD), (x['bind'], USD), (x['emp'], NUM1), (x['prim'], '0'),
-                                 (a['cabe_en'], None), (' '.join(a['ventajas']), None), (' '.join(a['cuidados']), None)], 1):
-        c = celda(ws, i, j, v, fm, fIn if fm else fB); c.alignment = Alignment(wrap_text=True, vertical='top')
-anchos(ws, {'A': 34, 'B': 50, 'L': 60, 'M': 60}); [anchos(ws, {CL(c): 13}) for c in range(3, 12)]
+# ---------------- Territorio y sensibilidades
+ws = hoja('Territorio y sensib.', 'Territorio, sensibilidades y supuestos del bloque norte', 'Hectáreas en régimen dentro del lindero medido. Sensibilidades con el plan fijo, fuera de los 23 escenarios.')
+U = D['territorio']['uso']; CN = D['territorio']['categorias']
+cab(ws, 4, ['Hectáreas en uso en régimen', 'A', 'B', 'C'])
+r = 5
+for c in CN:
+    celda(ws, r, 1, CN[c]); [celda(ws, r, j, float(U[p]['categorias'][c]), '0.00', fIn) for j, p in enumerate('ABC', 2)]; r += 1
+celda(ws, r, 1, 'En uso dentro del lindero', font=fBold); [celda(ws, r, j, f'=SUM({CL(j)}5:{CL(j)}{r - 1})', '0.00', fB) for j in range(2, 5)]; r += 2
+SV = D['sensibilidades']
+cab(ws, r, ['Caso: beneficio institucional, plan fijo', 'A', 'B', 'C', 'Qué cambia']); r += 1
+for x in [{'k': 'central', 'n': 'Caso central', 'que': '', 'aplica': 'ABC'}] + SV['lista']:
+    celda(ws, r, 1, x['n']); celda(ws, r, 5, x['que'])
+    for j, p in enumerate('ABC', 2): celda(ws, r, j, float(SV['valores'][p][x['k']]['bind']), USD, fIn) if p in x['aplica'] else celda(ws, r, j, 'no aplica')
+    r += 1
+r += 1; cab(ws, r, ['Supuesto', 'Valor', 'Estado', 'Respaldo']); r += 1
+for x in D['supuestos']:
+    for j, v in enumerate([x['n'], x['v'], 'Confirmado' if x['estado'] == 'confirmado' else 'Pendiente de validación', x['fuente']], 1): c = celda(ws, r, j, v); c.alignment = Alignment(wrap_text=True, vertical='top')
+    r += 1
+anchos(ws, {'A': 44, 'B': 40, 'C': 22, 'D': 40, 'E': 50})
 
 # ---------------- Validaciones
 ws = hoja('Validaciones', 'Matriz de validaciones', 'El agua está comprobada y no figura como validación.')
 cab(ws, 4, ['N.º', 'Tema', 'Alcance', 'Etapa', 'Año', 'Qué', 'Por qué', 'Cómo', 'Quién', 'Cuándo', 'Inversión condicionada', 'Si el resultado es desfavorable'])
 for i, v in enumerate(D['validaciones'], 5):
     for j, k in enumerate(['n', 'tema', 'alcance', 'etapa', 'anio', 'que', 'porque', 'como', 'quien', 'cuando', 'inversion', 'desfavorable'], 1):
-        c = celda(ws, i, j, ('General' if v[k] == 'general' else 'Solo C' if v[k] == 'C' else 'A y C' if v[k] == 'AC' else 'De etapa') if k == 'alcance' else v[k]); c.alignment = Alignment(wrap_text=True, vertical='top')
+        c = celda(ws, i, j, ('General' if v[k] == 'general' else 'Solo C' if v[k] == 'C' else 'A y B' if v[k] == 'AB' else 'De etapa') if k == 'alcance' else v[k]); c.alignment = Alignment(wrap_text=True, vertical='top')
 anchos(ws, {'A': 5, 'B': 30, 'C': 10, 'D': 26, 'E': 7, 'F': 40, 'G': 40, 'H': 36, 'I': 26, 'J': 28, 'K': 30, 'L': 40})
 
 # ---------------- Riesgos
@@ -283,7 +297,8 @@ RI = [('Guadua', 'Rendimiento, unidad comercial, precio de USD 7 y comprador sin
       *([('Caña barata con C', 'Con la caña a USD 5 y maduración prudente o 80 % del rendimiento, C necesita hasta USD ' + format(round(max(x['adaptativa']['ext'] for x in D['guadua']['precios']['filas'] if x['variante'] == 'C')), ',').replace(',', '.') + ' de efectivo externo, más que su presupuesto. C decide a fines de 2027, antes de conocer esos precios.', 'Caña a USD 5 con maduración prudente; caña a USD 5 con 80 % del rendimiento', 'Validar unidad comercial, precio, comprador y rendimiento de la caña antes de la planta de preservado.', '2, 4, 5')] if any(x['variante'] == 'C' and x['adaptativa']['ext'] > P['C']['tope'] + 0.5 for x in D['guadua']['precios']['filas']) else []),
       ('Mercado de carnes', 'Participación, precio del pollo y compradores de chorizo, no observables antes de 2036.', 'Participación 70 % y 85 %; tiendas al 80 %; pollo 90 % y 95 %; sin mayoristas de chorizo', 'Regla de crecimiento condicionado en 2036 para A y B. C decide en 2027, antes de observar el mercado.', '10'),
       ('Venta de cerdo en pie', 'C vende cerdos en pie de 2029 a 2034 sin compradores confirmados ni precios cotizados.', 'No modelado como escenario', 'Validar compradores y precio antes de la primera cerda.', '11'),
-      ('Cría bovina en el lote anexado', 'Lote sin relevamiento; jornales del rodeo y consumo de carne sin registrar.', 'Alternativas de C sin cría bovina y con rodeo chico', 'Relevamiento en el primer semestre de 2027, antes de las obras de 2028; registros antes de la decisión de fines de 2031 sobre las pasturas.', '13, 14, 15, 16'),
+      ('Cría bovina en el lote anexado', 'Lote sin relevamiento; jornales del rodeo y consumo de carne sin registrar.', 'No modelado como escenario', 'Relevamiento en el primer semestre de 2027, antes de las obras de 2028; registros antes de la decisión de fines de 2031 sobre las pasturas.', '13, 14, 15, 16'),
+      ('Bloque norte, maní y café técnico', 'Estado del bloque norte, comprador del maní adicional y rendimiento del café con manejo técnico sin validar. Tendal, bodega y pilado del grano sin presupuestar.', 'Sensibilidades del maní, del maíz del norte y del café técnico (hoja Territorio y sensib.)', 'Recorrido con GPS en 2027, venta de prueba del maní y parcela de prueba de café en 2030.', '17, 18, 19, 20'),
       ('Régimen tributario', 'El caso central no incluye impuesto a la renta.', 'Impuesto a la renta de 25 % (condicional)', 'Dictamen tributario antes de la primera venta.', '1'),
       ('Faena porcina', 'Tarifa de USD 8 por cerdo supuesta, sin cotización.', 'Faena a USD 13,35 por cerdo', 'Cotización con el camal antes de la etapa pecuaria.', '9'),
       ('Sitio de granjas y bosque', 'El sitio sur-sudeste tiene bosque, sin autorización de la Orden ni permiso ambiental.', 'No modelado como escenario', 'Decisión de la Orden antes de la primera obra de granjas: fines de 2027 con C, antes de 2036 con A o B.', '7'),

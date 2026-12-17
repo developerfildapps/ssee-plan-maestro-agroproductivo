@@ -352,7 +352,7 @@ def aplica(pl, mods):
         L.C17._MEMO.clear()
     return pl
 
-def _jor_originales():
+def _jor_base():
     out = {}
     for mod in [S, sys.modules.get('capa_j')]:
         if mod is None:
@@ -361,9 +361,9 @@ def _jor_originales():
             if a in mod.A:
                 out[id(mod), a] = (mod, a, mod.A[a]['jor'])
     return out
-JOR0 = _jor_originales()
+JOR0 = _jor_base()
 
-def _inv_originales():
+def _inv_base():
     out = {}
     for mod in list(sys.modules.values()):
         if mod is None or not str(getattr(mod, '__file__', '')).startswith(RAIZ):
@@ -376,7 +376,7 @@ def _inv_originales():
                 if isinstance(v, dict) and campo in v and ((id(v), campo) not in out):
                     out[id(v), campo] = (v, campo, v[campo])
     return out
-INV0 = _inv_originales()
+INV0 = _inv_base()
 NOMBRES_BASE = ('A', 'FIX', 'WAT', 'G', 'PROD', 'UB', 'TECA', 'LAND', 'P13', 'COM17', 'AVI')
 
 def _base():

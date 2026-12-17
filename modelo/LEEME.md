@@ -4,10 +4,10 @@ Código Python que simula la explotación mes a mes entre 2027 y 2051 y calcula 
 
 ## Contenido
 
-- `calculo/`: módulos del motor. `modelo.py` es la entrada principal. `motor.py`, `sistema.py` y las capas `capa_a` a `capa_j` simulan producción, trabajo, agua, tierra y caja. `regla.py` aplica la regla de crecimiento condicionado de A y B.
+- `calculo/`: módulos del motor. `modelo.py` es el núcleo del cálculo y `plan_definitivo.py` es la entrada de las tres estrategias. `motor.py`, `sistema.py` y las capas `capa_a` a `capa_j` simulan producción, trabajo, agua, tierra y caja. `regla.py` aplica la regla de crecimiento condicionado de A y B.
 - `calculo/config_c.py`: configuración de la estrategia C y su regla de decisión. Arma el plan de C con `granjas.py`. Ese módulo lleva al motor la granja porcina con reproducción propia (`porcinos.py`), el núcleo de aves (`aves_nucleo.py`) y la cría bovina del lote anexado (`cria_bovina.py`). Los parámetros de esos módulos están en `param_granjas.py`. Las raciones base de los cerdos salen de `racion_cerdos.py`. `CAL_OBRAS` y `CAL_PASTURA` fijan los meses de pago de las obras del lote anexado; la incubadora, el freezer y la cerda se pagan en el mes que les asigna la simulación. La regla de C se aplica a fines de 2027 y solo conoce el régimen tributario.
-- `calculo/datos/`: planes de las estrategias y parámetros del diseño avícola.
-- `reproducir.py`: recalcula efectivo externo, VAN monetario, VAN económico, transferencia de régimen y autoconsumo de A, B y C y los compara con `public/data/proyecto.json`. El VAN monetario descuenta la caja de cada año calendario. Esa caja es la suma de sus doce meses.
+- `calculo/datos/`: planes base de las estrategias, niveles del plan definitivo y parámetros del diseño avícola.
+- `reproducir.py`: recalcula efectivo externo, VAN monetario, VAN económico, transferencia de régimen y autoconsumo de A, B y C con su plan definitivo y los compara con `public/data/proyecto.json`. El VAN monetario descuenta la caja de cada año calendario. Esa caja es la suma de sus doce meses.
 
 ## Uso
 
@@ -39,19 +39,21 @@ Cada cálculo de escenario de A o B tarda unos 30 segundos. Los de C tardan meno
 
 La cría bovina de C promedia 200 simulaciones del rodeo, animal por animal, con nacimientos, sexo, concepción y muertes al azar. La semilla es fija y el resultado se repite igual en cada ejecución.
 
-## Rotación del maní de A y C
+## Plan definitivo de cada estrategia
 
-`calculo/rotacion.py` agrega a A y C un bloque de 2,75 ha de vegetación secundaria del norte con menos de 15° que alterna cada año con el maní de la ladera abierta desde 2028. En A la hoja de la rotación es una cobertura de leguminosa (`RCO`) y en C es maíz para las granjas (`RMZ`). El maní conserva su superficie anual de 2,75 ha, su producción y su destino. `modelo.py` importa el módulo al final: `M.carga` y `M.evalua` calculan A y C con la rotación. B no tiene maní en la ladera y no cambia.
+El plan de cada estrategia se arma en capas dentro de `modelo.carga`. La primera es el plan base de `calculo/datos`. La segunda es `calculo/rotacion.py`, que deja preparada la rotación del maní de la ladera. La tercera es `calculo/plan_definitivo.py`, con los niveles por año de `calculo/datos/plan_definitivo.json`:
 
-## Variantes ampliadas
+- arroz de invierno en 1 ha completa del borde del bajo;
+- 6,0 ha de la vegetación secundaria del bloque norte con menos de 15° de pendiente, en rotación anual de maní y descanso con abono verde (A y B) o de maní y maíz para las granjas (C);
+- café con manejo técnico bajo sombra: 2 ha desde 2033 en A y 1 ha desde 2032 en B.
 
-`calculo/ampliacion.py` define las actividades que agregan las ampliadas (maní y maíz en la rotación del bloque norte, descanso con abono verde y café con manejo técnico) y aplica sobre el plan aprobado los planes guardados en `calculo/datos/ampliadas.json`. El módulo solo actúa dentro de `ampliacion.activa(pid)` o de `ampliacion.evalua(pid)`. Fuera de ese contexto el motor calcula las originales sin cambios.
+`plan_definitivo.evalua(pid)` calcula una estrategia y `plan_definitivo.activa(pid)` aplica su plan a varias corridas del motor:
 
 ```
-python3 -c "import sys; sys.path.insert(0, 'modelo/calculo'); import ampliacion; print(ampliacion.evalua('A')['bind'])"
+python3 -c "import sys; sys.path.insert(0, 'modelo/calculo'); import plan_definitivo as PD; print(PD.evalua('A')['bind'])"
 ```
 
-Los escenarios de una ampliada se corren con el mismo motor dentro del contexto: `with ampliacion.activa('A'): escenarios.corre('A', 'rend_0,73')`. `reproducir.py` compara las seis configuraciones con los datos publicados.
+Los escenarios de la línea de comandos usan el plan definitivo de la estrategia pedida. Desde Python: `with plan_definitivo.activa('A'): escenarios.corre('A', 'rend_0,73')`.
 
 ## Alcance
 

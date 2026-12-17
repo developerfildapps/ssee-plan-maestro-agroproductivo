@@ -1,5 +1,4 @@
 import { dato, h, fmt, usd, pct, state, ruta, ANIOS, PROPS, COLP, apertura, bloque, tabla, mas, p as P, listaReglada, regimen, descargarCSV, mesTxt, MES3, ep, prosa, estado } from '../util.js';
-import { avisoAmpliadas } from './ampliadas.js';
 import { enVista } from './comun.js';
 
 const SERIES = [['ventas', 'Facturación'], ['costos', 'Costos directos'], ['mano_obra', 'Mano de obra contratada'], ['estructura', 'Estructura y coordinación'], ['camal', 'Faena porcina contratada'],
@@ -24,7 +23,6 @@ function valorGlos(D, g, p) {
 export async function render(el, { D, q }) {
   el.append(apertura('Verificar', 'Definiciones, supuestos, método y datos',
     'Para quien quiera revisar las cifras: qué significa cada indicador y cómo se calcula, de dónde sale cada supuesto, cómo funciona el modelo, qué pruebas pasa y todas las series anuales y mensuales.'));
-  { const av = avisoAmpliadas(D, 'verificar'); if (av) el.append(av); }
   const SECC = [['diccionario', 'Diccionario'], ['parametros', 'Supuestos'], ['metodo', 'Método'], ['limitaciones', 'Limitaciones'], ['pruebas', 'Pruebas'], ['datos', 'Datos anuales'], ['mensual', 'Caja mensual'], ['descargas', 'Descargas']];
   const indice = h('nav', { class: 'doc-indice', 'aria-label': 'Secciones de esta página' }, SECC.map(([id, t]) => h('a', { href: ruta('verificar', { v: id }), 'data-id': id }, t)));
   const cuerpo = h('div', { class: 'doc-cuerpo' });
@@ -43,6 +41,9 @@ export async function render(el, { D, q }) {
   ap(bloque('parametros', 'Supuestos principales y su certidumbre',
     tabla([{ t: 'Supuesto' }, { t: 'Valor' }, { t: 'Certidumbre' }, { t: 'Fuente' }], D.parametros.map(x => [x.n, x.v, D.certidumbre[x.cert] || x.cert, x.fuente]), { caption: 'Supuestos del caso central' }),
     mas('Qué significa cada nivel de certidumbre', tabla([{ t: 'Nivel' }, { t: 'Significado' }], Object.entries(D.certidumbre).map(([k, v]) => [k[0].toUpperCase() + k.slice(1), v]))),
+    h('h3', { class: 'h-lista', style: 'margin-top:var(--e6)' }, 'Bloque norte, café con manejo técnico y grano'),
+    tabla([{ t: 'Supuesto' }, { t: 'Valor' }, { t: 'Estado' }, { t: 'Respaldo' }], D.supuestos.map(x => [x.n, x.v, x.estado === 'confirmado' ? estado('', 'Confirmado') : estado('pend', 'Pendiente de validación'), x.fuente]),
+      { caption: 'Supuestos de la rotación del bloque norte, el café con manejo técnico y el grano del bajo' }),
     h('h3', { class: 'h-lista', style: 'margin-top:var(--e6)' }, 'Fuentes'), tabla([{ t: 'Fuente' }, { t: 'Tipo' }, { t: 'Fecha' }], D.fuentes.map(f => [f.t, f.tipo, f.fecha || '']), { caption: 'Fuentes de datos y referencias' })));
 
   // método
@@ -73,31 +74,28 @@ export async function render(el, { D, q }) {
   ap(bloque('pruebas', 'Pruebas del modelo',
     P(`El modelo pasa ${D.pruebas.filter(t => t.resultado === 'PASA').length} de ${D.pruebas.length} pruebas de integridad. Las pruebas comparan identidades contables, balances y reproducciones independientes.`),
     tabla([{ t: 'Prueba' }, { t: 'Grupo' }, { t: 'Resultado' }], D.pruebas.map(t => [t.n, t.grupo, estado(t.resultado === 'PASA' ? 'si' : 'falla', t.resultado === 'PASA' ? 'Pasa' : 'No pasa')]), { caption: 'Pruebas de integridad' }),
-    P('La plataforma tiene además pruebas propias: los datos publicados reproducen los indicadores de las tres estrategias, las planillas coinciden con los datos y las identidades contables se cumplen en cada año.'),
-    h('h3', { style: 'margin:var(--e5) 0 var(--e3)' }, 'Pruebas de las variantes ampliadas'),
-    P(`Las ampliadas pasan ${D.am.pruebas.filter(t => t.resultado === 'PASA').length} de ${D.am.pruebas.length} pruebas propias.`),
-    tabla([{ t: 'Prueba' }, { t: 'Resultado' }], D.am.pruebas.map(t => [t.n, estado(t.resultado === 'PASA' ? 'si' : 'falla', t.resultado === 'PASA' ? 'Pasa' : 'No pasa')]), { caption: 'Pruebas de las variantes ampliadas' })));
+    P('La plataforma tiene además pruebas propias: los datos publicados reproducen los indicadores de las tres estrategias, las planillas coinciden con los datos y las identidades contables se cumplen en cada año.')));
 
   // datos anuales
-  const selP = h('select', { 'aria-label': 'Estrategia de la tabla' }, PROPS.map(p => h('option', { value: p, selected: p === state.p || null }, `Estrategia ${p}${D.variante === 'a' ? ' ampliada' : ''}`)));
+  const selP = h('select', { 'aria-label': 'Estrategia de la tabla' }, PROPS.map(p => h('option', { value: p, selected: p === state.p || null }, `Estrategia ${p}`)));
   const caja = h('div');
   const pintaAnual = () => { const p = selP.value, a = D.props[p].anual; caja.innerHTML = '';
-    caja.append(tabla([{ t: 'Serie' }, ...ANIOS.map(y => ({ t: String(y), n: 1 })), { t: 'Régimen', n: 1 }], SERIES.map(([k, n]) => [n, ...a[k].map(v => fmtSerie(k, v)), fmtSerie(k, regimen(a[k]))]), { caption: `Series anuales, estrategia ${p}${D.variante === 'a' ? ' ampliada' : ''}. USD constantes salvo indicación` })); };
+    caja.append(tabla([{ t: 'Serie' }, ...ANIOS.map(y => ({ t: String(y), n: 1 })), { t: 'Régimen', n: 1 }], SERIES.map(([k, n]) => [n, ...a[k].map(v => fmtSerie(k, v)), fmtSerie(k, regimen(a[k]))]), { caption: `Series anuales, estrategia ${p}. USD constantes salvo indicación` })); };
   selP.addEventListener('change', pintaAnual); pintaAnual();
   ap(bloque('datos', 'Datos anuales', h('div', { class: 'filtro' }, selP,
-    h('button', { class: 'btn sec', onclick: () => { const p = selP.value, a = D.props[p].anual; descargarCSV(`series anuales estrategia ${p}${D.variante === 'a' ? ' ampliada' : ''}.csv`, ['Serie', ...ANIOS], SERIES.map(([k, n]) => [n, ...a[k]])); } }, 'Descargar CSV')), caja));
+    h('button', { class: 'btn sec', onclick: () => { const p = selP.value, a = D.props[p].anual; descargarCSV(`series anuales estrategia ${p}.csv`, ['Serie', ...ANIOS], SERIES.map(([k, n]) => [n, ...a[k]])); } }, 'Descargar CSV')), caja));
 
   // mensual
-  const selM = h('select', { 'aria-label': 'Estrategia de la caja mensual' }, PROPS.map(p => h('option', { value: p, selected: p === state.p || null }, `Estrategia ${p}${D.variante === 'a' ? ' ampliada' : ''}`)));
+  const selM = h('select', { 'aria-label': 'Estrategia de la caja mensual' }, PROPS.map(p => h('option', { value: p, selected: p === state.p || null }, `Estrategia ${p}`)));
   const selA = h('select', { 'aria-label': 'Año' }, ANIOS.map(y => h('option', { value: y }, String(y))));
   const cajaM = h('div');
   const pintaM = () => { const p = selM.value, y = +selA.value, m = D.props[p].mensual, k0 = (y - 2027) * 12; cajaM.innerHTML = '';
     cajaM.append(tabla([{ t: 'Mes' }, { t: 'Flujo del mes', n: 1 }, { t: 'Aporte de la Orden', n: 1 }, { t: 'Saldo de caja', n: 1 }, { t: 'Reserva exigida', n: 1 }],
-      MES3.map((n, i) => [n, usd(m.flujo[k0 + i]), usd(m.aporte[k0 + i]), usd(m.saldo[k0 + i]), usd(m.reserva[k0 + i])]), { caption: `Caja mensual de ${y}, estrategia ${p}${D.variante === 'a' ? ' ampliada' : ''}` })); };
+      MES3.map((n, i) => [n, usd(m.flujo[k0 + i]), usd(m.aporte[k0 + i]), usd(m.saldo[k0 + i]), usd(m.reserva[k0 + i])]), { caption: `Caja mensual de ${y}, estrategia ${p}` })); };
   selM.addEventListener('change', pintaM); selA.addEventListener('change', pintaM); pintaM();
   ap(bloque('mensual', 'Caja mensual', P('El flujo del mes no incluye la transferencia de diciembre. El saldo de caja es el de cierre de cada mes. La suma de los doce meses de un año es el flujo anual de ese año. Las obras desde 2028 se pagan en la estación seca anterior al año en que empiezan a funcionar; las de 2027 se pagan durante 2027.'),
     h('div', { class: 'filtro' }, selM, selA,
-      h('button', { class: 'btn sec', onclick: () => { const p = selM.value, m = D.props[p].mensual; descargarCSV(`caja mensual estrategia ${p}${D.variante === 'a' ? ' ampliada' : ''}.csv`, ['Mes', 'Flujo', 'Aporte', 'Saldo', 'Reserva'], m.flujo.map((v, i) => [mesTxt(i + 1), v, m.aporte[i], m.saldo[i], m.reserva[i]])); } }, 'Descargar los 300 meses')), cajaM));
+      h('button', { class: 'btn sec', onclick: () => { const p = selM.value, m = D.props[p].mensual; descargarCSV(`caja mensual estrategia ${p}.csv`, ['Mes', 'Flujo', 'Aporte', 'Saldo', 'Reserva'], m.flujo.map((v, i) => [mesTxt(i + 1), v, m.aporte[i], m.saldo[i], m.reserva[i]])); } }, 'Descargar los 300 meses')), cajaM));
 
   // descargas
   const des = h('div', {}, P('Cargando…'));
