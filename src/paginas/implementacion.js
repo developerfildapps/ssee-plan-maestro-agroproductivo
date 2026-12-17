@@ -22,7 +22,7 @@ const etapasDe = p => p === 'C' ? ETAPAS_C : ETAPAS;
 
 const ETQ_ETAPA = { 'Antes de comenzar': 'Al comenzar', 'Antes de ampliar la plantación de guadua': 'Ampliar la guadua', 'Antes de construir la planta de preservado': 'Planta de preservado', 'Antes de las obras de agua': 'Obras de agua', 'Antes de la etapa pecuaria': 'Etapa pecuaria',
   'Antes de la primera venta en pie': 'Venta en pie', 'Antes de la primera cerda': 'Primera cerda', 'Antes de mejorar las pasturas': 'Pasturas', 'Antes del primer servicio': 'Primer servicio',
-  'Antes de las obras del lote anexado': 'Lote anexado' };
+  'Antes de las obras del lote anexado': 'Lote anexado', 'Antes de la siembra de 2028': 'Rotación del maní' };
 // "julio a octubre de 2036" → [año + mes inicial, año + mes final], en fracción de año.
 // Las obras de C traen sus fases con el mes de cada pago, contado desde enero de 2027.
 function ventanaPago(txt, fases) {
@@ -55,14 +55,14 @@ export function render(el, { D }) {
     resumenEtapas(D, p),
     p === 'C' ? h('ol', { class: 'pasos' },
       h('li', {}, h('b', {}, '2027. Comienzo y decisión.'), h('span', {}, 'Régimen tributario, inventario del guadual y registro del rodeo inicial: dos vacas Cebú con sus crías en el lote anexado. En el primer semestre, relevamiento del lote: superficie aprovechable, agua, pastoreo, capacidad de carga y estado del alambrado perimetral. Cultivos, huerta, café, apicultura y núcleo de aves para la casa. Primeras obras del núcleo. A fines de 2027 la Orden aplica la regla de C con lo que se sabe en ese momento: sitio de granjas autorizado, permisos sanitarios, régimen tributario, presupuesto y valor.')),
-      h('li', {}, h('b', {}, '2028 a 2031. Plantación, agua y granjas.'), h('span', {}, 'Plantación de 17,5 ha de guadua, cacao con riego, albarrada y nuevos pozos. Sitio de granjas en dos etapas, 2028 y 2030. Primera cerda en abril de 2028 y venta de cerdos en pie desde 2029. Bebedero, reparación del alambrado perimetral existente y tranqueras del lote anexado en 2028, después del relevamiento. C transfiere desde 2031.')),
+      h('li', {}, h('b', {}, '2028 a 2031. Plantación, agua y granjas.'), h('span', {}, (D.variante === 'a' ? '' : 'Rotación del maní con 2,75 ha de vegetación secundaria del bloque norte desde 2028. ') + 'Plantación de 17,5 ha de guadua, cacao con riego, albarrada y nuevos pozos. Sitio de granjas en dos etapas, 2028 y 2030. Primera cerda en abril de 2028 y venta de cerdos en pie desde 2029. Bebedero, reparación del alambrado perimetral existente y tranqueras del lote anexado en 2028, después del relevamiento. C transfiere desde 2031.')),
       h('li', {}, h('b', {}, '2032 a 2034. Cosecha y preservado.'), h('span', {}, 'Cosecha de prueba y acuerdo de compra antes de construir la planta de preservado. Cisterna de techos y reservorio. Primera siembra de pastura mejorada en enero y febrero de 2032, si la decisión de fines de 2031 la aprueba. Corral bovino en 2034 y potreros con cerca eléctrica a fines de 2034.')),
       h('li', {}, h('b', {}, '2035 a 2038. Camal, chorizo y pollos.'), h('span', {}, 'Faena porcina en camal desde 2035. Chorizo, pollos parrilleros, sala de despiece, planta de balanceado y local en Jipijapa desde 2036. Tilapia en el bajo. Segunda siembra de pastura y pastoreo rotativo en potreros desde 2035.')),
       h('li', {}, h('b', {}, '2039 a 2041. Segundo sitio de cerdos.'), h('span', {}, 'Obra del sitio en 2039 y corrales en 2040, junto a los galpones. Las madres pasan de unas 6 a unas 18 desde 2040.')),
       h('li', {}, h('b', {}, '2042 a 2051. Régimen.'), h('span', {}, 'Todas las actividades en marcha. Transferencias estables y reposición de equipos con el fondo propio.')))
     : h('ol', { class: 'pasos' },
       h('li', {}, h('b', {}, '2027. Antes de comenzar.'), h('span', {}, 'Régimen tributario e inventario del guadual existente. Maíz, arroz, maní, plátano, huerta, café, apicultura y gallinero. Primeras obras del núcleo: bodega, molino, riego y vivero.')),
-      h('li', {}, h('b', {}, '2028 a 2031. Plantación y agua.'), h('span', {}, 'Validación comercial de la caña antes de ampliar la plantación. Plantación de 17,5 ha de guadua, cacao con riego, albarrada y nuevos pozos.')),
+      h('li', {}, h('b', {}, '2028 a 2031. Plantación y agua.'), h('span', {}, 'Validación comercial de la caña antes de ampliar la plantación. Plantación de 17,5 ha de guadua, cacao con riego, albarrada y nuevos pozos.' + (p === 'A' && D.variante !== 'a' ? ' Rotación del maní con 2,75 ha de vegetación secundaria del bloque norte desde 2028.' : ''))),
       h('li', {}, h('b', {}, '2032 a 2035. Primera cosecha y preservado.'), h('span', {}, `Cosecha de prueba y acuerdo de compra antes de construir la planta. Planta de preservado por módulos entre 2032 y 2034. Reservorios y cisterna según la estrategia. ${p === 'A' ? 'A transfiere desde 2032.' : `${p} acumula caja para la etapa pecuaria.`}`)),
       h('li', {}, h('b', {}, '2036. Decisión de crecimiento.'), h('span', {}, 'Antes de julio, la Orden aplica la regla: sitio de granjas autorizado, permisos sanitarios, mercado, presupuesto y valor. Tilapia en el bajo.')),
       h('li', {}, h('b', {}, '2037 a 2041. Etapa pecuaria, si se aprueba.'), h('span', {}, 'Galpones de pollos, granja porcina, sala de faena y chacinados, molino de balanceado y locales de venta. Segundo sitio porcino en 2041.')),
@@ -74,7 +74,7 @@ export function render(el, { D }) {
   const etapas = [...new Set(VAL.map(v => v.etapa))];
   const listaV = h('div', { class: 'val-lista' });
   const pintarV = et => listaV.replaceChildren(...VAL.filter(v => et === 'todas' || v.etapa === et).map(v => h('details', { class: 'val', id: 'val-' + v.n },
-    h('summary', {}, h('span', { class: 'nro' }, String(v.n)), h('h4', {}, v.tema), h('span', { class: 'meta' }, `${v.alcance === 'general' ? 'General' : v.alcance === 'C' ? 'Solo C' : v.alcance === 'ampliadas' ? 'Solo ampliadas' : 'De etapa'}, ${v.anio}. ${v.etapa}`)),
+    h('summary', {}, h('span', { class: 'nro' }, String(v.n)), h('h4', {}, v.tema), h('span', { class: 'meta' }, `${v.alcance === 'general' ? 'General' : v.alcance === 'C' ? 'Solo C' : v.alcance === 'ampliadas' ? 'Solo ampliadas' : v.alcance === 'AC' ? 'A y C' : 'De etapa'}, ${v.anio}. ${v.etapa}`)),
     h('dl', {}, ...[['Qué', v.que], ['Por qué', v.porque], ['Cómo', v.como], ['Quién', v.quien], ['Cuándo', v.cuando], ['Inversión condicionada', v.inversion], ['Si el resultado es desfavorable', v.desfavorable]].flatMap(([t, d]) => [h('dt', {}, t), h('dd', {}, d)])))));
   pintarV('todas');
   el.append(bloque('validaciones', 'Validaciones antes de invertir',
@@ -115,7 +115,7 @@ export function render(el, { D }) {
       'Autoridad ambiental: permiso para el sitio de granjas y para el camino. Los dos atraviesan bosque.', 'Orden de San Elías: autorización institucional para intervenir el bosque en el sitio de granjas. Un permiso ambiental no la reemplaza.',
       'Servicio de Rentas Internas: inscripción de la actividad comercial con el régimen tributario confirmado.', 'Camal: acuerdo de faena porcina con tarifa cotizada.',
       ...(p === 'C' ? ['Camal: tasa de faena bovina para los animales del rodeo de C.'] : []),
-      ...(D.variante === 'a' ? ['Autoridad ambiental: consulta sobre la necesidad de autorización para rozar la vegetación secundaria del bloque norte, antes de abrirlo en 2028.'] : [])]),
+      ...(D.variante === 'a' || p !== 'B' ? ['Autoridad ambiental: consulta sobre la necesidad de autorización para rozar la vegetación secundaria del bloque norte, antes de abrirlo en 2028.'] : [])]),
     mas('Categorías y distancias de Agrocalidad', tabla([{ t: 'Categoría de granja porcina' }, { t: 'Tamaño' }], N.categorias_cerdos, { caption: 'Resolución 0287 de Agrocalidad' }),
       tabla([{ t: 'Caso' }, { t: 'Distancia' }, { t: 'Norma' }, { t: 'Estado' }], N.aplicacion, { caption: 'Aplicación de las distancias al predio' }),
       prosa('Con la escala de A, la granja porcina es traspatio comercial entre 2037 y 2040 y comercial desde 2041. Con B es comercial desde 2039. Con C tiene hasta 7 madres entre 2028 y 2039 y unas 18 desde 2040, con el segundo sitio. La categoría de C la confirma la consulta de factibilidad.')),

@@ -81,6 +81,12 @@ export function leerEstado() {
   leerEstado.listo = true;
 }
 export const ruta = (r, extra = {}) => { const qs = new URLSearchParams({ p: state.p, ...(state.v === 'a' ? { var: 'ampliada' } : {}), ...extra }); return `#/${r}?${qs}`; };
+// materialidad: una diferencia menor que el umbral queda dentro de la incertidumbre de los parámetros y se informa como prácticamente igual.
+// En dólares, el mayor entre USD 1.000 y el 1 % del valor de referencia; en coberturas, medio punto; en empleo, medio puesto; en superficie, 0,1 ha.
+export const UMBRAL = { usd: 1000, rel: 0.01, pct: 0.005, emp: 0.5, ha: 0.1 };
+export const umbral = (base, t = 'usd') => t === 'pct' ? UMBRAL.pct : t === 'emp' ? UMBRAL.emp : t === 'ha' ? UMBRAL.ha : Math.max(UMBRAL.usd, UMBRAL.rel * Math.abs(base || 0));
+export const marginal = (d, base, t = 'usd') => Math.abs(d) < umbral(base, t);
+export const TXT_UMBRAL = 'Una diferencia menor que USD 1.000 o que el 1 % del valor de referencia, medio punto de cobertura o medio puesto queda dentro de la incertidumbre de los parámetros: se informa como prácticamente igual.';
 // las seis configuraciones: familia más variante. Clave de datos: 'A' original, 'Aa' ampliada.
 export const CONFIGS = ['A', 'Aa', 'B', 'Ba', 'C', 'Ca'];
 export const fam = k => k[0];

@@ -11,28 +11,28 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 AXE = open(os.path.join(RAIZ, 'node_modules', 'axe-core', 'axe.min.js')).read()
 D = json.load(open(os.path.join(RAIZ, 'public', 'data', 'proyecto.json')))
 AM = json.load(open(os.path.join(RAIZ, 'public', 'data', 'ampliadas.json')))
-RUTAS = ['', 'proyecto', 'predio', 'produccion', 'actividad/GUR', 'actividad/POC', 'actividad/CRP', 'actividad/BOV', 'actividad/MNS', 'actividad/CFT', 'guadua', 'estrategias', 'economia', 'riesgos', 'implementacion', 'verificar', 'presentacion']
+RUTAS = ['', 'proyecto', 'predio', 'produccion', 'actividad/GUR', 'actividad/POC', 'actividad/CRP', 'actividad/BOV', 'actividad/MNS', 'actividad/CFT', 'actividad/RCO', 'actividad/RMZ', 'guadua', 'estrategias', 'economia', 'riesgos', 'implementacion', 'verificar', 'presentacion']
 VISTAS = {'escritorio': (1440, 900), 'notebook': (1280, 760), 'tableta': (820, 1180), 'celular': (390, 844)}
 IGNORAR = ('ERR_TUNNEL', 'arcgisonline', 'tile.openstreetmap', 'Failed to load resource')
 # tareas: (pregunta, estrategia, pasos de navegación por texto de enlace o botón, texto que debe verse)
 TAREAS = [
     ('¿Cuánto capital aporta la Orden con la estrategia B?', 'B', ['Estrategias'], 'USD ' + format(round(D['props']['B']['ind']['ext']), ',').replace(',', '.')),
-    ('¿Qué cobertura del gasto logra A hasta 2041?', 'A', ['Economía'], '10,7 %'),
+    ('¿Qué cobertura del gasto logra A hasta 2041?', 'A', ['Economía'], ('%.1f %%' % (100 * D['props']['A']['ind']['cob41'])).replace('.', ',')),
     ('¿Desde qué año transfiere dinero la estrategia A?', 'A', [], '2032'),
     ('¿Cuántos escenarios adversos cumple A con USD 200.000?', 'A', ['Riesgos'], '%d de los 23' % D['escenarios']['resumen']['A200']['cumplen_todos']),
     ('¿Qué hay que validar antes de ampliar la guadua?', 'A', ['Producción', 'Guadua: unidades, rendimiento y crecimiento condicionado'], 'Antes de ampliar la plantación'),
     ('¿El agua es una validación pendiente?', 'A', ['Implementación'], 'El agua no figura entre las validaciones'),
-    ('¿Qué rinde el capital adicional de B?', 'B', ['Estrategias'], '0,7 %'),
+    ('¿Qué rinde el capital adicional de B?', 'B', ['Estrategias'], ('%.1f %%' % (100 * D['comparacion']['BA']['tir_inst'])).replace('.', ',')),
     ('¿Cómo se calcula el VAN económico?', 'A', ['Verificar'], 'jornales de la Orden × USD 20'),
     ('¿Dónde se descarga la planilla?', 'A', ['Verificar'], 'Planilla del plan'),
     ('¿Qué falta ubicar en el predio?', 'A', ['El predio'], 'Reservorios'),
     ('¿Desde qué año transfiere dinero la estrategia C?', 'C', [], '2031'),
     ('¿Qué parte de la carne vacuna de la casa produce C?', 'C', ['Estrategias'], '50,8 %'),
     ('¿Qué superficie tiene el lote anexado?', 'C', ['El predio'], 'Lote anexado de 11 ha'),
-    ('¿Cuántas hectáreas más usa la ampliada de A?', 'A', ['Estrategias'], '+8,0 ha'),
+    ('¿Cuántas hectáreas más usa la ampliada de A?', 'A', ['Estrategias'], '+5,25 ha'),
     ('¿Cuánto efectivo externo pide la ampliada de B?', 'B', ['Estrategias'], 'USD ' + format(round(AM['props']['B']['ind']['ext']), ',').replace(',', '.')),
     ('¿Qué hay que validar antes de abrir el bloque norte?', 'A', ['Implementación'], 'Estado y límites del bloque norte', 'ampliada'),
-    ('¿Con qué precio del maní la ampliada de A queda por debajo de la original?', 'A', ['Riesgos'], 'Maní a USD 0,50 por libra'),
+    ('¿Con qué precio del maní la ampliada de B queda por debajo de la original?', 'B', ['Riesgos'], 'Maní a USD 0,50 por libra'),
     ('¿Cuántos jornales contratados pide la ampliada de C?', 'C', ['Economía'], 'Jornales contratados por día de trabajo')]
 
 async def main():

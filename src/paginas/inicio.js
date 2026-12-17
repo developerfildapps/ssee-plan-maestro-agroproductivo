@@ -97,7 +97,7 @@ export function render(el, { D }) {
     h('div', { class: 'cols2' },
       h('div', {}, prosa(`La comunidad gasta hoy ${usd(M.gasto_actual)} por año. Con ocho seminaristas que ingresan cada año y nueve años de formación, el gasto llega a un promedio de ${usd(M.gasto_regimen)} por año entre 2042 y 2051.`,
         `El bloque norte reúne el seminario, la obra de Lepanto, el núcleo con la bomba y los tanques, la tierra abierta y un bajo que se anega con lluvias fuertes. El bloque sur está cubierto de bosque en ${fmt(48.83, 2)} ha y se conserva.`,
-        'La tierra abierta es poca. Por eso la guadua ocupa laderas, riberas y el bajo, y los cultivos anuales quedan en el plano y la ladera abierta. Todo lo que se vende es producción propia.'),
+        'La tierra abierta es poca. Por eso la guadua ocupa laderas, riberas y el bajo, y los cultivos anuales quedan en el plano y la ladera abierta. En A y C el maní alterna cada año con 2,75 ha de vegetación secundaria del bloque norte. Todo lo que se vende es producción propia.'),
         h('p', {}, h('a', { class: 'btn sec', href: ruta('predio') }, 'Abrir el mapa del predio'))),
       h('figure', { style: 'margin:0' }, h('img', { src: 'data/img/color_real_20261107.png', alt: 'Imagen satelital en color real del predio, 7 de noviembre de 2026', style: 'width:100%;max-height:520px;object-fit:contain;background:#E4E7E2' }),
         h('figcaption', { class: 'chico', style: 'margin-top:8px' }, 'Imagen satelital en color real del 7 de noviembre de 2026, Sentinel-2.')))));

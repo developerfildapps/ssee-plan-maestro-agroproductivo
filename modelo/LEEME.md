@@ -39,6 +39,10 @@ Cada cálculo de escenario de A o B tarda unos 30 segundos. Los de C tardan meno
 
 La cría bovina de C promedia 200 simulaciones del rodeo, animal por animal, con nacimientos, sexo, concepción y muertes al azar. La semilla es fija y el resultado se repite igual en cada ejecución.
 
+## Rotación del maní de A y C
+
+`calculo/rotacion.py` agrega a A y C un bloque de 2,75 ha de vegetación secundaria del norte con menos de 15° que alterna cada año con el maní de la ladera abierta desde 2028. En A la hoja de la rotación es una cobertura de leguminosa (`RCO`) y en C es maíz para las granjas (`RMZ`). El maní conserva su superficie anual de 2,75 ha, su producción y su destino. `modelo.py` importa el módulo al final: `M.carga` y `M.evalua` calculan A y C con la rotación. B no tiene maní en la ladera y no cambia.
+
 ## Variantes ampliadas
 
 `calculo/ampliacion.py` define las actividades que agregan las ampliadas (maní y maíz en la rotación del bloque norte, descanso con abono verde y café con manejo técnico) y aplica sobre el plan aprobado los planes guardados en `calculo/datos/ampliadas.json`. El módulo solo actúa dentro de `ampliacion.activa(pid)` o de `ampliacion.evalua(pid)`. Fuera de ese contexto el motor calcula las originales sin cambios.

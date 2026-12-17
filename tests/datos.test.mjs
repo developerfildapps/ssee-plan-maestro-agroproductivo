@@ -7,10 +7,11 @@ const cerca = (a, b, t, m) => ok(Math.abs(a - b) <= t, `${m}: ${a} frente a ${b}
 const sum = a => a.reduce((s, x) => s + x, 0), reg = a => sum(a.slice(15, 25)) / 10;
 // cifras de control aprobadas (valores redondeados de referencia)
 const CTRL = {
-  A: { tope: 100000, ext: 93203, sin: 6797, vancj: 240454, e20: 113046, bind: 354285, treg: 133831, evit: 26723, cobT: 42.7, cob41: 10.7, cob51: 24.9, T41: 247753, T51: 1586060, ev51: 525454, prim: 2032, prims: 2038, madur: 2042, tir_mon: 21.6, tir_inst: 34.0, emp: 19.5 },
+  // A y C con la rotación del maní con 2,75 ha de vegetación secundaria del norte (corrección del 17/12/2026)
+  A: { tope: 100000, ext: 95732, sin: 4268, vancj: 236267, e20: 108045, bind: 349926, treg: 133262, evit: 26723, cobT: 42.5, cob41: 10.6, cob51: 24.8, T41: 243172, T51: 1575791, ev51: 525454, prim: 2032, prims: 2038, madur: 2042, tir_mon: 21.2, tir_inst: 33.4, emp: 19.6 },
   B: { tope: 200000, ext: 158507, sin: 41493, vancj: 193935, e20: 65688, bind: 284913, treg: 162378, evit: 26874, cobT: 50.3, cob41: 6.5, cob51: 25.9, T41: 48351, T51: 1672129, ev51: 526382, prim: 2039, prims: 2039, madur: 2042, tir_mon: 15.6, tir_inst: 23.1, emp: 28.5 },
   // C: cría bovina en el lote anexado, con calendario mensual de pagos de sus obras (corrección del 16/12/2026)
-  C: { tope: 200000, ext: 149792, sin: 50208, vancj: 195824, e20: 50726, bind: 314972, treg: 118048, evit: 27101, cobT: 38.6, cob41: 12.6, cob51: 24.1, T41: 327354, T51: 1507839, ev51: 537563, prim: 2031, prims: 2038, madur: 2042, tir_mon: 17.9, tir_inst: 26.5, emp: 20.1 } };
+  C: { tope: 200000, ext: 151665, sin: 48335, vancj: 197680, e20: 52061, bind: 316677, treg: 118912, evit: 27101, cobT: 38.8, cob41: 12.7, cob51: 24.3, T41: 333465, T51: 1522580, ev51: 537563, prim: 2031, prims: 2038, madur: 2042, tir_mon: 17.9, tir_inst: 26.3, emp: 20.5 } };
 const PCT = ['cobT', 'cob41', 'cob51', 'tir_mon', 'tir_inst'];
 for (const p of 'ABC') {
   const I = D.props[p].ind, a = D.props[p].anual, c = CTRL[p];
@@ -78,7 +79,7 @@ ok(JSON.stringify(D.props.B.anual) !== JSON.stringify(D.props.C.anual), 'C es un
 // comparación A → B
 cerca(D.comparacion.BA.capital, D.props.B.ind.ext - D.props.A.ind.ext, 0.01, 'capital adicional de B');
 cerca(D.comparacion.BA.transferencia, D.props.B.ind.treg - D.props.A.ind.treg, 0.01, 'transferencia adicional de B');
-cerca(Math.round(D.comparacion.BA.tir_inst * 1000) / 10, 0.7, 1e-9, 'rentabilidad incremental institucional');
+cerca(Math.round(D.comparacion.BA.tir_inst * 1000) / 10, 1.2, 1e-9, 'rentabilidad incremental institucional');
 // escenarios
 const E = D.escenarios; ok(E.lista.length === 23, '23 escenarios');
 for (const v of ['A', 'B', 'C', 'A200']) for (const e of E.lista) ok(E.resultados[v][e.k] && E.resultados[v][e.k].criterios, `${v} ${e.k} sin resultado`);
@@ -93,7 +94,7 @@ ok(PC.escenarios.every(e => !E.lista.some(x => x.k === e.k)), 'precios fuera de 
 // alternativas
 const alt = Object.fromEntries(D.alternativas.map(a => [a.id, a]));
 ok(D.alternativas[0].id === 'A_respaldo', 'A con USD 200.000 primero'); cerca(Math.round(alt.B_piloto.ind.ext), 194594, 0, 'B con piloto');
-cerca(Math.round(alt.C_sin_rodeo.ind.e20), 91423, 0, 'C sin cría bovina');
+cerca(Math.round(alt.C_sin_rodeo.ind.e20), 92785, 0, 'C sin cría bovina');
 ok(!D.alternativas.some(a => /lechería|quesería/i.test(JSON.stringify(a))), 'ninguna alternativa con lechería o quesería');
 // validaciones: el agua no es una validación pendiente
 ok(!D.validaciones.some(v => /aforo|arroyo|prueba de bombeo/i.test(JSON.stringify(v))), 'sin validaciones de agua');
@@ -112,7 +113,19 @@ ok(idx.slice(10).every(x => /variantes ampliadas/.test(x.archivo)), 'las descarg
 
 // ---------------- variantes ampliadas
 import { createHash } from 'node:crypto';
-ok(createHash('sha256').update(JSON.stringify(D.props)).digest('hex') === '68fac4ab3919fc1ec2214a4564f7ba72dd969865acc04e608c1d2ce03c1d66b3', 'las originales son las publicadas el 16/12/2026, sin cambios');
+ok(createHash('sha256').update(JSON.stringify(D.props)).digest('hex') === 'a2cc63d3fd8aa69be22ebdeacc271e5eae1b2ed8d6ee0b69e7f1691b6ec9bd0c', 'las originales son las del 17/12/2026, con la rotación del maní en A y C');
+ok(createHash('sha256').update(JSON.stringify(D.props.B)).digest('hex') === 'b71129a61efe5c512188adcf74aebe90e6b42dc29f0669c4555b2a5dff4ce6f3', 'B es la publicada el 16/12/2026, sin cambios');
+// rotación del maní: misma superficie y producción de maní, bloque de 2,75 ha en la vegetación secundaria desde 2028
+for (const [p, hoja] of [['A', 'RCO'], ['C', 'RMZ']]) {
+  const x = D.props[p].actividades, sup = x[hoja].superficie;
+  ok(sup[0] === 0 && sup[1] > 0 && sup.slice(2, 25).every(v => Math.abs(v - 2.75) < 1e-9), `${p}: bloque de rotación de 2,75 ha desde 2028`);
+  ok(x.MNI.superficie.slice(1, 25).every(v => Math.abs(v - 2.75) < 1e-9), `${p}: el maní conserva 2,75 ha por año`);
+  ok(!x[hoja === 'RCO' ? 'RMZ' : 'RCO'] || Math.max(...x[hoja === 'RCO' ? 'RMZ' : 'RCO'].superficie) === 0, `${p}: una sola hoja de rotación`);
+  ok(D.actividades_def[hoja] && D.actividades_def[hoja].clase === 'SEC', `${p}: la hoja de rotación ocupa vegetación secundaria`);
+}
+cerca(D.props.A.productos.manic.produccion[24], D.props.C.productos.manic.produccion[24], 1e-6, 'A y C producen el mismo maní');
+ok(!D.props.B.actividades.RCO && !D.props.B.actividades.RMZ, 'B no rota maní');
+ok(D.validaciones.some(v => v.familias === 'AC' && v.solo_original), 'validación del bloque de rotación para A y C');
 const AM = JSON.parse(readFileSync(new URL('../public/data/ampliadas.json', import.meta.url)));
 const CTRL_A = { A: { ext: 92475, vancj: 245241, bind: 359693 }, B: { ext: 153032, vancj: 202704, bind: 293661 }, C: { ext: 150874, vancj: 202731, bind: 322215 } };
 for (const p of 'ABC') {
@@ -141,7 +154,10 @@ for (const k of ['A', 'Aa', 'B', 'Ba', 'C', 'Ca']) {
   ok(U[k].usada <= D.territorio.total_ha && Object.values(U[k].libre).every(v => v >= -1e-6), `${k}: ninguna clase supera su superficie disponible`);
 }
 for (const p of 'ABC') for (const [c, u] of Object.entries(AM.territorio.usada)) if (CL[c] && !CL[c].anexo) ok(u[p] <= CL[c].disponible + 1e-6, `${p} ampliada: clase ${c} dentro de lo disponible`);
-cerca(U.Aa.usada - U.A.usada, 8, 0.02, 'A ampliada usa 8 ha más'); cerca(U.Ba.usada - U.B.usada, 7, 0.02, 'B ampliada usa 7 ha más'); cerca(U.Ca.usada - U.C.usada, 6, 0.02, 'C ampliada usa 6 ha más');
+cerca(U.Aa.usada - U.A.usada, 5.25, 0.02, 'A ampliada usa 5,25 ha más'); cerca(U.Ba.usada - U.B.usada, 7, 0.02, 'B ampliada usa 7 ha más'); cerca(U.Ca.usada - U.C.usada, 3.25, 0.02, 'C ampliada usa 3,25 ha más');
+for (const p of 'ABC') { const c = AM.criterio_eleccion[p]; ok(c.efectivo && c.van && 2 * c.escenarios > c.total, `${p} ampliada cumple el criterio de elección frente a la original`); }
+for (const p of 'ABC') { const g = AM.sensibilidades.gana[p]; ok(g.supera + g.igual + g.debajo === 23, `${p}: los 23 escenarios comunes se clasifican con el umbral de materialidad`); }
+ok(!/mejores en todo|no es mejor en todo/i.test(JSON.stringify(AM.meta)), 'las ampliadas no se comunican con diferencias marginales como desventaja');
 for (const p of 'ABC') cerca(U[p].usada, Object.entries(CL).filter(([, v]) => !v.anexo).reduce((s2, [, v]) => s2 + v.usada[p], 0), 0.02, `${p}: el uso del territorio coincide con el balance publicado`);
 ok(AM.validaciones.every(v => v.que && v.porque && v.como && v.quien && v.cuando && v.inversion && v.desfavorable && v.alcance === 'ampliadas'), 'validaciones de las ampliadas completas');
 ok(AM.pruebas.every(t => t.resultado === 'PASA'), 'pruebas de las ampliadas');

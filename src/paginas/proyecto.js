@@ -52,7 +52,7 @@ export function render(el, { D }) {
   el.append(bloque('posibilidades', 'Qué permite el predio',
     h('dl', { class: 'dl-filas' }, [
       ['Guadua', 'Ocupa laderas fuertes, riberas y el bajo, donde no hay cultivos anuales. Da caña para vender preservada y para las obras propias.'],
-      ['Cultivos y frutales', 'Maíz, arroz, maní, fréjol, plátano, yuca y frutales en la tierra abierta. Café bajo sombra y cacao con riego en la vegetación secundaria.'],
+      ['Cultivos y frutales', 'Maíz, arroz, maní, fréjol, plátano, yuca y frutales en la tierra abierta. Café bajo sombra y cacao con riego en la vegetación secundaria. En A y C el maní alterna cada año con un bloque de 2,75 ha de vegetación secundaria del norte.'],
       ['Huerta, apicultura y tilapia', 'Huerta con riego para el seminario, colmenas en el borde del bosque y estanques de tilapia en el bajo.'],
       ['Granjas condicionadas', 'Pollos parrilleros, cerdos y chacinados, en un sitio alejado del seminario y de Lepanto, solo si se cumplen las condiciones de la regla de crecimiento.'],
       ['Cría bovina, solo en C', 'Dos vacas Cebú con sus crías en el lote anexado de 11 ha. El rodeo crece con sus propias crías y produce carne para la casa. No hay lechería ni quesería.'],

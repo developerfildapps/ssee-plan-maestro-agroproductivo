@@ -1,4 +1,4 @@
-import { h, s, fmt, usd, pct, state, ruta, COLP, apertura, bloque, tabla, mas, prosa, margen, listaReglada, estado, miles } from '../util.js';
+import { h, s, fmt, usd, pct, state, ruta, COLP, apertura, bloque, tabla, mas, prosa, margen, listaReglada, estado, miles, marginal } from '../util.js';
 import { figura, scaleLinear, T, ancho } from '../graf.js';
 import { siguiente } from './comun.js';
 import { avisoAmpliadas } from './ampliadas.js';
@@ -31,6 +31,14 @@ function canaC(D) {
     'Validar unidad comercial, precio y comprador de la caña y medir el rendimiento antes de construir la planta de preservado.', 'guadua']];
 }
 
+// escenarios en que C pasa su presupuesto, con el tamaño del exceso
+function presupuestoC(D) {
+  const tope = D.props.C.tope, R = D.escenarios.resumen.C, res = D.escenarios.resultados.C;
+  const fuera = D.escenarios.lista.filter(e => !res[e.k].criterios.presupuesto).map(e => [e.nombre, res[e.k].adaptativa.ext]);
+  const txt = fuera.map(([n, x]) => `${n.toLowerCase()}: necesita ${usd(x)}, ${usd(x - tope)} más que su presupuesto${marginal(x - tope, tope) ? ', un exceso dentro del margen de incertidumbre de los parámetros' : ''}`).join('; ');
+  return `C queda dentro del presupuesto en ${R.cumplen.presupuesto} de los 23 escenarios. Lo excede con ${txt}.`;
+}
+
 export function render(el, { D }) {
   const E = D.escenarios, R = E.resumen, crit = E.criterios, L = E.lista;
   el.append(apertura('Riesgos', 'Qué pasa si algo sale peor',
@@ -47,7 +55,7 @@ export function render(el, { D }) {
   // ---------------- resumen: plan fijo frente a plan adaptativo
   el.append(bloque('resumen', 'Cuántos escenarios cumple cada estrategia',
     prosa(`${debil(D, 'A')} ${debil(D, 'B')} La regla de crecimiento recupera escenarios porque deja de invertir en la etapa pecuaria cuando lo observado no la justifica. A con USD 200.000 cumple todos los criterios en ${R.A200.cumplen_todos} de los 23 escenarios.`,
-      `${R.C.cumplen.presupuesto === 23 ? `C queda dentro del presupuesto en los 23 escenarios, con un máximo de ${usd(R.C.ext_max)}.` : `C queda dentro del presupuesto en ${R.C.cumplen.presupuesto} de los 23 escenarios; en el peor necesita ${usd(R.C.ext_max)}.`} ${debil(D, 'C')}`),
+      `${R.C.cumplen.presupuesto === 23 ? `C queda dentro del presupuesto en los 23 escenarios, con un máximo de ${usd(R.C.ext_max)}.` : presupuestoC(D)} ${debil(D, 'C')}`),
     margen(h('p', {}, h('b', {}, 'Es un conteo, no una probabilidad. '), 'Cada escenario pesa lo mismo; no dice qué tan posible es.')),
     pesas(D),
     decisiones(D),
@@ -118,7 +126,7 @@ function presupuestoTxt(D) {
   const fuera = k => D.escenarios.lista.filter(e => !res[k][e.k].criterios.presupuesto);
   if (!fuera('A200').length && !fuera('C').length) return `A con USD 200.000 y C quedan dentro de su presupuesto en los ${n} escenarios.`;
   return [['A200', 'A con USD 200.000'], ['C', 'C']].map(([k, nm]) => { const f = fuera(k);
-    return f.length ? `${nm} queda dentro de su presupuesto en ${n - f.length} de los ${n} escenarios; ${f.map(e => `con ${e.nombre.toLowerCase()} necesita ${usd(res[k][e.k].adaptativa.ext)}`).join('; ')}.` : `${nm} queda dentro de su presupuesto en los ${n} escenarios.`; }).join(' ');
+    return f.length ? `${nm} queda dentro de su presupuesto en ${n - f.length} de los ${n} escenarios; ${f.map(e => `con ${e.nombre.toLowerCase()} necesita ${usd(res[k][e.k].adaptativa.ext)}, ${usd(res[k][e.k].adaptativa.ext - 200000)} por encima`).join('; ')}.` : `${nm} queda dentro de su presupuesto en los ${n} escenarios.`; }).join(' ');
 }
 
 // plan fijo y plan adaptativo por criterio, en pequeños múltiplos por estrategia

@@ -1,6 +1,6 @@
 // Originales y ampliadas: componentes que comparan las seis configuraciones con los mismos datos que usa el resto de la plataforma.
 // Las originales se leen de D.base (proyecto.json sin cambios) y las ampliadas de D.am (ampliadas.json).
-import { h, s, fmt, usd, usdS, pct, pp, state, ruta, ANIOS, PROPS, COLP, COLA, CONFIGS, nomCfg, colCfg, esAmp, epc, bloque, tabla, mas, prosa, lista, nota, seg, sum, acumular, estado, MES3 } from '../util.js';
+import { h, s, fmt, usd, usdS, pct, pp, state, ruta, ANIOS, PROPS, COLP, COLA, CONFIGS, nomCfg, colCfg, esAmp, epc, bloque, tabla, mas, prosa, lista, nota, seg, sum, acumular, estado, MES3, marginal, umbral, TXT_UMBRAL } from '../util.js';
 import { figura, serieTiempo, scaleLinear, T, ancho } from '../graf.js';
 
 export const FUENTE6 = 'Fuente: modelo del proyecto, caso central, dólares constantes. Mismo motor, mismo método de mano de obra y mismos escenarios para las seis configuraciones.';
@@ -43,6 +43,10 @@ const difI = (d, t, base) => {
   if (t === 'esc') return d === 0 ? 'igual' : signo(d, x => String(x));
   return signo(d, x => fmt(x));
 };
+// diferencia con criterio de materialidad: el valor exacto se conserva y se aclara cuando no cambia una elección
+const TIPO_M = { usd: 'usd', pct: 'pct', emp: 'emp', ha: 'ha' };
+const difM = (d, t, base) => TIPO_M[t] && marginal(d, base, TIPO_M[t]) && Math.abs(d) > 1e-9 ? `${difI(d, t, base)}, prácticamente igual` : Math.abs(d) <= 1e-9 && TIPO_M[t] ? 'igual' : difI(d, t, base);
+const usdM = (d, base) => marginal(d, base) ? (Math.abs(d) < 0.5 ? 'igual' : `${usdS(d)}, prácticamente igual`) : usdS(d);
 const difP = (d, base, t) => (t === 'usd' || t === 'ha' || t === 'emp') && Math.abs(base) > 1e-9 ? signo(d / Math.abs(base) * 100, x => fmt(x, 1) + ' %') : '';
 
 // ---------------- banda que avisa la variante en vista, para las páginas de una sola configuración
@@ -94,9 +98,9 @@ export function comparador(D) {
     const dos = sel.length === 2;
     const cols = [{ t: 'Indicador' }, ...sel.map(k => ({ t: nomCfg(k), n: 1 })), ...(dos ? [{ t: `${corto(sel[1])} menos ${corto(sel[0])}`, n: 1 }, { t: '%', n: 1 }] : [])];
     const filas = IND.map(I => { const vals = sel.map(k => I.v(D, k)); const d = dos ? vals[1] - vals[0] : null;
-      return [I.n, ...vals.map(x => valorI(x, I.t)), ...(dos ? [difI(d, I.t, vals[0]), difP(d, vals[0], I.t)] : [])]; });
+      return [I.n, ...vals.map(x => valorI(x, I.t)), ...(dos ? [difM(d, I.t, vals[0]), TIPO_M[I.t] && marginal(d, vals[0], TIPO_M[I.t]) ? '' : difP(d, vals[0], I.t)] : [])]; });
     tablaEl.replaceChildren(tabla(cols, filas, { caption: `Indicadores de ${sel.map(nomCfg).join(', ')}, caso central` }),
-      h('p', { class: 'chico' }, 'El modelo no lleva un balance patrimonial. La inversión acumulada y el capital de trabajo muestran cuánto capital queda invertido en la explotación. Robustez: política adaptativa, 23 escenarios adversos comunes.'));
+      h('p', { class: 'chico' }, 'El modelo no lleva un balance patrimonial. La inversión acumulada y el capital de trabajo muestran cuánto capital queda invertido en la explotación. Robustez: política adaptativa, 23 escenarios adversos comunes. ' + TXT_UMBRAL));
     pintarFig();
   }
   marcar(); pintar();
@@ -104,22 +108,23 @@ export function comparador(D) {
   // respuestas por familia: qué se gana y qué se arriesga al pasar a la ampliada
   const OA = AM.orig_amp, SV = AM.sensibilidades;
   const peores = p => AM.sensibilidades.lista.filter(x => x.aplica.includes(p)).filter(x => {
-    const o = SV.valores[p][x.k].bind, a = SV.valores[p + 'a'][x.k].bind; return a < o; }).map(x => minus(x.n));
+    const o = SV.valores[p][x.k].bind, a = SV.valores[p + 'a'][x.k].bind; return a - o < -umbral(o); }).map(x => minus(x.n));
+  const I0 = p => D.base.props[p].ind;
   const resp = [
-    ['Efectivo externo adicional', p => usdS(OA[p].capital)],
-    ['Hectáreas adicionales en uso', p => signo(OA[p].ha, x => fmt(x, 1) + ' ha')],
-    ['Beneficio institucional adicional', p => usdS(OA[p].bind)],
-    ['VAN monetario adicional', p => usdS(OA[p].vancj)],
-    ['VAN económico adicional', p => usdS(OA[p].e20)],
-    ['Transferencia anual adicional en régimen', p => usdS(OA[p].transferencia)],
-    ['Autoconsumo anual adicional en régimen', p => usdS(OA[p].evit)],
-    ['Empleo adicional, puestos equivalentes', p => signo(OA[p].empleo, x => fmt(x, 1))],
+    ['Efectivo externo adicional', p => usdM(OA[p].capital, I0(p).ext)],
+    ['Hectáreas adicionales en uso', p => signo(OA[p].ha, x => fmt(x, 2) + ' ha')],
+    ['Beneficio institucional adicional', p => usdM(OA[p].bind, I0(p).bind)],
+    ['VAN monetario adicional', p => usdM(OA[p].vancj, I0(p).vancj)],
+    ['VAN económico adicional', p => usdM(OA[p].e20, I0(p).e20)],
+    ['Transferencia anual adicional en régimen', p => usdM(OA[p].transferencia, I0(p).treg)],
+    ['Autoconsumo anual adicional en régimen', p => usdM(OA[p].evit, I0(p).evit)],
+    ['Empleo adicional, puestos equivalentes', p => marginal(OA[p].empleo, 0, 'emp') ? `${signo(OA[p].empleo, x => fmt(x, 1))}, prácticamente igual` : signo(OA[p].empleo, x => fmt(x, 1))],
     ['Primer año con beneficio adicional', p => OA[p].beneficio_desde ? String(OA[p].beneficio_desde) : 'sin beneficio adicional'],
-    ['Beneficio adicional por dólar de efectivo adicional', p => OA[p].por_dolar ? usd(OA[p].por_dolar, 2) : 'pide menos efectivo que la original'],
+    ['Beneficio adicional por dólar de efectivo adicional', p => marginal(OA[p].capital, I0(p).ext) ? 'mismo efectivo que la original' : OA[p].por_dolar ? usd(OA[p].por_dolar, 2) : 'pide menos efectivo que la original'],
     ['Escenarios en que cumple todos los criterios', p => `${D.base.escenarios.resumen[p].cumplen_todos} → ${AM.escenarios.resumen[p].cumplen_todos} de 23`],
-    ['Escenarios comunes en que supera a la original, plan fijo', p => `${AM.sensibilidades.gana[p]} de 23`],
-    ['Escenarios comunes en que pide más efectivo externo, plan fijo', p => { const F = AM.sensibilidades.fijo_comunes, d = Object.keys(F[p]).map(k => F[p + 'a'][k].ext - F[p][k].ext).filter(x => x > 1);
-      return d.length ? `${d.length} de 23, hasta ${usd(Math.max(...d))} más` : 'ninguno'; }]];
+    ['Escenarios comunes en que supera a la original, plan fijo', p => { const g = AM.sensibilidades.gana[p]; return `${g.supera} de 23${g.igual ? `; prácticamente igual en ${g.igual}` : ''}${g.debajo ? `; por debajo en ${g.debajo}` : ''}`; }],
+    ['Escenarios comunes en que pide más efectivo externo, plan fijo', p => { const F = AM.sensibilidades.fijo_comunes, d = Object.keys(F[p]).map(k => [F[p + 'a'][k].ext - F[p][k].ext, F[p][k].ext]).filter(([x, b]) => x > umbral(b)).map(([x]) => x);
+      return d.length ? `${d.length} de 23, hasta ${usd(Math.max(...d))} más` : 'ninguno por encima del umbral'; }]];
   const tablaResp = tabla([{ t: 'De la original a la ampliada', w: '44%' }, ...PROPS.map(p => ({ t: p, n: 1 }))], resp.map(([n, fn]) => [n, ...PROPS.map(p => fn(p))]),
     { caption: 'Diferencias de cada ampliada respecto de su original, caso central' });
   const riesgos = h('dl', { class: 'dl-filas compacta' }, PROPS.flatMap(p => { const l = peores(p);
@@ -129,7 +134,7 @@ export function comparador(D) {
     M.supuestos.map(x => [x.n, x.v, x.estado === 'confirmado' ? estado('', 'Confirmado') : estado('pend', 'Pendiente de validación'), x.fuente]), { caption: 'Supuestos de las ampliadas' });
 
   return bloque('originales-ampliadas', 'Originales y ampliadas',
-    prosa('Cada estrategia tiene dos configuraciones. La original es la aprobada y no cambia. La ampliada usa más tierra del predio con el mismo motor, el mismo método de mano de obra, la misma política de transferencias y los mismos 23 escenarios adversos.',
+    prosa('Cada estrategia tiene dos configuraciones. La original es la aprobada, con la rotación del maní en A y C. La ampliada usa más tierra del predio con el mismo motor, el mismo método de mano de obra, la misma política de transferencias y los mismos 23 escenarios adversos.',
       M.criterio.regla, M.criterio.no_superior),
     h('dl', { class: 'dl-filas' }, PROPS.flatMap(p => [h('dt', {}, h('span', { style: 'display:flex;gap:10px;align-items:flex-start' }, epc(p + 'a'), `${p} ampliada`)),
       h('dd', {}, lista(M.familias[p].cambios), h('p', { class: 'chico' }, M.familias[p].porque))])),
@@ -140,7 +145,7 @@ export function comparador(D) {
     tablaResp,
     h('h4', { style: 'margin:var(--e5) 0 var(--e3)' }, 'Riesgos adicionales: casos propios en que la ampliada queda por debajo'),
     riesgos,
-    h('p', { class: 'chico' }, 'Casos calculados con el plan fijo. El detalle está en Riesgos, en las sensibilidades propias de las ampliadas.'),
+    h('p', { class: 'chico' }, 'Casos calculados con el plan fijo. Se listan solo las diferencias por encima del umbral de materialidad. El detalle está en Riesgos, en las sensibilidades propias de las ampliadas.'),
     nota('', h('b', {}, 'Otra ampliación evaluada. '), M.criterio.descartada),
     mas('Supuestos confirmados y pendientes de validación', supu,
       h('p', { class: 'chico' }, 'Las validaciones de las ampliadas están en Implementación, con la variante ampliada elegida.')));
@@ -148,9 +153,10 @@ export function comparador(D) {
 function tituloSerie(D, S, sel) {
   if (sel.length !== 2 || sel[0][0] !== sel[1][0]) return `${S.t}: ${sel.map(nomCfg).join(', ')}`;
   const [o, a] = sel, vo = S.v(D, o), va = S.v(D, a), dr = sum(va.slice(15)) / 10 - sum(vo.slice(15)) / 10;
-  if (S.k === 'uso') return `La ampliada de ${o[0]} usa ${fmt(va[24] - vo[24], 1)} ha más desde ${2027 + va.findIndex((x, i) => x - vo[i] > 0.5)}`;
-  if (S.k === 'aporte') return `La ampliada de ${o[0]} pide ${usd(Math.abs(va[24] - vo[24]))} ${va[24] >= vo[24] ? 'más' : 'menos'} de aporte de la Orden`;
-  if (Math.abs(dr) < 1e-6) return `${S.t}: la ampliada de ${o[0]} es igual a la original en régimen`;
+  if (S.k === 'uso') return `La ampliada de ${o[0]} usa ${fmt(va[24] - vo[24], 2)} ha más desde ${2027 + va.findIndex((x, i) => x - vo[i] > 0.5)}`;
+  if (S.k === 'aporte') return marginal(va[24] - vo[24], vo[24]) ? `La ampliada de ${o[0]} pide prácticamente el mismo aporte de la Orden que la original` : `La ampliada de ${o[0]} pide ${usd(Math.abs(va[24] - vo[24]))} ${va[24] >= vo[24] ? 'más' : 'menos'} de aporte de la Orden`;
+  const base = sum(vo.slice(15)) / 10;
+  if (S.k === 'cobertura' ? marginal(dr, base, 'pct') : S.k === 'empleo' ? marginal(dr, base, 'emp') : marginal(dr, base)) return `${S.t}: en régimen la ampliada de ${o[0]} es prácticamente igual a la original`;
   return `${S.t} en régimen: la ampliada de ${o[0]} ${dr > 0 ? 'suma' : 'resta'} ${S.f(Math.abs(dr))} por año frente a la original`;
 }
 
@@ -310,7 +316,7 @@ export function caja(D) {
     });
     const dFl = dif('flujo'), primero = dFl.findIndex(v => Math.abs(v) > 1);
     cont.replaceChildren(
-      prosa(`Con ${p}, la caja de la ampliada se separa de la original en ${2027 + primero}. En régimen su flujo monetario es ${usdS(sum(dFl.slice(15)) / 10)} por año frente a la original.`),
+      prosa(`Con ${p}, la caja de la ampliada se separa de la original en ${2027 + primero}. ` + (marginal(sum(dFl.slice(15)) / 10, sum(o.anual.flujo.slice(15)) / 10) ? `En régimen su flujo monetario es prácticamente igual al de la original: ${usdS(sum(dFl.slice(15)) / 10)} por año.` : `En régimen su flujo monetario es ${usdS(sum(dFl.slice(15)) / 10)} por año frente a la original.`)),
       mes,
       mas('Caja anual de la original y de la ampliada', tabla([{ t: 'Año' }, { t: 'Flujo, original', n: 1 }, { t: 'Flujo, ampliada', n: 1 }, { t: 'Diferencia', n: 1 }, { t: 'Aporte, original', n: 1 }, { t: 'Aporte, ampliada', n: 1 }, { t: 'Transferencia, original', n: 1 }, { t: 'Transferencia, ampliada', n: 1 }],
         filas, { caption: `Caja anual de ${p}, original y ampliada` })));
@@ -328,20 +334,21 @@ export function sensibilidades(D) {
   let fa = state.p; const cont = h('div');
   const pintar = () => { const o = SV[fa], a = SV[fa + 'a'], f = ind === 'ext' ? usd : usd;
     cont.replaceChildren(tabla([{ t: 'Caso', w: '46%' }, { t: `${fa} original`, n: 1 }, { t: `${fa} ampliada`, n: 1 }, { t: 'Ampliada menos original', n: 1 }],
-      [['Caso central', f(o.central[ind]), f(a.central[ind]), usdS(a.central[ind] - o.central[ind])],
-        ...SL.filter(x => x.aplica.includes(fa)).map(x => [h('span', {}, x.n, h('small', { class: 'chico', style: 'display:block' }, x.que)), f(o[x.k][ind]), f(a[x.k][ind]), usdS(a[x.k][ind] - o[x.k][ind])])],
+      [['Caso central', f(o.central[ind]), f(a.central[ind]), usdM(a.central[ind] - o.central[ind], o.central[ind])],
+        ...SL.filter(x => x.aplica.includes(fa)).map(x => [h('span', {}, x.n, h('small', { class: 'chico', style: 'display:block' }, x.que)), f(o[x.k][ind]), f(a[x.k][ind]), usdM(a[x.k][ind] - o[x.k][ind], o[x.k][ind])])],
       { caption: `${IND_S.find(x => x.k === ind).t} de ${fa} en los casos propios de las ampliadas, plan fijo` })); };
   pintar();
-  const debajo = p => SL.filter(x => x.aplica.includes(p) && SV[p + 'a'][x.k].bind < SV[p][x.k].bind);
-  const filasG = L.map(e => [e.nombre, ...PROPS.map(p => usdS(F[p + 'a'][e.k].bind - F[p][e.k].bind))]);
+  const debajo = p => SL.filter(x => x.aplica.includes(p) && SV[p + 'a'][x.k].bind - SV[p][x.k].bind < -umbral(SV[p][x.k].bind));
+  const filasG = L.map(e => [e.nombre, ...PROPS.map(p => usdM(F[p + 'a'][e.k].bind - F[p][e.k].bind, F[p][e.k].bind))]);
+  const gtxt = p => `${G[p].supera} en ${p}${G[p].igual ? ` (prácticamente igual en ${G[p].igual})` : ''}`;
   return bloque('sensibilidades', 'Sensibilidades propias de las ampliadas',
     prosa('Estos casos no forman parte de los 23 escenarios comunes. Miden los supuestos que solo usan las ampliadas: el precio y el rendimiento del maní, el maíz del norte, el café con manejo técnico, el cacao y el jornal. Se calculan con el plan fijo, sin la regla de crecimiento, para la original y para la ampliada.',
-      `En los 23 escenarios comunes, con el plan fijo, la ampliada supera a su original en ${G.A} escenarios en A, ${G.B} en B y ${G.C} en C. La diversificación agrega cultivos de secano con precios que no dependen del mercado de carnes ni de la guadua.`),
+      `En los 23 escenarios comunes, con el plan fijo, la ampliada supera a su original en beneficio institucional en ${gtxt('A')}, ${gtxt('B')} y ${gtxt('C')}. La diversificación agrega cultivos de secano con precios que no dependen del mercado de carnes ni de la guadua.`, TXT_UMBRAL),
     h('div', { style: 'display:flex;gap:var(--e3);flex-wrap:wrap;margin:0 0 var(--e3)' }, seg(PROPS.map(q => ({ k: q, t: `Estrategia ${q}` })), fa, q => { fa = q; pintar(); }, 'Estrategia de la tabla'), seg(IND_S, ind, k => { ind = k; pintar(); }, 'Indicador de la tabla')),
     cont,
     h('h3', { style: 'margin:var(--e5) 0 var(--e3)' }, 'Cuándo conviene mantener la original'),
     lista([
-      'Si el recorrido de 2027 muestra que el bloque norte no está despejado o que rozarlo pide una autorización que no se obtiene.',
+      'Si el recorrido de 2027 muestra que el bloque norte no admite las 6,0 ha de la ampliada.',
       ...PROPS.map(p => { const d = debajo(p); return d.length ? `En ${p}, si se confirma alguno de estos casos: ${d.map(x => minus(x.n)).join('; ')}.` : `En ${p}, ninguno de los casos propios deja a la ampliada por debajo de la original.`; }),
       'Si la Orden prefiere no sumar jornales contratados en los meses de siembra del norte.']),
     mas('Ampliada menos original en los 23 escenarios comunes, plan fijo', tabla([{ t: 'Escenario' }, ...PROPS.map(p => ({ t: `${p}: beneficio institucional`, n: 1 }))], filasG,

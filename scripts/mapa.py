@@ -50,6 +50,10 @@ for n, r in enumerate(SECC(), 1):
     col = '#7c2d12' if n <= nA else '#ea580c' if n <= nB else '#fde3c8'; ax.add_patch(Pg([xy(p) for p in r], closed=True, fc=col, ec='#5a1d0a', lw=.4))
 for f in lee('zonas')['features']:
     for r in anillos(f['geometry']): ax.plot(*zip(*[xy(p) for p in r]), color='#6b4f12' if f['properties']['tipo'] == 'busqueda' else '#9d6ac8', lw=.8, ls=(0, (1, 2)) if f['properties']['tipo'] == 'busqueda' else (0, (5, 4)))
+# zona del bloque de rotación del maní de A y C: 2,75 ha dentro de la zona, a marcar en el terreno
+for f in lee('ampliadas')['features']:
+    if f['properties']['id'] != 'norte_rotacion': continue
+    for r in anillos(f['geometry']): ax.add_patch(Pg([xy(p) for p in r], closed=True, fc='none', ec='#1f3d2b', lw=1.1, ls=(0, (3, 2)), hatch='////'))
 for f in lee('teca')['features']:
     for r in anillos(f['geometry']): ax.plot(*zip(*[xy(p) for p in r]), color='#e9c46a', lw=2, ls=(0, (4, 3)))
 for f in lee('puntos')['features']:
@@ -79,6 +83,7 @@ ley = [Patch(fc=c, ec='white', label=t) for t, c in GR.values()] + [
     Patch(fc='#7c2d12', label=f'Galpones: secciones de A y de C ({nA} de 12 × 30 m, proyectadas)'), Patch(fc='#ea580c', label=f'Galpones: sección adicional de B (hasta {nB})'),
     Patch(fc='#fde3c8', label='Secciones del diseño del sitio que no se construyen'), Line2D([], [], color='#e0901f', ls='--', label='Sitio de granjas sur-sudeste: tiene bosque, pendiente de decisión'),
     Patch(fc='#f0b429', ec='#b07c0c', alpha=.45, label='Segundo sitio de cerdos, junto a los galpones: dentro del bosque, a confirmar'),
+    Patch(fc='none', ec='#1f3d2b', ls='--', hatch='////', label='Zona del bloque de rotación del maní de A y C: 2,75 ha dentro de la zona'),
     Line2D([], [], color='#9d6ac8', ls='--', label='450 m del seminario y de Lepanto'), Line2D([], [], color='#e9c46a', lw=2, ls='--', label='Teca en el lindero (proyectada)'),
     Line2D([], [], color='#2f7fb5', lw=1, label='Arroyos, quebradas y escurrimientos'), Line2D([], [], color='#3a3a3a', lw=1.1, label='Camino de la entrada, sobre terraplén'),
     Patch(fc='white', ec='#1a1f24', ls='--', label='Santuario a San José (proyecto, ubicación aproximada)'),

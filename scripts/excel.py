@@ -268,12 +268,17 @@ ws = hoja('Validaciones', 'Matriz de validaciones', 'El agua está comprobada y 
 cab(ws, 4, ['N.º', 'Tema', 'Alcance', 'Etapa', 'Año', 'Qué', 'Por qué', 'Cómo', 'Quién', 'Cuándo', 'Inversión condicionada', 'Si el resultado es desfavorable'])
 for i, v in enumerate(D['validaciones'], 5):
     for j, k in enumerate(['n', 'tema', 'alcance', 'etapa', 'anio', 'que', 'porque', 'como', 'quien', 'cuando', 'inversion', 'desfavorable'], 1):
-        c = celda(ws, i, j, ('General' if v[k] == 'general' else 'Solo C' if v[k] == 'C' else 'De etapa') if k == 'alcance' else v[k]); c.alignment = Alignment(wrap_text=True, vertical='top')
+        c = celda(ws, i, j, ('General' if v[k] == 'general' else 'Solo C' if v[k] == 'C' else 'A y C' if v[k] == 'AC' else 'De etapa') if k == 'alcance' else v[k]); c.alignment = Alignment(wrap_text=True, vertical='top')
 anchos(ws, {'A': 5, 'B': 30, 'C': 10, 'D': 26, 'E': 7, 'F': 40, 'G': 40, 'H': 36, 'I': 26, 'J': 28, 'K': 30, 'L': 40})
 
 # ---------------- Riesgos
 ws = hoja('Riesgos', 'Matriz de riesgos', 'Riesgos principales, escenarios que los representan y manejo previsto.')
 cab(ws, 4, ['Riesgo', 'Descripción', 'Escenarios relacionados', 'Manejo', 'Validación'])
+def _pres(k, nm):
+    res = D['escenarios']['resultados'][k]; f = [e for e in D['escenarios']['lista'] if not res[e['k']]['criterios']['presupuesto']]
+    if not f: return f'{nm} queda dentro de su presupuesto en los 23 escenarios.'
+    return f'{nm} queda dentro de su presupuesto en {23 - len(f)} de los 23 escenarios; ' + '; '.join(f"con {e['nombre'].lower()} necesita USD {format(round(res[e['k']]['adaptativa']['ext']), ',').replace(',', '.')}, USD {format(round(res[e['k']]['adaptativa']['ext'] - 200000), ',').replace(',', '.')} por encima" for e in f) + '.'
+PRES_TXT = _pres('A200', 'A con USD 200.000') + ' ' + _pres('C', 'C')
 RI = [('Guadua', 'Rendimiento, unidad comercial, precio de USD 7 y comprador sin probar.', 'Maduración lenta; 80 % y 73 % del rendimiento; doble de jornales', 'Validaciones antes de ampliar la plantación y antes de la planta de preservado.', '2, 3, 4, 5'),
       *([('Caña barata con C', 'Con la caña a USD 5 y maduración prudente o 80 % del rendimiento, C necesita hasta USD ' + format(round(max(x['adaptativa']['ext'] for x in D['guadua']['precios']['filas'] if x['variante'] == 'C')), ',').replace(',', '.') + ' de efectivo externo, más que su presupuesto. C decide a fines de 2027, antes de conocer esos precios.', 'Caña a USD 5 con maduración prudente; caña a USD 5 con 80 % del rendimiento', 'Validar unidad comercial, precio, comprador y rendimiento de la caña antes de la planta de preservado.', '2, 4, 5')] if any(x['variante'] == 'C' and x['adaptativa']['ext'] > P['C']['tope'] + 0.5 for x in D['guadua']['precios']['filas']) else []),
       ('Mercado de carnes', 'Participación, precio del pollo y compradores de chorizo, no observables antes de 2036.', 'Participación 70 % y 85 %; tiendas al 80 %; pollo 90 % y 95 %; sin mayoristas de chorizo', 'Regla de crecimiento condicionado en 2036 para A y B. C decide en 2027, antes de observar el mercado.', '10'),
@@ -283,7 +288,7 @@ RI = [('Guadua', 'Rendimiento, unidad comercial, precio de USD 7 y comprador sin
       ('Faena porcina', 'Tarifa de USD 8 por cerdo supuesta, sin cotización.', 'Faena a USD 13,35 por cerdo', 'Cotización con el camal antes de la etapa pecuaria.', '9'),
       ('Sitio de granjas y bosque', 'El sitio sur-sudeste tiene bosque, sin autorización de la Orden ni permiso ambiental.', 'No modelado como escenario', 'Decisión de la Orden antes de la primera obra de granjas: fines de 2027 con C, antes de 2036 con A o B.', '7'),
       ('Permisos sanitarios', 'Exenciones de distancia de Agrocalidad sin confirmar por escrito.', 'No modelado como escenario', 'Consulta a Agrocalidad con la ubicación definida.', '8'),
-      ('Costos e inversiones', 'Inversiones, costos, maíz y costos fijos mayores.', 'Inversiones 110 % y 120 %; costos 110 %; maíz 120 %; costo fijo de USD 2.000 y USD 5.000', 'A con USD 200.000 y C quedan dentro de su presupuesto en los 23 escenarios.', '—'),
+      ('Costos e inversiones', 'Inversiones, costos, maíz y costos fijos mayores.', 'Inversiones 110 % y 120 %; costos 110 %; maíz 120 %; costo fijo de USD 2.000 y USD 5.000', PRES_TXT, '—'),
       ('Choques imprevistos', 'Pérdida de un mes de pollo, seis meses sin vender cerdo o un año sin tilapia.', 'Tres choques en 2040', 'Reserva operativa y fondo de reposición.', '—')]
 for i, r in enumerate(RI, 5):
     for j, v in enumerate(r, 1): c = celda(ws, i, j, v); c.alignment = Alignment(wrap_text=True, vertical='top')

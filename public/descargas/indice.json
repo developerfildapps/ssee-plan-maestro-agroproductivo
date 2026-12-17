@@ -11,42 +11,42 @@
   "t": "Plan maestro, editable",
   "d": "El mismo documento para editar.",
   "formato": "Word",
-  "tamano": "45 KB"
+  "tamano": "46 KB"
  },
  {
   "archivo": "Plan Maestro Agroproductivo.md",
   "t": "Plan maestro, texto",
   "d": "El mismo documento en texto plano.",
   "formato": "Markdown",
-  "tamano": "83 KB"
+  "tamano": "85 KB"
  },
  {
   "archivo": "Plan Maestro Agroproductivo presentacion ejecutiva.pdf",
   "t": "Presentación ejecutiva",
   "d": "Catorce diapositivas, una idea por diapositiva.",
   "formato": "PDF",
-  "tamano": "480 KB"
+  "tamano": "479 KB"
  },
  {
   "archivo": "Plan Maestro Agroproductivo modelo financiero.xlsx",
   "t": "Planilla del plan",
   "d": "Flujos anuales con fórmulas, caja mensual, obras y diagrama de Gantt, fichas de actividades, balance de productos, escenarios, guadua, alternativas, validaciones, riesgos y diccionario.",
   "formato": "Excel",
-  "tamano": "135 KB"
+  "tamano": "136 KB"
  },
  {
   "archivo": "Plan Maestro Agroproductivo mapa del predio.pdf",
   "t": "Mapa del predio",
   "d": "Uso de la tierra, instalaciones existentes y proyectadas y sitio de granjas pendiente de decisión.",
   "formato": "PDF",
-  "tamano": "162 KB"
+  "tamano": "169 KB"
  },
  {
   "archivo": "Plan Maestro Agroproductivo mapa del predio.png",
   "t": "Mapa del predio, imagen",
   "d": "El mismo mapa como imagen.",
   "formato": "PNG",
-  "tamano": "424 KB"
+  "tamano": "452 KB"
  },
  {
   "archivo": "Consulta a Agrocalidad.docx",
@@ -60,27 +60,27 @@
   "t": "Capas geográficas",
   "d": "Lindero, unidades de terreno, curvas de nivel, sitio de granjas, galpones, zonas y puntos en GeoJSON.",
   "formato": "ZIP",
-  "tamano": "66 KB"
+  "tamano": "74 KB"
  },
  {
   "archivo": "Plan Maestro Agroproductivo motor de calculo.zip",
   "t": "Motor de cálculo",
   "d": "Código Python que reproduce los indicadores y los escenarios adversos.",
   "formato": "ZIP",
-  "tamano": "188 KB"
+  "tamano": "193 KB"
  },
  {
   "archivo": "Plan Maestro Agroproductivo variantes ampliadas.pdf",
   "t": "Variantes ampliadas, documento complementario",
   "d": "Las ampliadas de A, B y C: criterio de selección, comparación de las seis configuraciones, territorio, trabajo, sensibilidades, supuestos y validaciones. No reemplaza al plan aprobado.",
   "formato": "PDF",
-  "tamano": "234 KB"
+  "tamano": "238 KB"
  },
  {
   "archivo": "Plan Maestro Agroproductivo variantes ampliadas.md",
   "t": "Variantes ampliadas, texto",
   "d": "El mismo documento complementario en texto plano.",
   "formato": "Markdown",
-  "tamano": "17 KB"
+  "tamano": "18 KB"
  }
 ]

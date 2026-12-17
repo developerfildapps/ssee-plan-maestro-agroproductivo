@@ -14,21 +14,21 @@ El plan presenta tres estrategias según el capital que autorice la Orden. Las t
 | Indicador | A · Eficiencia económica | B · Mayor cobertura y empleo | C · Reproducción propia y autoabastecimiento |
 | :--- | ---: | ---: | ---: |
 | Presupuesto autorizado | USD 100.000 | USD 200.000 | USD 200.000 |
-| Efectivo externo necesario | USD 93.203 | USD 158.507 | USD 149.792 |
-| Capital sin comprometer | USD 6.797 | USD 41.493 | USD 50.208 |
-| Transferencia anual en régimen | USD 133.831 | USD 162.378 | USD 118.048 |
+| Efectivo externo necesario | USD 95.732 | USD 158.507 | USD 151.665 |
+| Capital sin comprometer | USD 4.268 | USD 41.493 | USD 48.335 |
+| Transferencia anual en régimen | USD 133.262 | USD 162.378 | USD 118.912 |
 | Autoconsumo anual en régimen | USD 26.723 | USD 26.874 | USD 27.101 |
-| Cobertura del gasto en régimen | 42,7 % | 50,3 % | 38,6 % |
-| Cobertura acumulada 2027-2041 | 10,7 % | 6,5 % | 12,6 % |
+| Cobertura del gasto en régimen | 42,5 % | 50,3 % | 38,8 % |
+| Cobertura acumulada 2027-2041 | 10,6 % | 6,5 % | 12,7 % |
 | Primera transferencia | 2032 | 2039 | 2031 |
-| VAN económico | USD 113.046 | USD 65.688 | USD 50.726 |
-| Empleo contratado (puestos) | 19,5 | 28,5 | 20,1 |
+| VAN económico | USD 108.045 | USD 65.688 | USD 52.061 |
+| Empleo contratado (puestos) | 19,6 | 28,5 | 20,5 |
 
-A pide el menor aporte, transfiere desde 2032 y tiene el mayor beneficio institucional descontado. B pide USD 65.303 más de aporte y a cambio transfiere USD 28.547 más por año en régimen y emplea 9,0 personas más. Ese capital adicional rinde entre 0,7 % y 0,7 % por año.
+A pide el menor aporte, transfiere desde 2032 y tiene el mayor beneficio institucional descontado. B pide USD 62.774 más de aporte y a cambio transfiere USD 29.116 más por año en régimen y emplea 8,9 personas más. Ese capital adicional rinde 1,2 % por año, en dinero y con autoconsumo.
 
-C empieza en 2028 con una granja porcina de reproducción propia y cría ganado vacuno para la casa en un lote anexado de 11 ha. Transfiere desde 2031 y produce 50,8 % de la carne vacuna de la casa entre 2037 y 2051. Pide USD 56.588 más de aporte que A y en régimen transfiere USD 15.782 menos por año. Tiene el menor VAN económico de las tres.
+C empieza en 2028 con una granja porcina de reproducción propia y cría ganado vacuno para la casa en un lote anexado de 11 ha. Transfiere desde 2031 y produce 50,8 % de la carne vacuna de la casa entre 2037 y 2051. Pide USD 55.933 más de aporte que A y en régimen transfiere USD 14.350 menos por año. Tiene el menor VAN económico de las tres.
 
-Las cifras de cobertura de 42,7 %, 50,3 % y 38,6 % describen el régimen de A, B y C, de 2042 a 2051. Hasta 2041 la cobertura acumulada es de 10,7 % en A, 6,5 % en B y 12,6 % en C. En todo el horizonte 2027-2051 es de 24,9 %, 25,9 % y 24,1 %.
+Las cifras de cobertura de 42,5 %, 50,3 % y 38,8 % describen el régimen de A, B y C, de 2042 a 2051. Hasta 2041 la cobertura acumulada es de 10,6 % en A, 6,5 % en B y 12,7 % en C. En todo el horizonte 2027-2051 es de 24,8 %, 25,9 % y 24,3 %.
 
 Las cifras son proyecciones del modelo del proyecto, no resultados obtenidos. Dependen de validaciones pendientes: el régimen tributario, la unidad comercial, el rendimiento y el comprador de la guadua, el sitio de granjas y los permisos sanitarios. C depende además del rodeo inicial, del relevamiento del lote anexado, de la genética porcina y de los compradores de cerdo en pie.
 
@@ -60,13 +60,13 @@ El predio mide 106,98 ha según el levantamiento topográfico de 2025. El bloque
 | Plano del núcleo | 1,90 | 1,90 | 1,88 | 1,90 |
 | Ladera abierta | 4,40 | 4,12 | 4,38 | 4,12 |
 | Borde del bajo | 1,00 | 1,00 | 1,00 | 1,00 |
-| Vegetación secundaria | 12,10 | 2,75 | 3,19 | 2,75 |
+| Vegetación secundaria | 12,10 | 5,50 | 3,19 | 5,50 |
 | Bajo | 5,90 | 5,90 | 5,90 | 5,90 |
 | Laderas fuertes | 8,90 | 8,90 | 8,90 | 8,90 |
 | Riberas | 5,00 | 5,00 | 5,00 | 5,00 |
 | Sitio de granjas sur-sudeste | 0,37 | 0,12 | 0,17 | 0,12 |
 | Segundo sitio de granjas, junto a los galpones | 0,16 | 0,02 | 0,05 | 0,01 |
-| Total | 39,73 | 29,71 | 30,46 | 29,71 |
+| Total | 39,73 | 32,46 | 30,46 | 32,46 |
 
 La Orden suma un lote anexado de 11 ha. No forma parte de las 106,98 ha del lindero medido. Su forma y su ubicación no están dibujadas en el mapa. El alambrado perimetral existe. C solo paga su inspección y reparación (USD 700) y dos tranqueras (USD 300). Las divisiones internas con cerca eléctrica (USD 2.000) son obra nueva. Solo C lo usa, entero, para la cría bovina. El modelo supone 80 % aprovechable, 8,8 ha. El lote no se suma a la tabla anterior.
 
@@ -112,6 +112,8 @@ La guadua y los cultivos empiezan en los primeros años. El molino de balanceado
 | Maíz en el borde del bajo | Cultivos | ha | 0,05 desde 2033 | no | 0,05 desde 2033 | Incluida |
 | Maíz en plano | Cultivos | ha | 1,60 desde 2027 | 1,65 desde 2027 | 1,60 desde 2027 | Incluida |
 | Plátano y yuca | Cultivos | ha | 0,50 desde 2027 | 0,60 desde 2027 | 0,50 desde 2027 | Incluida |
+| Cobertura en rotación con el maní | Cultivos | ha | 2,75 desde 2028 | no | no | Incluida |
+| Maíz en rotación con el maní | Cultivos | ha | no | no | 2,75 desde 2028 | Incluida |
 | Cacao con riego por goteo | Café y cacao | ha | 1,75 desde 2028 | 2,19 desde 2028 | 1,75 desde 2028 | Incluida |
 | Café bajo sombra en vegetación secundaria | Café y cacao | ha | 1,00 desde 2027 | 1,00 desde 2027 | 1,00 desde 2027 | Incluida |
 | Apicultura | Apicultura | 10 colmenas | 5,00 desde 2027 | 5,00 desde 2027 | 5,00 desde 2027 | Incluida |
@@ -128,6 +130,8 @@ La guadua y los cultivos empiezan en los primeros años. El molino de balanceado
 | Chorizo artesanal parrillero | Agroindustria | 1.000 kg por año | 21,40 desde 2038 | 22,00 desde 2038 | 17,03 desde 2036 | Condicionada |
 | Procesado de maní | Agroindustria | 1.000 lb por año | 4,90 desde 2037 | no | 4,90 desde 2037 | Incluida |
 | Preservado y secado de caña | Agroindustria | 1.000 cañas por año | 12,00 desde 2032 | 12,00 desde 2032 | 12,00 desde 2032 | Incluida |
+
+En A y C el maní de la ladera abierta alterna cada año con un bloque de 2,75 ha de vegetación secundaria del norte con menos de 15°. A rota el maní con una cobertura de leguminosa y C con maíz para las granjas. El maní no se repite en la misma tierra y su producción anual no cambia.
 
 ## Cría bovina y animales propios de C
 
@@ -184,28 +188,28 @@ Cada caso cambia solo el precio de la caña preservada; los dos últimos combina
 
 | Estrategia | Caso | Granjas | Efectivo externo | En presupuesto | VAN económico | Transferencia de régimen | Cobertura de régimen | Maduración |
 | :--- | :--- | :--- | ---: | :--- | ---: | ---: | ---: | :--- |
-| A | USD 7, caso central | Se ejecuta | USD 93.203 | sí | USD 113.046 | USD 133.831 | 42,7 % | 2042 |
-| A | USD 6 | Se ejecuta | USD 95.703 | sí | USD 56.230 | USD 121.831 | 39,5 % | 2042 |
-| A | USD 5 | Se posterga 2 años | USD 98.203 | sí | −USD 19.241 | USD 95.642 | 32,5 % | 2044 |
-| A | USD 5 con maduración prudente | Se posterga 3 años | USD 109.099 | no | −USD 53.895 | USD 89.824 | 30,9 % | 2045 |
-| A | USD 5 con 80 % del rendimiento | No se ejecuta | USD 100.467 | no | −USD 98.460 | USD 34.473 | 14,1 % | 2039 |
+| A | USD 7, caso central | Se ejecuta | USD 95.732 | sí | USD 108.045 | USD 133.262 | 42,5 % | 2042 |
+| A | USD 6 | Se ejecuta | USD 98.232 | sí | USD 51.230 | USD 121.262 | 39,3 % | 2042 |
+| A | USD 5 | Se posterga 2 años | USD 100.732 | no | −USD 24.217 | USD 95.073 | 32,4 % | 2044 |
+| A | USD 5 con maduración prudente | Se posterga 3 años | USD 112.067 | no | −USD 58.859 | USD 89.268 | 30,8 % | 2045 |
+| A | USD 5 con 80 % del rendimiento | No se ejecuta | USD 102.996 | no | −USD 103.352 | USD 33.946 | 14,0 % | 2039 |
 | B | USD 7, caso central | Se ejecuta | USD 158.507 | sí | USD 65.688 | USD 162.378 | 50,3 % | 2042 |
 | B | USD 6 | No se ejecuta | USD 145.417 | sí | −USD 1.573 | USD 70.074 | 23,7 % | 2039 |
 | B | USD 5 | No se ejecuta | USD 146.133 | sí | −USD 58.388 | USD 58.074 | 20,5 % | 2039 |
 | B | USD 5 con maduración prudente | No se ejecuta | USD 148.340 | sí | −USD 86.460 | USD 58.074 | 20,5 % | 2039 |
 | B | USD 5 con 80 % del rendimiento | No se ejecuta | USD 147.012 | sí | −USD 116.203 | USD 45.646 | 17,2 % | 2039 |
-| C | USD 7, caso central | Se ejecuta | USD 149.792 | sí | USD 50.726 | USD 118.048 | 38,6 % | 2042 |
-| C | USD 6 | Se ejecuta | USD 150.236 | sí | −USD 6.089 | USD 106.048 | 35,4 % | 2042 |
-| C | USD 5 | Se ejecuta | USD 171.954 | sí | −USD 62.904 | USD 94.048 | 32,2 % | 2045 |
-| C | USD 5 con maduración prudente | Se ejecuta | USD 230.314 | no | −USD 90.976 | USD 94.048 | 32,2 % | 2045 |
-| C | USD 5 con 80 % del rendimiento | Se ejecuta | USD 233.152 | no | −USD 120.601 | USD 81.652 | 28,9 % | 2046 |
-| A con USD 200.000 | USD 7, caso central | Se ejecuta | USD 93.203 | sí | USD 113.046 | USD 133.831 | 42,7 % | 2042 |
-| A con USD 200.000 | USD 6 | Se ejecuta | USD 95.703 | sí | USD 56.230 | USD 121.831 | 39,5 % | 2042 |
-| A con USD 200.000 | USD 5 | Se ejecuta | USD 139.291 | sí | −USD 585 | USD 109.831 | 36,3 % | 2042 |
-| A con USD 200.000 | USD 5 con maduración prudente | Se ejecuta | USD 197.653 | sí | −USD 28.657 | USD 109.831 | 36,3 % | 2042 |
-| A con USD 200.000 | USD 5 con 80 % del rendimiento | Se posterga 1 año | USD 178.338 | sí | −USD 68.592 | USD 91.561 | 31,4 % | 2043 |
+| C | USD 7, caso central | Se ejecuta | USD 151.665 | sí | USD 52.061 | USD 118.912 | 38,8 % | 2042 |
+| C | USD 6 | Se ejecuta | USD 152.096 | sí | −USD 4.754 | USD 106.912 | 35,6 % | 2042 |
+| C | USD 5 | Se ejecuta | USD 171.112 | sí | −USD 61.569 | USD 94.912 | 32,4 % | 2045 |
+| C | USD 5 con maduración prudente | Se ejecuta | USD 229.485 | no | −USD 89.641 | USD 94.912 | 32,4 % | 2045 |
+| C | USD 5 con 80 % del rendimiento | Se ejecuta | USD 232.266 | no | −USD 119.246 | USD 82.515 | 29,1 % | 2045 |
+| A con USD 200.000 | USD 7, caso central | Se ejecuta | USD 95.732 | sí | USD 108.045 | USD 133.262 | 42,5 % | 2042 |
+| A con USD 200.000 | USD 6 | Se ejecuta | USD 98.232 | sí | USD 51.230 | USD 121.262 | 39,3 % | 2042 |
+| A con USD 200.000 | USD 5 | Se ejecuta | USD 144.247 | sí | −USD 5.586 | USD 109.262 | 36,1 % | 2042 |
+| A con USD 200.000 | USD 5 con maduración prudente | Se posterga 1 año | USD 168.402 | sí | −USD 43.939 | USD 103.103 | 34,5 % | 2043 |
+| A con USD 200.000 | USD 5 con 80 % del rendimiento | Se posterga 1 año | USD 184.354 | sí | −USD 73.579 | USD 91.018 | 31,3 % | 2043 |
 
-Un precio menor y un rendimiento menor no son lo mismo. Con un precio menor se cosecha y se preserva la misma cantidad de caña: los costos y el trabajo siguen iguales y baja solo el ingreso. Con un rendimiento menor hay menos cañas: baja el ingreso, la planta de preservado se arma con menos módulos y cuesta menos, y el trabajo de mantenimiento por hectárea sigue igual. En A, la caña a USD 5 deja un VAN económico de −USD 19.241 con la regla de crecimiento. Con la caña a USD 7 y 80 % del rendimiento queda en USD 16.606.
+Un precio menor y un rendimiento menor no son lo mismo. Con un precio menor se cosecha y se preserva la misma cantidad de caña: los costos y el trabajo siguen iguales y baja solo el ingreso. Con un rendimiento menor hay menos cañas: baja el ingreso, la planta de preservado se arma con menos módulos y cuesta menos, y el trabajo de mantenimiento por hectárea sigue igual. En A, la caña a USD 5 deja un VAN económico de −USD 24.217 con la regla de crecimiento. Con la caña a USD 7 y 80 % del rendimiento queda en USD 11.618.
 
 ## Regla de crecimiento condicionado
 
@@ -248,26 +252,26 @@ Granja porcina con reproducción propia desde 2028, núcleo de aves de doble pro
 | Indicador | A | B | C |
 | :--- | ---: | ---: | ---: |
 | Presupuesto autorizado | USD 100.000 | USD 200.000 | USD 200.000 |
-| Efectivo externo necesario | USD 93.203 | USD 158.507 | USD 149.792 |
-| Capital sin comprometer | USD 6.797 | USD 41.493 | USD 50.208 |
-| VAN monetario de la explotación | USD 240.454 | USD 193.935 | USD 195.824 |
-| VAN económico | USD 113.046 | USD 65.688 | USD 50.726 |
-| Beneficio institucional neto descontado | USD 354.285 | USD 284.913 | USD 314.972 |
-| Transferencia anual en régimen | USD 133.831 | USD 162.378 | USD 118.048 |
+| Efectivo externo necesario | USD 95.732 | USD 158.507 | USD 151.665 |
+| Capital sin comprometer | USD 4.268 | USD 41.493 | USD 48.335 |
+| VAN monetario de la explotación | USD 236.267 | USD 193.935 | USD 197.680 |
+| VAN económico | USD 108.045 | USD 65.688 | USD 52.061 |
+| Beneficio institucional neto descontado | USD 349.926 | USD 284.913 | USD 316.677 |
+| Transferencia anual en régimen | USD 133.262 | USD 162.378 | USD 118.912 |
 | Autoconsumo anual en régimen | USD 26.723 | USD 26.874 | USD 27.101 |
-| Cobertura del gasto en régimen | 42,7 % | 50,3 % | 38,6 % |
-| Cobertura acumulada 2027-2041 | 10,7 % | 6,5 % | 12,6 % |
-| Cobertura acumulada 2027-2051 | 24,9 % | 25,9 % | 24,1 % |
-| Transferencias acumuladas 2027-2041 | USD 247.753 | USD 48.351 | USD 327.354 |
-| Transferencias acumuladas 2027-2051 | USD 1.586.060 | USD 1.672.129 | USD 1.507.839 |
+| Cobertura del gasto en régimen | 42,5 % | 50,3 % | 38,8 % |
+| Cobertura acumulada 2027-2041 | 10,6 % | 6,5 % | 12,7 % |
+| Cobertura acumulada 2027-2051 | 24,8 % | 25,9 % | 24,3 % |
+| Transferencias acumuladas 2027-2041 | USD 243.172 | USD 48.351 | USD 333.465 |
+| Transferencias acumuladas 2027-2051 | USD 1.575.791 | USD 1.672.129 | USD 1.522.580 |
 | Autoconsumo acumulado 2027-2051 | USD 525.454 | USD 526.382 | USD 537.563 |
 | Primera transferencia | 2032 | 2039 | 2031 |
 | Transferencias sostenidas desde | 2038 | 2039 | 2038 |
 | Maduración | 2042 | 2042 | 2042 |
-| TIR monetaria institucional | 21,6 % | 15,6 % | 17,9 % |
-| TIR institucional con autoconsumo | 34,0 % | 23,1 % | 26,5 % |
-| TIR de la explotación | 24,7 % | 19,0 % | 19,9 % |
-| Empleo contratado (puestos) | 19,5 | 28,5 | 20,1 |
+| TIR monetaria institucional | 21,2 % | 15,6 % | 17,9 % |
+| TIR institucional con autoconsumo | 33,4 % | 23,1 % | 26,3 % |
+| TIR de la explotación | 24,3 % | 19,0 % | 19,9 % |
+| Empleo contratado (puestos) | 19,6 | 28,5 | 20,5 |
 
 Régimen es el promedio de 2042 a 2051. Tasa de descuento de 10 % anual, en dólares constantes.
 
@@ -275,28 +279,28 @@ Régimen es el promedio de 2042 a 2051. Tasa de descuento de 10 % anual, en dól
 
 | De A a B | Diferencia |
 | :--- | ---: |
-| Efectivo externo | +USD 65.303 |
-| Transferencia anual en régimen | +USD 28.547 |
-| Empleo contratado | +9,0 puestos |
-| Cobertura de régimen | +7,6 puntos |
-| Cobertura acumulada 2027-2041 | −4,2 puntos |
-| VAN económico | −USD 47.358 |
-| Beneficio institucional neto descontado | −USD 69.372 |
-| Rentabilidad incremental institucional, en dinero | 0,7 % |
-| Rentabilidad incremental institucional, con autoconsumo | 0,7 % |
+| Efectivo externo | +USD 62.774 |
+| Transferencia anual en régimen | +USD 29.116 |
+| Empleo contratado | +8,9 puestos |
+| Cobertura de régimen | +7,8 puntos |
+| Cobertura acumulada 2027-2041 | −4,1 puntos |
+| VAN económico | −USD 42.357 |
+| Beneficio institucional neto descontado | −USD 65.012 |
+| Rentabilidad incremental institucional, en dinero | 1,2 % |
+| Rentabilidad incremental institucional, con autoconsumo | 1,2 % |
 
 El capital adicional de B rinde menos que la tasa de descuento de 10 %. B se justifica si la Orden prioriza la cobertura del gasto en régimen y el empleo por encima del rendimiento del capital.
 
 | De A a C | Diferencia |
 | :--- | ---: |
-| Efectivo externo | +USD 56.588 |
-| Transferencia anual en régimen | −USD 15.782 |
-| Empleo contratado | +0,6 puestos |
-| Cobertura de régimen | −4,1 puntos |
-| Cobertura acumulada 2027-2041 | +1,9 puntos |
+| Efectivo externo | +USD 55.933 |
+| Transferencia anual en régimen | −USD 14.350 |
+| Empleo contratado | +0,8 puestos |
+| Cobertura de régimen | −3,7 puntos |
+| Cobertura acumulada 2027-2041 | +2,1 puntos |
 | Primera transferencia | de 2032 a 2031 |
-| VAN económico | −USD 62.319 |
-| Beneficio institucional neto descontado | −USD 39.313 |
+| VAN económico | −USD 55.984 |
+| Beneficio institucional neto descontado | −USD 33.248 |
 | Carne vacuna propia, 2037 a 2051 | 50,8 % |
 
 El capital adicional de C no se recupera en valor: no tiene rentabilidad incremental positiva frente a A. C se justifica si la Orden prioriza producir sus propios animales y la carne de la casa.
@@ -305,14 +309,14 @@ El capital adicional de C no se recupera en valor: no tiene rentabilidad increme
 
 ### A con presupuesto autorizado de USD 200.000
 
-La misma explotación que A. La Orden autoriza USD 200.000 aunque el caso central usa USD 93.203.
+La misma explotación que A. La Orden autoriza USD 200.000 aunque el caso central usa USD 95.732.
 
-Efectivo externo USD 93.203; transferencia de régimen USD 133.831; cobertura de régimen 42,7 %; cobertura 2027-2041 10,7 %; VAN económico USD 113.046; 19,5 puestos; primera transferencia 2032. Presupuesto con que se puede ejecutar: USD 200.000.
+Efectivo externo USD 95.732; transferencia de régimen USD 133.262; cobertura de régimen 42,5 %; cobertura 2027-2041 10,6 %; VAN económico USD 108.045; 19,6 puestos; primera transferencia 2032. Presupuesto con que se puede ejecutar: USD 200.000.
 
 A favor:
 
 - Cumple a la vez todos los criterios evaluados del modelo en 19 de los 23 escenarios adversos.
-- En el peor escenario evaluado necesita USD 164.589.
+- En el peor escenario evaluado necesita USD 169.545.
 - Mantiene el mayor beneficio institucional descontado y las transferencias desde 2032.
 
 Cuidados:
@@ -324,7 +328,7 @@ Cuidados:
 
 A más un piloto de pollos y cerdos para la casa entre 2028 y 2036, con faena básica, sobre 0,02 ha de llano que se liberan del maíz.
 
-Efectivo externo USD 113.122; transferencia de régimen USD 132.182; cobertura de régimen 42,2 %; cobertura 2027-2041 11,5 %; VAN económico USD 113.709; 19,8 puestos; primera transferencia 2032. Presupuesto con que se puede ejecutar: USD 200.000.
+Efectivo externo USD 115.724; transferencia de régimen USD 131.613; cobertura de régimen 42,1 %; cobertura 2027-2041 11,4 %; VAN económico USD 108.708; 19,9 puestos; primera transferencia 2032. Presupuesto con que se puede ejecutar: USD 200.000.
 
 A favor:
 
@@ -335,7 +339,7 @@ A favor:
 
 Cuidados:
 
-- Necesita USD 113.122: no cabe en USD 100.000.
+- Necesita USD 115.724: no cabe en USD 100.000.
 - Su ahorro es comida que la casa deja de comprar, no dinero para la explotación.
 - La faena de autoconsumo debe consultarse con Agrocalidad.
 
@@ -343,16 +347,16 @@ Cuidados:
 
 A con los galpones de pollos y los locales de venta de B.
 
-Efectivo externo USD 93.203; transferencia de régimen USD 138.350; cobertura de régimen 43,9 %; cobertura 2027-2041 9,6 %; VAN económico USD 104.305; 24,0 puestos; primera transferencia 2032. Presupuesto con que se puede ejecutar: USD 100.000.
+Efectivo externo USD 95.732; transferencia de régimen USD 137.781; cobertura de régimen 43,7 %; cobertura 2027-2041 9,5 %; VAN económico USD 99.305; 24,0 puestos; primera transferencia 2032. Presupuesto con que se puede ejecutar: USD 100.000.
 
 A favor:
 
-- Suma 4,5 puestos de trabajo remunerado.
+- Suma 4,4 puestos de trabajo remunerado.
 - Aumenta la transferencia de régimen.
 
 Cuidados:
 
-- Necesita USD 93.203: cabe en USD 100.000 con un margen de USD 6.797.
+- Necesita USD 95.732: cabe en USD 100.000 con un margen de USD 4.268.
 - Baja el VAN económico y el beneficio institucional descontado.
 - Retrasa las transferencias sostenidas a 2039.
 
@@ -360,7 +364,7 @@ Cuidados:
 
 A con la escala de pollos, cerdos y chacinados de B.
 
-Efectivo externo USD 105.762; transferencia de régimen USD 149.296; cobertura de régimen 46,8 %; cobertura 2027-2041 5,5 %; VAN económico USD 69.581; 28,6 puestos; primera transferencia 2042. Presupuesto con que se puede ejecutar: USD 200.000.
+Efectivo externo USD 111.418; transferencia de régimen USD 148.582; cobertura de régimen 46,6 %; cobertura 2027-2041 5,5 %; VAN económico USD 64.581; 28,7 puestos; primera transferencia 2042. Presupuesto con que se puede ejecutar: USD 200.000.
 
 A favor:
 
@@ -368,7 +372,7 @@ A favor:
 
 Cuidados:
 
-- Necesita USD 105.762: no cabe en USD 100.000.
+- Necesita USD 111.418: no cabe en USD 100.000.
 - Su VAN económico y su beneficio institucional descontado quedan por debajo de A y casi iguales a B.
 - Las transferencias sostenidas empiezan en 2042.
 
@@ -391,12 +395,12 @@ Cuidados:
 
 La explotación de C sin el rodeo del lote anexado. Las dos vacas y sus crías quedan fuera del plan, como en A y B.
 
-Efectivo externo USD 140.337; transferencia de régimen USD 124.998; cobertura de régimen 39,9 %; cobertura 2027-2041 13,7 %; VAN económico USD 91.423; 19,2 puestos; primera transferencia 2031. Presupuesto con que se puede ejecutar: USD 200.000.
+Efectivo externo USD 142.125; transferencia de régimen USD 125.862; cobertura de régimen 40,1 %; cobertura 2027-2041 13,9 %; VAN económico USD 92.785; 19,5 puestos; primera transferencia 2031. Presupuesto con que se puede ejecutar: USD 200.000.
 
 A favor:
 
-- Su VAN económico es de USD 91.423, USD 40.696 más que C.
-- Necesita USD 9.455 menos de efectivo externo.
+- Su VAN económico es de USD 92.785, USD 40.724 más que C.
+- Necesita USD 9.540 menos de efectivo externo.
 - Cumple todos los criterios en 19 de los 23 escenarios adversos.
 
 Cuidados:
@@ -408,11 +412,11 @@ Cuidados:
 
 C con hasta 3 hembras de cría y sin sembrar pastura mejorada en el lote anexado.
 
-Efectivo externo USD 148.510; transferencia de régimen USD 122.635; cobertura de régimen 39,4 %; cobertura 2027-2041 13,4 %; VAN económico USD 71.119; 19,6 puestos; primera transferencia 2031. Presupuesto con que se puede ejecutar: USD 200.000.
+Efectivo externo USD 150.383; transferencia de régimen USD 123.498; cobertura de régimen 39,6 %; cobertura 2027-2041 13,5 %; VAN económico USD 72.482; 20,0 puestos; primera transferencia 2031. Presupuesto con que se puede ejecutar: USD 200.000.
 
 A favor:
 
-- Su VAN económico es de USD 71.119, USD 20.393 más que C.
+- Su VAN económico es de USD 72.482, USD 20.421 más que C.
 
 Cuidados:
 
@@ -423,7 +427,7 @@ Cuidados:
 
 C con la siembra de pastura mejorada adelantada dos años.
 
-Efectivo externo USD 155.613; transferencia de régimen USD 118.015; cobertura de régimen 38,6 %; cobertura 2027-2041 12,6 %; VAN económico USD 46.649; 20,1 puestos; primera transferencia 2031. Presupuesto con que se puede ejecutar: USD 200.000.
+Efectivo externo USD 157.486; transferencia de régimen USD 118.878; cobertura de régimen 38,8 %; cobertura 2027-2041 12,8 %; VAN económico USD 47.982; 20,5 puestos; primera transferencia 2031. Presupuesto con que se puede ejecutar: USD 200.000.
 
 A favor:
 
@@ -432,7 +436,7 @@ A favor:
 Cuidados:
 
 - Necesita USD 5.821 más de efectivo externo que C.
-- Su VAN económico es USD 4.077 menor que el de C.
+- Su VAN económico es USD 4.079 menor que el de C.
 - No se evaluó con los 23 escenarios adversos.
 
 # 5. Economía
@@ -442,15 +446,15 @@ Cuidados:
 | Concepto, promedio 2042-2051 | USD por año |
 | :--- | ---: |
 | Facturación | USD 692.211 |
-| Costos directos | −USD 410.237 |
-| Mano de obra contratada | −USD 132.676 |
-| Estructura y coordinación | −USD 5.343 |
+| Costos directos | −USD 410.323 |
+| Mano de obra contratada | −USD 133.116 |
+| Estructura y coordinación | −USD 5.385 |
 | Faena porcina contratada | −USD 2.910 |
-| Excedente operativo | USD 141.046 |
+| Excedente operativo | USD 140.477 |
 | Reposición de equipos | −USD 11.379 |
 | Inversión y capital de trabajo | −USD 270 |
-| Flujo monetario de la explotación | USD 129.397 |
-| Transferencia al seminario | USD 133.831 |
+| Flujo monetario de la explotación | USD 128.828 |
+| Transferencia al seminario | USD 133.262 |
 
 ## De la facturación a la transferencia, B
 
@@ -472,15 +476,15 @@ Cuidados:
 | Concepto, promedio 2042-2051 | USD por año |
 | :--- | ---: |
 | Facturación | USD 673.778 |
-| Costos directos | −USD 403.513 |
-| Mano de obra contratada | −USD 135.444 |
-| Estructura y coordinación | −USD 5.608 |
+| Costos directos | −USD 400.601 |
+| Mano de obra contratada | −USD 137.314 |
+| Estructura y coordinación | −USD 5.787 |
 | Faena porcina contratada | −USD 2.727 |
-| Excedente operativo | USD 126.485 |
+| Excedente operativo | USD 127.348 |
 | Reposición de equipos | −USD 13.042 |
 | Inversión y capital de trabajo | −USD 238 |
-| Flujo monetario de la explotación | USD 113.206 |
-| Transferencia al seminario | USD 118.048 |
+| Flujo monetario de la explotación | USD 114.069 |
+| Transferencia al seminario | USD 118.912 |
 
 ## Flujo anual
 
@@ -491,30 +495,30 @@ Por año calendario. La inversión cuenta en el año en que se paga.
 | Año | Facturación | Excedente | Inversión pagada y reposición | Flujo | Aporte de la Orden | Transferencia | Autoconsumo | Cobertura |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 2027 | 6.758 | −296 | 24.031 | −24.327 | 26.019 | 0 | 3.645 | 2,9 % |
-| 2028 | 9.873 | −995 | 17.850 | −18.845 | 18.803 | 0 | 6.972 | 4,3 % |
-| 2029 | 10.905 | −5.659 | 15.649 | −21.307 | 22.232 | 0 | 9.101 | 4,5 % |
-| 2030 | 11.777 | −1.861 | 2.117 | −3.978 | 5.453 | 0 | 11.263 | 4,6 % |
-| 2031 | 12.525 | −1.222 | 20.181 | −21.404 | 19.078 | 0 | 13.418 | 4,7 % |
-| 2032 | 34.651 | 18.519 | 17.455 | 1.064 | 1.619 | 3.062 | 15.227 | 5,7 % |
-| 2033 | 77.726 | 56.492 | 22.028 | 34.464 | 0 | 34.039 | 16.599 | 14,0 % |
-| 2034 | 99.491 | 75.834 | 720 | 75.114 | 0 | 32.651 | 17.045 | 13,2 % |
-| 2035 | 99.911 | 76.327 | 6.764 | 69.563 | 0 | 0 | 17.081 | 4,5 % |
-| 2036 | 100.026 | 71.222 | 115.825 | −44.603 | 0 | 0 | 18.352 | 4,9 % |
-| 2037 | 196.049 | 31.665 | 71.591 | −39.927 | 0 | 0 | 23.973 | 6,4 % |
-| 2038 | 391.861 | 70.531 | 23.964 | 46.567 | 0 | 9.751 | 26.723 | 9,7 % |
-| 2039 | 556.445 | 90.280 | 24.635 | 65.645 | 0 | 60.926 | 25.838 | 23,1 % |
-| 2040 | 588.054 | 119.498 | 35.012 | 84.485 | 0 | 51.943 | 26.291 | 20,8 % |
-| 2041 | 629.355 | 86.135 | 43.837 | 42.299 | 0 | 55.381 | 26.696 | 21,8 % |
-| 2042 | 690.909 | 138.906 | 5.292 | 133.615 | 0 | 128.591 | 26.723 | 41,3 % |
-| 2043 | 691.393 | 140.310 | 2.163 | 138.147 | 0 | 133.507 | 26.723 | 42,6 % |
-| 2044 | 691.393 | 140.310 | 6.350 | 133.960 | 0 | 133.431 | 26.723 | 42,6 % |
-| 2045 | 691.198 | 140.116 | 5.022 | 135.093 | 0 | 133.236 | 26.723 | 42,5 % |
-| 2046 | 690.909 | 139.827 | 22 | 139.804 | 0 | 132.947 | 26.723 | 42,4 % |
-| 2047 | 690.909 | 139.827 | 33.922 | 105.905 | 0 | 132.947 | 26.723 | 42,4 % |
-| 2048 | 695.332 | 144.250 | 4.408 | 139.841 | 0 | 137.370 | 26.723 | 43,6 % |
-| 2049 | 695.332 | 144.266 | 25.555 | 118.710 | 0 | 137.388 | 26.723 | 43,6 % |
-| 2050 | 693.825 | 142.774 | 12.588 | 130.186 | 0 | 135.896 | 26.723 | 43,2 % |
-| 2051 | 690.909 | 139.870 | 21.166 | 118.704 | 0 | 132.992 | 26.723 | 42,5 % |
+| 2028 | 9.873 | −1.459 | 17.850 | −19.309 | 19.290 | 0 | 6.972 | 4,3 % |
+| 2029 | 10.905 | −6.386 | 15.649 | −22.034 | 22.955 | 0 | 9.101 | 4,5 % |
+| 2030 | 11.777 | −2.300 | 2.117 | −4.417 | 5.866 | 0 | 11.263 | 4,6 % |
+| 2031 | 12.525 | −1.661 | 20.181 | −21.842 | 19.552 | 0 | 13.418 | 4,7 % |
+| 2032 | 34.651 | 18.080 | 17.455 | 625 | 2.050 | 3.047 | 15.227 | 5,7 % |
+| 2033 | 77.726 | 56.053 | 22.028 | 34.026 | 0 | 33.601 | 16.599 | 13,9 % |
+| 2034 | 99.491 | 75.395 | 720 | 74.675 | 0 | 30.677 | 17.045 | 12,7 % |
+| 2035 | 99.911 | 75.888 | 6.764 | 69.125 | 0 | 0 | 17.081 | 4,5 % |
+| 2036 | 100.026 | 70.783 | 115.825 | −45.042 | 0 | 0 | 18.352 | 4,9 % |
+| 2037 | 196.049 | 31.138 | 71.591 | −40.453 | 0 | 0 | 23.973 | 6,4 % |
+| 2038 | 391.861 | 69.962 | 23.964 | 45.999 | 0 | 9.182 | 26.723 | 9,5 % |
+| 2039 | 556.445 | 89.711 | 24.635 | 65.076 | 0 | 60.478 | 25.838 | 22,9 % |
+| 2040 | 588.054 | 118.929 | 35.012 | 83.916 | 0 | 51.122 | 26.291 | 20,6 % |
+| 2041 | 629.355 | 85.567 | 43.837 | 41.730 | 0 | 55.065 | 26.696 | 21,7 % |
+| 2042 | 690.909 | 138.338 | 5.292 | 133.046 | 0 | 128.022 | 26.723 | 41,1 % |
+| 2043 | 691.393 | 139.741 | 2.163 | 137.579 | 0 | 132.939 | 26.723 | 42,4 % |
+| 2044 | 691.393 | 139.741 | 6.350 | 133.391 | 0 | 132.862 | 26.723 | 42,4 % |
+| 2045 | 691.198 | 139.547 | 5.022 | 134.524 | 0 | 132.668 | 26.723 | 42,4 % |
+| 2046 | 690.909 | 139.258 | 22 | 139.235 | 0 | 132.379 | 26.723 | 42,3 % |
+| 2047 | 690.909 | 139.258 | 33.922 | 105.336 | 0 | 132.379 | 26.723 | 42,3 % |
+| 2048 | 695.332 | 143.681 | 4.408 | 139.273 | 0 | 136.802 | 26.723 | 43,5 % |
+| 2049 | 695.332 | 143.697 | 25.555 | 118.142 | 0 | 136.819 | 26.723 | 43,5 % |
+| 2050 | 693.825 | 142.206 | 12.588 | 129.617 | 0 | 135.328 | 26.723 | 43,1 % |
+| 2051 | 690.909 | 139.301 | 21.166 | 118.135 | 0 | 132.423 | 26.723 | 42,3 % |
 
 ### Estrategia B
 
@@ -555,38 +559,38 @@ Por año calendario. La inversión cuenta en el año en que se paga.
 | Año | Facturación | Excedente | Inversión pagada y reposición | Flujo | Aporte de la Orden | Transferencia | Autoconsumo | Cobertura |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 2027 | 5.256 | −547 | 20.693 | −21.239 | 22.314 | 0 | 3.303 | 2,7 % |
-| 2028 | 8.573 | −2.960 | 30.736 | −33.696 | 33.856 | 0 | 6.487 | 4,0 % |
-| 2029 | 11.408 | −16.008 | 26.401 | −42.409 | 43.459 | 0 | 8.619 | 4,2 % |
-| 2030 | 35.564 | −4.478 | 24.164 | −28.642 | 32.391 | 0 | 10.497 | 4,3 % |
-| 2031 | 61.028 | 15.942 | 33.581 | −17.639 | 17.772 | 785 | 12.592 | 4,7 % |
-| 2032 | 67.690 | 23.149 | 7.746 | 15.403 | 0 | 17.074 | 14.115 | 9,7 % |
-| 2033 | 107.550 | 59.386 | 22.028 | 37.358 | 0 | 37.056 | 15.352 | 14,5 % |
-| 2034 | 129.007 | 78.131 | 5.220 | 72.911 | 0 | 19.628 | 15.985 | 9,5 % |
-| 2035 | 124.488 | 56.329 | 93.208 | −36.879 | 0 | 0 | 18.524 | 4,9 % |
-| 2036 | 227.371 | 46.028 | 33.764 | 12.264 | 0 | 0 | 26.018 | 6,9 % |
-| 2037 | 294.726 | 60.798 | 40.571 | 20.226 | 0 | 0 | 26.717 | 7,1 % |
-| 2038 | 459.253 | 81.288 | 8.767 | 72.521 | 0 | 52.810 | 27.071 | 21,2 % |
-| 2039 | 485.831 | 105.134 | 55.780 | 49.354 | 0 | 37.638 | 27.084 | 17,2 % |
-| 2040 | 616.459 | 104.144 | 35.577 | 68.567 | 0 | 63.344 | 27.065 | 24,0 % |
-| 2041 | 669.813 | 119.901 | 16.673 | 103.228 | 0 | 99.019 | 27.128 | 33,5 % |
-| 2042 | 675.475 | 125.283 | 12.080 | 113.203 | 0 | 114.581 | 26.947 | 37,6 % |
-| 2043 | 659.303 | 121.984 | 2.468 | 119.516 | 0 | 116.504 | 26.997 | 38,1 % |
-| 2044 | 656.981 | 117.152 | 8.152 | 109.000 | 0 | 108.183 | 27.047 | 35,9 % |
-| 2045 | 669.532 | 119.488 | 6.303 | 113.185 | 0 | 109.879 | 27.114 | 36,4 % |
-| 2046 | 668.388 | 122.298 | 16.165 | 106.132 | 0 | 110.946 | 27.167 | 36,7 % |
-| 2047 | 711.561 | 145.827 | 24.852 | 120.975 | 0 | 133.756 | 27.290 | 42,8 % |
-| 2048 | 682.377 | 133.790 | 17.558 | 116.232 | 0 | 131.127 | 27.120 | 42,1 % |
-| 2049 | 673.050 | 127.936 | −711 | 128.647 | 0 | 120.912 | 27.140 | 39,4 % |
-| 2050 | 671.191 | 125.254 | 13.450 | 111.803 | 0 | 116.913 | 27.109 | 38,3 % |
-| 2051 | 669.920 | 125.843 | 32.479 | 93.364 | 0 | 117.684 | 27.075 | 38,5 % |
+| 2028 | 10.480 | −3.892 | 30.856 | −34.748 | 34.900 | 0 | 6.487 | 4,0 % |
+| 2029 | 13.761 | −17.349 | 26.446 | −43.795 | 45.161 | 0 | 8.619 | 4,2 % |
+| 2030 | 35.564 | −4.117 | 24.164 | −28.281 | 32.436 | 0 | 10.497 | 4,3 % |
+| 2031 | 61.028 | 16.303 | 33.581 | −17.278 | 16.854 | 488 | 12.592 | 4,6 % |
+| 2032 | 67.690 | 23.509 | 7.746 | 15.764 | 0 | 17.917 | 14.115 | 9,9 % |
+| 2033 | 107.550 | 59.746 | 22.028 | 37.719 | 0 | 37.417 | 15.352 | 14,6 % |
+| 2034 | 129.007 | 78.492 | 5.220 | 73.272 | 0 | 20.068 | 15.985 | 9,6 % |
+| 2035 | 124.488 | 56.690 | 93.208 | −36.518 | 0 | 0 | 18.524 | 4,9 % |
+| 2036 | 227.371 | 46.389 | 33.764 | 12.625 | 0 | 0 | 26.018 | 6,9 % |
+| 2037 | 294.726 | 61.425 | 40.571 | 20.854 | 0 | 0 | 26.717 | 7,1 % |
+| 2038 | 459.253 | 82.151 | 8.767 | 73.384 | 0 | 54.640 | 27.071 | 21,7 % |
+| 2039 | 485.831 | 105.997 | 55.780 | 50.217 | 0 | 38.461 | 27.084 | 17,4 % |
+| 2040 | 616.459 | 105.007 | 35.577 | 69.430 | 0 | 64.593 | 27.065 | 24,4 % |
+| 2041 | 669.813 | 120.764 | 16.673 | 104.091 | 0 | 99.882 | 27.128 | 33,8 % |
+| 2042 | 675.475 | 126.146 | 12.080 | 114.066 | 0 | 115.444 | 26.947 | 37,8 % |
+| 2043 | 659.303 | 122.847 | 2.468 | 120.379 | 0 | 117.367 | 26.997 | 38,4 % |
+| 2044 | 656.981 | 118.015 | 8.152 | 109.863 | 0 | 109.046 | 27.047 | 36,2 % |
+| 2045 | 669.532 | 120.351 | 6.303 | 114.048 | 0 | 110.742 | 27.114 | 36,6 % |
+| 2046 | 668.388 | 123.161 | 16.165 | 106.995 | 0 | 111.809 | 27.167 | 36,9 % |
+| 2047 | 711.561 | 146.690 | 24.852 | 121.838 | 0 | 134.619 | 27.290 | 43,0 % |
+| 2048 | 682.377 | 134.653 | 17.558 | 117.095 | 0 | 131.990 | 27.120 | 42,3 % |
+| 2049 | 673.050 | 128.800 | −711 | 129.510 | 0 | 121.775 | 27.140 | 39,6 % |
+| 2050 | 671.191 | 126.117 | 13.450 | 112.666 | 0 | 117.776 | 27.109 | 38,5 % |
+| 2051 | 669.920 | 126.706 | 32.479 | 94.227 | 0 | 118.547 | 27.075 | 38,7 % |
 
 ## Cómo se financian las inversiones
 
-Las inversiones se pagan con el excedente de la explotación. Los aportes de la Orden cubren los años en que el excedente no alcanza. A aporta USD 93.203 hasta 2032, B USD 158.507 hasta 2038 y C USD 149.792 hasta 2031. Capital autorizado no es capital aportado: la Orden aporta solo lo que la explotación necesita, hasta el techo que autoriza.
+Las inversiones se pagan con el excedente de la explotación. Los aportes de la Orden cubren los años en que el excedente no alcanza. A aporta USD 95.732 hasta 2032, B USD 158.507 hasta 2038 y C USD 151.665 hasta 2031. Capital autorizado no es capital aportado: la Orden aporta solo lo que la explotación necesita, hasta el techo que autoriza.
 
 ## Empleo
 
-A crea 19,5 puestos contratados equivalentes de tiempo completo en régimen, B 28,5 y C 20,1. Cada puesto equivale a 250 jornales por año. Las siete personas de la Orden trabajan además.
+A crea 19,6 puestos contratados equivalentes de tiempo completo en régimen, B 28,5 y C 20,5. Cada puesto equivale a 250 jornales por año. Las siete personas de la Orden trabajan además.
 
 # 6. Riesgos
 
@@ -594,13 +598,13 @@ Cada estrategia se calculó de nuevo con 23 escenarios adversos. Cada escenario 
 
 | Criterio | A | B | C | A con USD 200.000 |
 | :--- | ---: | ---: | ---: | ---: |
-| Dentro del presupuesto | 15 (13) | 22 (12) | 23 (23) | 23 (23) |
+| Dentro del presupuesto | 15 (12) | 22 (12) | 22 (22) | 23 (23) |
 | VAN monetario positivo | 23 (23) | 23 (23) | 23 (23) | 23 (23) |
 | VAN económico positivo | 19 (19) | 13 (11) | 12 (12) | 19 (19) |
 | Factible en el modelo (reglas productivas) | 23 (23) | 23 (23) | 23 (23) | 23 (23) |
 | Balance de tierra del modelo | 23 (23) | 23 (23) | 23 (23) | 23 (23) |
 | Transferencias sostenidas dentro del horizonte | 23 (23) | 23 (23) | 23 (23) | 23 (23) |
-| Todos los criterios a la vez | 14 (13) | 13 (7) | 12 (12) | 19 (19) |
+| Todos los criterios a la vez | 14 (12) | 13 (7) | 12 (12) | 19 (19) |
 
 Escenarios que cumplen cada criterio, de 23. Plan adaptativo y, entre paréntesis, plan fijo.
 
@@ -608,35 +612,35 @@ Escenarios que cumplen cada criterio, de 23. Plan adaptativo y, entre paréntesi
 
 | Escenario | Grupo | A | B | C | A con USD 200.000 |
 | :--- | :--- | ---: | ---: | ---: | ---: |
-| Guadua de maduración lenta | Guadua | USD 100.613 / USD 60.928 | USD 147.340 / USD 13.420 | USD 154.798 / USD 8.904 | USD 103.653 / USD 71.223 |
-| Guadua con 80 % del rendimiento | Guadua | USD 97.133 / USD 16.606 | USD 145.422 / −USD 31.005 | USD 150.019 / −USD 35.404 | USD 109.071 / USD 26.915 |
-| Guadua con 73 % del rendimiento | Guadua | USD 96.683 / −USD 20.384 | USD 145.422 / −USD 59.651 | USD 172.216 / −USD 64.010 | USD 139.664 / −USD 1.691 |
-| Guadua con 80 % del rendimiento y maduración lenta | Guadua | USD 104.813 / −USD 18.781 | USD 147.340 / −USD 58.018 | USD 197.162 / −USD 62.416 | USD 164.589 / −USD 97 |
-| Participación de mercado al 70 % | Mercado | USD 94.803 / USD 12.498 | USD 188.401 / −USD 51.892 | USD 149.792 / −USD 25.875 | USD 94.803 / USD 12.498 |
-| Participación de mercado al 85 % | Mercado | USD 93.203 / USD 47.899 | USD 173.488 / −USD 12.362 | USD 149.792 / USD 20.832 | USD 93.203 / USD 47.899 |
-| Demanda de las tiendas al 80 % | Mercado | USD 96.423 / USD 22.679 | USD 188.029 / −USD 39.135 | USD 149.792 / −USD 27.910 | USD 96.423 / USD 22.679 |
-| Precios 5 % más bajos | Mercado | USD 93.764 / USD 66.764 | USD 145.426 / USD 47.824 | USD 153.541 / −USD 21.171 | USD 93.764 / USD 66.764 |
-| Costos 10 % más altos | Mercado | USD 93.765 / USD 64.426 | USD 144.917 / USD 47.777 | USD 151.673 / −USD 31.180 | USD 93.765 / USD 64.426 |
-| Precio del pollo 10 % más bajo | Mercado | USD 94.993 / USD 26.075 | USD 218.131 / −USD 47.310 | USD 149.792 / −USD 35.015 | USD 94.993 / USD 26.075 |
-| Precio del pollo 5 % más bajo | Mercado | USD 93.203 / USD 68.239 | USD 174.259 / USD 9.596 | USD 149.792 / USD 8.771 | USD 93.203 / USD 68.239 |
-| Inversiones 10 % más caras | Costos e inversión | USD 102.757 / USD 91.127 | USD 156.646 / USD 42.200 | USD 163.310 / USD 25.891 | USD 102.757 / USD 91.127 |
-| Inversiones 20 % más caras | Costos e inversión | USD 112.311 / USD 69.209 | USD 168.375 / USD 29.157 | USD 176.828 / USD 1.055 | USD 112.311 / USD 69.209 |
-| Maíz 20 % más caro | Costos e inversión | USD 93.203 / USD 73.558 | USD 144.917 / USD 55.242 | USD 152.645 / USD 5.359 | USD 93.203 / USD 73.558 |
-| Sin mayoristas de chorizo | Mercado | USD 93.203 / USD 37.924 | USD 158.507 / −USD 16.140 | USD 149.792 / −USD 29.806 | USD 93.203 / USD 37.924 |
-| Costo fijo nuevo de USD 2.000 por año | Costos e inversión | USD 102.870 / USD 96.710 | USD 178.673 / USD 49.352 | USD 157.625 / USD 34.391 | USD 102.870 / USD 96.710 |
-| Costo fijo nuevo de USD 5.000 por año | Costos e inversión | USD 117.370 / USD 72.206 | USD 165.883 / USD 14.403 | USD 169.784 / USD 9.887 | USD 117.370 / USD 72.206 |
-| Faena porcina a USD 13,35 por cerdo | Costos e inversión | USD 93.203 / USD 109.130 | USD 159.185 / USD 55.842 | USD 149.792 / USD 46.189 | USD 93.203 / USD 109.130 |
-| Doble de jornales de cosecha y preservado | Guadua | USD 139.371 / −USD 12.228 | USD 184.722 / −USD 66.580 | USD 198.345 / −USD 75.049 | USD 139.371 / −USD 12.228 |
-| Impuesto a la renta de 25 % (condicional) | Costos e inversión | USD 108.826 / −USD 40.837 | USD 150.182 / −USD 60.286 | USD 174.046 / −USD 97.189 | USD 137.493 / −USD 35.576 |
-| Pérdida de la producción de pollo de un mes en 2040 | Choques imprevistos | USD 93.203 / USD 105.332 | USD 158.507 / USD 55.313 | USD 149.792 / USD 43.011 | USD 93.203 / USD 105.332 |
-| Seis meses sin vender cerdo en 2040 | Choques imprevistos | USD 93.203 / USD 104.879 | USD 163.736 / USD 47.622 | USD 149.792 / USD 38.615 | USD 93.203 / USD 104.879 |
-| Un año sin cosecha de tilapia en 2040 | Choques imprevistos | USD 93.203 / USD 97.589 | USD 158.507 / USD 50.336 | USD 149.792 / USD 35.270 | USD 93.203 / USD 97.589 |
+| Guadua de maduración lenta | Guadua | USD 103.400 / USD 55.940 | USD 147.340 / USD 13.420 | USD 155.041 / USD 10.239 | USD 108.609 / USD 66.222 |
+| Guadua con 80 % del rendimiento | Guadua | USD 99.662 / USD 11.618 | USD 145.422 / −USD 31.005 | USD 151.892 / −USD 34.049 | USD 114.027 / USD 21.914 |
+| Guadua con 73 % del rendimiento | Guadua | USD 99.212 / −USD 25.359 | USD 145.422 / −USD 59.651 | USD 171.310 / −USD 62.648 | USD 144.620 / −USD 6.692 |
+| Guadua con 80 % del rendimiento y maduración lenta | Guadua | USD 107.780 / −USD 23.756 | USD 147.340 / −USD 58.018 | USD 196.275 / −USD 61.061 | USD 169.545 / −USD 5.098 |
+| Participación de mercado al 70 % | Mercado | USD 97.332 / USD 7.497 | USD 188.401 / −USD 51.892 | USD 151.665 / −USD 24.541 | USD 97.332 / USD 7.497 |
+| Participación de mercado al 85 % | Mercado | USD 95.732 / USD 42.898 | USD 173.488 / −USD 12.362 | USD 151.665 / USD 22.167 | USD 95.732 / USD 42.898 |
+| Demanda de las tiendas al 80 % | Mercado | USD 98.952 / USD 17.678 | USD 188.029 / −USD 39.135 | USD 151.665 / −USD 26.575 | USD 98.952 / USD 17.678 |
+| Precios 5 % más bajos | Mercado | USD 96.293 / USD 61.872 | USD 145.426 / USD 47.824 | USD 155.415 / −USD 19.836 | USD 96.293 / USD 61.872 |
+| Costos 10 % más altos | Mercado | USD 96.294 / USD 59.534 | USD 144.917 / USD 47.777 | USD 152.629 / −USD 27.010 | USD 96.294 / USD 59.534 |
+| Precio del pollo 10 % más bajo | Mercado | USD 97.522 / USD 21.074 | USD 218.131 / −USD 47.310 | USD 151.665 / −USD 33.680 | USD 97.522 / USD 21.074 |
+| Precio del pollo 5 % más bajo | Mercado | USD 95.732 / USD 63.238 | USD 174.259 / USD 9.596 | USD 151.665 / USD 10.106 | USD 95.732 / USD 63.238 |
+| Inversiones 10 % más caras | Costos e inversión | USD 105.286 / USD 86.127 | USD 156.646 / USD 42.200 | USD 165.200 / USD 27.212 | USD 105.286 / USD 86.127 |
+| Inversiones 20 % más caras | Costos e inversión | USD 114.839 / USD 64.209 | USD 168.375 / USD 29.157 | USD 178.734 / USD 2.363 | USD 114.839 / USD 64.209 |
+| Maíz 20 % más caro | Costos e inversión | USD 95.732 / USD 68.557 | USD 144.917 / USD 55.242 | USD 152.655 / USD 12.364 | USD 95.732 / USD 68.557 |
+| Sin mayoristas de chorizo | Mercado | USD 95.732 / USD 32.924 | USD 158.507 / −USD 16.140 | USD 151.665 / −USD 28.471 | USD 95.732 / USD 32.924 |
+| Costo fijo nuevo de USD 2.000 por año | Costos e inversión | USD 105.399 / USD 91.709 | USD 178.673 / USD 49.352 | USD 159.499 / USD 35.725 | USD 105.399 / USD 91.709 |
+| Costo fijo nuevo de USD 5.000 por año | Costos e inversión | USD 119.899 / USD 67.205 | USD 165.883 / USD 14.403 | USD 171.942 / USD 11.221 | USD 119.899 / USD 67.205 |
+| Faena porcina a USD 13,35 por cerdo | Costos e inversión | USD 95.732 / USD 104.129 | USD 159.185 / USD 55.842 | USD 151.665 / USD 47.523 | USD 95.732 / USD 104.129 |
+| Doble de jornales de cosecha y preservado | Guadua | USD 142.463 / −USD 17.244 | USD 184.722 / −USD 66.580 | USD 201.349 / −USD 73.819 | USD 142.463 / −USD 17.244 |
+| Impuesto a la renta de 25 % (condicional) | Costos e inversión | USD 111.354 / −USD 45.825 | USD 150.182 / −USD 60.286 | USD 173.501 / −USD 95.854 | USD 142.449 / −USD 40.576 |
+| Pérdida de la producción de pollo de un mes en 2040 | Choques imprevistos | USD 95.732 / USD 100.331 | USD 158.507 / USD 55.313 | USD 151.665 / USD 44.346 | USD 95.732 / USD 100.331 |
+| Seis meses sin vender cerdo en 2040 | Choques imprevistos | USD 95.732 / USD 99.878 | USD 163.736 / USD 47.622 | USD 151.665 / USD 39.950 | USD 95.732 / USD 99.878 |
+| Un año sin cosecha de tilapia en 2040 | Choques imprevistos | USD 95.732 / USD 92.588 | USD 158.507 / USD 50.336 | USD 151.665 / USD 36.605 | USD 95.732 / USD 92.588 |
 
 En C la regla decide a fines de 2027 con la información de ese momento. Su resultado es el mismo en los 23 escenarios y su plan adaptativo coincide con su plan fijo.
 
 ## Riesgos principales
 
-- Guadua. Rendimiento, unidad comercial, precio y comprador sin probar. Con caña a USD 5, el VAN económico de A con la regla de crecimiento es de −USD 19.241.
+- Guadua. Rendimiento, unidad comercial, precio y comprador sin probar. Con caña a USD 5, el VAN económico de A con la regla de crecimiento es de −USD 24.217.
 - Mercado de carnes. Participación en el mercado, precio del pollo y compradores de chorizo no se pueden observar antes de 2036. C decide en 2027, antes de observar el mercado.
 - Venta de cerdo en pie. C vende cerdos en pie de 2029 a 2034. No hay compradores confirmados ni precios cotizados para esa venta.
 - Cría bovina en el lote anexado. El lote no tiene relevamiento de superficie aprovechable, agua, pastoreo ni capacidad de carga: está programado para el primer semestre de 2027. El rodeo pide unos 231 jornales por año en régimen. La mejora de pasturas tiene su propia decisión a fines de 2031.
@@ -705,7 +709,7 @@ El agua no figura entre las validaciones: está comprobada.
 | Quién | Administrador y técnico de guadua |
 | Cuándo | Con la primera cosecha, antes de construir la planta. |
 | Inversión condicionada | Planta de preservado y escala del preservado. |
-| Si el resultado es desfavorable | Se dimensiona la planta con lo medido. Con el doble de jornales, A necesitaría USD 139.371 de efectivo externo. |
+| Si el resultado es desfavorable | Se dimensiona la planta con lo medido. Con el doble de jornales, A necesitaría USD 142.463 de efectivo externo. |
 
 ### 5. Acuerdo de compra de caña con volumen
 
@@ -874,6 +878,20 @@ El agua no figura entre las validaciones: está comprobada.
 | Cuándo | 2027, con revisión anual. |
 | Inversión condicionada | Mejora de pasturas. |
 | Si el resultado es desfavorable | Con los jornales a la mitad el VAN económico de C mejora USD 15.080. Con más jornales la decisión de 2031 puede dejar el rodeo sin mejora. |
+
+### 17. Bloque de rotación del maní
+
+| Aspecto | Detalle |
+| :--- | :--- |
+| Alcance | A y C |
+| Etapa | Antes de la siembra de 2028 |
+| Qué | Recorrido con GPS para marcar 2,75 ha de vegetación secundaria del bloque norte con menos de 15° que alternan cada año con el maní de la ladera abierta. |
+| Por qué | Sin un segundo bloque el maní se repetiría todos los años en la misma ladera. Abrir el bloque cuesta 16 jornales por ha, una sola vez. |
+| Cómo | Recorrido con GPS y marcas de esquina; consulta a la autoridad ambiental sobre la necesidad de autorización para rozar vegetación secundaria. |
+| Quién | Administrador con la Orden y un técnico agrícola |
+| Cuándo | Antes de la siembra de invierno de 2028. |
+| Inversión condicionada | Rotación del maní: cobertura de leguminosa en A y maíz para las granjas en C. |
+| Si el resultado es desfavorable | Si el bloque no se puede abrir, el maní alterna con la hoja de rotación dentro de las 2,75 ha de la ladera abierta. La producción anual de maní baja a la mitad y se recalcula el procesado. |
 
 ## Obras e instalaciones, estrategia A
 
@@ -1075,5 +1093,6 @@ Limitaciones conocidas:
 - Levantamiento topográfico del bloque norte (2025) y relieve del bloque sur leído en FinnApp Agro. Medido y estimado, 2025-2026.
 - Sentinel-2 procesado en FinnApp Agro: color real, NDVI, NDMI y NDWI. Medido, 2024-2026.
 - Fotos de campo de la Orden del 7 y del 9 de diciembre de 2026. Relevado, 2026-12-07.
+- INTA Nicaragua, recomendaciones para la producción de maní: rotación con maíz, sorgo o abonos verdes. Referencia técnica, 2018.
 
 Plataforma: https://developerfildapps.github.io/ssee-plan-maestro-agroproductivo/

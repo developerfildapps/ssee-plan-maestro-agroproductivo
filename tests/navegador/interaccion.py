@@ -67,7 +67,7 @@ async def main():
         ng=await pg.locator('.slide.on .sl-g svg').count(); ok.append(('diapositiva 5 con gráfico', ng==1, ng))
         # presentación con la variante ampliada elegida: muestra la aprobada
         await pg.goto(B+'#/presentacion?p=A&var=ampliada'); await pg.wait_for_timeout(1200)
-        t=await pg.evaluate("document.querySelector('main').textContent"); ok.append(('presentación aprobada sin cifras de las ampliadas', '92.475' not in t and '93.203' in t, ''))
+        t=await pg.evaluate("document.querySelector('main').textContent"); ok.append(('presentación aprobada sin cifras de las ampliadas', '92.475' not in t and '95.732' in t, ''))
         # comparador de las seis configuraciones
         await pg.goto(B+'#/estrategias?p=A&var=original'); await pg.wait_for_timeout(1500)
         cols=await pg.locator('#originales-ampliadas table').first.locator('thead th').count(); ok.append(('comparador A original y ampliada con diferencia', cols==5, cols))

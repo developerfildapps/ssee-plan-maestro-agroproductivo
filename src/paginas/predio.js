@@ -8,7 +8,7 @@ export const ancha = true;
 // paleta cartográfica: la misma del sistema productivo y del relieve en 3D
 export const GRUPOS = {
   existente: ['Núcleo e instalaciones existentes', '#D9D4CA'], abierta: ['Tierra abierta: cultivos y frutales', '#E2CC85'],
-  ladera: ['Laderas fuertes: guadua', '#B59A52'], secundaria: ['Vegetación secundaria: café, cacao y reserva', '#86A36F'],
+  ladera: ['Laderas fuertes: guadua', '#B59A52'], secundaria: ['Vegetación secundaria: café, cacao, rotación del maní y reserva', '#86A36F'],
   anegable: ['Bajo anegable: guadua y tilapia', '#86B6D1'], ribera: ['Riberas y fondos de valle', '#5E9C96'],
   bosque: ['Bosque del bloque sur: se conserva', '#3C5A44'], proteccion: ['Laderas muy fuertes: sin intervención', '#A7A99E'] };
 const PROY = '#FFFFFF', PEND = '#F0B429', AGUA = '#2F7FB5';
@@ -94,10 +94,13 @@ export async function render(el, { D }) {
   C.cauces = L.geoJSON(G.cauces, { style: f => ({ color: AGUA, weight: { arroyo: 3.5, quebrada: 2.5, escurrimiento: 1.5 }[f.properties.clase], opacity: .95, dashArray: f.properties.relieve === 'estimado' ? '4 4' : null }) })
     .bindTooltip(l => `${l.feature.properties.nombre}, cuenca de ${fmt(l.feature.properties.cuenca_ha, 1)} ha. Relieve ${l.feature.properties.relieve}.`, { sticky: true });
   // sectores que cambian en las ampliadas: zonas medidas con la grilla de terreno; la parcela exacta se marca en el terreno
-  const AMF = D.am.meta.familias, cafeHa = { A: 2, B: 1, C: 0 }[pid];
+  const AMF = D.am.meta.familias, cafeHa = { A: 2, B: 1, C: 0 }[pid], rotOrig = pid !== 'B';
   const zona = (id, txt) => L.geoJSON({ type: 'FeatureCollection', features: G.ampliadas.features.filter(f => f.properties.id === id) },
     { style: () => ({ color: PROY, weight: 2, dashArray: '5 4', fillColor: COLP[pid], fillOpacity: .78 }) }).bindPopup(l => `<h4>${l.feature.properties.nombre}</h4><b>${fmt(l.feature.properties.ha, 2)} ha</b> medidas en la grilla de terreno de 2025. ${txt()}`);
-  C.amp_norte = zona('norte_rotacion', () => `${pid} ampliada: ${AMF[pid].cambios[0]} El recorrido con GPS de 2027 confirma el estado y los límites. ${pid} original no usa esta zona.`);
+  C.amp_norte = zona('norte_rotacion', () => `${pid} ampliada: ${AMF[pid].cambios[0]} El recorrido con GPS de 2027 confirma el estado y los límites. ${rotOrig ? `${pid} original usa 2,75 ha de esta zona para rotar el maní de la ladera abierta.` : 'B original no usa esta zona.'}`);
+  // rotación del maní de A y C originales: 2,75 ha dentro de la zona del norte, a marcar en el terreno
+  C.rot_norte = L.geoJSON({ type: 'FeatureCollection', features: G.ampliadas.features.filter(f => f.properties.id === 'norte_rotacion') },
+    { style: () => ({ color: PROY, weight: 2, dashArray: '5 4', fillColor: COLP[pid], fillOpacity: .35 }) }).bindPopup(l => `<h4>Bloque de rotación del maní</h4><b>2,75 ha</b> dentro de las ${fmt(l.feature.properties.ha, 2)} ha de vegetación secundaria con menos de 15° medidas en la grilla de terreno de 2025. ${rotOrig ? `En ${pid} alterna cada año con el maní de la ladera abierta desde 2028, con ${pid === 'C' ? 'maíz para las granjas' : 'una cobertura de leguminosa'}.` : 'B no rota maní: no tiene maní en la ladera abierta.'} El recorrido con GPS de 2027 marca la parcela.`);
   C.amp_sur = zona('sur_cafe', () => cafeHa ? `${pid} ampliada: ${fmt(cafeHa, 0)} ha de café con manejo técnico bajo sombra dentro de esta zona, con la ubicación exacta a marcar en el terreno. El café y el cacao del plan aprobado también están en la vegetación secundaria.` : 'La ampliada de C no agrega café con manejo técnico.');
   C.amp_bajo = L.geoJSON({ type: 'FeatureCollection', features: G.unidades.features.filter(f => f.properties.nombre === 'Borde del bajo') },
     { style: () => ({ color: PROY, weight: 2, dashArray: '5 4', fillColor: COLP[pid], fillOpacity: .78 }) }).bindPopup(() => `<h4>Borde del bajo</h4><b>1,00 ha</b>. ${pid} original: 0,95 ha de arroz y una franja de 0,05 ha de maíz. ${pid} ampliada: arroz en toda la hectárea.`);
@@ -125,7 +128,7 @@ export async function render(el, { D }) {
   Object.entries(imgs).forEach(([f, l]) => { C['img:' + f] = l; });
   const mm = (estilo) => h('span', { class: 'mm', style: estilo, 'aria-hidden': 'true' });
   const MODOS = {
-    existe: ['unidades', 'uso', 'camino', 'ref'], proyecta: ['unidades', 'camino', 'galpones', 'teca', 'santuario', 'ref', ...(D.variante === 'a' ? ampCapas() : [])], decidir: ['sitio', 'sitio2', 'zonas', 'ref'],
+    existe: ['unidades', 'uso', 'camino', 'ref'], proyecta: ['unidades', 'camino', 'galpones', 'teca', 'santuario', 'ref', ...(D.variante === 'a' ? ampCapas() : rotOrig ? ['rot_norte'] : [])], decidir: ['sitio', 'sitio2', 'zonas', 'ref'],
     relevamiento: ['cauces', 'fotos', 'obs', 'curvas', 'ref'], compara: ['unidades', 'ref', ...ampCapas()] };
   const aplicar = m => { C.unidades.setStyle(f => ({ fillOpacity: m === 'compara' ? .22 : .62 }));
     Object.keys(casillas).forEach(k => { const on = MODOS[m].includes(k); casillas[k].checked = on; if (on) C[k].addTo(map); else map.removeLayer(C[k]); });
@@ -152,6 +155,7 @@ export async function render(el, { D }) {
     h('div', { class: 'atlas-g' }, h('h4', {}, 'Se proyecta'), capa('galpones', `Galpones: secciones que usa ${pid}`, mm(`background:${COLP[pid]};outline:1.5px dashed #fff;outline-offset:-3px`), 'Condicionados a la decisión de 2036.'),
       capa('teca', 'Teca en el lindero', mm('background:transparent;border-top:3px dashed #1A1F24;height:0;margin-top:8px')),
       capa('santuario', 'Santuario a San José', mm('background:#fff;border:2px dashed #1A1F24;border-radius:50%'), 'Proyecto de la Orden, ubicación aproximada.'),
+      capa('rot_norte', 'Bloque de rotación del maní', mm(`background:${COLP[pid]};opacity:.5;outline:1.5px dashed #fff;outline-offset:-3px`), 'A y C originales: 2,75 ha dentro de la zona.'),
       capa('amp_norte', 'Rotación del bloque norte', mm(`background:${COLP[pid]};outline:1.5px dashed #fff;outline-offset:-3px`), 'Solo en las ampliadas.'),
       capa('amp_sur', 'Zona del café con manejo técnico', mm(`background:${COLP[pid]};outline:1.5px dashed #fff;outline-offset:-3px`), 'Solo en las ampliadas de A y B.'),
       capa('amp_bajo', 'Arroz en todo el borde del bajo', mm(`background:${COLP[pid]};outline:1.5px dashed #fff;outline-offset:-3px`), 'Solo en las ampliadas.')),

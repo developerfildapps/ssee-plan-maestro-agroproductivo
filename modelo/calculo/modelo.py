@@ -524,3 +524,6 @@ K = ('ext', 'vancj', 'e20', 'bind', 'treg', 'evit', 'evit_reg', 'cobT', 'cob41',
 
 def corto(o):
     return {k: o.get(k) for k in K}
+
+# rotación del maní de A y C (corrección agronómica de los planes aprobados)
+import rotacion

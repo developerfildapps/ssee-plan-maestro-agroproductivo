@@ -33,7 +33,7 @@ function vista(v) {
     escenarios: { ...D.escenarios, resultados: AM.escenarios.resultados, resumen: AM.escenarios.resumen },
     guadua: { ...D.guadua, grilla: AM.guadua_grilla, precios: { ...D.guadua.precios, filas: AM.guadua_precios } },
     actividades_def: { ...D.actividades_def, ...AM.actividades_def },
-    validaciones: [...D.validaciones, ...AM.validaciones],
+    validaciones: [...D.validaciones.filter(v => !v.solo_original), ...AM.validaciones],
     glosario: D.glosario.map(g => g.valores && AM.glosario_valores[g.k] ? { ...g, valores: AM.glosario_valores[g.k] } : g),
     territorio: { ...D.territorio, clases: Object.fromEntries(Object.entries(C0).map(([k, c]) => [k, { ...c, usada: AM.territorio.usada[k] || c.usada }])) },
     regla: { ...D.regla, C: { ...D.regla.C, resultado: AM.regla_C } } });
