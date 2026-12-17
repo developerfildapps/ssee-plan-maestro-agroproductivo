@@ -1,6 +1,7 @@
 import { h, s, fmt, usd, usdS, pct, pp, state, ruta, ANIOS, PROPS, COLP, NOMBRE_CORTO, apertura, bloque, tabla, mas, prosa, margen, lista, ep, acumular } from '../util.js';
 import { figura, serieTiempo, filasPuntos, scaleLinear, T, ancho as anchoTxt } from '../graf.js';
-import { FILAS_CONTROL, valor, glosK, figSerie, siguiente, FUENTE } from './comun.js';
+import { FILAS_CONTROL, valor, glosK, figSerie, siguiente, FUENTE, enVista } from './comun.js';
+import { comparador } from './ampliadas.js';
 
 export function render(el, { D }) {
   const pr = D.props, BA = D.comparacion.BA, CA = D.comparacion.CA, R = D.escenarios.resumen;
@@ -11,6 +12,9 @@ export function render(el, { D }) {
   el.append(bloque('tres', 'Cuándo conviene cada una',
     h('dl', { class: 'dl-filas' }, PROPS.flatMap(p => [h('dt', {}, h('span', { style: 'display:flex;gap:10px;align-items:flex-start' }, ep(p), pr[p].nombre)),
       h('dd', {}, h('p', {}, texto[p].que), h('p', { class: 'chico' }, `Conviene si ${texto[p].si}`))]))));
+
+  el.append(comparador(D));
+  if (D.variante === 'a') el.append(enVista(D, 'Desde aquí la página compara las tres ampliadas.'));
 
   // capital
   const filasCap = PROPS.map(p => ({ p, tope: pr[p].tope, ext: pr[p].ind.ext, sin: pr[p].ind.sin_comprometer }));
@@ -97,6 +101,9 @@ export function render(el, { D }) {
 
   // alternativas
   const AL = D.alternativas;
+  if (D.variante === 'a') { el.append(bloque('alternativas', 'Alternativas complementarias',
+    prosa('Las alternativas complementarias se evaluaron sobre las configuraciones originales. Elegí la variante original en la barra superior para verlas.'),
+    siguiente(['Economía', 'De la facturación a la transferencia', 'economia'], ['Riesgos', 'Cómo responde cada estrategia a 23 escenarios', 'riesgos'], ['Implementación', 'Qué validar antes de invertir', 'implementacion']))); return; }
   el.append(bloque('alternativas', 'Alternativas complementarias',
     prosa('Variantes de las tres estrategias evaluadas con el mismo modelo. No reemplazan a A, B ni C: muestran qué se gana y qué se arriesga con otras combinaciones.'),
     tabla([{ t: 'Alternativa' }, { t: 'Efectivo externo', n: 1 }, { t: 'Cabe en', n: 1 }, { t: 'Transferencia de régimen', n: 1 }, { t: 'Cobertura de régimen', n: 1 }, { t: 'VAN económico', n: 1 }, { t: 'Puestos', n: 1 }, { t: 'Primera transferencia', n: 1 }],
@@ -173,5 +180,5 @@ function unidades(D) {
 
 const texto = {
   A: { que: 'Pide el menor aporte y es la más eficiente: tiene el mayor VAN económico y el mayor beneficio institucional descontado, y transfiere desde 2032.', si: 'la Orden quiere arriesgar poco capital y recibir dinero pronto.' },
-  B: { que: 'Granjas de pollos y cerdos más grandes y un segundo local de venta. Cubre más gasto en régimen y emplea más personas.', si: 'la Orden prioriza la cobertura del gasto en régimen y el empleo, y puede aportar casi el doble de capital.' },
+  B: { que: 'Granjas de pollos y cerdos más grandes y un segundo local de venta. Cubre más gasto en régimen y da más empleo contratado.', si: 'la Orden prioriza la cobertura del gasto en régimen y el empleo, y puede aportar casi el doble de capital.' },
   C: { que: 'Granja porcina con reproducción propia desde 2028 y cría bovina en el lote anexado de 11 ha. Transfiere desde 2031 y desde 2038 produce la mitad de la carne vacuna de la casa. Tiene el menor VAN económico de las tres.', si: 'la Orden prioriza criar sus propios animales y abastecer de carne a la casa, y acepta resignar valor económico frente a A.' } };

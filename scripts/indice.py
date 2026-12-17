@@ -10,7 +10,9 @@ L = [('Plan Maestro Agroproductivo.pdf', 'Plan maestro', 'Documento completo: in
      ('Plan Maestro Agroproductivo mapa del predio.png', 'Mapa del predio, imagen', 'El mismo mapa como imagen.', 'PNG'),
      ('Consulta a Agrocalidad.docx', 'Consulta a Agrocalidad', 'Texto para firmar, con las escalas del plan. Se envía cuando la Orden defina el sitio de granjas.', 'Word'),
      ('Plan Maestro Agroproductivo capas geograficas.zip', 'Capas geográficas', 'Lindero, unidades de terreno, curvas de nivel, sitio de granjas, galpones, zonas y puntos en GeoJSON.', 'ZIP'),
-     ('Plan Maestro Agroproductivo motor de calculo.zip', 'Motor de cálculo', 'Código Python que reproduce los indicadores y los escenarios adversos.', 'ZIP')]
+     ('Plan Maestro Agroproductivo motor de calculo.zip', 'Motor de cálculo', 'Código Python que reproduce los indicadores y los escenarios adversos.', 'ZIP'),
+     ('Plan Maestro Agroproductivo variantes ampliadas.pdf', 'Variantes ampliadas, documento complementario', 'Las ampliadas de A, B y C: criterio de selección, comparación de las seis configuraciones, territorio, trabajo, sensibilidades, supuestos y validaciones. No reemplaza al plan aprobado.', 'PDF'),
+     ('Plan Maestro Agroproductivo variantes ampliadas.md', 'Variantes ampliadas, texto', 'El mismo documento complementario en texto plano.', 'Markdown')]
 def tam(n):
     b = os.path.getsize(os.path.join(DES, n)); return (f'{b / 1048576:.1f} MB' if b > 1048576 else f'{round(b / 1024)} KB').replace('.', ',')
 out = [dict(archivo=a, t=t, d=d, formato=fo, tamano=tam(a)) for a, t, d, fo in L if os.path.exists(os.path.join(DES, a))]

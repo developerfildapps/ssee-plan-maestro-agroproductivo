@@ -47,26 +47,52 @@ export function s(tag, attrs = {}, ...kids) {
   return e;
 }
 
-// ---------------- estado: estrategia elegida, sincronizada con la URL y con el navegador
-export const state = { p: 'A' };
+// ---------------- estado: estrategia elegida y variante (original o ampliada), sincronizadas con la URL y con el navegador
+export const state = { p: 'A', v: 'o' };
+export const VARIANTES = ['o', 'a'];
+export const NOMBRE_VAR = { o: 'original', a: 'ampliada' };
 const subs = new Set();
 export const alCambiar = f => { subs.add(f); return () => subs.delete(f); };
+export function escribirURL() {
+  const [r, q] = location.hash.slice(1).split('?'); const qs = new URLSearchParams(q || ''); qs.set('p', state.p);
+  if (state.v === 'a') qs.set('var', 'ampliada'); else qs.delete('var');
+  history.replaceState(null, '', `#${r || '/'}?${qs}`);
+}
 export function elegir(p) {
   if (!PROPS.includes(p) || p === state.p) return;
   state.p = p; try { localStorage.setItem('ssee-prop', p); } catch (e) { }
-  const [r, q] = location.hash.slice(1).split('?'); const qs = new URLSearchParams(q || ''); qs.set('p', p);
-  history.replaceState(null, '', `#${r || '/'}?${qs}`);
-  subs.forEach(f => f(p));
+  escribirURL(); subs.forEach(f => f(p));
+}
+export function elegirVariante(v) {
+  if (!VARIANTES.includes(v) || v === state.v) return;
+  state.v = v; try { localStorage.setItem('ssee-var', v); } catch (e) { }
+  escribirURL(); subs.forEach(f => f(state.p));
 }
 export function leerEstado() {
   const q = new URLSearchParams(location.hash.split('?')[1] || '');
   let p = q.get('p'); if (!PROPS.includes(p)) { try { p = localStorage.getItem('ssee-prop'); } catch (e) { p = null; } }
   if (PROPS.includes(p)) state.p = p;
+  // la variante de la dirección manda y queda guardada; sin ella se conserva la que está en vista
+  const vq = q.get('var'), vu = vq === 'ampliada' ? 'a' : vq === 'original' ? 'o' : null;
+  if (vu) { state.v = vu; try { localStorage.setItem('ssee-var', vu); } catch (e) { } return; }
+  if (!leerEstado.listo) { let v = null; try { v = localStorage.getItem('ssee-var'); } catch (e) { } if (VARIANTES.includes(v)) state.v = v; }
+  leerEstado.listo = true;
 }
-export const ruta = (r, extra = {}) => { const qs = new URLSearchParams({ p: state.p, ...extra }); return `#/${r}?${qs}`; };
+export const ruta = (r, extra = {}) => { const qs = new URLSearchParams({ p: state.p, ...(state.v === 'a' ? { var: 'ampliada' } : {}), ...extra }); return `#/${r}?${qs}`; };
+// las seis configuraciones: familia más variante. Clave de datos: 'A' original, 'Aa' ampliada.
+export const CONFIGS = ['A', 'Aa', 'B', 'Ba', 'C', 'Ca'];
+export const fam = k => k[0];
+export const esAmp = k => k.length > 1;
+export const nomCfg = k => `${k[0]} ${esAmp(k) ? 'ampliada' : 'original'}`;
+// la ampliada lleva el mismo tono de su familia, más claro y con trazo punteado; los seis tonos pasan el validador de paleta
+// (la claridad pide rótulos directos y tabla de datos, que los gráficos tienen)
+export const COLA = { A: '#7399E3', B: '#E89752', C: '#47C29F' };
+export const colCfg = k => esAmp(k) ? COLA[k[0]] : COLP[k[0]];
 
 // ---------------- componentes de lectura
 export const ep = p => h('span', { class: 'ep ' + p, style: `background:${COLP[p]}`, 'aria-hidden': 'true' }, p);
+// distintivo de una configuración: relleno para la original, contorno para la ampliada
+export const epc = k => esAmp(k) ? h('span', { class: 'ep amp', style: `border-color:${COLP[k[0]]}`, 'aria-hidden': 'true' }, k[0]) : ep(k[0]);
 export function apertura(rotulo, titulo, lede, lado) {
   return h('header', { class: 'apertura' }, rotulo ? h('p', { class: 'rotulo' }, rotulo) : null, h('h1', {}, titulo), lede ? h('p', { class: 'lede' }, lede) : null, lado ? h('div', { class: 'ap-lado' }, lado) : null);
 }

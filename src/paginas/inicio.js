@@ -1,6 +1,7 @@
 import { h, s, fmt, usd, pct, state, ruta, PROPS, COLP, elegir, acumular, ANIOS, cifra, cifras, prosa, ep } from '../util.js';
 import { serieTiempo, T } from '../graf.js';
 import { nombreP, FUENTE } from './comun.js';
+import { avisoAmpliadas } from './ampliadas.js';
 
 // mapa de la portada: lindero, curvas de nivel del levantamiento de 2025 y bosque del bloque sur, dibujados con los datos del predio
 export async function mapaCurvas(cont, { rotulos = true } = {}) {
@@ -54,6 +55,8 @@ export function render(el, { D }) {
   el.append(h('section', { class: 'sec', 'aria-labelledby': 'dec-t', style: 'margin-top:var(--e8)' },
     h('h2', { id: 'dec-t' }, 'Tres estrategias según el capital que la Orden autorice'),
     prosa('Las tres usan el mismo predio y el mismo método. Cambian las granjas, el capital que piden y lo que devuelven. C cría además ganado vacuno en un lote anexado de 11 ha, fuera del predio relevado.'),
+    h('p', { class: 'prosa', style: 'margin-top:calc(-1 * var(--e3))' }, `Cada estrategia tiene una variante ampliada que pone en uso entre ${fmt(Math.min(...PROPS.map(q => D.am.territorio.uso[q + 'a'].usada - D.am.territorio.uso[q].usada)), 0)} y ${fmt(Math.max(...PROPS.map(q => D.am.territorio.uso[q + 'a'].usada - D.am.territorio.uso[q].usada)), 0)} ha más del predio, con el mismo método y los mismos escenarios. `, h('a', { href: ruta('estrategias', { v: 'originales-ampliadas' }) }, 'Comparar originales y ampliadas'), '.'),
+    avisoAmpliadas(D, ''),
     h('div', { class: 'decision', role: 'table', 'aria-label': 'Capital y resultados de las tres estrategias' },
       h('div', { class: 'dec-f cab', role: 'row' }, h('div', { role: 'columnheader' }, 'Estrategia'), h('div', { role: 'columnheader' }, 'Capital: aportado sobre autorizado'), h('div', { role: 'columnheader' }, 'Transferencia'), h('div', { role: 'columnheader' }, 'Cobertura'), h('div', { role: 'columnheader' }, 'Desde'), h('div', { role: 'columnheader' }, 'Empleo')),
       PROPS.map(fila)),
@@ -84,7 +87,7 @@ export function render(el, { D }) {
   el.append(h('section', { class: 'sec', 'aria-labelledby': 'que-t' }, h('h2', { id: 'que-t' }, 'Qué tiene que decidir la Orden'),
     h('ol', { class: 'pasos' },
       h('li', {}, h('b', {}, 'El presupuesto que autoriza'), h('span', {}, 'USD 100.000 para A o USD 200.000 para B o para C. El presupuesto es un techo: la Orden aporta solo lo que la explotación necesita.')),
-      h('li', {}, h('b', {}, 'La prioridad de la explotación'), h('span', {}, `A rinde más por dólar invertido. B cubre más gasto en régimen y emplea más personas, con transferencias desde ${pr.B.ind.prim}. C transfiere desde ${pr.C.ind.prim} y produce carne para la casa, con el menor VAN económico de las tres.`)),
+      h('li', {}, h('b', {}, 'La prioridad de la explotación'), h('span', {}, `A rinde más por dólar invertido. B cubre más gasto en régimen y da más empleo contratado, con transferencias desde ${pr.B.ind.prim}. C transfiere desde ${pr.C.ind.prim} y produce carne para la casa, con el menor VAN económico de las tres.`)),
       h('li', {}, h('b', {}, 'El sitio de las granjas'), h('span', {}, 'El sitio sur-sudeste tiene bosque. La Orden decide si lo autoriza antes de la primera obra de granjas: en 2027 con C, hasta 2036 con A o B.')),
       h('li', {}, h('b', {}, 'Las validaciones de los primeros años'), h('span', {}, 'Régimen tributario, comprador y unidad de la caña, inventario del guadual y ubicación de reservorios y albarrada. Con C, además, rodeo inicial, genética porcina y compradores de cerdo en pie.'))),
     h('p', { style: 'margin-top:var(--e4)' }, h('a', { href: ruta('implementacion') }, 'Ver todas las validaciones y el calendario'))));

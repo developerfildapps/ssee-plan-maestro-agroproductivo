@@ -1,4 +1,4 @@
-import { h, s, fmt, usd, pct, ANIOS, PROPS, COLP, apertura, miles, acumular } from '../util.js';
+import { state, ruta, h, s, fmt, usd, pct, ANIOS, PROPS, COLP, apertura, miles, acumular } from '../util.js';
 import { scaleLinear, scaleBand, line, curveStepAfter, T } from '../graf.js';
 import { mapaCurvas } from './inicio.js';
 export const ancha = true;
@@ -119,6 +119,7 @@ export function graficos(D, el) {
 export function render(el, { D, q }) {
   const S = slides(D), imprimir = q.get('imprimir') === '1';
   el.append(apertura('Presentación', 'Presentación ejecutiva', 'Una idea por diapositiva. Usá las flechas del teclado o los botones. La versión en PDF está en el botón Descargar PDF.'));
+  if (state.v === 'a' && !imprimir) el.append(h('div', { class: 'banda-var no-print', role: 'note' }, h('p', { style: 'margin:0' }, 'La presentación ejecutiva es la aprobada y muestra las configuraciones originales. Las ampliadas están en ', h('a', { href: ruta('estrategias', { v: 'originales-ampliadas' }) }, 'Originales y ampliadas'), ' y en el documento complementario de Descargas.')));
   const deck = h('div', { class: 'deck', role: 'region', 'aria-roledescription': 'presentación', 'aria-label': 'Presentación ejecutiva', tabindex: 0 });
   const nodos = S.map((sl, i) => { const n = h('section', { class: 'slide ' + (sl.cls || ''), style: sl.acento ? `--acento:${sl.acento}` : null, 'aria-roledescription': 'diapositiva', 'aria-label': `${i + 1} de ${S.length}` },
     ...sl.c, h('div', { class: 'sl-pie' }, h('span', {}, 'Plan Maestro Agroproductivo, Seminario de Pedro Pablo Gómez'), h('span', {}, `${i + 1} de ${S.length}`)));

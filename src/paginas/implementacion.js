@@ -66,19 +66,21 @@ export function render(el, { D }) {
       h('li', {}, h('b', {}, '2032 a 2035. Primera cosecha y preservado.'), h('span', {}, `Cosecha de prueba y acuerdo de compra antes de construir la planta. Planta de preservado por módulos entre 2032 y 2034. Reservorios y cisterna según la estrategia. ${p === 'A' ? 'A transfiere desde 2032.' : `${p} acumula caja para la etapa pecuaria.`}`)),
       h('li', {}, h('b', {}, '2036. Decisión de crecimiento.'), h('span', {}, 'Antes de julio, la Orden aplica la regla: sitio de granjas autorizado, permisos sanitarios, mercado, presupuesto y valor. Tilapia en el bajo.')),
       h('li', {}, h('b', {}, '2037 a 2041. Etapa pecuaria, si se aprueba.'), h('span', {}, 'Galpones de pollos, granja porcina, sala de faena y chacinados, molino de balanceado y locales de venta. Segundo sitio porcino en 2041.')),
-      h('li', {}, h('b', {}, '2042 a 2051. Régimen.'), h('span', {}, 'Todas las actividades en marcha. Transferencias estables y reposición de equipos con el fondo propio.')))));
+      h('li', {}, h('b', {}, '2042 a 2051. Régimen.'), h('span', {}, 'Todas las actividades en marcha. Transferencias estables y reposición de equipos con el fondo propio.'))),
+    D.variante === 'a' ? nota('', h('b', {}, `Lo que agrega ${p} ampliada. `), `2027: recorrido con GPS del bloque norte y arroz en toda la hectárea del borde del bajo. 2028: apertura de 6,0 ha del bloque norte en rotación${p === 'C' ? ' de maní y maíz para las granjas' : ' de maní y descanso'}.${p === 'A' ? ' 2030: parcela de prueba de café con manejo técnico. 2033 a 2035: 2 ha de café con manejo técnico.' : p === 'B' ? ' 2030: parcela de prueba de café con manejo técnico. 2032 y 2033: 1 ha de café con manejo técnico.' : ''}`) : null));
 
   // ---------------- validaciones: las propias de C se muestran solo con C en vista
-  const VAL = D.validaciones.filter(v => v.alcance !== 'C' || p === 'C'), nC = D.validaciones.length - D.validaciones.filter(v => v.alcance !== 'C').length;
+  const VAL = D.validaciones.filter(v => (v.alcance !== 'C' || p === 'C') && (!v.familias || v.familias.includes(p))), nC = D.validaciones.length - D.validaciones.filter(v => v.alcance !== 'C').length;
   const etapas = [...new Set(VAL.map(v => v.etapa))];
   const listaV = h('div', { class: 'val-lista' });
   const pintarV = et => listaV.replaceChildren(...VAL.filter(v => et === 'todas' || v.etapa === et).map(v => h('details', { class: 'val', id: 'val-' + v.n },
-    h('summary', {}, h('span', { class: 'nro' }, String(v.n)), h('h4', {}, v.tema), h('span', { class: 'meta' }, `${v.alcance === 'general' ? 'General' : v.alcance === 'C' ? 'Solo C' : 'De etapa'}, ${v.anio}. ${v.etapa}`)),
+    h('summary', {}, h('span', { class: 'nro' }, String(v.n)), h('h4', {}, v.tema), h('span', { class: 'meta' }, `${v.alcance === 'general' ? 'General' : v.alcance === 'C' ? 'Solo C' : v.alcance === 'ampliadas' ? 'Solo ampliadas' : 'De etapa'}, ${v.anio}. ${v.etapa}`)),
     h('dl', {}, ...[['Qué', v.que], ['Por qué', v.porque], ['Cómo', v.como], ['Quién', v.quien], ['Cuándo', v.cuando], ['Inversión condicionada', v.inversion], ['Si el resultado es desfavorable', v.desfavorable]].flatMap(([t, d]) => [h('dt', {}, t), h('dd', {}, d)])))));
   pintarV('todas');
   el.append(bloque('validaciones', 'Validaciones antes de invertir',
     prosa('Cada validación dice qué hay que confirmar, por qué, cómo, quién, cuándo, qué inversión condiciona y qué pasa si el resultado es desfavorable. Las generales afectan a todo el plan. Las de etapa condicionan una inversión puntual.',
-      p === 'C' ? `Con C se suman ${nC} validaciones propias: cerdo en pie, genética porcina y cría bovina.` : `La estrategia C suma ${nC} validaciones propias. Se ven con C en vista.`),
+      p === 'C' ? `Con C se suman ${nC} validaciones propias: cerdo en pie, genética porcina y cría bovina.` : `La estrategia C suma ${nC} validaciones propias. Se ven con C en vista.`,
+      D.variante === 'a' ? `La ampliada suma ${VAL.filter(v => v.alcance === 'ampliadas').length} validaciones propias: estado del bloque norte, comprador del maní, secado y pilado${p === 'C' ? '' : ' y parcela de prueba del café'}.` : null),
     margen(h('p', {}, h('b', {}, 'El agua no figura entre las validaciones: está comprobada. '), 'Lo pendiente es la ubicación de reservorios y albarrada.')),
     h('div', { class: 'filtro' }, h('span', { class: 'chico' }, 'Etapa'), seg([{ k: 'todas', t: 'Todas' }, ...etapas.map(e => ({ k: e, t: ETQ_ETAPA[e] || e }))], 'todas', pintarV, 'Filtrar las validaciones por etapa')),
     listaV));
@@ -112,7 +114,8 @@ export function render(el, { D }) {
     listaReglada(['Agrocalidad: registro y certificación de las granjas avícola y porcina, con la confirmación por escrito de las exenciones de distancia para granjas del mismo propietario.',
       'Autoridad ambiental: permiso para el sitio de granjas y para el camino. Los dos atraviesan bosque.', 'Orden de San Elías: autorización institucional para intervenir el bosque en el sitio de granjas. Un permiso ambiental no la reemplaza.',
       'Servicio de Rentas Internas: inscripción de la actividad comercial con el régimen tributario confirmado.', 'Camal: acuerdo de faena porcina con tarifa cotizada.',
-      ...(p === 'C' ? ['Camal: tasa de faena bovina para los animales del rodeo de C.'] : [])]),
+      ...(p === 'C' ? ['Camal: tasa de faena bovina para los animales del rodeo de C.'] : []),
+      ...(D.variante === 'a' ? ['Autoridad ambiental: consulta sobre la necesidad de autorización para rozar la vegetación secundaria del bloque norte, antes de abrirlo en 2028.'] : [])]),
     mas('Categorías y distancias de Agrocalidad', tabla([{ t: 'Categoría de granja porcina' }, { t: 'Tamaño' }], N.categorias_cerdos, { caption: 'Resolución 0287 de Agrocalidad' }),
       tabla([{ t: 'Caso' }, { t: 'Distancia' }, { t: 'Norma' }, { t: 'Estado' }], N.aplicacion, { caption: 'Aplicación de las distancias al predio' }),
       prosa('Con la escala de A, la granja porcina es traspatio comercial entre 2037 y 2040 y comercial desde 2041. Con B es comercial desde 2039. Con C tiene hasta 7 madres entre 2028 y 2039 y unas 18 desde 2040, con el segundo sitio. La categoría de C la confirma la consulta de factibilidad.')),

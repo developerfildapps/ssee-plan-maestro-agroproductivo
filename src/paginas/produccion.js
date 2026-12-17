@@ -1,6 +1,7 @@
 import { h, s, fmt, usd, pct, state, ruta, elegir, COLP, ANIOS, apertura, bloque, tabla, mas, prosa, margen, nota, estado, seg, MES3, sum } from '../util.js';
 import { figura, scaleLinear, scaleBand, line, T, ancho, serieTiempo, columnas } from '../graf.js';
 import { enVista, siguiente, FUENTE } from './comun.js';
+import { cambios } from './ampliadas.js';
 import { CADENAS, TRANSVERSALES, DESTINOS, DOM_COLOR, CORTO, OBRA_CORTA, LOCALES, OBRAS_AGUA, CONDICIONADAS, GRUPOS_PROD, estadoAct, resumenCadena, grafoCadena, balance, reglaTxt } from '../cadenas.js';
 export { CONDICIONADAS, estadoAct };
 
@@ -117,6 +118,8 @@ export function render(el, { D, q }) {
     margen(h('p', {}, 'La caña rolliza sin destino es la que no pasa por la planta de preservado. La caña usada en obras propias no se cuenta como vendida.')),
     h('div', {}, tabla([{ t: 'Producto' }, { t: 'Unidad' }, { t: 'Producción neta', n: 1 }, { t: 'Comedor', n: 1 }, { t: 'Venta', n: 1 }, { t: 'Uso interno o sin destino', n: 1 }, { t: 'Merma', n: 1 }, { t: 'Facturación', n: 1 }], filasD, { total: true, caption: `Destino de la producción, estrategia ${p}, 2051` })),
     mas('Maíz para balanceado', prosa(`El molino usa ${fmt(PR.anual.maiz_prod[24])} kg de maíz propio y compra ${fmt(PR.anual.maiz_comp[24])} kg por año en régimen. El maíz comprado es un insumo de las granjas: no se revende.`))));
+
+  el.append(cambios(D));
 
   // ---------------- agua
   const ag = PR.agua;

@@ -68,5 +68,19 @@
   "d": "Código Python que reproduce los indicadores y los escenarios adversos.",
   "formato": "ZIP",
   "tamano": "188 KB"
+ },
+ {
+  "archivo": "Plan Maestro Agroproductivo variantes ampliadas.pdf",
+  "t": "Variantes ampliadas, documento complementario",
+  "d": "Las ampliadas de A, B y C: criterio de selección, comparación de las seis configuraciones, territorio, trabajo, sensibilidades, supuestos y validaciones. No reemplaza al plan aprobado.",
+  "formato": "PDF",
+  "tamano": "232 KB"
+ },
+ {
+  "archivo": "Plan Maestro Agroproductivo variantes ampliadas.md",
+  "t": "Variantes ampliadas, texto",
+  "d": "El mismo documento complementario en texto plano.",
+  "formato": "Markdown",
+  "tamano": "17 KB"
  }
 ]

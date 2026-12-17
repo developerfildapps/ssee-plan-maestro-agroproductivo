@@ -39,6 +39,16 @@ Cada cálculo de escenario de A o B tarda unos 30 segundos. Los de C tardan meno
 
 La cría bovina de C promedia 200 simulaciones del rodeo, animal por animal, con nacimientos, sexo, concepción y muertes al azar. La semilla es fija y el resultado se repite igual en cada ejecución.
 
+## Variantes ampliadas
+
+`calculo/ampliacion.py` define las actividades que agregan las ampliadas (maní y maíz en la rotación del bloque norte, descanso con abono verde y café con manejo técnico) y aplica sobre el plan aprobado los planes guardados en `calculo/datos/ampliadas.json`. El módulo solo actúa dentro de `ampliacion.activa(pid)` o de `ampliacion.evalua(pid)`. Fuera de ese contexto el motor calcula las originales sin cambios.
+
+```
+python3 -c "import sys; sys.path.insert(0, 'modelo/calculo'); import ampliacion; print(ampliacion.evalua('A')['bind'])"
+```
+
+Los escenarios de una ampliada se corren con el mismo motor dentro del contexto: `with ampliacion.activa('A'): escenarios.corre('A', 'rend_0,73')`. `reproducir.py` compara las seis configuraciones con los datos publicados.
+
 ## Alcance
 
 El código está sin comentarios y con nombres de módulo genéricos. Las claves internas de algunas opciones de cálculo se conservan para que el motor reproduzca exactamente las cifras publicadas. Los datos de la plataforma se generan a partir de este motor; `reproducir.py` comprueba que coinciden.

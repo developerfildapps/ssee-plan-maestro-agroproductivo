@@ -1,6 +1,7 @@
 import { h, s, fmt, usd, pct, state, ruta, ANIOS, PROPS, COLP, apertura, bloque, tabla, mas, prosa, margen, lista, cifra, cifras, mesTxt, regimen, miles } from '../util.js';
 import { figura, columnas, serieTiempo, scaleLinear, T, ancho } from '../graf.js';
 import { enVista, figSerie, siguiente, FUENTE, nombreP } from './comun.js';
+import { caja, trabajo } from './ampliadas.js';
 
 // cascada horizontal: los totales parten de cero; los pasos flotan desde el acumulado
 function cascada(titulo, bajada, pasos) {
@@ -64,6 +65,8 @@ export function render(el, { D }) {
     cifras(cifra(usd(PR.tope), 'presupuesto autorizado'), cifra(usd(I.ext), 'efectivo externo aportado'), cifra(usd(I.sin_comprometer), 'sin comprometer'),
       cifra(usd(I.inversion_total), 'inversión total 2027-2051', 'Incluye las obras pagadas con el excedente. Desde 2028, cada obra se paga en la estación seca anterior a su puesta en marcha.'), cifra(usd(I.reposicion_total), 'reposición total 2027-2051'))));
 
+  el.append(caja(D));
+
   // ---------------- cobertura
   const pctEje = v => fmt(v * 100, 0) + ' %';
   el.append(bloque('cobertura', 'Cobertura del gasto a lo largo del tiempo',
@@ -108,6 +111,8 @@ export function render(el, { D }) {
   // ---------------- empleo
   el.append(bloque('empleo', 'Empleo',
     prosa(`La estrategia ${p} crea ${fmt(I.emp, 1)} puestos contratados equivalentes de tiempo completo en régimen: ${fmt(I.emp_prod, 1)} en producción y transformación y ${fmt(I.emp_com, 1)} en la venta. Las siete personas de la Orden trabajan además, con ${fmt(D.meta.jornales_orden)} jornales por año.`),
-    figSerie(D, { campo: 'empleo', titulo: 'El empleo crece con las granjas. B emplea unas nueve personas más que A. C emplea casi lo mismo que A y empieza antes', bajada: 'Puestos contratados equivalentes de tiempo completo, de 250 jornales por año cada uno.', fmtV: v => fmt(v, 1) + ' puestos', fmtEje: v => fmt(v) }),
-    siguiente(['Datos anuales', 'Todas las series del modelo', 'verificar'], ['Riesgos', 'Cómo cambian estas cifras con escenarios adversos', 'riesgos'], ['Estrategias', 'Comparar A, B y C', 'estrategias'])));
+    figSerie(D, { campo: 'empleo', titulo: `El empleo crece con las granjas. B suma unos ${fmt(D.props.B.ind.emp - D.props.A.ind.emp, 0)} puestos equivalentes más que A. C tiene casi los mismos que A y empieza antes`, bajada: 'Puestos contratados equivalentes de tiempo completo, de 250 jornales por año cada uno.', fmtV: v => fmt(v, 1) + ' puestos', fmtEje: v => fmt(v) }),
+    ));
+  el.append(trabajo(D));
+  el.append(h('div', {}, siguiente(['Datos anuales', 'Todas las series del modelo', 'verificar'], ['Riesgos', 'Cómo cambian estas cifras con escenarios adversos', 'riesgos'], ['Estrategias', 'Comparar A, B y C', 'estrategias'])));
 }

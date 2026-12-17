@@ -107,5 +107,45 @@ ok(D.parametros.some(x => /camal/i.test(x.n) && x.cert === 'hipotesis'), 'camal 
 // descargas
 const idx = JSON.parse(readFileSync(new URL('../public/descargas/indice.json', import.meta.url)));
 for (const x of idx) ok(existsSync(new URL('../public/descargas/' + x.archivo, import.meta.url)), `descarga ${x.archivo}`);
-ok(idx.length === 10, 'diez descargas');
+ok(idx.length === 12, 'diez descargas del plan aprobado y dos complementarias de las ampliadas');
+ok(idx.slice(10).every(x => /variantes ampliadas/.test(x.archivo)), 'las descargas complementarias se identifican como ampliadas');
+
+// ---------------- variantes ampliadas
+import { createHash } from 'node:crypto';
+ok(createHash('sha256').update(JSON.stringify(D.props)).digest('hex') === '68fac4ab3919fc1ec2214a4564f7ba72dd969865acc04e608c1d2ce03c1d66b3', 'las originales son las publicadas el 16/12/2026, sin cambios');
+const AM = JSON.parse(readFileSync(new URL('../public/data/ampliadas.json', import.meta.url)));
+const CTRL_A = { A: { ext: 92475, vancj: 245241, bind: 359693 }, B: { ext: 153032, vancj: 202704, bind: 293661 }, C: { ext: 150874, vancj: 202731, bind: 322215 } };
+for (const p of 'ABC') {
+  const I = AM.props[p].ind, a = AM.props[p].anual, o = D.props[p];
+  for (const [k, v] of Object.entries(CTRL_A[p])) cerca(Math.round(I[k]), v, 0, `${p} ampliada ${k}`);
+  ok(AM.props[p].tope === o.tope, `${p} ampliada con el presupuesto de la original`);
+  ok(JSON.stringify(Object.keys(AM.props[p]).sort()) === JSON.stringify(Object.keys(o).sort()), `${p} ampliada con la misma forma de datos`);
+  for (let y = 0; y < 25; y++) {
+    cerca(a.excedente[y], a.ventas[y] - a.costos[y] - a.mano_obra[y] - a.estructura[y] - a.camal[y], 0.01, `${p} ampliada excedente ${2027 + y}`);
+    cerca(a.flujo[y], a.excedente[y] - a.reposicion[y] - a.capital_trabajo[y] - a.inversion[y], 0.01, `${p} ampliada flujo ${2027 + y}`);
+    cerca(a.cobertura[y], (a.transferencia[y] + a.autoconsumo[y]) / a.gasto[y], 1e-9, `${p} ampliada cobertura ${2027 + y}`);
+    ok(a.transferencia[y] >= -1e-6, `${p} ampliada transferencia negativa ${2027 + y}`);
+    cerca(sum(AM.props[p].mensual.flujo.slice(12 * y, 12 * y + 12)), a.flujo[y], 0.01, `${p} ampliada flujo ${2027 + y} igual a la suma de sus doce meses`);
+    cerca(a.agua_dem[y], o.anual.agua_dem[y], 1e-6, `${p} ampliada misma demanda de agua ${2027 + y}`);
+  }
+  ok([AM.props[p].agua.faltante].flat(Infinity).every(x => x === 0), `${p} ampliada sin faltantes de agua`);
+  for (const k of ['GUR', 'GUL', 'GUB', 'POC', 'CEC', 'CEK', 'CRP', 'TIL', 'BOV', 'CHP', 'PRE'])
+    ok(JSON.stringify((o.actividades[k] || {}).superficie) === JSON.stringify((AM.props[p].actividades[k] || {}).superficie), `${p} ampliada: ${k} sin cambios`);
+  // escenarios comunes: los mismos 23 y el caso central igual a la configuración
+  ok(D.escenarios.lista.every(e => AM.escenarios.resultados[p][e.k]), `${p} ampliada con los 23 escenarios`);
+  cerca(AM.escenarios.resultados[p].central.adaptativa.ext, I.ext, 1, `${p} ampliada: caso central de los escenarios`);
+}
+const U = AM.territorio.uso, CL = D.territorio.clases;
+for (const k of ['A', 'Aa', 'B', 'Ba', 'C', 'Ca']) {
+  cerca(sum(Object.values(U[k].categorias)), U[k].usada, 0.02, `${k}: las categorías suman la tierra usada, sin doble conteo`);
+  ok(U[k].usada <= D.territorio.total_ha && Object.values(U[k].libre).every(v => v >= -1e-6), `${k}: ninguna clase supera su superficie disponible`);
+}
+for (const p of 'ABC') for (const [c, u] of Object.entries(AM.territorio.usada)) if (CL[c] && !CL[c].anexo) ok(u[p] <= CL[c].disponible + 1e-6, `${p} ampliada: clase ${c} dentro de lo disponible`);
+cerca(U.Aa.usada - U.A.usada, 8, 0.02, 'A ampliada usa 8 ha más'); cerca(U.Ba.usada - U.B.usada, 7, 0.02, 'B ampliada usa 7 ha más'); cerca(U.Ca.usada - U.C.usada, 6, 0.02, 'C ampliada usa 6 ha más');
+for (const p of 'ABC') cerca(U[p].usada, Object.entries(CL).filter(([, v]) => !v.anexo).reduce((s2, [, v]) => s2 + v.usada[p], 0), 0.02, `${p}: el uso del territorio coincide con el balance publicado`);
+ok(AM.validaciones.every(v => v.que && v.porque && v.como && v.quien && v.cuando && v.inversion && v.desfavorable && v.alcance === 'ampliadas'), 'validaciones de las ampliadas completas');
+ok(AM.pruebas.every(t => t.resultado === 'PASA'), 'pruebas de las ampliadas');
+ok(AM.meta.supuestos.every(x => ['confirmado', 'pendiente'].includes(x.estado)), 'cada supuesto de las ampliadas dice si está confirmado o pendiente');
+const txtA = JSON.stringify(AM);
+for (const re of [/\bversi[oó]n\b/i, /laboratorio/i, /usuario/i, /corrida/i, /hallazgo/i, /\blab\d/i, /alternativa D|\b[DEF] ampliada/]) ok(!re.test(txtA), `ampliadas sin referencia interna ${re}`);
 console.log(`${n - fallas} de ${n} controles pasan`); if (fallas) process.exit(1);

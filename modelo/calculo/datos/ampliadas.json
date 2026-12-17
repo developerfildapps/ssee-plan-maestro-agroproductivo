@@ -1,0 +1,86 @@
+{
+ "A": {
+  "plan": {
+   "fija": {
+    "ARR": [
+     0.25,
+     0.75,
+     1.0
+    ],
+    "MZB": [
+     0
+    ]
+   },
+   "suma": {
+    "MNS": {
+     "2028": 1.765
+    },
+    "DES": {
+     "2028": 2.0,
+     "2029": 2.0,
+     "2030": 0.235
+    },
+    "CFT": {
+     "2033": 0.5,
+     "2034": 1.0,
+     "2035": 0.5
+    }
+   }
+  },
+  "descripcion": "Rotación del bloque norte con maní y descanso y 2 ha de café con manejo técnico desde 2033."
+ },
+ "B": {
+  "plan": {
+   "fija": {
+    "ARR": [
+     0.25,
+     0.75,
+     1.0
+    ],
+    "MZB": [
+     0
+    ]
+   },
+   "suma": {
+    "MNS": {
+     "2028": 2.0,
+     "2029": 1.01
+    },
+    "DES": {
+     "2028": 2.0,
+     "2029": 0.99
+    },
+    "CFT": {
+     "2032": 0.5,
+     "2033": 0.5
+    }
+   }
+  },
+  "descripcion": "Rotación del bloque norte con maní y descanso y 1 ha de café con manejo técnico desde 2032."
+ },
+ "C": {
+  "plan": {
+   "fija": {
+    "ARR": [
+     0.25,
+     0.75,
+     1.0
+    ],
+    "MZB": [
+     0
+    ]
+   },
+   "suma": {
+    "MNS": {
+     "2028": 1.765
+    },
+    "MZS": {
+     "2028": 2.0,
+     "2029": 2.0,
+     "2030": 0.235
+    }
+   }
+  },
+  "descripcion": "Rotación del bloque norte con maní y maíz para las granjas, sin café con manejo técnico."
+ }
+}

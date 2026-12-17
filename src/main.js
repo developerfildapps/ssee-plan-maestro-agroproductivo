@@ -3,7 +3,7 @@ import '@fontsource-variable/ibm-plex-sans/standard.css';
 import '@fontsource-variable/source-serif-4/opsz.css';
 import 'leaflet/dist/leaflet.css';
 import './style.css';
-import { $, h, state, leerEstado, elegir, alCambiar, PROPS, COLP, NOMBRE_CORTO, sinAcento, ruta } from './util.js';
+import { $, h, state, leerEstado, escribirURL, elegir, elegirVariante, alCambiar, PROPS, COLP, NOMBRE_CORTO, sinAcento, ruta } from './util.js';
 import { liberar } from './graf.js';
 import { horizonte } from './paginas/comun.js';
 
@@ -20,7 +20,24 @@ export const PAGINAS = [
   { r: 'presentacion', t: 'Presentación', m: () => import('./paginas/presentacion.js') },
 ];
 const OCULTAS = { actividad: () => import('./paginas/actividad.js'), guadua: () => import('./paginas/guadua.js') };
-let D = null, limpieza = null, render = 0;
+let D = null, AM = null, limpieza = null, render = 0;
+const VISTAS = {};
+// La plataforma lee siempre la variante elegida a través de una vista: las originales salen de proyecto.json sin cambios,
+// las ampliadas de ampliadas.json. Los datos que no dependen de la configuración se comparten.
+function vista(v) {
+  if (VISTAS[v]) return VISTAS[v];
+  if (v !== 'a') return (VISTAS[v] = { ...D, variante: 'o', base: D, am: AM });
+  const C0 = D.territorio.clases;
+  return (VISTAS[v] = { ...D, variante: 'a', base: D, am: AM,
+    props: AM.props, comparacion: AM.comparacion,
+    escenarios: { ...D.escenarios, resultados: AM.escenarios.resultados, resumen: AM.escenarios.resumen },
+    guadua: { ...D.guadua, precios: { ...D.guadua.precios, filas: AM.guadua_precios } },
+    actividades_def: { ...D.actividades_def, ...AM.actividades_def },
+    validaciones: [...D.validaciones, ...AM.validaciones],
+    glosario: D.glosario.map(g => g.valores && AM.glosario_valores[g.k] ? { ...g, valores: AM.glosario_valores[g.k] } : g),
+    territorio: { ...D.territorio, clases: Object.fromEntries(Object.entries(C0).map(([k, c]) => [k, { ...c, usada: AM.territorio.usada[k] || c.usada }])) },
+    regla: { ...D.regla, C: { ...D.regla.C, resultado: AM.regla_C } } });
+}
 
 function nav() {
   const n = $('#nav'); n.innerHTML = '';
@@ -32,10 +49,15 @@ function selector() {
   PROPS.forEach(p => s.append(h('button', { role: 'radio', 'aria-checked': String(state.p === p), 'data-p': p, title: `Ver la estrategia ${p}: ${D.props[p].nombre.toLowerCase()}`, onclick: () => elegir(p),
     onkeydown: e => { const k = PROPS.indexOf(p); if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const q = PROPS[(k + (e.key === 'ArrowRight' ? 1 : 2)) % 3]; elegir(q); $(`#selprop [data-p="${q}"]`).focus(); } } },
   h('span', { class: 'l', style: `background:${COLP[p]}` }, p), h('span', { class: 'n' }, NOMBRE_CORTO[p]))));
+  const v = $('#selvar'); v.innerHTML = '';
+  [['o', 'Original', 'La configuración aprobada'], ['a', 'Ampliada', 'La misma estrategia con más tierra en uso']].forEach(([k, t, d], i, arr) => v.append(h('button', { role: 'radio', 'aria-checked': String(state.v === k), 'data-v': k, title: d, onclick: () => elegirVariante(k),
+    onkeydown: e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const q = arr[(i + 1) % 2][0]; elegirVariante(q); $(`#selvar [data-v="${q}"]`).focus(); } } }, t)));
 }
-function regla() { const c = $('#ctx-hor'); c.innerHTML = ''; c.append(horizonte(D, state.p, { ancho: 520, alto: 40 })); }
+function regla() { const c = $('#ctx-hor'); c.innerHTML = ''; c.append(horizonte(vista(state.v), state.p, { ancho: 520, alto: 40 })); }
 function marcar() {
   document.querySelectorAll('#selprop button').forEach(b => { b.setAttribute('aria-checked', String(b.dataset.p === state.p)); b.tabIndex = b.dataset.p === state.p ? 0 : -1; });
+  document.querySelectorAll('#selvar button').forEach(b => { b.setAttribute('aria-checked', String(b.dataset.v === state.v)); b.tabIndex = b.dataset.v === state.v ? 0 : -1; });
+  document.body.dataset.variante = state.v;
   if (D) regla();
 }
 // rutas de la publicación anterior, para que los enlaces compartidos sigan funcionando
@@ -50,7 +72,7 @@ function actualRuta() {
   return seg;
 }
 async function mostrar() {
-  const yo = ++render; leerEstado(); marcar();
+  const yo = ++render; leerEstado(); if (state.v === 'a' && !/[?&]var=/.test(location.hash)) escribirURL(); marcar();
   const [r, ...resto] = actualRuta();
   let pg = PAGINAS.find(x => x.r === r), mod;
   if (pg) mod = pg.m; else if (OCULTAS[r]) mod = OCULTAS[r]; else { pg = PAGINAS[0]; mod = pg.m; if (r) history.replaceState(null, '', '#/'); }
@@ -62,7 +84,9 @@ async function mostrar() {
   liberar();
   const main = $('#main'); main.innerHTML = '';
   const cont = h('div', { class: 'pag' }); main.append(cont);
-  limpieza = await m.render(cont, { D, args: resto, q: new URLSearchParams(location.hash.split('?')[1] || '') }) || null;
+  // la presentación ejecutiva es la aprobada: muestra siempre las originales
+  const Dv = (pg && pg.r === 'presentacion') ? vista('o') : vista(state.v);
+  limpieza = await m.render(cont, { D: Dv, args: resto, q: new URLSearchParams(location.hash.split('?')[1] || '') }) || null;
   const titulo = (pg && pg.r) ? pg.t : (r === 'actividad' ? 'Actividad' : r === 'guadua' ? 'Guadua' : '');
   document.title = (titulo ? titulo + ' | ' : '') + 'Plan Maestro Agroproductivo | Seminario de Pedro Pablo Gómez';
   const ancla = new URLSearchParams(location.hash.split('?')[1] || '').get('v');
@@ -83,14 +107,17 @@ function indice() {
    ['Lote anexado de 11 ha', 'El predio', 'predio?v=superficies', 'cria bovina vacas rodeo pasto'],
    ['De la facturación a la transferencia', 'Economía', 'economia', 'cascada excedente'], ['Cuánto aporta la Orden y cuándo', 'Economía', 'economia?v=capital', 'efectivo externo aporte'],
    ['Cobertura a lo largo del tiempo', 'Economía', 'economia?v=cobertura', 'cobertura acumulada'], ['Empleo', 'Economía', 'economia?v=empleo', 'puestos trabajo'],
-   ['Escenarios adversos', 'Riesgos', 'riesgos', '23 escenarios robustez'], ['Validaciones antes de invertir', 'Implementación', 'implementacion', 'permisos condiciones'],
+   ['Escenarios adversos', 'Riesgos', 'riesgos', '23 escenarios robustez'], ['Originales y ampliadas', 'Estrategias', 'estrategias?v=originales-ampliadas', 'variante ampliada comparar seis configuraciones tierra'],
+   ['Uso del territorio en las seis configuraciones', 'El predio', 'predio?v=uso-territorio', 'hectareas uso ampliada bloque norte'], ['Qué cambia en la ampliada', 'Producción', 'produccion?v=cambios-ampliada', 'mani cafe tecnico rotacion'],
+   ['Trabajo con definiciones homogéneas', 'Economía', 'economia?v=trabajo', 'jornales puestos pico contratos'], ['Sensibilidades de las ampliadas', 'Riesgos', 'riesgos?v=sensibilidades', 'mani cafe precio rendimiento'], ['Validaciones antes de invertir', 'Implementación', 'implementacion', 'permisos condiciones'],
    ['Calendario de obras e inversiones', 'Implementación', 'implementacion?v=calendario', 'cronograma gantt'], ['Diccionario de indicadores', 'Verificar', 'verificar', 'definiciones formulas'],
    ['Parámetros y certidumbre', 'Verificar', 'verificar?v=parametros', 'supuestos fuentes'], ['Datos anuales completos', 'Verificar', 'verificar?v=datos', 'series tablas'],
    ['Descargas', 'Verificar', 'verificar?v=descargas', 'excel documento presentacion'], ['Pruebas del modelo', 'Verificar', 'verificar?v=pruebas', 'regresion'], ['Presentación ejecutiva', 'Presentación', 'presentacion', 'diapositivas']]
     .forEach(([t, d, r, kw]) => add(t, d, r, kw));
-  Object.values(D.actividades_def).forEach(a => add(a.n, 'Actividad · ' + a.grupo, 'actividad/' + a.a, a.a));
+  Object.values({ ...D.actividades_def, ...AM.actividades_def }).forEach(a => add(a.n, 'Actividad · ' + a.grupo, 'actividad/' + a.a, a.a));
   D.glosario.forEach(g => add(g.n, 'Indicador', 'verificar?v=g-' + g.k, g.d));
   D.validaciones.forEach(v => add(v.tema, 'Validación · ' + v.etapa, 'implementacion?v=val-' + v.n, v.que));
+  AM.validaciones.forEach(v => add(v.tema, 'Validación de las ampliadas · ' + v.etapa, 'implementacion?var=ampliada&v=val-' + v.n, v.que));
   D.escenarios.lista.forEach(e => add(e.nombre, 'Escenario adverso', 'riesgos?v=esc-' + e.k, e.grupo_n));
   D.alternativas.forEach(a => add(a.nombre, 'Alternativa', 'estrategias?v=alt-' + a.id, a.que));
   return I;
@@ -98,7 +125,7 @@ function indice() {
 function buscador() {
   const inp = $('#buscar'), res = $('#buscar-res'); let sel = -1, items = [];
   const cerrar = () => { res.hidden = true; inp.setAttribute('aria-expanded', 'false'); sel = -1; };
-  const ir = it => { cerrar(); inp.value = ''; const [r, q] = it.r.split('?'); const qs = new URLSearchParams(q || ''); qs.set('p', state.p); location.hash = `#/${r}?${qs}`; };
+  const ir = it => { cerrar(); inp.value = ''; const [r, q] = it.r.split('?'); const qs = new URLSearchParams(q || ''); qs.set('p', state.p); if (state.v === 'a') qs.set('var', 'ampliada'); location.hash = `#/${r}?${qs}`; };
   inp.addEventListener('input', () => {
     const q = sinAcento(inp.value.trim()); res.innerHTML = '';
     if (q.length < 2) return cerrar();
@@ -116,7 +143,7 @@ function buscador() {
   document.addEventListener('click', e => { if (!e.target.closest('.buscar')) cerrar(); });
 }
 async function iniciar() {
-  D = await fetch('./data/proyecto.json').then(r => r.json());
+  [D, AM] = await Promise.all([fetch('./data/proyecto.json').then(r => r.json()), fetch('./data/ampliadas.json').then(r => r.json())]);
   leerEstado(); nav(); selector(); marcar(); INDICE = indice(); buscador();
   window.addEventListener('hashchange', mostrar);
   alCambiar(() => mostrar());

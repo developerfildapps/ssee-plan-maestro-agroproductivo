@@ -1,6 +1,7 @@
 // Piezas compartidas entre páginas: estrategia en vista, regla del horizonte, enlaces para seguir y la tabla de control.
-import { h, s, fmt, usd, pct, state, ruta, ANIOS, COLP, PROPS, regimen, sum, ep } from '../util.js';
+import { h, s, fmt, usd, pct, state, ruta, ANIOS, COLP, COLA, PROPS, regimen, sum, ep, epc } from '../util.js';
 import { serieTiempo, T } from '../graf.js';
+import { bandaVariante } from './ampliadas.js';
 
 export const FUENTE = 'Fuente: modelo del proyecto, caso central, dólares constantes.';
 export const nombreP = (D, p) => `${p}, ${D.props[p].nombre.toLowerCase()}`;
@@ -12,7 +13,9 @@ export const siguiente = (...items) => h('nav', { class: 'seguir', 'aria-label':
 export function enVista(D, extra) {
   const p = state.p, msg = [`Estrategia en vista: ${p}, ${D.props[p].nombre.toLowerCase()}.`];
   if (extra) msg.push(' ' + extra);
-  return h('p', { class: 'chico', style: 'display:flex;gap:10px;align-items:center;margin:0 0 var(--e5)' }, ep(p), h('span', {}, ...msg));
+  const linea = h('p', { class: 'chico', style: 'display:flex;gap:10px;align-items:center;margin:0 0 var(--e5)' }, D.variante === 'a' ? epc(p + 'a') : ep(p), h('span', {}, ...msg));
+  const banda = bandaVariante(D);
+  return banda ? h('div', {}, linea, banda) : linea;
 }
 
 // Regla del horizonte: 2027 a 2051, decisión de 2036, régimen y los hitos de la estrategia elegida
@@ -38,7 +41,7 @@ export function horizonte(D, p, { ancho = 520, oscuro = false, alto = 46 } = {})
 // Series anuales: una línea por estrategia; la elegida va más gruesa.
 export function figSerie(D, { campo, titulo, bajada, fmtV = usd, fmtEje, escala = 1, regimen: reg = true, decision = true, marcas, area = false, ymin, fuente, datosExtra }) {
   const sel = state.p;
-  const series = PROPS.map(p => ({ nombre: p, corto: p, etiqueta: p, valores: D.props[p].anual[campo].map(v => v * escala), color: COLP[p], ancho: p === sel ? 3 : 2, area }));
+  const amp = D.variante === 'a', series = PROPS.map(p => ({ nombre: amp ? `${p} ampliada` : p, corto: p, etiqueta: amp ? `${p} ampliada` : p, valores: D.props[p].anual[campo].map(v => v * escala), color: COLP[p], ancho: p === sel ? 3 : 2, area }));
   return serieTiempo({ titulo, bajada, series, fmtV, fmtEje, regimen: reg, decision: decision ? 'AB' : false, marcas, ymin, fuente: fuente || FUENTE });
 }
 

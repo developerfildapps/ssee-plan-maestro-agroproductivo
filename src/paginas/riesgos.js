@@ -1,6 +1,8 @@
 import { h, s, fmt, usd, pct, state, ruta, COLP, apertura, bloque, tabla, mas, prosa, margen, listaReglada, estado, miles } from '../util.js';
 import { figura, scaleLinear, T, ancho } from '../graf.js';
 import { siguiente } from './comun.js';
+import { avisoAmpliadas } from './ampliadas.js';
+import { sensibilidades } from './ampliadas.js';
 
 const VAR = [['A', 'A', 100000], ['B', 'B', 200000], ['C', 'C', 200000], ['A200', 'A con USD 200.000', 200000]];
 const COLV = { A: COLP.A, B: COLP.B, C: COLP.C, A200: COLP.A };
@@ -33,6 +35,7 @@ export function render(el, { D }) {
   const E = D.escenarios, R = E.resumen, crit = E.criterios, L = E.lista;
   el.append(apertura('Riesgos', 'Qué pasa si algo sale peor',
     'Cada estrategia se calculó de nuevo con 23 escenarios adversos. Cada escenario cambia un solo supuesto: la guadua rinde menos, el mercado compra menos, las inversiones cuestan más, aparece un impuesto o un choque imprevisto.'));
+  { const av = avisoAmpliadas(D, 'riesgos'); if (av) el.append(av); }
   el.append(bloque('leer', 'Cómo leer estos resultados', listaReglada([
     'Los escenarios no son probabilidades. Muestran qué tan lejos puede ir un supuesto antes de que la estrategia deje de cumplir un criterio.',
     'Plan fijo: la explotación sigue el calendario central pase lo que pase. Plan adaptativo de A y B: en 2036, antes de julio y de los primeros pagos de la etapa, la regla de crecimiento decide si ejecuta, posterga o no ejecuta la etapa pecuaria con lo que ya se observó. Si no la ejecuta, se eliminan las obras, rutas de reparto y costos que solo servían a esa etapa; lo ya pagado se conserva.',
@@ -95,10 +98,20 @@ export function render(el, { D }) {
     ['Sitio de granjas y bosque', 'El sitio sur-sudeste tiene bosque. No hay autorización de la Orden ni permiso ambiental. El segundo sitio de cerdos de C se construye en 2039, recibe madres desde 2040 y va junto a los galpones, en una zona con bosque.', 'La Orden decide antes de la primera obra de granjas: a fines de 2027 con C, antes de 2036 con A o B. Sin sitio autorizado no hay granjas.', 'predio'],
     ['Permisos sanitarios', 'Las exenciones de distancia de Agrocalidad para granjas del mismo propietario deben confirmarse por escrito.', 'Consulta a Agrocalidad con la ubicación definida. Los permisos pendientes no son autorizaciones.', 'implementacion'],
     ['Choques imprevistos', 'Pérdida de un mes de pollo, seis meses sin vender cerdo o un año sin tilapia.', 'En los tres choques evaluados las tres estrategias llegan a transferencias sostenidas dentro del horizonte.', 'economia'],
-    ['Costos e inversiones', 'Inversiones 10 % o 20 % más caras, costos 10 % más altos, maíz 20 % más caro, costos fijos nuevos.', 'A con USD 200.000 y C quedan dentro de su presupuesto en los 23 escenarios.', 'estrategias']];
+    ['Costos e inversiones', 'Inversiones 10 % o 20 % más caras, costos 10 % más altos, maíz 20 % más caro, costos fijos nuevos.', presupuestoTxt(D), 'estrategias']];
+  el.append(sensibilidades(D));
   el.append(bloque('principales', 'Riesgos principales y cómo se manejan',
     h('dl', { class: 'dl-filas riesgos' }, lista.flatMap(([t, q, m, r]) => [h('dt', {}, t), h('dd', {}, h('p', {}, q), h('p', {}, h('b', { style: 'font-family:var(--sans);font-size:var(--t2)' }, 'Manejo. '), m), h('a', { href: ruta(r), class: 'chico' }, 'Ver más'))])),
     siguiente(['Guadua', 'Sensibilidad de rendimiento y maduración', 'guadua'], ['Implementación', 'Validaciones y calendario', 'implementacion'], ['Estrategias', 'Comparar las tres estrategias', 'estrategias'])));
+}
+
+// presupuesto en los 23 escenarios: A con USD 200.000 y C
+function presupuestoTxt(D) {
+  const R = D.escenarios.resumen, res = D.escenarios.resultados, n = D.escenarios.lista.length;
+  const fuera = k => D.escenarios.lista.filter(e => !res[k][e.k].criterios.presupuesto);
+  if (!fuera('A200').length && !fuera('C').length) return `A con USD 200.000 y C quedan dentro de su presupuesto en los ${n} escenarios.`;
+  return [['A200', 'A con USD 200.000'], ['C', 'C']].map(([k, nm]) => { const f = fuera(k);
+    return f.length ? `${nm} queda dentro de su presupuesto en ${n - f.length} de los ${n} escenarios; ${f.map(e => `con ${e.nombre.toLowerCase()} necesita ${usd(res[k][e.k].adaptativa.ext)}`).join('; ')}.` : `${nm} queda dentro de su presupuesto en los ${n} escenarios.`; }).join(' ');
 }
 
 // plan fijo y plan adaptativo por criterio, en pequeños múltiplos por estrategia
@@ -106,7 +119,8 @@ function pesas(D) {
   const E = D.escenarios, R = E.resumen, crit = [...E.criterios.map(c => ({ k: c.k, n: c.n })), { k: 'todos', n: 'Todos los criterios a la vez' }];
   const val = (k, c, fijo) => c === 'todos' ? (fijo ? R[k].plan_fijo_todos : R[k].cumplen_todos) : (fijo ? R[k].plan_fijo[c] : R[k].cumplen[c]);
   const FA = 46, FE = 30;
-  return figura({ titulo: `Con la regla de crecimiento, A y B cumplen más criterios. En C la regla no cambia el plan. A con USD 200.000 llega a ${R.A200.cumplen_todos} de 23 escenarios`,
+  const mejora = ['A', 'B'].every(k => R[k].cumplen_todos > R[k].plan_fijo_todos);
+  return figura({ titulo: `${mejora ? 'Con la regla de crecimiento, A y B cumplen más criterios' : 'La regla de crecimiento cambia poco los criterios que cumplen A y B'}. En C la regla no cambia el plan. A con USD 200.000 llega a ${R.A200.cumplen_todos} de 23 escenarios`,
     bajada: 'Escenarios que cumplen cada criterio, de 23. Círculo vacío: plan fijo. Círculo lleno: plan adaptativo.',
     leyenda: [{ t: 'Plan fijo', color: T.tinta, tipo: 'hueco' }, { t: 'Plan adaptativo', color: T.tinta, tipo: 'punto' }],
     datos: { cols: ['Criterio', ...VAR.flatMap(([, n]) => [n + ', fijo', n + ', adaptativo'])], filas: crit.map(c => [c.n, ...VAR.flatMap(([k]) => [val(k, c.k, true), val(k, c.k, false)])]) },
@@ -134,7 +148,8 @@ function pesas(D) {
 function decisiones(D) {
   const R = D.escenarios.resumen, ks = ['Se ejecuta', 'Se posterga', 'No se ejecuta'];
   const cuenta = (k, d) => Object.entries(R[k].decisiones).filter(([x]) => DEC(x) === d).reduce((s2, [, n]) => s2 + n, 0);
-  return figura({ titulo: 'La regla ejecuta las granjas en la mayoría de los escenarios de A y B. En C las ejecuta en los 23',
+  const pos = k => cuenta(k, 'Se posterga');
+  return figura({ titulo: `La regla ejecuta las granjas en ${cuenta('A', 'Se ejecuta')} escenarios de A${pos('A') ? ` y las posterga en ${pos('A')}` : ''}; en B las ejecuta en ${cuenta('B', 'Se ejecuta')}${pos('B') ? ` y las posterga en ${pos('B')}` : ''}. En C las ejecuta en ${cuenta('C', 'Se ejecuta') === 23 ? 'los 23' : cuenta('C', 'Se ejecuta')}`,
     bajada: 'Decisión de la regla de crecimiento, en número de escenarios de 23. A y B deciden en 2036; C decide a fines de 2027.', alto: 4 * 34 + 16,
     leyenda: ks.map(d => ({ t: d, color: DEC_COL[d] })),
     datos: { cols: ['Decisión', ...VAR.map(v => v[1])], filas: ks.map(d => [d, ...VAR.map(([k]) => cuenta(k, d))]) }, fuente: 'Fuente: modelo del proyecto, 23 escenarios adversos.' },
