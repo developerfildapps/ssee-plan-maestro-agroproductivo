@@ -46,8 +46,8 @@ export function render(el, { D }) {
 
   // ---------------- resumen: plan fijo frente a plan adaptativo
   el.append(bloque('resumen', 'Cuántos escenarios cumple cada estrategia',
-    prosa(`El presupuesto es el criterio que más se rompe en A y B. La regla de crecimiento recupera escenarios porque deja de invertir en la etapa pecuaria cuando lo observado no la justifica. A con USD 200.000 cumple todos los criterios en ${R.A200.cumplen_todos} de los 23 escenarios.`,
-      `C queda dentro del presupuesto en los 23 escenarios, con un máximo de ${usd(R.C.ext_max)}. Su criterio más débil es el VAN económico: es positivo en ${R.C.cumplen.van_economico} de 23.`),
+    prosa(`${debil(D, 'A')} ${debil(D, 'B')} La regla de crecimiento recupera escenarios porque deja de invertir en la etapa pecuaria cuando lo observado no la justifica. A con USD 200.000 cumple todos los criterios en ${R.A200.cumplen_todos} de los 23 escenarios.`,
+      `${R.C.cumplen.presupuesto === 23 ? `C queda dentro del presupuesto en los 23 escenarios, con un máximo de ${usd(R.C.ext_max)}.` : `C queda dentro del presupuesto en ${R.C.cumplen.presupuesto} de los 23 escenarios; en el peor necesita ${usd(R.C.ext_max)}.`} ${debil(D, 'C')}`),
     margen(h('p', {}, h('b', {}, 'Es un conteo, no una probabilidad. '), 'Cada escenario pesa lo mismo; no dice qué tan posible es.')),
     pesas(D),
     decisiones(D),
@@ -103,6 +103,13 @@ export function render(el, { D }) {
   el.append(bloque('principales', 'Riesgos principales y cómo se manejan',
     h('dl', { class: 'dl-filas riesgos' }, lista.flatMap(([t, q, m, r]) => [h('dt', {}, t), h('dd', {}, h('p', {}, q), h('p', {}, h('b', { style: 'font-family:var(--sans);font-size:var(--t2)' }, 'Manejo. '), m), h('a', { href: ruta(r), class: 'chico' }, 'Ver más'))])),
     siguiente(['Guadua', 'Sensibilidad de rendimiento y maduración', 'guadua'], ['Implementación', 'Validaciones y calendario', 'implementacion'], ['Estrategias', 'Comparar las tres estrategias', 'estrategias'])));
+}
+
+// criterio que más se rompe en cada estrategia, con la política adaptativa
+function debil(D, k) {
+  const c = D.escenarios.resumen[k].cumplen, L = D.escenarios.criterios, min = Math.min(...L.map(x => c[x.k])), d = L.filter(x => c[x.k] === min);
+  const nm = x => ({ presupuesto: 'quedar dentro del presupuesto', van_monetario: 'el VAN monetario positivo', van_economico: 'el VAN económico positivo' }[x.k] || x.n.toLowerCase());
+  return `En ${k} el criterio que más se rompe es ${d.map(nm).join(' y ')}: se cumple en ${min} de 23.`;
 }
 
 // presupuesto en los 23 escenarios: A con USD 200.000 y C

@@ -117,7 +117,9 @@ export function comparador(D) {
     ['Primer año con beneficio adicional', p => OA[p].beneficio_desde ? String(OA[p].beneficio_desde) : 'sin beneficio adicional'],
     ['Beneficio adicional por dólar de efectivo adicional', p => OA[p].por_dolar ? usd(OA[p].por_dolar, 2) : 'pide menos efectivo que la original'],
     ['Escenarios en que cumple todos los criterios', p => `${D.base.escenarios.resumen[p].cumplen_todos} → ${AM.escenarios.resumen[p].cumplen_todos} de 23`],
-    ['Escenarios comunes en que supera a la original, plan fijo', p => `${AM.sensibilidades.gana[p]} de 23`]];
+    ['Escenarios comunes en que supera a la original, plan fijo', p => `${AM.sensibilidades.gana[p]} de 23`],
+    ['Escenarios comunes en que pide más efectivo externo, plan fijo', p => { const F = AM.sensibilidades.fijo_comunes, d = Object.keys(F[p]).map(k => F[p + 'a'][k].ext - F[p][k].ext).filter(x => x > 1);
+      return d.length ? `${d.length} de 23, hasta ${usd(Math.max(...d))} más` : 'ninguno'; }]];
   const tablaResp = tabla([{ t: 'De la original a la ampliada', w: '44%' }, ...PROPS.map(p => ({ t: p, n: 1 }))], resp.map(([n, fn]) => [n, ...PROPS.map(p => fn(p))]),
     { caption: 'Diferencias de cada ampliada respecto de su original, caso central' });
   const riesgos = h('dl', { class: 'dl-filas compacta' }, PROPS.flatMap(p => { const l = peores(p);

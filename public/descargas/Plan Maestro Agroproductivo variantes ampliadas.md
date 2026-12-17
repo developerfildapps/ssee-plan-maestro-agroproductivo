@@ -84,6 +84,7 @@ El modelo no lleva un balance patrimonial. La inversión acumulada y el capital 
 | Primer año con beneficio adicional | 2031 | 2028 | 2032 |
 | Beneficio adicional por dólar adicional | pide menos efectivo | pide menos efectivo | USD 6,69 |
 | Escenarios comunes en que supera a la original, plan fijo | 23 de 23 | 23 de 23 | 23 de 23 |
+| Escenarios comunes en que pide más efectivo, plan fijo | 8 de 23, hasta USD 15.522 más | 1 de 23, hasta USD 3.609 más | 18 de 23, hasta USD 3.701 más |
 
 ## Uso del territorio
 
@@ -137,6 +138,8 @@ Con contratos permanentes con las cargas de ley el beneficio institucional baja 
 ## Escenarios comunes y sensibilidades propias
 
 Con la política adaptativa, las ampliadas cumplen todos los criterios en los mismos escenarios que sus originales: 14 en A, 13 en B y 12 en C. A con USD 200.000 llega a 19 de 23. Con el plan fijo, cada ampliada supera a su original en los 23 escenarios comunes.
+
+La guadua pesa más en la ampliada de A. Con rendimiento central y maduración prudente, con el plan fijo, A ampliada necesita USD 113.693 de efectivo externo y A original USD 103.653. En B y C la ampliada necesita menos efectivo que la original en esos casos.
 
 La ampliada de C excede el presupuesto de USD 200.000 en doble de jornales de cosecha y preservado: necesita USD 202.046. La original de C queda dentro del presupuesto en ese escenario.
 

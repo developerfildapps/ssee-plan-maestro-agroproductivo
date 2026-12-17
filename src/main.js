@@ -31,7 +31,7 @@ function vista(v) {
   return (VISTAS[v] = { ...D, variante: 'a', base: D, am: AM,
     props: AM.props, comparacion: AM.comparacion,
     escenarios: { ...D.escenarios, resultados: AM.escenarios.resultados, resumen: AM.escenarios.resumen },
-    guadua: { ...D.guadua, precios: { ...D.guadua.precios, filas: AM.guadua_precios } },
+    guadua: { ...D.guadua, grilla: AM.guadua_grilla, precios: { ...D.guadua.precios, filas: AM.guadua_precios } },
     actividades_def: { ...D.actividades_def, ...AM.actividades_def },
     validaciones: [...D.validaciones, ...AM.validaciones],
     glosario: D.glosario.map(g => g.valores && AM.glosario_valores[g.k] ? { ...g, valores: AM.glosario_valores[g.k] } : g),
