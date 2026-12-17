@@ -1,6 +1,6 @@
 // Comparador: las seis configuraciones en una sola pantalla. La selección se comparte con las demás secciones.
 import { h, fmt, usd, pct, state, ruta, PROPS, COLP, NOMBRE_CORTO, CONFIGS, nomCfg, esAmp, epc, apertura, bloque, prosa, seg, acumular, TXT_UMBRAL, mas, lista } from '../util.js';
-import { selectorCmp, siguiendo, tablaCmp, tablaDif, respuestas, barrasCfg, panelesTiempo, dispersionCfg, difFamilias, indK, famDe, cfgP, cfgU, fmtInd, empata, esMarginal, nombreSel, FUENTE6 } from '../comparar.js';
+import { selectorCmp, siguiendo, tablaCmp, tablaDif, respuestas, barrasCfg, panelesTiempo, dispersionCfg, difFamilias, indK, famDe, cfgP, cfgU, fraseLider, mayus, unir, fmtInd, empata, esMarginal, nombreSel, FUENTE6 } from '../comparar.js';
 import { gananciasRiesgos } from './ampliadas.js';
 import { siguiente } from './comun.js';
 
@@ -20,11 +20,14 @@ export const SERIES = [
 function tituloSerie(D, S, sel) {
   const v = k => S.v(D, k), reg = k => v(k).slice(15).reduce((a, b) => a + b, 0) / 10;
   const mx = (f, t) => { const b = Math.max(...sel.map(f)); return sel.filter(k => empata(f(k), b, t)); };
-  const nombres = ks => ks.map(nomCfg).join(' y ');
-  if (S.k === 'transferencia') { const prim = k => cfgP(D, k).ind.prim, m = Math.min(...sel.map(prim)); return `${nombres(sel.filter(k => prim(k) === m))} transfiere${sel.filter(k => prim(k) === m).length > 1 ? 'n' : ''} desde ${m}; en régimen transfiere más ${nombres(mx(reg, 'usd'))}`; }
+  const nombres = ks => unir(ks.map(nomCfg));
+  const todas = ks => sel.length > 1 && ks.length === sel.length;
+  if (S.k === 'transferencia') { const prim = k => cfgP(D, k).ind.prim, m = Math.min(...sel.map(prim)); return `${nombres(sel.filter(k => prim(k) === m))} transfiere${sel.filter(k => prim(k) === m).length > 1 ? 'n' : ''} desde ${m}; en régimen ${todas(mx(reg, 'usd')) ? 'transfieren prácticamente lo mismo' : 'transfiere más ' + nombres(mx(reg, 'usd'))}`; }
   if (S.k === 'T') { const ks = mx(k => v(k)[24], 'usd'); return `A 2051, ${nombres(ks)} acumula${ks.length > 1 ? 'n' : ''} ${usd(v(ks[0])[24])} en transferencias`; }
-  if (S.k === 'cobertura') { const lo = Math.min(...sel.map(reg)), hi = Math.max(...sel.map(reg)); return `En régimen la cobertura va de ${pct(lo)} a ${pct(hi)} del gasto; la más alta es ${nombres(mx(reg, 'pct'))}`; }
-  if (S.k === 'aporte') { const ult = k => cfgP(D, k).ind.ultimo_aporte; return `Todas aportan dentro de su presupuesto; el último aporte va de ${Math.min(...sel.map(ult))} a ${Math.max(...sel.map(ult))}`; }
+  if (S.k === 'cobertura') { const lo = Math.min(...sel.map(reg)), hi = Math.max(...sel.map(reg)); return todas(mx(reg, 'pct')) ? `En régimen la cobertura es prácticamente igual: de ${pct(lo)} a ${pct(hi)} del gasto` : `En régimen la cobertura va de ${pct(lo)} a ${pct(hi)} del gasto; la más alta es ${nombres(mx(reg, 'pct'))}`; }
+  if (S.k === 'aporte') { const ult = k => cfgP(D, k).ind.ultimo_aporte; const lo = Math.min(...sel.map(ult)), hi = Math.max(...sel.map(ult)); return lo === hi ? `Todas aportan dentro de su presupuesto; el último aporte es de ${lo}` : `Todas aportan dentro de su presupuesto; el último aporte va de ${lo} a ${hi}`; }
+  if (['flujo', 'ventas', 'excedente'].includes(S.k) && todas(mx(reg, 'usd'))) return `En régimen ${nombres(sel)} dan prácticamente ${{ flujo: 'el mismo flujo de caja', ventas: 'la misma facturación', excedente: 'el mismo excedente operativo' }[S.k]}, cerca de ${usd(reg(sel[0]))} por año`;
+  if (S.k === 'empleo' && todas(mx(reg, 'emp'))) return `En régimen ${nombres(sel)} dan prácticamente el mismo empleo, cerca de ${fmt(reg(sel[0]), 1)} puestos equivalentes`;
   if (S.k === 'flujo') { return `En régimen el flujo de caja más alto es el de ${nombres(mx(reg, 'usd'))}: ${usd(reg(mx(reg, 'usd')[0]))} por año`; }
   if (S.k === 'ventas') return `En régimen factura más ${nombres(mx(reg, 'usd'))}: ${usd(reg(mx(reg, 'usd')[0]))} por año`;
   if (S.k === 'excedente') return `En régimen el excedente operativo más alto es el de ${nombres(mx(reg, 'usd'))}: ${usd(reg(mx(reg, 'usd')[0]))} por año`;
@@ -90,9 +93,10 @@ export function render(el, { D }) {
   // ---------------- indicadores principales en barras
   const BAR = ['ext', 'treg', 'cobT', 'e20', 'bind', 'emp'].map(indK);
   el.append(bloque('barras', 'Los indicadores principales',
-    siguiendo(sel => { const r = k => { const f = indK(k), b = f.dir === 'min' ? Math.min(...sel.map(x => f.v(D, x))) : Math.max(...sel.map(x => f.v(D, x))); return sel.filter(x => empata(f.v(D, x), b, f.t)).map(nomCfg).join(' y '); };
-      return barrasCfg(D, sel, BAR, { titulo: `${r('ext')} pide menos efectivo; ${r('treg')} transfiere más por año; ${r('bind')} deja más beneficio institucional`,
-        bajada: 'Cada panel tiene su propia escala, desde cero. Régimen: promedio de 2042 a 2051. Cobertura en porcentaje del gasto.' }); })));
+    siguiendo(sel => barrasCfg(D, sel, BAR, { titulo: mayus([fraseLider(D, sel, 'ext', 'pide menos efectivo', 'piden menos efectivo', 'el efectivo externo es prácticamente igual'),
+        fraseLider(D, sel, 'treg', 'transfiere más por año', 'transfieren más por año', 'la transferencia anual es prácticamente igual'),
+        fraseLider(D, sel, 'bind', 'deja más beneficio institucional', 'dejan más beneficio institucional', 'el beneficio institucional es prácticamente igual')].join('; ')),
+        bajada: 'Cada panel tiene su propia escala, desde cero. Régimen: promedio de 2042 a 2051. Cobertura en porcentaje del gasto.' }))));
 
   // ---------------- 25 años
   el.append(bloque('tiempo', 'Cómo evoluciona cada configuración de 2027 a 2051',

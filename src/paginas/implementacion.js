@@ -218,7 +218,7 @@ function cronogramas(D) {
   const figEl = h('div');
   const pintarF = () => figEl.replaceChildren(siguiendo(sel => { const M = MET.find(x => x.k === met), vals = sel.map(k => M.v(k)), max = Math.max(1, ...vals.flat());
     const pico = sel.map((k, i) => { const j = vals[i].indexOf(Math.max(...vals[i])); return [k, ANIOS[j], vals[i][j]]; });
-    const tit = met === 'aporte' ? `Los aportes de la Orden terminan entre ${Math.min(...sel.map(k => I(k).ultimo_aporte))} y ${Math.max(...sel.map(k => I(k).ultimo_aporte))}`
+    const tit = met === 'aporte' ? ((lo, hi) => lo === hi ? `Los aportes de la Orden terminan en ${lo} en las configuraciones elegidas` : `Los aportes de la Orden terminan entre ${lo} y ${hi}`)(Math.min(...sel.map(k => I(k).ultimo_aporte)), Math.max(...sel.map(k => I(k).ultimo_aporte)))
       : met === 'acum' ? `A 2051 la inversión acumulada va de ${usd(Math.min(...vals.map(v => v[24])))} a ${usd(Math.max(...vals.map(v => v[24])))}`
       : (() => { const o = pico.slice().sort((a, b) => b[2] - a[2]), top = o.filter(z => z[1] === o[0][1] && Math.abs(z[2] - o[0][2]) < Math.max(1000, .01 * o[0][2]));
         return `Las inversiones se concentran en los primeros años y en las etapas de granjas; el año de mayor inversión es ${o[0][1]}, con ${top.map(z => nomCfg(z[0])).join(' y ')}`; })();

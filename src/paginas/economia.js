@@ -2,7 +2,7 @@ import { h, s, fmt, usd, pct, state, ruta, ANIOS, PROPS, COLP, apertura, bloque,
 import { figura, columnas, serieTiempo, scaleLinear, T, ancho } from '../graf.js';
 import { enVista, figSerie, siguiente, FUENTE, nombreP } from './comun.js';
 import { caja, trabajo } from './ampliadas.js';
-import { selectorCmp, siguiendo, barrasCfg, tablaCmp, indK, cfgP, empata } from '../comparar.js';
+import { selectorCmp, siguiendo, barrasCfg, tablaCmp, indK, cfgP, empata, lider } from '../comparar.js';
 import { evolucion } from './comparador.js';
 
 // cascada horizontal: los totales parten de cero; los pasos flotan desde el acumulado
@@ -41,8 +41,8 @@ export function render(el, { D }) {
     ...evolucion(D)));
   const REN = ['vancj', 'e20', 'bind', 'tir_mon', 'tir_inst', 'ext'].map(indK);
   el.append(bloque('rentabilidad', 'Rentabilidad de las configuraciones',
-    siguiendo(sel => { const mx = k => { const f = indK(k), b = Math.max(...sel.map(x => f.v(D, x))); return sel.filter(x => empata(f.v(D, x), b, f.t)).map(x => x.length > 1 ? x[0] + ' ampliada' : x + ' original').join(' y '); };
-      return [barrasCfg(D, sel, REN, { titulo: `Mayor VAN económico: ${mx('e20')}. Mayor TIR institucional en dinero: ${mx('tir_mon')}`, bajada: 'VAN y beneficio institucional de 2027 a 2051 con tasa de 10 %, en dólares; TIR en porcentaje por año; efectivo externo en dólares. Cada panel tiene su propia escala.' })]; })));
+    siguiendo(sel => { const mx = (k, n) => { const l = lider(D, sel, k); return l.todas ? `${n} prácticamente igual en las elegidas` : `Mayor ${n}: ${l.nombres}`; };
+      return [barrasCfg(D, sel, REN, { titulo: `${mx('e20', 'VAN económico')}. ${mx('tir_mon', 'TIR institucional en dinero')}`, bajada: 'VAN y beneficio institucional de 2027 a 2051 con tasa de 10 %, en dólares; TIR en porcentaje por año; efectivo externo en dólares. Cada panel tiene su propia escala.' })]; })));
   el.append(enVista(D));
 
   // ---------------- cascada de régimen

@@ -158,6 +158,15 @@ export function tablaDif(D, fams, filas = IND6, { caption } = {}) {
     h('table', { class: 'tabla cmp-tabla cmp-dif' }, caption ? h('caption', {}, caption) : null, cab, tb));
 }
 
+export const unir = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1];
+// quién encabeza un indicador dentro de la selección, con los que empatan por materialidad
+export function lider(D, sel, k) { const f = indK(k), vs = sel.map(x => f.v(D, x)), b = f.dir === 'min' ? Math.min(...vs) : Math.max(...vs);
+  const ks = sel.filter(x => empata(f.v(D, x), b, f.t)); return { ks, todas: sel.length > 1 && ks.length === sel.length, nombres: unir(ks.map(nomCfg)) }; }
+// frase para un título: «X pide menos efectivo», «X y Y piden…» o la frase de empate cuando todas quedan dentro del umbral
+export const fraseLider = (D, sel, k, sing, plur, igual) => { const l = lider(D, sel, k); return l.todas ? igual : `${l.nombres} ${l.ks.length > 1 ? plur : sing}`; };
+const mayus = t => t.charAt(0).toUpperCase() + t.slice(1);
+export { mayus };
+
 // ---------------- respuestas rápidas sobre la selección
 const PREGUNTAS = [
   { k: 'ext', q: 'Necesita menos efectivo externo' },

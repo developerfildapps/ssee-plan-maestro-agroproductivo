@@ -1,5 +1,5 @@
 import { dato, h, s, fmt, usd, pct, state, ruta, PROPS, COLP, COLA, elegir, elegirVariante, acumular, ANIOS, cifra, cifras, prosa, ep, epc, esAmp, nomCfg, CONFIGS } from '../util.js';
-import { cfgP, cfgU, cfgR, siguiendo, panelesTiempo, nombreSel } from '../comparar.js';
+import { cfgP, cfgU, cfgR, siguiendo, panelesTiempo, nombreSel, unir } from '../comparar.js';
 import { serieTiempo, T } from '../graf.js';
 import { nombreP, FUENTE } from './comun.js';
 import { avisoAmpliadas } from './ampliadas.js';
@@ -82,7 +82,7 @@ export function render(el, { D }) {
       cifra(usd(I.ext), 'aporte de la Orden', `Último aporte en ${I.ultimo_aporte}.`),
       cifra(fmt(I.emp, 1), 'puestos contratados', 'Además de las siete personas de la Orden.')),
     siguiendo(sel => { const cs = sel.map(k => [k, cruce(k)]).filter(([, a]) => a), lo = Math.min(...cs.map(x => x[1])), hi = Math.max(...cs.map(x => x[1]));
-      return [panelesTiempo(D, sel, { titulo: cs.length ? `Lo recibido por la Orden supera a lo aportado desde ${lo} con ${cs.filter(x => x[1] === lo).map(x => nomCfg(x[0])).join(' y ')}${hi > lo ? `; la última en llegar es ${cs.filter(x => x[1] === hi).map(x => nomCfg(x[0])).join(' y ')}, en ${hi}` : ''}` : 'Lo que recibe la Orden frente a lo que aporta',
+      return [panelesTiempo(D, sel, { titulo: cs.length ? `Lo recibido por la Orden supera a lo aportado desde ${lo} con ${unir(cs.filter(x => x[1] === lo).map(x => nomCfg(x[0])))}${hi > lo ? (u => `; ${u.length > 1 ? 'las últimas en llegar son' : 'la última en llegar es'} ${unir(u)}, en ${hi}`)(cs.filter(x => x[1] === hi).map(x => nomCfg(x[0]))) : ''}` : 'Lo que recibe la Orden frente a lo que aporta',
         bajada: 'Transferencias acumuladas menos aportes acumulados, en dólares sin descontar. Debajo de cero, la Orden puso más de lo que recibió. No incluye los alimentos propios. Cada panel es una familia, con la misma escala.',
         valores: k => pos(k) }),
         h('p', { class: 'chico' }, `Configuraciones en el gráfico: ${nombreSel(sel).toLowerCase()}. `, h('a', { href: ruta('comparador') }, 'Cambiarlas en el comparador'), '.')]; }),
