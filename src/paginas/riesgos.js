@@ -82,7 +82,7 @@ export function render(el, { D }) {
   const grupos = {}; L.forEach(e => (grupos[e.grupo_n] = grupos[e.grupo_n] || []).push(e));
   const filas = [h('div', { class: 'mz-f' }, h('div', { class: 'mz-n' }, h('b', {}, 'Caso central')), VAR.map(([k]) => celda(k, 'central', E.resultados[k].central)))];
   Object.entries(grupos).forEach(([g, es]) => { filas.push(h('div', { class: 'mz-f grupo' }, g));
-    es.forEach(e => filas.push(h('div', { class: 'mz-f' }, h('div', { class: 'mz-n' }, e.nombre, e.observable ? null : h('small', {}, 'No se puede observar antes de 2036')), VAR.map(([k]) => celda(k, e.k, E.resultados[k][e.k]))))); });
+    es.forEach(e => filas.push(h('div', { class: 'mz-f', id: 'esc-' + e.k }, h('div', { class: 'mz-n' }, e.nombre, e.observable ? null : h('small', {}, 'No se puede observar antes de 2036')), VAR.map(([k]) => celda(k, e.k, E.resultados[k][e.k]))))); });
   el.append(bloque('detalle', 'Escenario por escenario',
     prosa('Cada celda es una estrategia en un escenario, con el plan adaptativo. El color de fondo es el VAN económico; el círculo dice qué hace la regla con la etapa pecuaria; las seis barras son los criterios. Elegí una celda para comparar el plan fijo con el adaptativo.'),
     margen(claveMatriz(maxV)),

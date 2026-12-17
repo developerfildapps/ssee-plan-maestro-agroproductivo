@@ -11,7 +11,7 @@ Sitio publicado: https://developerfildapps.github.io/ssee-plan-maestro-agroprodu
 - `public/descargas/`: entregables. Plan maestro en PDF, Word y Markdown, planilla con fórmulas, presentación ejecutiva, mapa del predio, consulta a Agrocalidad, capas geográficas y motor de cálculo.
 - `modelo/`: motor de cálculo en Python. `reproducir.py` comprueba que el motor reproduce los indicadores publicados.
 - `scripts/`: generadores de los entregables a partir de `proyecto.json`.
-- `tests/`: controles de datos (`npm test`), de la planilla (`python3 tests/planilla.py`) y recorrido en navegador (`python3 tests/navegador/recorrer.py`).
+- `tests/`: controles de datos (`npm test`), de la planilla (`python3 tests/planilla.py`), recorrido en navegador (`python3 tests/navegador/recorrer.py`) y enlaces (`python3 tests/navegador/enlaces.py`).
 - `docs/`: cómo actualizar y controles de privacidad.
 
 ## Uso local

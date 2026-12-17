@@ -60,9 +60,10 @@ const leerCmp = txt => { const v = String(txt || '').split('-'); const sel = CON
 const subs = new Set();
 export const alCambiar = f => { subs.add(f); return () => subs.delete(f); };
 export function escribirURL() {
-  const [r, q] = location.hash.slice(1).split('?'); const qs = new URLSearchParams(q || ''); qs.set('p', state.p);
-  qs.delete('var');
-  if (!cmpPorDefecto()) qs.set('cmp', cmpTexto(state.cmp)); else qs.delete('cmp');
+  // orden fijo: estrategia, selección del comparador y después los demás parámetros de la dirección
+  const [r, q] = location.hash.slice(1).split('?'); const viejo = new URLSearchParams(q || ''), qs = new URLSearchParams({ p: state.p });
+  if (!cmpPorDefecto()) qs.set('cmp', cmpTexto(state.cmp));
+  viejo.forEach((v, k) => { if (!['p', 'cmp', 'var'].includes(k)) qs.append(k, v); });
   history.replaceState(null, '', `#${r || '/'}?${qs}`);
 }
 // selección del comparador: los bloques que comparan se suscriben y se vuelven a dibujar sin recargar la página
@@ -75,6 +76,11 @@ export function elegirCmp(sel) {
   state.cmp = nuevo; try { localStorage.setItem('ssee-cmp3', cmpTexto(nuevo)); } catch (e) { }
   escribirURL(); cmpSubs.forEach(f => f(state.cmp));
 }
+// fija la estrategia sin avisar a los bloques suscriptos: el enrutador la usa antes de dibujar la página
+export function fijarP(p) { if (!PROPS.includes(p)) return; state.p = p; try { localStorage.setItem('ssee-prop', p); } catch (e) { } }
+// una validación se muestra en las estrategias a las que corresponde; un enlace a ella lleva a la elegida si le corresponde y si no a la primera que la tiene
+export const aplicaVal = (v, p) => (v.alcance !== 'C' || p === 'C') && (!v.familias || v.familias.includes(p));
+export const pVal = (v, p = state.p) => aplicaVal(v, p) ? p : (PROPS.find(q => aplicaVal(v, q)) || p);
 export function elegir(p) {
   if (!PROPS.includes(p) || p === state.p) return;
   state.p = p; try { localStorage.setItem('ssee-prop', p); } catch (e) { }
@@ -88,6 +94,8 @@ export function leerEstado() {
   const cq = leerCmp(q.get('cmp'));
   if (cq) { state.cmp = cq; try { localStorage.setItem('ssee-cmp3', cmpTexto(cq)); } catch (e) { } }
   else if (!leerEstado.listo) { let c = null; try { c = leerCmp(localStorage.getItem('ssee-cmp3')); } catch (e) { } if (c) state.cmp = c; }
+  // claves que guardaba la publicación con seis configuraciones: ya no se leen y se borran del navegador
+  if (!leerEstado.listo) { try { localStorage.removeItem('ssee-cmp'); localStorage.removeItem('ssee-var'); } catch (e) { } }
   leerEstado.listo = true;
 }
 export const ruta = (r, extra = {}) => { const qs = new URLSearchParams({ p: state.p, ...(cmpPorDefecto() ? {} : { cmp: cmpTexto(state.cmp) }), ...extra }); return `#/${r}?${qs}`; };

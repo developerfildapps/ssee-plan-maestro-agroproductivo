@@ -1,4 +1,4 @@
-import { h, fmt, usd, state, ruta, ANIOS, PROPS, apertura, bloque, tabla, prosa, estado, p as P, COLP, sum, listaReglada } from '../util.js';
+import { h, fmt, usd, state, ruta, ANIOS, PROPS, apertura, bloque, tabla, prosa, estado, p as P, COLP, sum, listaReglada, pVal } from '../util.js';
 import { serieTiempo, T } from '../graf.js';
 import { estadoAct, CADENAS } from '../cadenas.js';
 import { siguiente } from './comun.js';
@@ -98,6 +98,6 @@ export function render(el, { D, args }) {
   // validaciones
   const vs = [1, ...(VALID_ACT[a.a] || VALID[a.grupo] || [])].map(n => D.validaciones.find(v => v.n === n)).filter(Boolean);
   if (a.a === 'CHP') vs.push(...[8, 10].map(n => D.validaciones.find(v => v.n === n)));
-  el.append(bloque('validaciones', 'Qué hay que validar', listaReglada(vs.map(v => h('span', {}, h('a', { href: ruta('implementacion', { v: 'val-' + v.n }) }, v.tema), `. ${v.etapa}.`))),
+  el.append(bloque('validaciones', 'Qué hay que validar', listaReglada(vs.map(v => h('span', {}, h('a', { href: ruta('implementacion', { v: 'val-' + v.n, p: pVal(v) }) }, v.tema), `. ${v.etapa}.`))),
     siguiente(['Todas las actividades', 'Volver al sistema productivo', 'produccion'], ['Validaciones', 'Matriz completa por etapa', 'implementacion'])));
 }

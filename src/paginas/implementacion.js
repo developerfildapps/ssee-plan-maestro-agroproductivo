@@ -3,7 +3,7 @@ import { figura, scaleLinear, T, ancho } from '../graf.js';
 import { enVista, siguiente, nombreP } from './comun.js';
 import { estadoAct, CORTO, OBRA_CORTA, CONDICIONADAS, reglaTxt } from '../cadenas.js';
 import { selectorCmp, siguiendo, tablaCmp, cfgP, cfgADEF, leyendaCfg, unir } from '../comparar.js';
-import { ANIOS, nomCfg, nomLargo, acumular, miles } from '../util.js';
+import { ANIOS, nomCfg, nomLargo, acumular, miles, aplicaVal } from '../util.js';
 
 const ETAPAS = [
   { a: 2027, b: 2028, t: 'Antes de comenzar', tc: 'Inicio' },
@@ -73,7 +73,7 @@ export function render(el, { D }) {
     null));
 
   // ---------------- validaciones: las propias de C se muestran solo con C en vista
-  const VAL = D.validaciones.filter(v => (v.alcance !== 'C' || p === 'C') && (!v.familias || v.familias.includes(p))), nC = D.validaciones.length - D.validaciones.filter(v => v.alcance !== 'C').length;
+  const VAL = D.validaciones.filter(v => aplicaVal(v, p)), nC = D.validaciones.length - D.validaciones.filter(v => v.alcance !== 'C').length;
   const etapas = [...new Set(VAL.map(v => v.etapa))];
   const listaV = h('div', { class: 'val-lista' });
   const pintarV = et => listaV.replaceChildren(...VAL.filter(v => et === 'todas' || v.etapa === et).map(v => h('details', { class: 'val', id: 'val-' + v.n },

@@ -3,7 +3,7 @@ import '@fontsource-variable/ibm-plex-sans/standard.css';
 import '@fontsource-variable/source-serif-4/opsz.css';
 import 'leaflet/dist/leaflet.css';
 import './style.css';
-import { dato, $, h, state, leerEstado, escribirURL, elegir, alCambiar, limpiarCmp, cmpPorDefecto, PROPS, COLP, NOMBRE_CORTO, sinAcento, ruta } from './util.js';
+import { dato, $, h, state, leerEstado, escribirURL, elegir, alCambiar, limpiarCmp, cmpPorDefecto, PROPS, COLP, NOMBRE_CORTO, sinAcento, ruta, fijarP, aplicaVal, pVal } from './util.js';
 import { liberar } from './graf.js';
 import { horizonte } from './paginas/comun.js';
 
@@ -44,6 +44,33 @@ const ALIAS = { mapa: 'predio', territorio: 'predio', comparar: 'comparador', pr
   actividades: 'produccion', sistema: 'produccion', avicola: 'produccion', huerta: 'produccion', agua: 'produccion?v=agua', destino: 'produccion?v=destino',
   transferencias: 'economia', inversiones: 'economia?v=capital', trabajo: 'economia?v=empleo', cronograma: 'implementacion?v=calendario', ejecucion: 'implementacion',
   infraestructura: 'implementacion?v=calendario', documentacion: 'verificar?v=descargas', seminario: 'proyecto', inicio: '' };
+// enlaces de la publicación con seis configuraciones, la original y la ampliada de cada estrategia. La ampliada es hoy la estrategia definitiva.
+// Bloques y actividades que ya no existen llevan al equivalente; si no hay equivalente, al comienzo de la misma página.
+const ANCLA_VIEJA = { comparador: { ampliadas: 'caracteristicas' }, economia: { 'caja-ampliada': 'capital' }, produccion: { 'cambios-ampliada': 'comparar-produccion' },
+  riesgos: { 'matriz-seis': 'matriz' }, estrategias: { 'originales-ampliadas': '', alternativas: '' } };
+const ACT_VIEJA = { MZB: 'MZS', RMZ: 'MZS', RCO: 'DES' };
+function limpiarEnlaceViejo() {
+  const [r0, q0] = location.hash.replace(/^#\/?/, '').split('?'); const seg = r0.split('/'), qs = new URLSearchParams(q0 || ''); let cambio = false;
+  // la variante se borra; en la vista ampliada las validaciones 18 a 21 eran las que hoy llevan los números 17 a 20
+  if (qs.has('var')) {
+    const m = /^val-(\d+)$/.exec(qs.get('v') || '');
+    if (qs.get('var') === 'ampliada' && seg[0] === 'implementacion' && m && +m[1] >= 18 && +m[1] <= 21) qs.set('v', 'val-' + (+m[1] - 1));
+    qs.delete('var'); cambio = true;
+  }
+  // selección del comparador con códigos que no son A, B ni C: Aa, Ba y Ca pasan a A, B y C; si no quedan dos estrategias distintas, se comparan las tres
+  if (qs.has('cmp')) {
+    const t = qs.get('cmp').split('-');
+    if (t.some(k => !PROPS.includes(k))) { const sel = PROPS.filter(k => t.includes(k) || t.includes(k + 'a')); qs.set('cmp', (sel.length >= 2 ? sel : PROPS).join('-')); cambio = true; }
+  }
+  const v = qs.get('v'), mapa = ANCLA_VIEJA[seg[0]];
+  if (v && mapa) {
+    const base = v.replace(/-t$/, '');
+    if (base in mapa || (seg[0] === 'estrategias' && /^alt-/.test(base))) { const nueva = mapa[base] || ''; if (nueva) qs.set('v', nueva + (v.endsWith('-t') ? '-t' : '')); else qs.delete('v'); cambio = true; }
+  }
+  if (seg[0] === 'actividad' && ACT_VIEJA[seg[1]]) { seg[1] = ACT_VIEJA[seg[1]]; cambio = true; }
+  if (cambio) history.replaceState(null, '', `#/${seg.join('/')}${qs.toString() ? '?' + qs : ''}`);
+  return cambio;
+}
 function actualRuta() {
   const r = location.hash.replace(/^#\/?/, '').split('?')[0], seg = r.split('/');
   if (seg[0] in ALIAS) { const [nr, nq] = ALIAS[seg[0]].split('?'); const qs = new URLSearchParams(location.hash.split('?')[1] || ''); if (nq) nq.split('&').forEach(x => { const [k, v] = x.split('='); qs.set(k, v); });
@@ -51,7 +78,12 @@ function actualRuta() {
   return seg;
 }
 async function mostrar() {
-  const yo = ++render; leerEstado(); if (/[?&]var=/.test(location.hash) || (!cmpPorDefecto() && !/[?&]cmp=/.test(location.hash))) escribirURL(); marcar();
+  const yo = ++render; const viejo = limpiarEnlaceViejo(); leerEstado();
+  // una validación que no corresponde a la estrategia elegida se abre en la estrategia que la tiene
+  { const r0 = location.hash.replace(/^#\/?/, '').split('?')[0], m = /^val-(\d+)$/.exec(new URLSearchParams(location.hash.split('?')[1] || '').get('v') || ''), val = r0 === 'implementacion' && m && D.validaciones.find(x => x.n === +m[1]);
+    if (val && !aplicaVal(val, state.p)) { fijarP(pVal(val)); escribirURL(); } }
+  const conCmp = /[?&]cmp=/.test(location.hash);
+  if (viejo || /[?&]var=/.test(location.hash) || (conCmp && cmpPorDefecto()) || (!cmpPorDefecto() && !conCmp)) escribirURL(); marcar();
   const [r, ...resto] = actualRuta();
   let pg = PAGINAS.find(x => x.r === r), mod;
   if (pg) mod = pg.m; else if (OCULTAS[r]) mod = OCULTAS[r]; else { pg = PAGINAS[0]; mod = pg.m; if (r) history.replaceState(null, '', '#/'); }
@@ -68,7 +100,12 @@ async function mostrar() {
   const titulo = (pg && pg.r) ? pg.t : (r === 'actividad' ? 'Actividad' : r === 'guadua' ? 'Guadua' : '');
   document.title = (titulo ? titulo + ' | ' : '') + 'Plan Maestro Agroproductivo | Seminario de Pedro Pablo Gómez';
   const ancla = new URLSearchParams(location.hash.split('?')[1] || '').get('v');
-  if (ancla && document.getElementById(ancla)) document.getElementById(ancla).scrollIntoView(); else window.scrollTo(0, 0);
+  if (ancla && document.getElementById(ancla)) document.getElementById(ancla).scrollIntoView();
+  else {
+    window.scrollTo(0, 0);
+    // un ancla que la página no tiene sale de la dirección: el enlace que queda lleva a lo que se ve
+    if (ancla) { const [r1, q1] = location.hash.split('?'); const qs = new URLSearchParams(q1 || ''); qs.delete('v'); history.replaceState(null, '', `${r1}${qs.toString() ? '?' + qs : ''}`); }
+  }
   if (yo > 1) main.focus({ preventScroll: true });
 }
 // ---------------- buscador
@@ -98,14 +135,14 @@ function indice() {
     .forEach(([t, d, r, kw]) => add(t, d, r, kw));
   Object.values(D.actividades_def).forEach(a => add(a.n, 'Actividad · ' + a.grupo, 'actividad/' + a.a, a.a));
   D.glosario.forEach(g => add(g.n, 'Indicador', 'verificar?v=g-' + g.k, g.d));
-  D.validaciones.forEach(v => add(v.tema, 'Validación · ' + v.etapa, 'implementacion?v=val-' + v.n, v.que));
+  D.validaciones.forEach(v => { add(v.tema, 'Validación · ' + v.etapa, 'implementacion?v=val-' + v.n, v.que); I[I.length - 1].val = v; });
   D.escenarios.lista.forEach(e => add(e.nombre, 'Escenario adverso', 'riesgos?v=esc-' + e.k, e.grupo_n));
   return I;
 }
 function buscador() {
   const inp = $('#buscar'), res = $('#buscar-res'); let sel = -1, items = [];
   const cerrar = () => { res.hidden = true; inp.setAttribute('aria-expanded', 'false'); sel = -1; };
-  const ir = it => { cerrar(); inp.value = ''; const [r, q] = it.r.split('?'); const qs = new URLSearchParams(q || ''); qs.set('p', state.p); if (!cmpPorDefecto()) qs.set('cmp', state.cmp.join('-')); location.hash = `#/${r}?${qs}`; };
+  const ir = it => { cerrar(); inp.value = ''; const [r, q] = it.r.split('?'); const qs = new URLSearchParams(q || ''); qs.set('p', it.val ? pVal(it.val) : state.p); if (!cmpPorDefecto()) qs.set('cmp', state.cmp.join('-')); location.hash = `#/${r}?${qs}`; };
   inp.addEventListener('input', () => {
     const q = sinAcento(inp.value.trim()); res.innerHTML = '';
     if (q.length < 2) return cerrar();
